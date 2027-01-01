@@ -1,0 +1,26 @@
+var a20921 =
+[
+    [ "ScopeRepresentation", "d6/d74/a20921.html#a5f389e1c14f858f5f8e3803870bfd443", null ],
+    [ "ScopeRepresentation", "d6/d74/a20921.html#a3920209861bec16772fcbb29ea7c2365", null ],
+    [ "ScopeRepresentation", "d6/d74/a20921.html#a45bf9427b15bfae5b61fc7492ded95d2", null ],
+    [ "equals", "d6/d74/a20921.html#a6b451d9e43b8a6658897e9598cae1c19", null ],
+    [ "getDisplayName", "d6/d74/a20921.html#a0233e3ed21e3df209ea275c19f4e6c3a", null ],
+    [ "getIconUri", "d6/d74/a20921.html#acbca754dbfbb81cbb021adc87a8f1793", null ],
+    [ "getId", "d6/d74/a20921.html#a722463f430fc0e70da21ad2e4d0a148f", null ],
+    [ "getName", "d6/d74/a20921.html#ade1e5fffaa733f81d9a0c9566db1c355", null ],
+    [ "getPolicies", "d6/d74/a20921.html#a8ae2efd1175b9b90da90a9e956a3431c", null ],
+    [ "getResources", "d6/d74/a20921.html#a6773ac900a5a3c38f7220d013f423abf", null ],
+    [ "hashCode", "d6/d74/a20921.html#a10d06c5b092d9a94e94a4d3889e180ef", null ],
+    [ "setDisplayName", "d6/d74/a20921.html#aebf47575f5fc7137957d2bfaa28636eb", null ],
+    [ "setIconUri", "d6/d74/a20921.html#a07ff1ac5ec0e0f6a3b450577dd83ffd5", null ],
+    [ "setId", "d6/d74/a20921.html#a77b78a5cc1fe745695950eca1bc450c3", null ],
+    [ "setName", "d6/d74/a20921.html#a5111673b87f46572e052f49405e7995d", null ],
+    [ "setPolicies", "d6/d74/a20921.html#a06fdb82e4eff5cb500a5d05fb3be06af", null ],
+    [ "setResources", "d6/d74/a20921.html#a376fcf92069c23e0b885e1f1523394d3", null ],
+    [ "displayName", "d6/d74/a20921.html#a8cd5561a33c2502442393c748eed1f83", null ],
+    [ "iconUri", "d6/d74/a20921.html#a9a8b4b3fa510a39dd2e1ea642879af36", null ],
+    [ "id", "d6/d74/a20921.html#a354c73019ce5150e5ae0b6fed8ae772a", null ],
+    [ "name", "d6/d74/a20921.html#a79e3650dc8d85722b6770442dae792e2", null ],
+    [ "policies", "d6/d74/a20921.html#ab33d888d2c4a181db7877fbca132ce28", null ],
+    [ "resources", "d6/d74/a20921.html#af336167d8bc5410f46b90ffe786d606e", null ]
+];

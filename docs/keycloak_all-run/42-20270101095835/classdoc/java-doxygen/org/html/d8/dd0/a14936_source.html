@@ -1,0 +1,209 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: test-framework/core/src/main/java/org/keycloak/testframework/events/SysLogServer.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d8/dd0/a14936_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SysLogServer.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d8/dd0/a14936.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.testframework.events;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.BufferedReader;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.io.InputStreamReader;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.net.ServerSocket;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.net.Socket;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.util.LinkedList;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html">   16</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d7/d2c/a42769.html">SysLogServer</a> {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">   18</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a> = Logger.getLogger(<a class="code" href="../../d7/d2c/a42769.html">SysLogServer</a>.class);</div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a94142750cdd0c3c46f6fc925a63f2ea3">   19</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d7/d2c/a42769.html#a94142750cdd0c3c46f6fc925a63f2ea3">MAX_THREADS</a> = 5;</div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">   20</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> ServerSocket <a class="code" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">serverSocket</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">   21</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> List&lt;Thread&gt; <a class="code" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">threads</a> = Collections.synchronizedList(<span class="keyword">new</span> LinkedList&lt;&gt;());</div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#aa2e715122b7537905e1742179f0d0f62">   22</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Set&lt;SysLogListener&gt; <a class="code" href="../../d7/d2c/a42769.html#aa2e715122b7537905e1742179f0d0f62">listeners</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a1483de98e13733fa650196dda9a18d2e">   23</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d7/d2c/a42769.html#a1483de98e13733fa650196dda9a18d2e">running</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#ac12bf04aaa20228f1ad74f5fa1248993">   25</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/d2c/a42769.html#ac12bf04aaa20228f1ad74f5fa1248993">SysLogServer</a>() throws IOException {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">serverSocket</a> = <span class="keyword">new</span> ServerSocket(0);</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#a8d7fd2dc8e5150d34de6ae72c21d3849">startThread</a>();</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;    }</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#af6e3b952e5f075f4d96501f937c530d5">   30</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d2c/a42769.html#af6e3b952e5f075f4d96501f937c530d5">stop</a>() throws InterruptedException, IOException {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a>.tracev(<span class="stringliteral">&quot;Shutdown, threads={0}&quot;</span>, <a class="code" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">threads</a>.size());</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#a1483de98e13733fa650196dda9a18d2e">running</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">serverSocket</a>.close();</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        <span class="keywordflow">for</span> (Thread t : <a class="code" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">threads</a>) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            t.join();</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a7db5941895efd7cce76a6f78a4aa223f">   39</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d2c/a42769.html#a7db5941895efd7cce76a6f78a4aa223f">addListener</a>(<a class="code" href="../../dc/dc2/a42765.html">SysLogListener</a> listener) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#aa2e715122b7537905e1742179f0d0f62">listeners</a>.add(listener);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    }</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#ad0cdd5d4936c19973fa061c19ff13df9">   43</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d2c/a42769.html#ad0cdd5d4936c19973fa061c19ff13df9">removeListener</a>(<a class="code" href="../../dc/dc2/a42765.html">SysLogListener</a> listener) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../d7/d2c/a42769.html#aa2e715122b7537905e1742179f0d0f62">listeners</a>.remove(listener);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#ad0e74f39f70d1db70888c9de583d48fa">   47</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d7/d2c/a42769.html#ad0e74f39f70d1db70888c9de583d48fa">getEndpoint</a>() {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;localhost:&quot;</span> + <a class="code" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">serverSocket</a>.getLocalPort();</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d7/d2c/a42769.html#a8d7fd2dc8e5150d34de6ae72c21d3849">   51</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d2c/a42769.html#a8d7fd2dc8e5150d34de6ae72c21d3849">startThread</a>() {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/d2c/a42769.html#a1483de98e13733fa650196dda9a18d2e">running</a> &amp;&amp; <a class="code" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">threads</a>.size() &lt; <a class="code" href="../../d7/d2c/a42769.html#a94142750cdd0c3c46f6fc925a63f2ea3">MAX_THREADS</a>) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            Thread thread = <span class="keyword">new</span> Thread(<span class="keyword">new</span> <a class="code" href="../../de/d6b/a42773.html">BasicSocketHandler</a>());</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            thread.start();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            <a class="code" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">threads</a>.add(thread);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a>.tracev(<span class="stringliteral">&quot;Started new thread, running threads={0}&quot;</span>, <a class="code" href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">threads</a>.size());</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../de/d6b/a42773.html">   61</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../de/d6b/a42773.html">BasicSocketHandler</a> <span class="keyword">implements</span> Runnable {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        @Override</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../de/d6b/a42773.html#aeb73fd03955a537cf0602bd1596d4d3f">   64</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d6b/a42773.html#aeb73fd03955a537cf0602bd1596d4d3f">run</a>() {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <span class="keywordflow">while</span> (<a class="code" href="../../d7/d2c/a42769.html#a1483de98e13733fa650196dda9a18d2e">running</a>) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                    Socket socket = <a class="code" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">serverSocket</a>.accept();</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                    <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a>.trace(<span class="stringliteral">&quot;Socket accepted&quot;</span>);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                    <a class="code" href="../../d7/d2c/a42769.html#a8d7fd2dc8e5150d34de6ae72c21d3849">startThread</a>();</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                    BufferedReader br = <span class="keyword">new</span> BufferedReader(<span class="keyword">new</span> InputStreamReader(socket.getInputStream()));</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                    <span class="keywordflow">for</span> (String l = br.readLine(); l != <span class="keyword">null</span>; l = br.readLine()) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                            <a class="code" href="../../db/d45/a42761.html">SysLog</a> sysLog = <a class="code" href="../../db/d45/a42761.html">SysLog</a>.<a class="code" href="../../db/d45/a42761.html#ae4052c37ef8fd1d159670dac02a95da9">parse</a>(l);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;<span class="comment">// TODO This shows an issue when using embedded Keycloak server logging from the testsuite (client side) is also sent over syslog :/</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;<span class="comment">//                            LOGGER.tracev(&quot;New message={0}&quot;, sysLog.getMessage());</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                            <a class="code" href="../../d7/d2c/a42769.html#aa2e715122b7537905e1742179f0d0f62">listeners</a>.forEach(listener -&gt; listener.onLog(sysLog));</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                        } <span class="keywordflow">catch</span> (Throwable t) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                            <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a>.tracev(<span class="stringliteral">&quot;Failed to parse message={0}&quot;</span>, l);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                        }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                    socket.close();</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                    <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a>.trace(<span class="stringliteral">&quot;Socket closed&quot;</span>);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                } <span class="keywordflow">catch</span> (Throwable t) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                    <span class="keywordflow">if</span> (!<a class="code" href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">serverSocket</a>.isClosed()) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                        <a class="code" href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">LOGGER</a>.trace(t.getMessage(), t);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                    }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;}</div>
+<div class="ttc" id="aa42761_html"><div class="ttname"><a href="../../db/d45/a42761.html">org.keycloak.testframework.events.SysLog</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d5a/a14930_source.html#l00006">SysLog.java:6</a></div></div>
+<div class="ttc" id="aa42761_html_ae4052c37ef8fd1d159670dac02a95da9"><div class="ttname"><a href="../../db/d45/a42761.html#ae4052c37ef8fd1d159670dac02a95da9">org.keycloak.testframework.events.SysLog.parse</a></div><div class="ttdeci">static SysLog parse(String logEntry)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d5a/a14930_source.html#l00019">SysLog.java:19</a></div></div>
+<div class="ttc" id="aa42765_html"><div class="ttname"><a href="../../dc/dc2/a42765.html">org.keycloak.testframework.events.SysLogListener</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6c/a14933_source.html#l00003">SysLogListener.java:3</a></div></div>
+<div class="ttc" id="aa42769_html"><div class="ttname"><a href="../../d7/d2c/a42769.html">org.keycloak.testframework.events.SysLogServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00016">SysLogServer.java:16</a></div></div>
+<div class="ttc" id="aa42769_html_a00ac3bde0461e00e36b59e2f00405bc6"><div class="ttname"><a href="../../d7/d2c/a42769.html#a00ac3bde0461e00e36b59e2f00405bc6">org.keycloak.testframework.events.SysLogServer.serverSocket</a></div><div class="ttdeci">final ServerSocket serverSocket</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00020">SysLogServer.java:20</a></div></div>
+<div class="ttc" id="aa42769_html_a01065ee95a6c19fe4f4b47a04ac44140"><div class="ttname"><a href="../../d7/d2c/a42769.html#a01065ee95a6c19fe4f4b47a04ac44140">org.keycloak.testframework.events.SysLogServer.threads</a></div><div class="ttdeci">final List&lt; Thread &gt; threads</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00021">SysLogServer.java:21</a></div></div>
+<div class="ttc" id="aa42769_html_a1483de98e13733fa650196dda9a18d2e"><div class="ttname"><a href="../../d7/d2c/a42769.html#a1483de98e13733fa650196dda9a18d2e">org.keycloak.testframework.events.SysLogServer.running</a></div><div class="ttdeci">boolean running</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00023">SysLogServer.java:23</a></div></div>
+<div class="ttc" id="aa42769_html_a7db5941895efd7cce76a6f78a4aa223f"><div class="ttname"><a href="../../d7/d2c/a42769.html#a7db5941895efd7cce76a6f78a4aa223f">org.keycloak.testframework.events.SysLogServer.addListener</a></div><div class="ttdeci">void addListener(SysLogListener listener)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00039">SysLogServer.java:39</a></div></div>
+<div class="ttc" id="aa42769_html_a8d7fd2dc8e5150d34de6ae72c21d3849"><div class="ttname"><a href="../../d7/d2c/a42769.html#a8d7fd2dc8e5150d34de6ae72c21d3849">org.keycloak.testframework.events.SysLogServer.startThread</a></div><div class="ttdeci">void startThread()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00051">SysLogServer.java:51</a></div></div>
+<div class="ttc" id="aa42769_html_a94142750cdd0c3c46f6fc925a63f2ea3"><div class="ttname"><a href="../../d7/d2c/a42769.html#a94142750cdd0c3c46f6fc925a63f2ea3">org.keycloak.testframework.events.SysLogServer.MAX_THREADS</a></div><div class="ttdeci">static final int MAX_THREADS</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00019">SysLogServer.java:19</a></div></div>
+<div class="ttc" id="aa42769_html_a9cd00fdf6b3154a8dd0b3511c9d01228"><div class="ttname"><a href="../../d7/d2c/a42769.html#a9cd00fdf6b3154a8dd0b3511c9d01228">org.keycloak.testframework.events.SysLogServer.LOGGER</a></div><div class="ttdeci">static final Logger LOGGER</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00018">SysLogServer.java:18</a></div></div>
+<div class="ttc" id="aa42769_html_aa2e715122b7537905e1742179f0d0f62"><div class="ttname"><a href="../../d7/d2c/a42769.html#aa2e715122b7537905e1742179f0d0f62">org.keycloak.testframework.events.SysLogServer.listeners</a></div><div class="ttdeci">final Set&lt; SysLogListener &gt; listeners</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00022">SysLogServer.java:22</a></div></div>
+<div class="ttc" id="aa42769_html_ac12bf04aaa20228f1ad74f5fa1248993"><div class="ttname"><a href="../../d7/d2c/a42769.html#ac12bf04aaa20228f1ad74f5fa1248993">org.keycloak.testframework.events.SysLogServer.SysLogServer</a></div><div class="ttdeci">SysLogServer()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00025">SysLogServer.java:25</a></div></div>
+<div class="ttc" id="aa42769_html_ad0cdd5d4936c19973fa061c19ff13df9"><div class="ttname"><a href="../../d7/d2c/a42769.html#ad0cdd5d4936c19973fa061c19ff13df9">org.keycloak.testframework.events.SysLogServer.removeListener</a></div><div class="ttdeci">void removeListener(SysLogListener listener)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00043">SysLogServer.java:43</a></div></div>
+<div class="ttc" id="aa42769_html_ad0e74f39f70d1db70888c9de583d48fa"><div class="ttname"><a href="../../d7/d2c/a42769.html#ad0e74f39f70d1db70888c9de583d48fa">org.keycloak.testframework.events.SysLogServer.getEndpoint</a></div><div class="ttdeci">String getEndpoint()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00047">SysLogServer.java:47</a></div></div>
+<div class="ttc" id="aa42769_html_af6e3b952e5f075f4d96501f937c530d5"><div class="ttname"><a href="../../d7/d2c/a42769.html#af6e3b952e5f075f4d96501f937c530d5">org.keycloak.testframework.events.SysLogServer.stop</a></div><div class="ttdeci">void stop()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00030">SysLogServer.java:30</a></div></div>
+<div class="ttc" id="aa42773_html"><div class="ttname"><a href="../../de/d6b/a42773.html">org.keycloak.testframework.events.SysLogServer.BasicSocketHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00061">SysLogServer.java:61</a></div></div>
+<div class="ttc" id="aa42773_html_aeb73fd03955a537cf0602bd1596d4d3f"><div class="ttname"><a href="../../de/d6b/a42773.html#aeb73fd03955a537cf0602bd1596d4d3f">org.keycloak.testframework.events.SysLogServer.BasicSocketHandler.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd0/a14936_source.html#l00064">SysLogServer.java:64</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_f53d48e2165fe1fc89ce03bbdc23102c.html">test-framework</a></li><li class="navelem"><a class="el" href="../../dir_643b493959a80a8867affa70343dd66c.html">core</a></li><li class="navelem"><a class="el" href="../../dir_a43bb6d262d2028e836d3b348b04400e.html">src</a></li><li class="navelem"><a class="el" href="../../dir_d392947aa200b99b22ce7567a98291c8.html">main</a></li><li class="navelem"><a class="el" href="../../dir_7407766f2ef0499bf51ebf399fb6ae21.html">java</a></li><li class="navelem"><a class="el" href="../../dir_942f9f05a00eaf552f56a97585a0825a.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b4d98ab3c1b3551ae2e0ad8b3d762844.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_a991f11ea06c75125740a05bccda88e4.html">testframework</a></li><li class="navelem"><a class="el" href="../../dir_5cbe9996dc400d28672b53cc08ef89f3.html">events</a></li><li class="navelem"><a class="el" href="../../d8/dd0/a14936.html">SysLogServer.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

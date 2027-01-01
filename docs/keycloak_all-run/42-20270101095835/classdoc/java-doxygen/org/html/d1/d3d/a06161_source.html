@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/QuarkusSingleProfileConfigResolver.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/d3d/a06161_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">QuarkusSingleProfileConfigResolver.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/d3d/a06161.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.quarkus.runtime;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.common.profile.SingleProfileConfigResolver;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.config.FeatureOptions;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.config.WildcardOptionsUtil;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.quarkus.runtime.cli.PropertyException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.quarkus.runtime.configuration.Configuration;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.quarkus.runtime.configuration.MicroProfileConfigProvider.NS_KEYCLOAK_PREFIX;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d5/d50/a28737.html">   14</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d5/d50/a28737.html">QuarkusSingleProfileConfigResolver</a> <span class="keyword">extends</span> <a class="code" href="../../d8/d9d/a19861.html">SingleProfileConfigResolver</a> {</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d5/d50/a28737.html#afc864ffe86dfdca84040d1cc8a5f9d44">   16</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d5/d50/a28737.html#afc864ffe86dfdca84040d1cc8a5f9d44">QuarkusSingleProfileConfigResolver</a>() {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;        super(<a class="code" href="../../d5/d50/a28737.html#a730e444ac03021d1ec47fedd3f196c65">getQuarkusFeatureState</a>());</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;    }</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d5/d50/a28737.html#a730e444ac03021d1ec47fedd3f196c65">   20</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">static</span> Map&lt;String, Boolean&gt; <a class="code" href="../../d5/d50/a28737.html#a730e444ac03021d1ec47fedd3f196c65">getQuarkusFeatureState</a>() {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        var map = <span class="keyword">new</span> HashMap&lt;String, Boolean&gt;();</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        var featureEnabledOptionPrefix = NS_KEYCLOAK_PREFIX + <a class="code" href="../../da/d41/a28205.html">WildcardOptionsUtil</a>.<a class="code" href="../../da/d41/a28205.html#a6755cc57fbd39121a074a996827d7817">getWildcardPrefix</a>(<a class="code" href="../../de/d10/a28081.html">FeatureOptions</a>.<a class="code" href="../../de/d10/a28081.html#a5d09483db9ef9f80423edc3d8c2f3185">FEATURE</a>.<a class="code" href="../../d6/dcc/a28145.html#a3c420ace486db3b6bc7ff4316ff7e660">getKey</a>());</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        <a class="code" href="../../d2/d62/a28413.html">Configuration</a>.<a class="code" href="../../d2/d62/a28413.html#a577c66e05d5eff5a419bf1e7636c575c">getPropertyNames</a>().forEach(property -&gt; {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;            <span class="keywordflow">if</span> (property.startsWith(NS_KEYCLOAK_PREFIX) &amp;&amp; property.startsWith(featureEnabledOptionPrefix)) {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;                var feature = WildcardOptionsUtil.getWildcardValue(FeatureOptions.FEATURE, property);</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;                var value = Configuration.getOptionalValue(property).orElseThrow(</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                        () -&gt; new PropertyException(<span class="stringliteral">&quot;Missing value for feature &#39;%s&#39;&quot;</span>.formatted(feature)));</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;                if (value.startsWith(<span class="stringliteral">&quot;v&quot;</span>)) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;                    map.put(feature + <span class="stringliteral">&quot;:&quot;</span> + value, true);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;                    map.put(feature, switch (value) {</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;                        case <span class="stringliteral">&quot;enabled&quot;</span> -&gt; Boolean.TRUE;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;                        case <span class="stringliteral">&quot;disabled&quot;</span> -&gt; Boolean.FALSE;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;                        default -&gt; null;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;                    });</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;                }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;            }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        });</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">return</span> map;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;}</div>
+<div class="ttc" id="aa19861_html"><div class="ttname"><a href="../../d8/d9d/a19861.html">org.keycloak.common.profile.SingleProfileConfigResolver</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d33/a00536_source.html#l00010">SingleProfileConfigResolver.java:10</a></div></div>
+<div class="ttc" id="aa28081_html"><div class="ttname"><a href="../../de/d10/a28081.html">org.keycloak.config.FeatureOptions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00011">FeatureOptions.java:11</a></div></div>
+<div class="ttc" id="aa28081_html_a5d09483db9ef9f80423edc3d8c2f3185"><div class="ttname"><a href="../../de/d10/a28081.html#a5d09483db9ef9f80423edc3d8c2f3185">org.keycloak.config.FeatureOptions.FEATURE</a></div><div class="ttdeci">static final Option&lt; String &gt; FEATURE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00028">FeatureOptions.java:28</a></div></div>
+<div class="ttc" id="aa28145_html_a3c420ace486db3b6bc7ff4316ff7e660"><div class="ttname"><a href="../../d6/dcc/a28145.html#a3c420ace486db3b6bc7ff4316ff7e660">org.keycloak.config.Option.getKey</a></div><div class="ttdeci">String getKey()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d95/a05786_source.html#l00055">Option.java:55</a></div></div>
+<div class="ttc" id="aa28205_html"><div class="ttname"><a href="../../da/d41/a28205.html">org.keycloak.config.WildcardOptionsUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d1d/a05822_source.html#l00010">WildcardOptionsUtil.java:10</a></div></div>
+<div class="ttc" id="aa28205_html_a6755cc57fbd39121a074a996827d7817"><div class="ttname"><a href="../../da/d41/a28205.html#a6755cc57fbd39121a074a996827d7817">org.keycloak.config.WildcardOptionsUtil.getWildcardPrefix</a></div><div class="ttdeci">static String getWildcardPrefix(String wildcardKey)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d1d/a05822_source.html#l00055">WildcardOptionsUtil.java:55</a></div></div>
+<div class="ttc" id="aa28413_html"><div class="ttname"><a href="../../d2/d62/a28413.html">org.keycloak.quarkus.runtime.configuration.Configuration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/dbf/a68594_source.html#l00038">Configuration.java:38</a></div></div>
+<div class="ttc" id="aa28413_html_a577c66e05d5eff5a419bf1e7636c575c"><div class="ttname"><a href="../../d2/d62/a28413.html#a577c66e05d5eff5a419bf1e7636c575c">org.keycloak.quarkus.runtime.configuration.Configuration.getPropertyNames</a></div><div class="ttdeci">static Iterable&lt; String &gt; getPropertyNames()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/dbf/a68594_source.html#l00124">Configuration.java:124</a></div></div>
+<div class="ttc" id="aa28737_html"><div class="ttname"><a href="../../d5/d50/a28737.html">org.keycloak.quarkus.runtime.QuarkusSingleProfileConfigResolver</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d3d/a06161_source.html#l00014">QuarkusSingleProfileConfigResolver.java:14</a></div></div>
+<div class="ttc" id="aa28737_html_a730e444ac03021d1ec47fedd3f196c65"><div class="ttname"><a href="../../d5/d50/a28737.html#a730e444ac03021d1ec47fedd3f196c65">org.keycloak.quarkus.runtime.QuarkusSingleProfileConfigResolver.getQuarkusFeatureState</a></div><div class="ttdeci">static Map&lt; String, Boolean &gt; getQuarkusFeatureState()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d3d/a06161_source.html#l00020">QuarkusSingleProfileConfigResolver.java:20</a></div></div>
+<div class="ttc" id="aa28737_html_afc864ffe86dfdca84040d1cc8a5f9d44"><div class="ttname"><a href="../../d5/d50/a28737.html#afc864ffe86dfdca84040d1cc8a5f9d44">org.keycloak.quarkus.runtime.QuarkusSingleProfileConfigResolver.QuarkusSingleProfileConfigResolver</a></div><div class="ttdeci">QuarkusSingleProfileConfigResolver()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d3d/a06161_source.html#l00016">QuarkusSingleProfileConfigResolver.java:16</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_01e266224c8f275b9e96d5adcbb98480.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_ddf6a2cebce05d657ab0f1f3da182468.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_098a676f28a271387e8d6b8c9996a230.html">src</a></li><li class="navelem"><a class="el" href="../../dir_af3e9461ebcbc897e69f45975fb97eae.html">main</a></li><li class="navelem"><a class="el" href="../../dir_bedc5972b45a61c7a12e282394313d8b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_59389b1dc2a860ea61112ef47b622dcb.html">org</a></li><li class="navelem"><a class="el" href="../../dir_f6b520834dd43e64cc3363586a2516f9.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_927b2a357d27cef717277aeba728830c.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_6d788dda0178892bdf951814f7de7b81.html">runtime</a></li><li class="navelem"><a class="el" href="../../d1/d3d/a06161.html">QuarkusSingleProfileConfigResolver.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

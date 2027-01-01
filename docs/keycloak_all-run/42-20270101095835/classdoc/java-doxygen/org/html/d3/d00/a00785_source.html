@@ -1,0 +1,408 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: core/src/main/java/org/keycloak/jose/jwe/enc/AesCbcHmacShaEncryptionProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d3/d00/a00785_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AesCbcHmacShaEncryptionProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d3/d00/a00785.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2017 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../df/d3e/a17414.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.jose.jwe.enc;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.nio.ByteBuffer;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.nio.ByteOrder;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.security.GeneralSecurityException;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.security.InvalidKeyException;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.security.Key;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.security.MessageDigest;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.security.NoSuchAlgorithmException;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.security.spec.AlgorithmParameterSpec;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> javax.crypto.Cipher;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> javax.crypto.Mac;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> javax.crypto.spec.IvParameterSpec;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> javax.crypto.spec.SecretKeySpec;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoIntegration;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwe.JWE;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwe.JWEKeyStorage;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwe.JWEUtils;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html">   44</a></span>&#160;<span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../de/dfd/a20309.html">AesCbcHmacShaEncryptionProvider</a> <span class="keyword">implements</span> <a class="code" href="../../d7/d5e/a20337.html">JWEEncryptionProvider</a> {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    @Override</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#ac3ed17921a2b78d06ba21790d6713069">   48</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/dfd/a20309.html#ac3ed17921a2b78d06ba21790d6713069">encodeJwe</a>(<a class="code" href="../../de/d98/a20341.html">JWE</a> jwe) <span class="keywordflow">throws</span> IOException, GeneralSecurityException {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordtype">byte</span>[] contentBytes = jwe.getContent();</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordtype">byte</span>[] initializationVector = <a class="code" href="../../d3/dbc/a20373.html">JWEUtils</a>.<a class="code" href="../../d3/dbc/a20373.html#aec1c8df630b4bbdc0f11bc6ce55bfe9b">generateSecret</a>(16);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        Key aesKey = jwe.getKeyStorage().getCEKKey(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a3e4761d19c7c88121cf948df3fc2ed5d">ENCRYPTION</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">if</span> (aesKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;AES CEK key not present&quot;</span>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        Key hmacShaKey = jwe.getKeyStorage().getCEKKey(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a907520b96cd1c4883f2e5ef79945824b">SIGNATURE</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">if</span> (hmacShaKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;HMAC CEK key not present&quot;</span>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordtype">int</span> expectedAesKeyLength = <a class="code" href="../../de/dfd/a20309.html#aee460491e08613855148a8757a138afd">getExpectedAesKeyLength</a>();</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">if</span> (expectedAesKeyLength != aesKey.getEncoded().length) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalStateException(<span class="stringliteral">&quot;Length of aes key should be &quot;</span> + expectedAesKeyLength +<span class="stringliteral">&quot;, but was &quot;</span> + aesKey.getEncoded().length);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordtype">byte</span>[] cipherBytes = <a class="code" href="../../de/dfd/a20309.html#ad7782fd76f9cd3a3b5c65212dbf230f4">encryptBytes</a>(contentBytes, initializationVector, aesKey);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordtype">byte</span>[] aad = jwe.getBase64Header().getBytes(StandardCharsets.UTF_8);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordtype">byte</span>[] authenticationTag = <a class="code" href="../../de/dfd/a20309.html#ac192dda676e2918afb83e2325309a262">computeAuthenticationTag</a>(aad, initializationVector, cipherBytes, hmacShaKey);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        jwe.setEncryptedContentInfo(initializationVector, cipherBytes, authenticationTag);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    @Override</div>
+<div class="line"><a name="l00079"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#abb87078ea498d34a2de81b2ea9510e77">   79</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/dfd/a20309.html#abb87078ea498d34a2de81b2ea9510e77">verifyAndDecodeJwe</a>(<a class="code" href="../../de/d98/a20341.html">JWE</a> jwe) <span class="keywordflow">throws</span> IOException, GeneralSecurityException {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        Key aesKey = jwe.getKeyStorage().getCEKKey(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a3e4761d19c7c88121cf948df3fc2ed5d">ENCRYPTION</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">if</span> (aesKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;AES CEK key not present&quot;</span>);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        Key hmacShaKey = jwe.getKeyStorage().getCEKKey(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a907520b96cd1c4883f2e5ef79945824b">SIGNATURE</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <span class="keywordflow">if</span> (hmacShaKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;HMAC CEK key not present&quot;</span>);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordtype">int</span> expectedAesKeyLength = <a class="code" href="../../de/dfd/a20309.html#aee460491e08613855148a8757a138afd">getExpectedAesKeyLength</a>();</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        <span class="keywordflow">if</span> (expectedAesKeyLength != aesKey.getEncoded().length) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalStateException(<span class="stringliteral">&quot;Length of aes key should be &quot;</span> + expectedAesKeyLength +<span class="stringliteral">&quot;, but was &quot;</span> + aesKey.getEncoded().length);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordtype">byte</span>[] aad = jwe.getBase64Header().getBytes(StandardCharsets.UTF_8);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <span class="keywordtype">byte</span>[] authenticationTag = <a class="code" href="../../de/dfd/a20309.html#ac192dda676e2918afb83e2325309a262">computeAuthenticationTag</a>(aad, jwe.getInitializationVector(), jwe.getEncryptedContent(), hmacShaKey);</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordtype">byte</span>[] expectedAuthTag = jwe.getAuthenticationTag();</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordtype">boolean</span> digitsEqual = MessageDigest.isEqual(expectedAuthTag, authenticationTag);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">if</span> (!digitsEqual) {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Signature validations failed&quot;</span>);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <span class="keywordtype">byte</span>[] contentBytes = <a class="code" href="../../de/dfd/a20309.html#ab9686bf9dbb1e44081e56379458f3287">decryptBytes</a>(jwe.getEncryptedContent(), jwe.getInitializationVector(), aesKey);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        jwe.content(contentBytes);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#aee460491e08613855148a8757a138afd">  111</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> <span class="keywordtype">int</span> <a class="code" href="../../de/dfd/a20309.html#aee460491e08613855148a8757a138afd">getExpectedAesKeyLength</a>();</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#a18e0c197e021fc694eb1d7dae151a433">  113</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> String <a class="code" href="../../de/dfd/a20309.html#a18e0c197e021fc694eb1d7dae151a433">getHmacShaAlgorithm</a>();</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#ab2bf7109ab67ccb5c010d84efe8ed307">  115</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> <span class="keywordtype">int</span> <a class="code" href="../../de/dfd/a20309.html#ab2bf7109ab67ccb5c010d84efe8ed307">getAuthenticationTagLength</a>();</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#ad7782fd76f9cd3a3b5c65212dbf230f4">  118</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../de/dfd/a20309.html#ad7782fd76f9cd3a3b5c65212dbf230f4">encryptBytes</a>(<span class="keywordtype">byte</span>[] contentBytes, <span class="keywordtype">byte</span>[] ivBytes, Key aesKey) <span class="keywordflow">throws</span> GeneralSecurityException {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        Cipher cipher = <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">getProvider</a>().<a class="code" href="../../de/d35/a19781.html#ad801d98200b36106fa51e8d7c5e0a24b">getAesCbcCipher</a>();</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;          AlgorithmParameterSpec ivParamSpec = <span class="keyword">new</span> IvParameterSpec(ivBytes);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        cipher.init(Cipher.ENCRYPT_MODE, aesKey, ivParamSpec);</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">return</span> cipher.doFinal(contentBytes);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#ab9686bf9dbb1e44081e56379458f3287">  125</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../de/dfd/a20309.html#ab9686bf9dbb1e44081e56379458f3287">decryptBytes</a>(<span class="keywordtype">byte</span>[] encryptedBytes, <span class="keywordtype">byte</span>[] ivBytes, Key aesKey) <span class="keywordflow">throws</span> GeneralSecurityException {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        Cipher cipher = <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">getProvider</a>().<a class="code" href="../../de/d35/a19781.html#ad801d98200b36106fa51e8d7c5e0a24b">getAesCbcCipher</a>();</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        AlgorithmParameterSpec ivParamSpec = <span class="keyword">new</span> IvParameterSpec(ivBytes);</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        cipher.init(Cipher.DECRYPT_MODE, aesKey, ivParamSpec);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">return</span> cipher.doFinal(encryptedBytes);</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#ac192dda676e2918afb83e2325309a262">  133</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../de/dfd/a20309.html#ac192dda676e2918afb83e2325309a262">computeAuthenticationTag</a>(<span class="keywordtype">byte</span>[] aadBytes, <span class="keywordtype">byte</span>[] ivBytes, <span class="keywordtype">byte</span>[] cipherBytes, Key hmacKeySpec) <span class="keywordflow">throws</span> NoSuchAlgorithmException, InvalidKeyException {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="comment">// Compute &quot;al&quot;</span></div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        ByteBuffer b = ByteBuffer.allocate(4);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        b.order(ByteOrder.BIG_ENDIAN); <span class="comment">// optional, the initial order of a byte buffer is always BIG_ENDIAN.</span></div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordtype">int</span> aadLengthInBits = aadBytes.length * 8;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        b.putInt(aadLengthInBits);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        <span class="keywordtype">byte</span>[] result1 = b.array();</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordtype">byte</span>[] al = <span class="keyword">new</span> <span class="keywordtype">byte</span>[8];</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        System.arraycopy(result1, 0, al, 4, 4);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordtype">byte</span>[] concatenatedHmacInput = <span class="keyword">new</span> <span class="keywordtype">byte</span>[aadBytes.length + ivBytes.length + cipherBytes.length + al.length];</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        System.arraycopy(aadBytes, 0, concatenatedHmacInput, 0, aadBytes.length);</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        System.arraycopy(ivBytes, 0, concatenatedHmacInput, aadBytes.length, ivBytes.length );</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        System.arraycopy(cipherBytes, 0, concatenatedHmacInput, aadBytes.length + ivBytes.length , cipherBytes.length);</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        System.arraycopy(al, 0, concatenatedHmacInput, aadBytes.length + ivBytes.length + cipherBytes.length, al.length);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        String hmacShaAlg = <a class="code" href="../../de/dfd/a20309.html#a18e0c197e021fc694eb1d7dae151a433">getHmacShaAlgorithm</a>();</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        Mac macImpl = Mac.getInstance(hmacShaAlg);</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        macImpl.init(hmacKeySpec);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        macImpl.update(concatenatedHmacInput);</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        <span class="keywordtype">byte</span>[] macEncoded =  macImpl.doFinal();</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <span class="keywordtype">int</span> authTagLength = <a class="code" href="../../de/dfd/a20309.html#ab2bf7109ab67ccb5c010d84efe8ed307">getAuthenticationTagLength</a>();</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        <span class="keywordflow">return</span> Arrays.copyOf(macEncoded, authTagLength);</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160; </div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;    @Override</div>
+<div class="line"><a name="l00161"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#addf466cf41b0bbdfc27bd2d76af4ab3a">  161</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/dfd/a20309.html#addf466cf41b0bbdfc27bd2d76af4ab3a">deserializeCEK</a>(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a> keyStorage) {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        <span class="keywordtype">byte</span>[] cekBytes = keyStorage.<a class="code" href="../../d2/d23/a20361.html#a3006f3ed2609d733d63ac45c3760ad14">getCekBytes</a>();</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        <span class="keywordtype">int</span> cekLength = <a class="code" href="../../d7/d5e/a20337.html#af57a15c6e5cdbe02995c309673285872">getExpectedCEKLength</a>();</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        <span class="keywordtype">byte</span>[] cekMacKey = Arrays.copyOf(cekBytes, cekLength / 2);</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        <span class="keywordtype">byte</span>[] cekAesKey = Arrays.copyOfRange(cekBytes, cekLength / 2, cekLength);</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160; </div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        SecretKeySpec aesKey = <span class="keyword">new</span> SecretKeySpec(cekAesKey, <span class="stringliteral">&quot;AES&quot;</span>);</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        SecretKeySpec hmacKey = <span class="keyword">new</span> SecretKeySpec(cekMacKey, <span class="stringliteral">&quot;HMACSHA2&quot;</span>);</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160; </div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        keyStorage.<a class="code" href="../../d2/d23/a20361.html#abdf3ad2df94d233e81e8c958bf51b583">setCEKKey</a>(aesKey, <a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a3e4761d19c7c88121cf948df3fc2ed5d">ENCRYPTION</a>);</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        keyStorage.<a class="code" href="../../d2/d23/a20361.html#abdf3ad2df94d233e81e8c958bf51b583">setCEKKey</a>(hmacKey, <a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a907520b96cd1c4883f2e5ef79945824b">SIGNATURE</a>);</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;    }</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160; </div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160; </div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;    @Override</div>
+<div class="line"><a name="l00177"></a><span class="lineno"><a class="line" href="../../de/dfd/a20309.html#ae7c25132848108fca763a599d8478ce9">  177</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../de/dfd/a20309.html#ae7c25132848108fca763a599d8478ce9">serializeCEK</a>(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a> keyStorage) {</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        Key aesKey = keyStorage.<a class="code" href="../../d2/d23/a20361.html#ae74fd47e44ae16023965350f233ea7b1">getCEKKey</a>(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a3e4761d19c7c88121cf948df3fc2ed5d">ENCRYPTION</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <span class="keywordflow">if</span> (aesKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;AES CEK key not present&quot;</span>);</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        }</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        Key hmacShaKey = keyStorage.<a class="code" href="../../d2/d23/a20361.html#ae74fd47e44ae16023965350f233ea7b1">getCEKKey</a>(<a class="code" href="../../d2/d23/a20361.html">JWEKeyStorage</a>.<a class="code" href="../../d2/d23/a20361.html#dc/d83/a20365">KeyUse</a>.<a class="code" href="../../d2/d23/a20361.html#a907520b96cd1c4883f2e5ef79945824b">SIGNATURE</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <span class="keywordflow">if</span> (hmacShaKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;HMAC CEK key not present&quot;</span>);</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;        }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        <span class="keywordtype">byte</span>[] hmacBytes = hmacShaKey.getEncoded();</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        <span class="keywordtype">byte</span>[] aesBytes = aesKey.getEncoded();</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160; </div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        <span class="keywordtype">byte</span>[] result = <span class="keyword">new</span> <span class="keywordtype">byte</span>[hmacBytes.length + aesBytes.length];</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        System.arraycopy(hmacBytes, 0, result, 0, hmacBytes.length);</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;        System.arraycopy(aesBytes, 0, result, hmacBytes.length, aesBytes.length);</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160; </div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;    }</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160; </div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160; </div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno"><a class="line" href="../../d8/dbf/a20313.html">  200</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d8/dbf/a20313.html">Aes128CbcHmacSha256Provider</a> <span class="keyword">extends</span> <a class="code" href="../../de/dfd/a20309.html">AesCbcHmacShaEncryptionProvider</a> {</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        @Override</div>
+<div class="line"><a name="l00203"></a><span class="lineno"><a class="line" href="../../d8/dbf/a20313.html#a7a1df3f497fe4a35f12c9e35399a06cf">  203</a></span>&#160;        <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../d8/dbf/a20313.html#a7a1df3f497fe4a35f12c9e35399a06cf">getExpectedAesKeyLength</a>() {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;            <span class="keywordflow">return</span> 16;</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;        }</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160; </div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        @Override</div>
+<div class="line"><a name="l00208"></a><span class="lineno"><a class="line" href="../../d8/dbf/a20313.html#a6f1c2131ed077a733c4516a7a2de731b">  208</a></span>&#160;        <span class="keyword">protected</span> String <a class="code" href="../../d8/dbf/a20313.html#a6f1c2131ed077a733c4516a7a2de731b">getHmacShaAlgorithm</a>() {</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;HMACSHA256&quot;</span>;</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        }</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        @Override</div>
+<div class="line"><a name="l00213"></a><span class="lineno"><a class="line" href="../../d8/dbf/a20313.html#a140ab6798f6d8c380e5031e23e0648e5">  213</a></span>&#160;        <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../d8/dbf/a20313.html#a140ab6798f6d8c380e5031e23e0648e5">getAuthenticationTagLength</a>() {</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            <span class="keywordflow">return</span> 16;</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        }</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160; </div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;        @Override</div>
+<div class="line"><a name="l00218"></a><span class="lineno"><a class="line" href="../../d8/dbf/a20313.html#a071b7432ebfedc031c7dc127ca1eaf6f">  218</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d8/dbf/a20313.html#a071b7432ebfedc031c7dc127ca1eaf6f">getExpectedCEKLength</a>() {</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;            <span class="keywordflow">return</span> 32;</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;        }</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;    }</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160; </div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160; </div>
+<div class="line"><a name="l00224"></a><span class="lineno"><a class="line" href="../../d0/d83/a20317.html">  224</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d0/d83/a20317.html">Aes192CbcHmacSha384Provider</a> <span class="keyword">extends</span> <a class="code" href="../../de/dfd/a20309.html">AesCbcHmacShaEncryptionProvider</a> {</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160; </div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;        @Override</div>
+<div class="line"><a name="l00227"></a><span class="lineno"><a class="line" href="../../d0/d83/a20317.html#a0ada991b32f3a01e1ee3327c9fc9069b">  227</a></span>&#160;        <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../d0/d83/a20317.html#a0ada991b32f3a01e1ee3327c9fc9069b">getExpectedAesKeyLength</a>() {</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;            <span class="keywordflow">return</span> 24;</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;        }</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160; </div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;        @Override</div>
+<div class="line"><a name="l00232"></a><span class="lineno"><a class="line" href="../../d0/d83/a20317.html#a8c34ce344bff226a73a5a2b5c73e8451">  232</a></span>&#160;        <span class="keyword">protected</span> String <a class="code" href="../../d0/d83/a20317.html#a8c34ce344bff226a73a5a2b5c73e8451">getHmacShaAlgorithm</a>() {</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;HMACSHA384&quot;</span>;</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        }</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160; </div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;        @Override</div>
+<div class="line"><a name="l00237"></a><span class="lineno"><a class="line" href="../../d0/d83/a20317.html#ab1dec991896983b82279e0f65a8d8fb9">  237</a></span>&#160;        <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../d0/d83/a20317.html#ab1dec991896983b82279e0f65a8d8fb9">getAuthenticationTagLength</a>() {</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;            <span class="keywordflow">return</span> 24;</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        }</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160; </div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;        @Override</div>
+<div class="line"><a name="l00242"></a><span class="lineno"><a class="line" href="../../d0/d83/a20317.html#a8087ae1b70a7eaa7b1c48afdf9009466">  242</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d0/d83/a20317.html#a8087ae1b70a7eaa7b1c48afdf9009466">getExpectedCEKLength</a>() {</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;            <span class="keywordflow">return</span> 48;</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;        }</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;    }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160; </div>
+<div class="line"><a name="l00248"></a><span class="lineno"><a class="line" href="../../d9/d4a/a20321.html">  248</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d9/d4a/a20321.html">Aes256CbcHmacSha512Provider</a> <span class="keyword">extends</span> <a class="code" href="../../de/dfd/a20309.html">AesCbcHmacShaEncryptionProvider</a> {</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160; </div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;        @Override</div>
+<div class="line"><a name="l00251"></a><span class="lineno"><a class="line" href="../../d9/d4a/a20321.html#ae637ba4ded34f39b20ba265646e13ff5">  251</a></span>&#160;        <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../d9/d4a/a20321.html#ae637ba4ded34f39b20ba265646e13ff5">getExpectedAesKeyLength</a>() {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;            <span class="keywordflow">return</span> 32;</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;        }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160; </div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;        @Override</div>
+<div class="line"><a name="l00256"></a><span class="lineno"><a class="line" href="../../d9/d4a/a20321.html#ac8e3e4b1db775334f2ae8cfdf97fd278">  256</a></span>&#160;        <span class="keyword">protected</span> String <a class="code" href="../../d9/d4a/a20321.html#ac8e3e4b1db775334f2ae8cfdf97fd278">getHmacShaAlgorithm</a>() {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;HMACSHA512&quot;</span>;</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        }</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160; </div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;        @Override</div>
+<div class="line"><a name="l00261"></a><span class="lineno"><a class="line" href="../../d9/d4a/a20321.html#a09cc30f4d05a9453bc782964f0a7ad0d">  261</a></span>&#160;        <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../d9/d4a/a20321.html#a09cc30f4d05a9453bc782964f0a7ad0d">getAuthenticationTagLength</a>() {</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;            <span class="keywordflow">return</span> 32;</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;        }</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160; </div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;        @Override</div>
+<div class="line"><a name="l00266"></a><span class="lineno"><a class="line" href="../../d9/d4a/a20321.html#a007311307190c68f450d104d270d6a24">  266</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d9/d4a/a20321.html#a007311307190c68f450d104d270d6a24">getExpectedCEKLength</a>() {</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;            <span class="keywordflow">return</span> 64;</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;        }</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;    }</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160; </div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160; </div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;}</div>
+<div class="ttc" id="aa19777_html"><div class="ttname"><a href="../../df/d8c/a19777.html">org.keycloak.common.crypto.CryptoIntegration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00022">CryptoIntegration.java:22</a></div></div>
+<div class="ttc" id="aa19777_html_a05ed7b4ce0d1999a9e45616fd9ae58c1"><div class="ttname"><a href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">org.keycloak.common.crypto.CryptoIntegration.getProvider</a></div><div class="ttdeci">static CryptoProvider getProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00050">CryptoIntegration.java:50</a></div></div>
+<div class="ttc" id="aa19781_html_ad801d98200b36106fa51e8d7c5e0a24b"><div class="ttname"><a href="../../de/d35/a19781.html#ad801d98200b36106fa51e8d7c5e0a24b">org.keycloak.common.crypto.CryptoProvider.getAesCbcCipher</a></div><div class="ttdeci">Cipher getAesCbcCipher()</div></div>
+<div class="ttc" id="aa20309_html"><div class="ttname"><a href="../../de/dfd/a20309.html">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00044">AesCbcHmacShaEncryptionProvider.java:44</a></div></div>
+<div class="ttc" id="aa20309_html_a18e0c197e021fc694eb1d7dae151a433"><div class="ttname"><a href="../../de/dfd/a20309.html#a18e0c197e021fc694eb1d7dae151a433">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.getHmacShaAlgorithm</a></div><div class="ttdeci">abstract String getHmacShaAlgorithm()</div></div>
+<div class="ttc" id="aa20309_html_ab2bf7109ab67ccb5c010d84efe8ed307"><div class="ttname"><a href="../../de/dfd/a20309.html#ab2bf7109ab67ccb5c010d84efe8ed307">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.getAuthenticationTagLength</a></div><div class="ttdeci">abstract int getAuthenticationTagLength()</div></div>
+<div class="ttc" id="aa20309_html_ab9686bf9dbb1e44081e56379458f3287"><div class="ttname"><a href="../../de/dfd/a20309.html#ab9686bf9dbb1e44081e56379458f3287">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.decryptBytes</a></div><div class="ttdeci">byte[] decryptBytes(byte[] encryptedBytes, byte[] ivBytes, Key aesKey)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00125">AesCbcHmacShaEncryptionProvider.java:125</a></div></div>
+<div class="ttc" id="aa20309_html_abb87078ea498d34a2de81b2ea9510e77"><div class="ttname"><a href="../../de/dfd/a20309.html#abb87078ea498d34a2de81b2ea9510e77">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.verifyAndDecodeJwe</a></div><div class="ttdeci">void verifyAndDecodeJwe(JWE jwe)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00079">AesCbcHmacShaEncryptionProvider.java:79</a></div></div>
+<div class="ttc" id="aa20309_html_ac192dda676e2918afb83e2325309a262"><div class="ttname"><a href="../../de/dfd/a20309.html#ac192dda676e2918afb83e2325309a262">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.computeAuthenticationTag</a></div><div class="ttdeci">byte[] computeAuthenticationTag(byte[] aadBytes, byte[] ivBytes, byte[] cipherBytes, Key hmacKeySpec)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00133">AesCbcHmacShaEncryptionProvider.java:133</a></div></div>
+<div class="ttc" id="aa20309_html_ac3ed17921a2b78d06ba21790d6713069"><div class="ttname"><a href="../../de/dfd/a20309.html#ac3ed17921a2b78d06ba21790d6713069">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.encodeJwe</a></div><div class="ttdeci">void encodeJwe(JWE jwe)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00048">AesCbcHmacShaEncryptionProvider.java:48</a></div></div>
+<div class="ttc" id="aa20309_html_ad7782fd76f9cd3a3b5c65212dbf230f4"><div class="ttname"><a href="../../de/dfd/a20309.html#ad7782fd76f9cd3a3b5c65212dbf230f4">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.encryptBytes</a></div><div class="ttdeci">byte[] encryptBytes(byte[] contentBytes, byte[] ivBytes, Key aesKey)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00118">AesCbcHmacShaEncryptionProvider.java:118</a></div></div>
+<div class="ttc" id="aa20309_html_addf466cf41b0bbdfc27bd2d76af4ab3a"><div class="ttname"><a href="../../de/dfd/a20309.html#addf466cf41b0bbdfc27bd2d76af4ab3a">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.deserializeCEK</a></div><div class="ttdeci">void deserializeCEK(JWEKeyStorage keyStorage)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00161">AesCbcHmacShaEncryptionProvider.java:161</a></div></div>
+<div class="ttc" id="aa20309_html_ae7c25132848108fca763a599d8478ce9"><div class="ttname"><a href="../../de/dfd/a20309.html#ae7c25132848108fca763a599d8478ce9">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.serializeCEK</a></div><div class="ttdeci">byte[] serializeCEK(JWEKeyStorage keyStorage)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00177">AesCbcHmacShaEncryptionProvider.java:177</a></div></div>
+<div class="ttc" id="aa20309_html_aee460491e08613855148a8757a138afd"><div class="ttname"><a href="../../de/dfd/a20309.html#aee460491e08613855148a8757a138afd">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.getExpectedAesKeyLength</a></div><div class="ttdeci">abstract int getExpectedAesKeyLength()</div></div>
+<div class="ttc" id="aa20313_html"><div class="ttname"><a href="../../d8/dbf/a20313.html">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes128CbcHmacSha256Provider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00200">AesCbcHmacShaEncryptionProvider.java:200</a></div></div>
+<div class="ttc" id="aa20313_html_a071b7432ebfedc031c7dc127ca1eaf6f"><div class="ttname"><a href="../../d8/dbf/a20313.html#a071b7432ebfedc031c7dc127ca1eaf6f">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes128CbcHmacSha256Provider.getExpectedCEKLength</a></div><div class="ttdeci">int getExpectedCEKLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00218">AesCbcHmacShaEncryptionProvider.java:218</a></div></div>
+<div class="ttc" id="aa20313_html_a140ab6798f6d8c380e5031e23e0648e5"><div class="ttname"><a href="../../d8/dbf/a20313.html#a140ab6798f6d8c380e5031e23e0648e5">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes128CbcHmacSha256Provider.getAuthenticationTagLength</a></div><div class="ttdeci">int getAuthenticationTagLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00213">AesCbcHmacShaEncryptionProvider.java:213</a></div></div>
+<div class="ttc" id="aa20313_html_a6f1c2131ed077a733c4516a7a2de731b"><div class="ttname"><a href="../../d8/dbf/a20313.html#a6f1c2131ed077a733c4516a7a2de731b">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes128CbcHmacSha256Provider.getHmacShaAlgorithm</a></div><div class="ttdeci">String getHmacShaAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00208">AesCbcHmacShaEncryptionProvider.java:208</a></div></div>
+<div class="ttc" id="aa20313_html_a7a1df3f497fe4a35f12c9e35399a06cf"><div class="ttname"><a href="../../d8/dbf/a20313.html#a7a1df3f497fe4a35f12c9e35399a06cf">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes128CbcHmacSha256Provider.getExpectedAesKeyLength</a></div><div class="ttdeci">int getExpectedAesKeyLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00203">AesCbcHmacShaEncryptionProvider.java:203</a></div></div>
+<div class="ttc" id="aa20317_html"><div class="ttname"><a href="../../d0/d83/a20317.html">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes192CbcHmacSha384Provider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00224">AesCbcHmacShaEncryptionProvider.java:224</a></div></div>
+<div class="ttc" id="aa20317_html_a0ada991b32f3a01e1ee3327c9fc9069b"><div class="ttname"><a href="../../d0/d83/a20317.html#a0ada991b32f3a01e1ee3327c9fc9069b">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes192CbcHmacSha384Provider.getExpectedAesKeyLength</a></div><div class="ttdeci">int getExpectedAesKeyLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00227">AesCbcHmacShaEncryptionProvider.java:227</a></div></div>
+<div class="ttc" id="aa20317_html_a8087ae1b70a7eaa7b1c48afdf9009466"><div class="ttname"><a href="../../d0/d83/a20317.html#a8087ae1b70a7eaa7b1c48afdf9009466">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes192CbcHmacSha384Provider.getExpectedCEKLength</a></div><div class="ttdeci">int getExpectedCEKLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00242">AesCbcHmacShaEncryptionProvider.java:242</a></div></div>
+<div class="ttc" id="aa20317_html_a8c34ce344bff226a73a5a2b5c73e8451"><div class="ttname"><a href="../../d0/d83/a20317.html#a8c34ce344bff226a73a5a2b5c73e8451">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes192CbcHmacSha384Provider.getHmacShaAlgorithm</a></div><div class="ttdeci">String getHmacShaAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00232">AesCbcHmacShaEncryptionProvider.java:232</a></div></div>
+<div class="ttc" id="aa20317_html_ab1dec991896983b82279e0f65a8d8fb9"><div class="ttname"><a href="../../d0/d83/a20317.html#ab1dec991896983b82279e0f65a8d8fb9">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes192CbcHmacSha384Provider.getAuthenticationTagLength</a></div><div class="ttdeci">int getAuthenticationTagLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00237">AesCbcHmacShaEncryptionProvider.java:237</a></div></div>
+<div class="ttc" id="aa20321_html"><div class="ttname"><a href="../../d9/d4a/a20321.html">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes256CbcHmacSha512Provider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00248">AesCbcHmacShaEncryptionProvider.java:248</a></div></div>
+<div class="ttc" id="aa20321_html_a007311307190c68f450d104d270d6a24"><div class="ttname"><a href="../../d9/d4a/a20321.html#a007311307190c68f450d104d270d6a24">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes256CbcHmacSha512Provider.getExpectedCEKLength</a></div><div class="ttdeci">int getExpectedCEKLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00266">AesCbcHmacShaEncryptionProvider.java:266</a></div></div>
+<div class="ttc" id="aa20321_html_a09cc30f4d05a9453bc782964f0a7ad0d"><div class="ttname"><a href="../../d9/d4a/a20321.html#a09cc30f4d05a9453bc782964f0a7ad0d">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes256CbcHmacSha512Provider.getAuthenticationTagLength</a></div><div class="ttdeci">int getAuthenticationTagLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00261">AesCbcHmacShaEncryptionProvider.java:261</a></div></div>
+<div class="ttc" id="aa20321_html_ac8e3e4b1db775334f2ae8cfdf97fd278"><div class="ttname"><a href="../../d9/d4a/a20321.html#ac8e3e4b1db775334f2ae8cfdf97fd278">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes256CbcHmacSha512Provider.getHmacShaAlgorithm</a></div><div class="ttdeci">String getHmacShaAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00256">AesCbcHmacShaEncryptionProvider.java:256</a></div></div>
+<div class="ttc" id="aa20321_html_ae637ba4ded34f39b20ba265646e13ff5"><div class="ttname"><a href="../../d9/d4a/a20321.html#ae637ba4ded34f39b20ba265646e13ff5">org.keycloak.jose.jwe.enc.AesCbcHmacShaEncryptionProvider.Aes256CbcHmacSha512Provider.getExpectedAesKeyLength</a></div><div class="ttdeci">int getExpectedAesKeyLength()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d00/a00785_source.html#l00251">AesCbcHmacShaEncryptionProvider.java:251</a></div></div>
+<div class="ttc" id="aa20337_html"><div class="ttname"><a href="../../d7/d5e/a20337.html">org.keycloak.jose.jwe.enc.JWEEncryptionProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/db8/a00797_source.html#l00030">JWEEncryptionProvider.java:30</a></div></div>
+<div class="ttc" id="aa20337_html_af57a15c6e5cdbe02995c309673285872"><div class="ttname"><a href="../../d7/d5e/a20337.html#af57a15c6e5cdbe02995c309673285872">org.keycloak.jose.jwe.enc.JWEEncryptionProvider.getExpectedCEKLength</a></div><div class="ttdeci">int getExpectedCEKLength()</div></div>
+<div class="ttc" id="aa20341_html"><div class="ttname"><a href="../../de/d98/a20341.html">org.keycloak.jose.jwe.JWE</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d0e/a00800_source.html#l00033">JWE.java:33</a></div></div>
+<div class="ttc" id="aa20361_html"><div class="ttname"><a href="../../d2/d23/a20361.html">org.keycloak.jose.jwe.JWEKeyStorage</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00029">JWEKeyStorage.java:29</a></div></div>
+<div class="ttc" id="aa20361_html_a3006f3ed2609d733d63ac45c3760ad14"><div class="ttname"><a href="../../d2/d23/a20361.html#a3006f3ed2609d733d63ac45c3760ad14">org.keycloak.jose.jwe.JWEKeyStorage.getCekBytes</a></div><div class="ttdeci">byte[] getCekBytes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00063">JWEKeyStorage.java:63</a></div></div>
+<div class="ttc" id="aa20361_html_a3e4761d19c7c88121cf948df3fc2ed5d"><div class="ttname"><a href="../../d2/d23/a20361.html#a3e4761d19c7c88121cf948df3fc2ed5d">org.keycloak.jose.jwe.JWEKeyStorage.KeyUse.ENCRYPTION</a></div><div class="ttdeci">ENCRYPTION</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00109">JWEKeyStorage.java:109</a></div></div>
+<div class="ttc" id="aa20361_html_a907520b96cd1c4883f2e5ef79945824b"><div class="ttname"><a href="../../d2/d23/a20361.html#a907520b96cd1c4883f2e5ef79945824b">org.keycloak.jose.jwe.JWEKeyStorage.KeyUse.SIGNATURE</a></div><div class="ttdeci">SIGNATURE</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00111">JWEKeyStorage.java:110</a></div></div>
+<div class="ttc" id="aa20361_html_abdf3ad2df94d233e81e8c958bf51b583"><div class="ttname"><a href="../../d2/d23/a20361.html#abdf3ad2df94d233e81e8c958bf51b583">org.keycloak.jose.jwe.JWEKeyStorage.setCEKKey</a></div><div class="ttdeci">JWEKeyStorage setCEKKey(Key key, KeyUse keyUse)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00070">JWEKeyStorage.java:70</a></div></div>
+<div class="ttc" id="aa20361_html_ae74fd47e44ae16023965350f233ea7b1"><div class="ttname"><a href="../../d2/d23/a20361.html#ae74fd47e44ae16023965350f233ea7b1">org.keycloak.jose.jwe.JWEKeyStorage.getCEKKey</a></div><div class="ttdeci">Key getCEKKey(KeyUse keyUse, boolean generateIfNotPresent)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00076">JWEKeyStorage.java:76</a></div></div>
+<div class="ttc" id="aa20361_html_dc/d83/a20365"><div class="ttname"><a href="../../d2/d23/a20361.html#dc/d83/a20365">org.keycloak.jose.jwe.JWEKeyStorage.KeyUse</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db7/a00812_source.html#l00108">JWEKeyStorage.java:108</a></div></div>
+<div class="ttc" id="aa20373_html"><div class="ttname"><a href="../../d3/dbc/a20373.html">org.keycloak.jose.jwe.JWEUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d60/a00818_source.html#l00025">JWEUtils.java:25</a></div></div>
+<div class="ttc" id="aa20373_html_aec1c8df630b4bbdc0f11bc6ce55bfe9b"><div class="ttname"><a href="../../d3/dbc/a20373.html#aec1c8df630b4bbdc0f11bc6ce55bfe9b">org.keycloak.jose.jwe.JWEUtils.generateSecret</a></div><div class="ttdeci">static byte[] generateSecret(int bytes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d60/a00818_source.html#l00030">JWEUtils.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4270bfced15e0e73154b13468c7c9ad9.html">core</a></li><li class="navelem"><a class="el" href="../../dir_90fd98a0ba30abf7a6068a44995d2d6b.html">src</a></li><li class="navelem"><a class="el" href="../../dir_3fdb55be625affb78b03858da3433959.html">main</a></li><li class="navelem"><a class="el" href="../../dir_6d0f1805523af42a675fba128cf43f17.html">java</a></li><li class="navelem"><a class="el" href="../../dir_711b1d9f4f2cedd2d49233fbe0249f3f.html">org</a></li><li class="navelem"><a class="el" href="../../dir_de1071d124167e44edfa174f314c2806.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_7a5a6cc65734c203e274742054a5a209.html">jose</a></li><li class="navelem"><a class="el" href="../../dir_5ac4dc9be11a579fe9b417d981038c11.html">jwe</a></li><li class="navelem"><a class="el" href="../../dir_9a7770f6bfc7aa57780042105b2a5e5c.html">enc</a></li><li class="navelem"><a class="el" href="../../d3/d00/a00785.html">AesCbcHmacShaEncryptionProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

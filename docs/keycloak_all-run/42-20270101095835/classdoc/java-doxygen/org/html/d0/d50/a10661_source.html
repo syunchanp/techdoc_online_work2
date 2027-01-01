@@ -1,0 +1,208 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d50/a10661_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">JWTClientValidator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d50/a10661.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.authentication.authenticators.client;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.ClientAuthenticationFlowContext;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.LoginProtocol;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCLoginProtocol;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCLoginProtocolService;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCProviderConfig;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.grants.ciba.CibaGrantType;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.par.endpoints.ParEndpoint;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.services.Urls;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html">   17</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/dcf/a35825.html">JWTClientValidator</a> <span class="keyword">extends</span> <a class="code" href="../../d4/d8c/a35777.html">AbstractJWTClientValidator</a> {</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#a7c450a3052bb81774ac9796cbfd0ddc2">   19</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/dcf/a35825.html#a7c450a3052bb81774ac9796cbfd0ddc2">JWTClientValidator</a>(<a class="code" href="../../da/d95/a32765.html">ClientAuthenticationFlowContext</a> <a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>, <a class="code" href="../../df/dbf/a35781.html">SignatureValidator</a> <a class="code" href="../../d4/d8c/a35777.html#a681bcec66491bf1b0571b60ae8c388bd">signatureValidator</a>, String <a class="code" href="../../d4/d8c/a35777.html#acddc7d06d68da8dba7a194a419f2fe0b">clientAuthenticatorProviderId</a>) <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;        super(<a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>, <a class="code" href="../../d4/d8c/a35777.html#a681bcec66491bf1b0571b60ae8c388bd">signatureValidator</a>, <a class="code" href="../../d4/d8c/a35777.html#acddc7d06d68da8dba7a194a419f2fe0b">clientAuthenticatorProviderId</a>);</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;    }</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    @Override</div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#a4faded3264583c2e3179a678a1ca6d22">   24</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../dc/dcf/a35825.html#a4faded3264583c2e3179a678a1ca6d22">getExpectedTokenIssuer</a>() {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d4/daf/a35769.html#ac7c6026d84c856992efdd755abe0a664">clientAssertionState</a>.<a class="code" href="../../dc/d73/a35785.html#a11b4a09ed57ccb1fa27e1d8d6694ee6c">getToken</a>().<a class="code" href="../../d0/d84/a21301.html#a003778a112ef2ad06c4a217294aa4596">getSubject</a>();</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;    }</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;    @Override</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#a57f4e4a30a5334bbc40dfc2dd06f4581">   29</a></span>&#160;    <span class="keyword">protected</span> List&lt;String&gt; <a class="code" href="../../dc/dcf/a35825.html#a57f4e4a30a5334bbc40dfc2dd06f4581">getExpectedAudiences</a>() {</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        String issuerUrl = <a class="code" href="../../db/db5/a41597.html">Urls</a>.<a class="code" href="../../db/db5/a41597.html#a28369bfa45fbc268c31fe51380ce632e">realmIssuer</a>(<a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>.<a class="code" href="../../d4/d06/a32721.html#a517b5a4b5e4b9134ba64ccf47dd0baf5">getUriInfo</a>().getBaseUri(), <a class="code" href="../../d4/d8c/a35777.html#aee918fd03f8e0656f7b60cd7dbe32005">realm</a>.<a class="code" href="../../d9/d0e/a32137.html#a425699374b2585a8c8187e8578f24421">getName</a>());</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        String tokenUrl = <a class="code" href="../../df/d07/a39273.html">OIDCLoginProtocolService</a>.<a class="code" href="../../df/d07/a39273.html#ad705b1d8429ab4d7489a8f13fb95ff5f">tokenUrl</a>(<a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>.<a class="code" href="../../d4/d06/a32721.html#a517b5a4b5e4b9134ba64ccf47dd0baf5">getUriInfo</a>().getBaseUriBuilder()).build(<a class="code" href="../../d4/d8c/a35777.html#aee918fd03f8e0656f7b60cd7dbe32005">realm</a>.<a class="code" href="../../d9/d0e/a32137.html#a425699374b2585a8c8187e8578f24421">getName</a>()).toString();</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        String tokenIntrospectUrl = <a class="code" href="../../df/d07/a39273.html">OIDCLoginProtocolService</a>.<a class="code" href="../../df/d07/a39273.html#a8da670809634014a9330afef35845d19">tokenIntrospectionUrl</a>(<a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>.<a class="code" href="../../d4/d06/a32721.html#a517b5a4b5e4b9134ba64ccf47dd0baf5">getUriInfo</a>().getBaseUriBuilder()).build(<a class="code" href="../../d4/d8c/a35777.html#aee918fd03f8e0656f7b60cd7dbe32005">realm</a>.<a class="code" href="../../d9/d0e/a32137.html#a425699374b2585a8c8187e8578f24421">getName</a>()).toString();</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        String parEndpointUrl = <a class="code" href="../../de/df9/a39297.html">ParEndpoint</a>.<a class="code" href="../../de/df9/a39297.html#a7cd277c404d3b2c11d3709c54be46c61">parUrl</a>(<a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>.<a class="code" href="../../d4/d06/a32721.html#a517b5a4b5e4b9134ba64ccf47dd0baf5">getUriInfo</a>().getBaseUriBuilder()).build(<a class="code" href="../../d4/d8c/a35777.html#aee918fd03f8e0656f7b60cd7dbe32005">realm</a>.<a class="code" href="../../d9/d0e/a32137.html#a425699374b2585a8c8187e8578f24421">getName</a>()).toString();</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        List&lt;String&gt; expectedAudiences = <span class="keyword">new</span> ArrayList&lt;&gt;(Arrays.asList(issuerUrl, tokenUrl, tokenIntrospectUrl, parEndpointUrl));</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        String backchannelAuthenticationUrl = <a class="code" href="../../d5/dfc/a38857.html">CibaGrantType</a>.<a class="code" href="../../d5/dfc/a38857.html#a50ec6630514231a06f4d3b32909f60e9">authorizationUrl</a>(<a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>.<a class="code" href="../../d4/d06/a32721.html#a517b5a4b5e4b9134ba64ccf47dd0baf5">getUriInfo</a>().getBaseUriBuilder()).build(<a class="code" href="../../d4/d8c/a35777.html#aee918fd03f8e0656f7b60cd7dbe32005">realm</a>.<a class="code" href="../../d9/d0e/a32137.html#a425699374b2585a8c8187e8578f24421">getName</a>()).toString();</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        expectedAudiences.add(backchannelAuthenticationUrl);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="keywordflow">return</span> expectedAudiences;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    @Override</div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#a50e3a394c9d92aa076e701ee75630a90">   42</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/dcf/a35825.html#a50e3a394c9d92aa076e701ee75630a90">isMultipleAudienceAllowed</a>() {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a> loginProtocol = (<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>) <a class="code" href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">context</a>.<a class="code" href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">getSession</a>().<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d1/d8a/a34677.html">LoginProtocol</a>.class, <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a4eea0d156dcc675234ecf9f546fde3d2">LOGIN_PROTOCOL</a>);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../df/d12/a39277.html">OIDCProviderConfig</a> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a> = loginProtocol.<a class="code" href="../../d7/d03/a39265.html#a230bb4e64ee4d55b5a0fb174f9cba6d2">getConfig</a>();</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.isAllowMultipleAudiencesForJwtClientAuthentication();</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    @Override</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#a588f9d25326005ceb6b7182455d1bc45">   49</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../dc/dcf/a35825.html#a588f9d25326005ceb6b7182455d1bc45">getAllowedClockSkew</a>() {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordflow">return</span> 15;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    }</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#ab6d980a8c1a6ea67da2d3bc343a1b4bd">   53</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">int</span> <a class="code" href="../../dc/dcf/a35825.html#ab6d980a8c1a6ea67da2d3bc343a1b4bd">getMaximumExpirationTime</a>() {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d60/a39241.html">OIDCAdvancedConfigWrapper</a>.<a class="code" href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">fromClientModel</a>(<a class="code" href="../../d4/daf/a35769.html#ac7c6026d84c856992efdd755abe0a664">clientAssertionState</a>.<a class="code" href="../../dc/d73/a35785.html#a83c663dc41e9d371a4b4fa068f2e36fc">getClient</a>()).<a class="code" href="../../d9/d60/a39241.html#a27259531e58d63f7d4e9063f380034d2">getTokenEndpointAuthSigningMaxExp</a>();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    @Override</div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#a574acc941e753ecf29536f136a1ac7ef">   58</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/dcf/a35825.html#a574acc941e753ecf29536f136a1ac7ef">isReusePermitted</a>() {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    @Override</div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../dc/dcf/a35825.html#aae71f4d19449bbcd502c7a1ce1a18326">   63</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../dc/dcf/a35825.html#aae71f4d19449bbcd502c7a1ce1a18326">getExpectedSignatureAlgorithm</a>() {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d60/a39241.html">OIDCAdvancedConfigWrapper</a>.<a class="code" href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">fromClientModel</a>(<a class="code" href="../../d4/daf/a35769.html#ac7c6026d84c856992efdd755abe0a664">clientAssertionState</a>.<a class="code" href="../../dc/d73/a35785.html#a83c663dc41e9d371a4b4fa068f2e36fc">getClient</a>()).<a class="code" href="../../d9/d60/a39241.html#a682f7558cc3c0babbaeb735fbba72208">getTokenEndpointAuthSigningAlg</a>();</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa21301_html_a003778a112ef2ad06c4a217294aa4596"><div class="ttname"><a href="../../d0/d84/a21301.html#a003778a112ef2ad06c4a217294aa4596">org.keycloak.representations.JsonWebToken.getSubject</a></div><div class="ttdeci">String getSubject()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00229">JsonWebToken.java:229</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa32137_html_a425699374b2585a8c8187e8578f24421"><div class="ttname"><a href="../../d9/d0e/a32137.html#a425699374b2585a8c8187e8578f24421">org.keycloak.models.RealmModel.getName</a></div><div class="ttdeci">String getName()</div></div>
+<div class="ttc" id="aa32721_html_a517b5a4b5e4b9134ba64ccf47dd0baf5"><div class="ttname"><a href="../../d4/d06/a32721.html#a517b5a4b5e4b9134ba64ccf47dd0baf5">org.keycloak.authentication.AbstractAuthenticationFlowContext.getUriInfo</a></div><div class="ttdeci">UriInfo getUriInfo()</div></div>
+<div class="ttc" id="aa32721_html_aad94b1d89515c1daa64b0daa68b2b3ee"><div class="ttname"><a href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">org.keycloak.authentication.AbstractAuthenticationFlowContext.getSession</a></div><div class="ttdeci">KeycloakSession getSession()</div></div>
+<div class="ttc" id="aa32765_html"><div class="ttname"><a href="../../da/d95/a32765.html">org.keycloak.authentication.ClientAuthenticationFlowContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d1b/a08600_source.html#l00029">ClientAuthenticationFlowContext.java:29</a></div></div>
+<div class="ttc" id="aa34677_html"><div class="ttname"><a href="../../d1/d8a/a34677.html">org.keycloak.protocol.LoginProtocol</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd7/a09902_source.html#l00038">LoginProtocol.java:38</a></div></div>
+<div class="ttc" id="aa35769_html_ac7c6026d84c856992efdd755abe0a664"><div class="ttname"><a href="../../d4/daf/a35769.html#ac7c6026d84c856992efdd755abe0a664">org.keycloak.authentication.authenticators.client.AbstractBaseJWTValidator.clientAssertionState</a></div><div class="ttdeci">final ClientAssertionState clientAssertionState</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d0f/a10625_source.html#l00041">AbstractBaseJWTValidator.java:41</a></div></div>
+<div class="ttc" id="aa35777_html"><div class="ttname"><a href="../../d4/d8c/a35777.html">org.keycloak.authentication.authenticators.client.AbstractJWTClientValidator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/df9/a10631_source.html#l00040">AbstractJWTClientValidator.java:40</a></div></div>
+<div class="ttc" id="aa35777_html_a681bcec66491bf1b0571b60ae8c388bd"><div class="ttname"><a href="../../d4/d8c/a35777.html#a681bcec66491bf1b0571b60ae8c388bd">org.keycloak.authentication.authenticators.client.AbstractJWTClientValidator.signatureValidator</a></div><div class="ttdeci">final SignatureValidator signatureValidator</div><div class="ttdef"><b>Definition:</b> <a href="../../de/df9/a10631_source.html#l00046">AbstractJWTClientValidator.java:46</a></div></div>
+<div class="ttc" id="aa35777_html_ab77612358f9c44de089113eb05d388f8"><div class="ttname"><a href="../../d4/d8c/a35777.html#ab77612358f9c44de089113eb05d388f8">org.keycloak.authentication.authenticators.client.AbstractJWTClientValidator.context</a></div><div class="ttdeci">final ClientAuthenticationFlowContext context</div><div class="ttdef"><b>Definition:</b> <a href="../../de/df9/a10631_source.html#l00044">AbstractJWTClientValidator.java:44</a></div></div>
+<div class="ttc" id="aa35777_html_acddc7d06d68da8dba7a194a419f2fe0b"><div class="ttname"><a href="../../d4/d8c/a35777.html#acddc7d06d68da8dba7a194a419f2fe0b">org.keycloak.authentication.authenticators.client.AbstractJWTClientValidator.clientAuthenticatorProviderId</a></div><div class="ttdeci">final String clientAuthenticatorProviderId</div><div class="ttdef"><b>Definition:</b> <a href="../../de/df9/a10631_source.html#l00047">AbstractJWTClientValidator.java:47</a></div></div>
+<div class="ttc" id="aa35777_html_aee918fd03f8e0656f7b60cd7dbe32005"><div class="ttname"><a href="../../d4/d8c/a35777.html#aee918fd03f8e0656f7b60cd7dbe32005">org.keycloak.authentication.authenticators.client.AbstractJWTClientValidator.realm</a></div><div class="ttdeci">final RealmModel realm</div><div class="ttdef"><b>Definition:</b> <a href="../../de/df9/a10631_source.html#l00045">AbstractJWTClientValidator.java:45</a></div></div>
+<div class="ttc" id="aa35781_html"><div class="ttname"><a href="../../df/dbf/a35781.html">org.keycloak.authentication.authenticators.client.AbstractJWTClientValidator.SignatureValidator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/df9/a10631_source.html#l00181">AbstractJWTClientValidator.java:181</a></div></div>
+<div class="ttc" id="aa35785_html_a11b4a09ed57ccb1fa27e1d8d6694ee6c"><div class="ttname"><a href="../../dc/d73/a35785.html#a11b4a09ed57ccb1fa27e1d8d6694ee6c">org.keycloak.authentication.authenticators.client.ClientAssertionState.getToken</a></div><div class="ttdeci">JsonWebToken getToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d64/a10634_source.html#l00047">ClientAssertionState.java:47</a></div></div>
+<div class="ttc" id="aa35785_html_a83c663dc41e9d371a4b4fa068f2e36fc"><div class="ttname"><a href="../../dc/d73/a35785.html#a83c663dc41e9d371a4b4fa068f2e36fc">org.keycloak.authentication.authenticators.client.ClientAssertionState.getClient</a></div><div class="ttdeci">ClientModel getClient()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d64/a10634_source.html#l00051">ClientAssertionState.java:51</a></div></div>
+<div class="ttc" id="aa35825_html"><div class="ttname"><a href="../../dc/dcf/a35825.html">org.keycloak.authentication.authenticators.client.JWTClientValidator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00017">JWTClientValidator.java:17</a></div></div>
+<div class="ttc" id="aa35825_html_a4faded3264583c2e3179a678a1ca6d22"><div class="ttname"><a href="../../dc/dcf/a35825.html#a4faded3264583c2e3179a678a1ca6d22">org.keycloak.authentication.authenticators.client.JWTClientValidator.getExpectedTokenIssuer</a></div><div class="ttdeci">String getExpectedTokenIssuer()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00024">JWTClientValidator.java:24</a></div></div>
+<div class="ttc" id="aa35825_html_a50e3a394c9d92aa076e701ee75630a90"><div class="ttname"><a href="../../dc/dcf/a35825.html#a50e3a394c9d92aa076e701ee75630a90">org.keycloak.authentication.authenticators.client.JWTClientValidator.isMultipleAudienceAllowed</a></div><div class="ttdeci">boolean isMultipleAudienceAllowed()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00042">JWTClientValidator.java:42</a></div></div>
+<div class="ttc" id="aa35825_html_a574acc941e753ecf29536f136a1ac7ef"><div class="ttname"><a href="../../dc/dcf/a35825.html#a574acc941e753ecf29536f136a1ac7ef">org.keycloak.authentication.authenticators.client.JWTClientValidator.isReusePermitted</a></div><div class="ttdeci">boolean isReusePermitted()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00058">JWTClientValidator.java:58</a></div></div>
+<div class="ttc" id="aa35825_html_a57f4e4a30a5334bbc40dfc2dd06f4581"><div class="ttname"><a href="../../dc/dcf/a35825.html#a57f4e4a30a5334bbc40dfc2dd06f4581">org.keycloak.authentication.authenticators.client.JWTClientValidator.getExpectedAudiences</a></div><div class="ttdeci">List&lt; String &gt; getExpectedAudiences()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00029">JWTClientValidator.java:29</a></div></div>
+<div class="ttc" id="aa35825_html_a588f9d25326005ceb6b7182455d1bc45"><div class="ttname"><a href="../../dc/dcf/a35825.html#a588f9d25326005ceb6b7182455d1bc45">org.keycloak.authentication.authenticators.client.JWTClientValidator.getAllowedClockSkew</a></div><div class="ttdeci">int getAllowedClockSkew()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00049">JWTClientValidator.java:49</a></div></div>
+<div class="ttc" id="aa35825_html_a7c450a3052bb81774ac9796cbfd0ddc2"><div class="ttname"><a href="../../dc/dcf/a35825.html#a7c450a3052bb81774ac9796cbfd0ddc2">org.keycloak.authentication.authenticators.client.JWTClientValidator.JWTClientValidator</a></div><div class="ttdeci">JWTClientValidator(ClientAuthenticationFlowContext context, SignatureValidator signatureValidator, String clientAuthenticatorProviderId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00019">JWTClientValidator.java:19</a></div></div>
+<div class="ttc" id="aa35825_html_aae71f4d19449bbcd502c7a1ce1a18326"><div class="ttname"><a href="../../dc/dcf/a35825.html#aae71f4d19449bbcd502c7a1ce1a18326">org.keycloak.authentication.authenticators.client.JWTClientValidator.getExpectedSignatureAlgorithm</a></div><div class="ttdeci">String getExpectedSignatureAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00063">JWTClientValidator.java:63</a></div></div>
+<div class="ttc" id="aa35825_html_ab6d980a8c1a6ea67da2d3bc343a1b4bd"><div class="ttname"><a href="../../dc/dcf/a35825.html#ab6d980a8c1a6ea67da2d3bc343a1b4bd">org.keycloak.authentication.authenticators.client.JWTClientValidator.getMaximumExpirationTime</a></div><div class="ttdeci">int getMaximumExpirationTime()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d50/a10661_source.html#l00053">JWTClientValidator.java:53</a></div></div>
+<div class="ttc" id="aa38857_html"><div class="ttname"><a href="../../d5/dfc/a38857.html">org.keycloak.protocol.oidc.grants.ciba.CibaGrantType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d19/a12587_source.html#l00071">CibaGrantType.java:71</a></div></div>
+<div class="ttc" id="aa38857_html_a50ec6630514231a06f4d3b32909f60e9"><div class="ttname"><a href="../../d5/dfc/a38857.html#a50ec6630514231a06f4d3b32909f60e9">org.keycloak.protocol.oidc.grants.ciba.CibaGrantType.authorizationUrl</a></div><div class="ttdeci">static UriBuilder authorizationUrl(UriBuilder baseUriBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d19/a12587_source.html#l00101">CibaGrantType.java:101</a></div></div>
+<div class="ttc" id="aa39241_html"><div class="ttname"><a href="../../d9/d60/a39241.html">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00040">OIDCAdvancedConfigWrapper.java:40</a></div></div>
+<div class="ttc" id="aa39241_html_a27259531e58d63f7d4e9063f380034d2"><div class="ttname"><a href="../../d9/d60/a39241.html#a27259531e58d63f7d4e9063f380034d2">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper.getTokenEndpointAuthSigningMaxExp</a></div><div class="ttdeci">int getTokenEndpointAuthSigningMaxExp()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00389">OIDCAdvancedConfigWrapper.java:389</a></div></div>
+<div class="ttc" id="aa39241_html_a46713a508142904278ec3bcbfdd8c97a"><div class="ttname"><a href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper.fromClientModel</a></div><div class="ttdeci">static OIDCAdvancedConfigWrapper fromClientModel(ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00048">OIDCAdvancedConfigWrapper.java:48</a></div></div>
+<div class="ttc" id="aa39241_html_a682f7558cc3c0babbaeb735fbba72208"><div class="ttname"><a href="../../d9/d60/a39241.html#a682f7558cc3c0babbaeb735fbba72208">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper.getTokenEndpointAuthSigningAlg</a></div><div class="ttdeci">String getTokenEndpointAuthSigningAlg()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00381">OIDCAdvancedConfigWrapper.java:381</a></div></div>
+<div class="ttc" id="aa39265_html"><div class="ttname"><a href="../../d7/d03/a39265.html">org.keycloak.protocol.oidc.OIDCLoginProtocol</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00086">OIDCLoginProtocol.java:86</a></div></div>
+<div class="ttc" id="aa39265_html_a230bb4e64ee4d55b5a0fb174f9cba6d2"><div class="ttname"><a href="../../d7/d03/a39265.html#a230bb4e64ee4d55b5a0fb174f9cba6d2">org.keycloak.protocol.oidc.OIDCLoginProtocol.getConfig</a></div><div class="ttdeci">OIDCProviderConfig getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00222">OIDCLoginProtocol.java:222</a></div></div>
+<div class="ttc" id="aa39265_html_a4eea0d156dcc675234ecf9f546fde3d2"><div class="ttname"><a href="../../d7/d03/a39265.html#a4eea0d156dcc675234ecf9f546fde3d2">org.keycloak.protocol.oidc.OIDCLoginProtocol.LOGIN_PROTOCOL</a></div><div class="ttdeci">static final String LOGIN_PROTOCOL</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00088">OIDCLoginProtocol.java:88</a></div></div>
+<div class="ttc" id="aa39273_html"><div class="ttname"><a href="../../df/d07/a39273.html">org.keycloak.protocol.oidc.OIDCLoginProtocolService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db6/a12878_source.html#l00066">OIDCLoginProtocolService.java:66</a></div></div>
+<div class="ttc" id="aa39273_html_a8da670809634014a9330afef35845d19"><div class="ttname"><a href="../../df/d07/a39273.html#a8da670809634014a9330afef35845d19">org.keycloak.protocol.oidc.OIDCLoginProtocolService.tokenIntrospectionUrl</a></div><div class="ttdeci">static UriBuilder tokenIntrospectionUrl(UriBuilder baseUriBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db6/a12878_source.html#l00129">OIDCLoginProtocolService.java:129</a></div></div>
+<div class="ttc" id="aa39273_html_ad705b1d8429ab4d7489a8f13fb95ff5f"><div class="ttname"><a href="../../df/d07/a39273.html#ad705b1d8429ab4d7489a8f13fb95ff5f">org.keycloak.protocol.oidc.OIDCLoginProtocolService.tokenUrl</a></div><div class="ttdeci">static UriBuilder tokenUrl(UriBuilder baseUriBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db6/a12878_source.html#l00114">OIDCLoginProtocolService.java:114</a></div></div>
+<div class="ttc" id="aa39277_html"><div class="ttname"><a href="../../df/d12/a39277.html">org.keycloak.protocol.oidc.OIDCProviderConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d49/a12881_source.html#l00010">OIDCProviderConfig.java:10</a></div></div>
+<div class="ttc" id="aa39297_html"><div class="ttname"><a href="../../de/df9/a39297.html">org.keycloak.protocol.oidc.par.endpoints.ParEndpoint</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/ddb/a12896_source.html#l00066">ParEndpoint.java:66</a></div></div>
+<div class="ttc" id="aa39297_html_a7cd277c404d3b2c11d3709c54be46c61"><div class="ttname"><a href="../../de/df9/a39297.html#a7cd277c404d3b2c11d3709c54be46c61">org.keycloak.protocol.oidc.par.endpoints.ParEndpoint.parUrl</a></div><div class="ttdeci">static UriBuilder parUrl(UriBuilder baseUriBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/ddb/a12896_source.html#l00086">ParEndpoint.java:86</a></div></div>
+<div class="ttc" id="aa41597_html"><div class="ttname"><a href="../../db/db5/a41597.html">org.keycloak.services.Urls</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d50/a14201_source.html#l00042">Urls.java:42</a></div></div>
+<div class="ttc" id="aa41597_html_a28369bfa45fbc268c31fe51380ce632e"><div class="ttname"><a href="../../db/db5/a41597.html#a28369bfa45fbc268c31fe51380ce632e">org.keycloak.services.Urls.realmIssuer</a></div><div class="ttdeci">static String realmIssuer(URI baseUri, String realmName)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d50/a14201_source.html#l00166">Urls.java:166</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9b6f2af71f292973a0027c826f706ef6.html">authentication</a></li><li class="navelem"><a class="el" href="../../dir_60bb2a16b5264e7b4257050cd7ccb61b.html">authenticators</a></li><li class="navelem"><a class="el" href="../../dir_0bbebbbb90452435e1c992084b5dfad8.html">client</a></li><li class="navelem"><a class="el" href="../../d0/d50/a10661.html">JWTClientValidator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

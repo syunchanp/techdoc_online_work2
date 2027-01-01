@@ -1,0 +1,478 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: integration/client-cli/admin-cli/src/main/java/org/keycloak/client/admin/cli/v2/KcAdmV2RequestExecutor.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d6/d41/a02930_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">KcAdmV2RequestExecutor.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d6/d41/a02930.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.client.admin.cli.v2;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.ByteArrayInputStream;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.io.File;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.io.InputStream;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.io.PrintWriter;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.nio.file.Files;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.nio.file.Path;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.util.LinkedHashMap;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.client.admin.cli.KcAdmMain;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.client.admin.cli.commands.AbstractTargetAuthOptionsCmd;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.OptionDescriptor;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.VariantDescriptor;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.common.Globals;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.config.ConfigData;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.config.FileConfigHandler;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.config.InMemoryConfigHandler;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.util.ConfigUtil;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.util.Headers;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.util.HeadersBody;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.util.HeadersBodyStatus;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.util.HttpUtil;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.client.cli.util.OutputUtil;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.JsonNode;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.apache.http.HttpHeaders;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> picocli.CommandLine;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> picocli.CommandLine.Command;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> picocli.CommandLine.Model.CommandSpec;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> picocli.CommandLine.Spec;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.client.cli.util.ConfigUtil.credentialsAvailable;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.client.cli.util.ConfigUtil.loadConfig;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.client.cli.util.HttpUtil.APPLICATION_JSON;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.client.cli.util.IoUtil.readFully;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.common.util.ObjectUtil.capitalize;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;@Command</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html">   46</a></span>&#160;<span class="keyword">class </span><a class="code" href="../../d9/de5/a23837.html">KcAdmV2RequestExecutor</a> <span class="keyword">extends</span> <a class="code" href="../../d4/d07/a23689.html">AbstractTargetAuthOptionsCmd</a> {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a53a060cdcc6c620e453197f9eae807ea">   48</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/de5/a23837.html#a53a060cdcc6c620e453197f9eae807ea">MERGE_PATCH_JSON</a> = <span class="stringliteral">&quot;application/merge-patch+json&quot;</span>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a2aacd8a4b499646da8ee4d6f4a76a380">   49</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/de5/a23837.html#a2aacd8a4b499646da8ee4d6f4a76a380">API_VERSION</a> = <span class="stringliteral">&quot;v2&quot;</span>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a76ac962bd6622659a6c44d507608c6a3">   50</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/de5/a23837.html#a76ac962bd6622659a6c44d507608c6a3">DEFAULT_REALM</a> = <span class="stringliteral">&quot;master&quot;</span>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">   52</a></span>&#160;    @Spec CommandSpec <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">   53</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../da/da9/a23817.html">CommandDescriptor</a> <a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">   54</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../da/d23/a23821.html">VariantDescriptor</a> <a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a321524ff68c7293e6706da5ce6ac523b">   56</a></span>&#160;    <a class="code" href="../../d9/de5/a23837.html#a321524ff68c7293e6706da5ce6ac523b">KcAdmV2RequestExecutor</a>(<a class="code" href="../../da/da9/a23817.html">CommandDescriptor</a> <a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>, <a class="code" href="../../da/d23/a23821.html">VariantDescriptor</a> <a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a>) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        super();</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.descriptor = <a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        this.variant = <a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    @Override</div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a205bb4b6c73437e2560106bc2c8620d9">   63</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../d9/de5/a23837.html#a205bb4b6c73437e2560106bc2c8620d9">help</a>() {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    @Override</div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a23e44406a7382893cbf8e11aab0dc953">   68</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de5/a23837.html#a23e44406a7382893cbf8e11aab0dc953">processOptions</a>() {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#a62e25fe8f0307003ef883e22fb23b9f4">config</a> != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../d6/d52/a23857.html#a82174a682783545a920aabd094deb72f">noconfig</a>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Options --config and --no-config are mutually exclusive&quot;</span>);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#a82174a682783545a920aabd094deb72f">noconfig</a>) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <a class="code" href="../../d2/de3/a23905.html">InMemoryConfigHandler</a> handler = <span class="keyword">new</span> <a class="code" href="../../d2/de3/a23905.html">InMemoryConfigHandler</a>();</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            handler.<a class="code" href="../../d2/de3/a23905.html#a7164c4b868088e6971299604d05a0e7a">setConfigData</a>(<span class="keyword">new</span> <a class="code" href="../../db/dc8/a23889.html">ConfigData</a>());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <a class="code" href="../../d5/ded/a23929.html">ConfigUtil</a>.<a class="code" href="../../d5/ded/a23929.html#adc96560b9803413042cfeeb5310af15c">setHandler</a>(handler);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <a class="code" href="../../db/d62/a23901.html">FileConfigHandler</a>.<a class="code" href="../../db/d62/a23901.html#ade0d640beb58f45e64c19782cb62d735">setConfigFile</a>(<a class="code" href="../../d6/d52/a23857.html#a62e25fe8f0307003ef883e22fb23b9f4">config</a> != <span class="keyword">null</span> ? <a class="code" href="../../d6/d52/a23857.html#a62e25fe8f0307003ef883e22fb23b9f4">config</a> : <a class="code" href="../../d6/d52/a23857.html#a6e4418c7f3740f76a111635040039d23">getDefaultConfigFilePath</a>());</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <a class="code" href="../../d5/ded/a23929.html">ConfigUtil</a>.<a class="code" href="../../d5/ded/a23929.html#adc96560b9803413042cfeeb5310af15c">setHandler</a>(<span class="keyword">new</span> <a class="code" href="../../db/d62/a23901.html">FileConfigHandler</a>());</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    @Override</div>
+<div class="line"><a name="l00084"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#a777f5f9639fbf1fb556e835de456d0ac">   84</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de5/a23837.html#a777f5f9639fbf1fb556e835de456d0ac">run</a>() {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d0/d92/a23881.html">Globals</a>.<a class="code" href="../../d0/d92/a23881.html#aad81fd3d5e341e3141dbd301269d03d4">help</a>) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().usage(<a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getOut());</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        PrintWriter out = <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getOut();</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <a class="code" href="../../d9/de5/a23837.html#a23e44406a7382893cbf8e11aab0dc953">processOptions</a>();</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <a class="code" href="../../db/dc8/a23889.html">ConfigData</a> configData = loadConfig();</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            <span class="comment">// Apply CLI overrides onto config</span></div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#a106675d13737de5d29121e90e652687f">server</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                configData.<a class="code" href="../../db/dc8/a23889.html#ae6764352739daaa906cdb55f14d12af3">setServerUrl</a>(<a class="code" href="../../d6/d52/a23857.html#a106675d13737de5d29121e90e652687f">server</a>);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#a8b4f4128bf6d7fff6aa0fdcb206d50db">realm</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                configData.<a class="code" href="../../db/dc8/a23889.html#a467f02531781f1602d51fc95e4858feb">setRealm</a>(<a class="code" href="../../d6/d52/a23857.html#a8b4f4128bf6d7fff6aa0fdcb206d50db">realm</a>);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#aee0cb9c1d2a9ee1fd11c98c169f58cff">externalToken</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                configData.<a class="code" href="../../db/dc8/a23889.html#ac99c2e34a76dfd8ef4b7cebffdf764dc">setExternalToken</a>(<a class="code" href="../../d6/d52/a23857.html#aee0cb9c1d2a9ee1fd11c98c169f58cff">externalToken</a>);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="comment">// Default realm to master if not set anywhere</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <span class="keywordflow">if</span> (configData.<a class="code" href="../../db/dc8/a23889.html#a17e87306faf63cf36d7f85180e4916ab">getRealm</a>() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                configData.<a class="code" href="../../db/dc8/a23889.html#a467f02531781f1602d51fc95e4858feb">setRealm</a>(<a class="code" href="../../d9/de5/a23837.html#a76ac962bd6622659a6c44d507608c6a3">DEFAULT_REALM</a>);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            String v2Cmd = <a class="code" href="../../d5/d9d/a23753.html">KcAdmMain</a>.<a class="code" href="../../d5/d9d/a23753.html#a28f8107381654b077648a1c6bb2e6aca">CMD</a> + <span class="stringliteral">&quot; &quot;</span> + <a class="code" href="../../d5/d9d/a23753.html">KcAdmMain</a>.<a class="code" href="../../d5/d9d/a23753.html#afb5667b3af36333c8e18726bd448e2a8">V2_FLAG</a>;</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="keywordflow">if</span> (configData.<a class="code" href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">getServerUrl</a>() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                        <span class="stringliteral">&quot;No server URL configured. Use --server or &#39;&quot;</span> + v2Cmd + <span class="stringliteral">&quot; config credentials&#39; first.&quot;</span>);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            <span class="keywordflow">if</span> (!configData.<a class="code" href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">getServerUrl</a>().startsWith(<span class="stringliteral">&quot;http://&quot;</span>) &amp;&amp; !configData.<a class="code" href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">getServerUrl</a>().startsWith(<span class="stringliteral">&quot;https://&quot;</span>)) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                        <span class="stringliteral">&quot;Invalid server URL: &quot;</span> + configData.<a class="code" href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">getServerUrl</a>() + <span class="stringliteral">&quot;. URL must start with http:// or https://&quot;</span>);</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            <a class="code" href="../../d6/d52/a23857.html#a8bd9ba192035e61f6de6c3b1106d7bfc">setupTruststore</a>(configData);</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            <span class="comment">// Set fields so ensureAuthInfo/BaseConfigCredentialsCmd can use them</span></div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#a106675d13737de5d29121e90e652687f">server</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                <a class="code" href="../../d6/d52/a23857.html#a106675d13737de5d29121e90e652687f">server</a> = configData.<a class="code" href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">getServerUrl</a>();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d52/a23857.html#a8b4f4128bf6d7fff6aa0fdcb206d50db">realm</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                <a class="code" href="../../d6/d52/a23857.html#a8b4f4128bf6d7fff6aa0fdcb206d50db">realm</a> = configData.<a class="code" href="../../db/dc8/a23889.html#a17e87306faf63cf36d7f85180e4916ab">getRealm</a>();</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;            configData = <a class="code" href="../../d6/d52/a23857.html#a4535b60fd9a6d838049c80da7cd15ff9">ensureAuthInfo</a>(configData);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            configData = <a class="code" href="../../d6/d52/a23857.html#afe0c47eae2ddb9ccebd434037a493154">copyWithServerInfo</a>(configData);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;            String token = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            <span class="keywordflow">if</span> (credentialsAvailable(configData)) {</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                token = <a class="code" href="../../d6/d52/a23857.html#a6918abb7f051c7e9193ab4ef4bad9ca5">ensureToken</a>(configData);</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            String requestRealm = <a class="code" href="../../d4/d07/a23689.html#a3d23885c1d490534768af314107744b4">getTargetRealm</a>(configData);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            <span class="keywordflow">if</span> (requestRealm == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                requestRealm = <a class="code" href="../../d9/de5/a23837.html#a76ac962bd6622659a6c44d507608c6a3">DEFAULT_REALM</a>;</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            }</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            configData.<a class="code" href="../../db/dc8/a23889.html#a467f02531781f1602d51fc95e4858feb">setRealm</a>(requestRealm);</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            String url = <a class="code" href="../../d9/de5/a23837.html#ab2af7049ae1e50d2d8345fce1ab2690f">buildUrl</a>(configData);</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;            String body = <a class="code" href="../../d9/de5/a23837.html#aa270635ebdcde0293906a6c353695973">buildRequestBody</a>();</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;            <a class="code" href="../../de/d43/a23941.html">Headers</a> headers = <span class="keyword">new</span> <a class="code" href="../../de/d43/a23941.html">Headers</a>();</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <span class="keywordflow">if</span> (token != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(HttpHeaders.AUTHORIZATION, <span class="stringliteral">&quot;Bearer &quot;</span> + token);</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            }</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;            headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(HttpHeaders.ACCEPT, APPLICATION_JSON);</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            InputStream bodyStream = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            <span class="keywordflow">if</span> (body != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;                String contentType = <span class="stringliteral">&quot;PATCH&quot;</span>.equals(<a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#ae8c335f2f3a9d4f1069761a640882f73">getHttpMethod</a>())</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;                        ? <a class="code" href="../../d9/de5/a23837.html#a53a060cdcc6c620e453197f9eae807ea">MERGE_PATCH_JSON</a> : APPLICATION_JSON;</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;                headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(HttpHeaders.CONTENT_TYPE, contentType);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;                bodyStream = <span class="keyword">new</span> ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            }</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160; </div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> response = <a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a>.<a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                    <a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#ae8c335f2f3a9d4f1069761a640882f73">getHttpMethod</a>().toLowerCase(),</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;                    url,</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;                    <span class="keyword">new</span> <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a>(headers, bodyStream));</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            response.<a class="code" href="../../db/ddd/a23949.html#a5e28a401d78ec8f23318d530fa7f1646">checkSuccess</a>();</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            String responseBody = response.<a class="code" href="../../d7/d58/a23945.html#a1a3ff243dd01990155189ae7a8675bbe">getBody</a>() != <span class="keyword">null</span> ? readFully(response.<a class="code" href="../../d7/d58/a23945.html#a1a3ff243dd01990155189ae7a8675bbe">getBody</a>()) : <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;            <span class="keywordflow">if</span> (!responseBody.isBlank()) {</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;                out.println(<a class="code" href="../../d9/de5/a23837.html#ad067f18765d06ccf2156a01ddf1b219d">formatOutput</a>(responseBody));</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<span class="stringliteral">&quot;delete&quot;</span>.equals(<a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#a4ca246d8d43d367652394941bdb29f3d">getName</a>()) &amp;&amp; !<a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#abdc084d0dc5192af0ce1bd4d3eb794cc">isHasResponseBody</a>()) {</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;                out.println(capitalize(<a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#a6927e421c40a3e1ce8d03d7c57b69ecd">getResourceName</a>()) + <span class="stringliteral">&quot; deleted&quot;</span>);</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            }</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        } <span class="keywordflow">catch</span> (CommandLine.ExecutionException e) {</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;            <span class="keywordflow">throw</span> e;</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            String message = e.getMessage() != <span class="keyword">null</span> ? e.getMessage() : e.getClass().getSimpleName();</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> CommandLine.ExecutionException(<a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine(), message, e);</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        }</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;    }</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160; </div>
+<div class="line"><a name="l00186"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#ab2af7049ae1e50d2d8345fce1ab2690f">  186</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d9/de5/a23837.html#ab2af7049ae1e50d2d8345fce1ab2690f">buildUrl</a>(<a class="code" href="../../db/dc8/a23889.html">ConfigData</a> configData) {</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;        String path = <a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#a4543f30ad7edf64cb25320f2103d1dc6">getPath</a>()</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;                .replace(<span class="stringliteral">&quot;{realmName}&quot;</span>, <a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a>.<a class="code" href="../../d0/d6b/a23961.html#a024a3fd22175cb4faa7d9b6e7fcd7ea2">urlencode</a>(configData.<a class="code" href="../../db/dc8/a23889.html#a17e87306faf63cf36d7f85180e4916ab">getRealm</a>()))</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;                .replace(<span class="stringliteral">&quot;{version}&quot;</span>, <a class="code" href="../../d9/de5/a23837.html#a2aacd8a4b499646da8ee4d6f4a76a380">API_VERSION</a>);</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160; </div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#ac3ba5053a0aa04f8e21544beff8a9f28">isRequiresId</a>()) {</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;            var positional = <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getParseResult().matchedPositional(0);</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            <span class="keywordflow">if</span> (positional == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Missing required ID argument&quot;</span>);</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;            }</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;            path = path.replace(<a class="code" href="../../d0/d32/a23833.html">KcAdmV2DescriptorBuilder</a>.<a class="code" href="../../d0/d32/a23833.html#a147ffba5f7aec233d0220b499cef88af">ID_PATH_PARAM</a>, <a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a>.<a class="code" href="../../d0/d6b/a23961.html#a024a3fd22175cb4faa7d9b6e7fcd7ea2">urlencode</a>(positional.getValue()));</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        }</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160; </div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;        <span class="keywordflow">return</span> configData.<a class="code" href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">getServerUrl</a>() + path;</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;    }</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#aa270635ebdcde0293906a6c353695973">  202</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d9/de5/a23837.html#aa270635ebdcde0293906a6c353695973">buildRequestBody</a>() throws IOException {</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        String file = <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getParseResult()</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;                .matchedOptionValue(<a class="code" href="../../d3/dbb/a23801.html">KcAdmV2CommandBuilder</a>.<a class="code" href="../../d3/dbb/a23801.html#a1747c67ee9d9b724be5cc83e89eb7ba8">OPT_FILE</a>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160; </div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;        List&lt;OptionDescriptor&gt; options = <a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a> != <span class="keyword">null</span></div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;                ? <a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a>.<a class="code" href="../../da/d23/a23821.html#a66d5e58e3f356e572d39ac2eb27a8004">getOptions</a>() : <a class="code" href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">descriptor</a>.<a class="code" href="../../da/da9/a23817.html#ab70d2575fab71ef5bc055f580264da1a">getOptions</a>();</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160; </div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;        <span class="keywordflow">if</span> (file != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d9/de5/a23837.html#ac73a557f9f093d1d118474af9209a8a7">hasAnyFieldOptionSet</a>(options)) {</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;                        <span class="stringliteral">&quot;Options -f/--file and field options are mutually exclusive&quot;</span>);</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;            }</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            Path filePath = <span class="keyword">new</span> File(file).toPath();</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;            <span class="keywordflow">if</span> (!Files.isRegularFile(filePath)) {</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;File not found: &quot;</span> + file);</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;            }</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;            <span class="keywordflow">return</span> Files.readString(filePath);</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        }</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;        <span class="keywordflow">if</span> (options == <span class="keyword">null</span> || options.isEmpty()) {</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        }</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160; </div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;        <span class="keywordtype">boolean</span> anyFieldSet = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        Map&lt;String, Object&gt; fields = <span class="keyword">new</span> LinkedHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;            fields.put(<a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a>.<a class="code" href="../../da/d23/a23821.html#a3d0a64aa69cb62d3a28d144f74c0253e">getDiscriminatorField</a>(), <a class="code" href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">variant</a>.<a class="code" href="../../da/d23/a23821.html#a8110f4c00d458baa0c9aac0d0d3f94d9">getDiscriminatorValue</a>());</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;            anyFieldSet = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;        }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../de/d7f/a23825.html">OptionDescriptor</a> opt : options) {</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;            Object value = <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getParseResult()</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;                    .matchedOptionValue(<span class="stringliteral">&quot;--&quot;</span> + opt.getName(), <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;            <span class="keywordflow">if</span> (value != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;                anyFieldSet = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;                Object converted;</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;                <span class="keywordflow">if</span> (opt.isArray() &amp;&amp; value instanceof String[]) {</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;                    converted = List.of((String[]) value);</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../de/d7f/a23825.html">OptionDescriptor</a>.<a class="code" href="../../de/d7f/a23825.html#a6ea7802af41e663c9045e7fb57c6afbb">TYPE_BOOLEAN</a>.equals(opt.getType())) {</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;                    converted = Boolean.parseBoolean(value.toString());</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;                    converted = value;</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;                }</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160; </div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;                <span class="keywordflow">if</span> (opt.getParentFieldName() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;                    @SuppressWarnings(<span class="stringliteral">&quot;unchecked&quot;</span>)</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;                    Map&lt;String, Object&gt; nested = (Map&lt;String, Object&gt;)</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;                            fields.computeIfAbsent(opt.getParentFieldName(), k -&gt; <span class="keyword">new</span> LinkedHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;                    nested.put(opt.getFieldName(), converted);</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;                    fields.put(opt.getFieldName(), converted);</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;                }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;            }</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;        }</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160; </div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;        <span class="keywordflow">if</span> (!anyFieldSet) {</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        }</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160; </div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(fields);</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;    }</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160; </div>
+<div class="line"><a name="l00264"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#ac73a557f9f093d1d118474af9209a8a7">  264</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/de5/a23837.html#ac73a557f9f093d1d118474af9209a8a7">hasAnyFieldOptionSet</a>(List&lt;OptionDescriptor&gt; options) {</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;        <span class="keywordflow">if</span> (options == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;        }</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../de/d7f/a23825.html">OptionDescriptor</a> opt : options) {</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getParseResult()</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;                    .matchedOptionValue(<span class="stringliteral">&quot;--&quot;</span> + opt.getName(), <span class="keyword">null</span>) != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;            }</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;        }</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;    }</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160; </div>
+<div class="line"><a name="l00277"></a><span class="lineno"><a class="line" href="../../d9/de5/a23837.html#ad067f18765d06ccf2156a01ddf1b219d">  277</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d9/de5/a23837.html#ad067f18765d06ccf2156a01ddf1b219d">formatOutput</a>(String json) {</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;            var parseResult = <a class="code" href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">spec</a>.commandLine().getParseResult();</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;            <span class="keywordtype">boolean</span> compressed = parseResult.matchedOptionValue(<a class="code" href="../../d3/dbb/a23801.html">KcAdmV2CommandBuilder</a>.<a class="code" href="../../d3/dbb/a23801.html#a19b93d7db8e76bc8d7066ac954ea5b98">OPT_COMPRESSED</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160; </div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;            JsonNode node = <a class="code" href="../../de/dc5/a23981.html">OutputUtil</a>.<a class="code" href="../../de/dc5/a23981.html#ad60d07baf32b50173d3117d1c78bd599">MAPPER</a>.readTree(json);</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;            String jsonOutput = compressed ? node.toString() : <a class="code" href="../../de/dc5/a23981.html">OutputUtil</a>.<a class="code" href="../../de/dc5/a23981.html#ad60d07baf32b50173d3117d1c78bd599">MAPPER</a>.writeValueAsString(node);</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160; </div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            <span class="keywordflow">if</span> (CommandLine.Help.Ansi.AUTO.enabled()) {</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;                <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;                    <span class="keywordflow">return</span> <a class="code" href="../../dd/d8f/a23793.html">CliJsonOutputHighlighter</a>.<a class="code" href="../../dd/d8f/a23793.html#ad7a0d27a0473ca6ae414bda86fc718c1">highlight</a>(jsonOutput);</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;                } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;                    <span class="keywordflow">if</span> (<a class="code" href="../../d0/d92/a23881.html">Globals</a>.<a class="code" href="../../d0/d92/a23881.html#ad107a406c1bfa10110854b4d17dd8c7b">dumpTrace</a>) {</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;                        System.err.println(<span class="stringliteral">&quot;Syntax highlighting failed, falling back to plain output: &quot;</span> + e.getMessage());</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;                    }</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;                }</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;            }</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160; </div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;            <span class="keywordflow">return</span> jsonOutput;</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Error processing results: &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;        }</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;    }</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;}</div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a2a20c093f32b2d1626a7e22487d389d6"><div class="ttname"><a href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">org.keycloak.util.JsonSerialization.writeValueAsString</a></div><div class="ttdeci">static String writeValueAsString(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00096">JsonSerialization.java:96</a></div></div>
+<div class="ttc" id="aa23689_html"><div class="ttname"><a href="../../d4/d07/a23689.html">org.keycloak.client.admin.cli.commands.AbstractTargetAuthOptionsCmd</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4d/a02840_source.html#l00012">AbstractTargetAuthOptionsCmd.java:12</a></div></div>
+<div class="ttc" id="aa23689_html_a3d23885c1d490534768af314107744b4"><div class="ttname"><a href="../../d4/d07/a23689.html#a3d23885c1d490534768af314107744b4">org.keycloak.client.admin.cli.commands.AbstractTargetAuthOptionsCmd.getTargetRealm</a></div><div class="ttdeci">String getTargetRealm(ConfigData config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4d/a02840_source.html#l00026">AbstractTargetAuthOptionsCmd.java:26</a></div></div>
+<div class="ttc" id="aa23753_html"><div class="ttname"><a href="../../d5/d9d/a23753.html">org.keycloak.client.admin.cli.KcAdmMain</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d04/a02888_source.html#l00033">KcAdmMain.java:33</a></div></div>
+<div class="ttc" id="aa23753_html_a28f8107381654b077648a1c6bb2e6aca"><div class="ttname"><a href="../../d5/d9d/a23753.html#a28f8107381654b077648a1c6bb2e6aca">org.keycloak.client.admin.cli.KcAdmMain.CMD</a></div><div class="ttdeci">static final String CMD</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d04/a02888_source.html#l00039">KcAdmMain.java:39</a></div></div>
+<div class="ttc" id="aa23753_html_afb5667b3af36333c8e18726bd448e2a8"><div class="ttname"><a href="../../d5/d9d/a23753.html#afb5667b3af36333c8e18726bd448e2a8">org.keycloak.client.admin.cli.KcAdmMain.V2_FLAG</a></div><div class="ttdeci">static final String V2_FLAG</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d04/a02888_source.html#l00060">KcAdmMain.java:60</a></div></div>
+<div class="ttc" id="aa23793_html"><div class="ttname"><a href="../../dd/d8f/a23793.html">org.keycloak.client.admin.cli.v2.CliJsonOutputHighlighter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3f/a02912_source.html#l00009">CliJsonOutputHighlighter.java:9</a></div></div>
+<div class="ttc" id="aa23793_html_ad7a0d27a0473ca6ae414bda86fc718c1"><div class="ttname"><a href="../../dd/d8f/a23793.html#ad7a0d27a0473ca6ae414bda86fc718c1">org.keycloak.client.admin.cli.v2.CliJsonOutputHighlighter.highlight</a></div><div class="ttdeci">static String highlight(String json)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3f/a02912_source.html#l00056">CliJsonOutputHighlighter.java:56</a></div></div>
+<div class="ttc" id="aa23801_html"><div class="ttname"><a href="../../d3/dbb/a23801.html">org.keycloak.client.admin.cli.v2.KcAdmV2CommandBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db9/a02918_source.html#l00020">KcAdmV2CommandBuilder.java:20</a></div></div>
+<div class="ttc" id="aa23801_html_a1747c67ee9d9b724be5cc83e89eb7ba8"><div class="ttname"><a href="../../d3/dbb/a23801.html#a1747c67ee9d9b724be5cc83e89eb7ba8">org.keycloak.client.admin.cli.v2.KcAdmV2CommandBuilder.OPT_FILE</a></div><div class="ttdeci">static final String OPT_FILE</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db9/a02918_source.html#l00023">KcAdmV2CommandBuilder.java:23</a></div></div>
+<div class="ttc" id="aa23801_html_a19b93d7db8e76bc8d7066ac954ea5b98"><div class="ttname"><a href="../../d3/dbb/a23801.html#a19b93d7db8e76bc8d7066ac954ea5b98">org.keycloak.client.admin.cli.v2.KcAdmV2CommandBuilder.OPT_COMPRESSED</a></div><div class="ttdeci">static final String OPT_COMPRESSED</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db9/a02918_source.html#l00024">KcAdmV2CommandBuilder.java:24</a></div></div>
+<div class="ttc" id="aa23817_html"><div class="ttname"><a href="../../da/da9/a23817.html">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00052">KcAdmV2CommandDescriptor.java:52</a></div></div>
+<div class="ttc" id="aa23817_html_a4543f30ad7edf64cb25320f2103d1dc6"><div class="ttname"><a href="../../da/da9/a23817.html#a4543f30ad7edf64cb25320f2103d1dc6">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.getPath</a></div><div class="ttdeci">String getPath()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00087">KcAdmV2CommandDescriptor.java:87</a></div></div>
+<div class="ttc" id="aa23817_html_a4ca246d8d43d367652394941bdb29f3d"><div class="ttname"><a href="../../da/da9/a23817.html#a4ca246d8d43d367652394941bdb29f3d">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.getName</a></div><div class="ttdeci">String getName()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00063">KcAdmV2CommandDescriptor.java:63</a></div></div>
+<div class="ttc" id="aa23817_html_a6927e421c40a3e1ce8d03d7c57b69ecd"><div class="ttname"><a href="../../da/da9/a23817.html#a6927e421c40a3e1ce8d03d7c57b69ecd">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.getResourceName</a></div><div class="ttdeci">String getResourceName()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00071">KcAdmV2CommandDescriptor.java:71</a></div></div>
+<div class="ttc" id="aa23817_html_ab70d2575fab71ef5bc055f580264da1a"><div class="ttname"><a href="../../da/da9/a23817.html#ab70d2575fab71ef5bc055f580264da1a">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.getOptions</a></div><div class="ttdeci">List&lt; OptionDescriptor &gt; getOptions()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00119">KcAdmV2CommandDescriptor.java:119</a></div></div>
+<div class="ttc" id="aa23817_html_abdc084d0dc5192af0ce1bd4d3eb794cc"><div class="ttname"><a href="../../da/da9/a23817.html#abdc084d0dc5192af0ce1bd4d3eb794cc">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.isHasResponseBody</a></div><div class="ttdeci">boolean isHasResponseBody()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00111">KcAdmV2CommandDescriptor.java:111</a></div></div>
+<div class="ttc" id="aa23817_html_ac3ba5053a0aa04f8e21544beff8a9f28"><div class="ttname"><a href="../../da/da9/a23817.html#ac3ba5053a0aa04f8e21544beff8a9f28">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.isRequiresId</a></div><div class="ttdeci">boolean isRequiresId()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00103">KcAdmV2CommandDescriptor.java:103</a></div></div>
+<div class="ttc" id="aa23817_html_ae8c335f2f3a9d4f1069761a640882f73"><div class="ttname"><a href="../../da/da9/a23817.html#ae8c335f2f3a9d4f1069761a640882f73">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.CommandDescriptor.getHttpMethod</a></div><div class="ttdeci">String getHttpMethod()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00079">KcAdmV2CommandDescriptor.java:79</a></div></div>
+<div class="ttc" id="aa23821_html"><div class="ttname"><a href="../../da/d23/a23821.html">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.VariantDescriptor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00141">KcAdmV2CommandDescriptor.java:141</a></div></div>
+<div class="ttc" id="aa23821_html_a3d0a64aa69cb62d3a28d144f74c0253e"><div class="ttname"><a href="../../da/d23/a23821.html#a3d0a64aa69cb62d3a28d144f74c0253e">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.VariantDescriptor.getDiscriminatorField</a></div><div class="ttdeci">String getDiscriminatorField()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00155">KcAdmV2CommandDescriptor.java:155</a></div></div>
+<div class="ttc" id="aa23821_html_a66d5e58e3f356e572d39ac2eb27a8004"><div class="ttname"><a href="../../da/d23/a23821.html#a66d5e58e3f356e572d39ac2eb27a8004">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.VariantDescriptor.getOptions</a></div><div class="ttdeci">List&lt; OptionDescriptor &gt; getOptions()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00171">KcAdmV2CommandDescriptor.java:171</a></div></div>
+<div class="ttc" id="aa23821_html_a8110f4c00d458baa0c9aac0d0d3f94d9"><div class="ttname"><a href="../../da/d23/a23821.html#a8110f4c00d458baa0c9aac0d0d3f94d9">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.VariantDescriptor.getDiscriminatorValue</a></div><div class="ttdeci">String getDiscriminatorValue()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00163">KcAdmV2CommandDescriptor.java:163</a></div></div>
+<div class="ttc" id="aa23825_html"><div class="ttname"><a href="../../de/d7f/a23825.html">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.OptionDescriptor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00185">KcAdmV2CommandDescriptor.java:185</a></div></div>
+<div class="ttc" id="aa23825_html_a6ea7802af41e663c9045e7fb57c6afbb"><div class="ttname"><a href="../../de/d7f/a23825.html#a6ea7802af41e663c9045e7fb57c6afbb">org.keycloak.client.admin.cli.v2.KcAdmV2CommandDescriptor.OptionDescriptor.TYPE_BOOLEAN</a></div><div class="ttdeci">static final String TYPE_BOOLEAN</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d27/a02921_source.html#l00186">KcAdmV2CommandDescriptor.java:186</a></div></div>
+<div class="ttc" id="aa23833_html"><div class="ttname"><a href="../../d0/d32/a23833.html">org.keycloak.client.admin.cli.v2.KcAdmV2DescriptorBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a02927_source.html#l00036">KcAdmV2DescriptorBuilder.java:36</a></div></div>
+<div class="ttc" id="aa23833_html_a147ffba5f7aec233d0220b499cef88af"><div class="ttname"><a href="../../d0/d32/a23833.html#a147ffba5f7aec233d0220b499cef88af">org.keycloak.client.admin.cli.v2.KcAdmV2DescriptorBuilder.ID_PATH_PARAM</a></div><div class="ttdeci">static final String ID_PATH_PARAM</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a02927_source.html#l00038">KcAdmV2DescriptorBuilder.java:38</a></div></div>
+<div class="ttc" id="aa23837_html"><div class="ttname"><a href="../../d9/de5/a23837.html">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00046">KcAdmV2RequestExecutor.java:46</a></div></div>
+<div class="ttc" id="aa23837_html_a205bb4b6c73437e2560106bc2c8620d9"><div class="ttname"><a href="../../d9/de5/a23837.html#a205bb4b6c73437e2560106bc2c8620d9">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.help</a></div><div class="ttdeci">String help()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00063">KcAdmV2RequestExecutor.java:63</a></div></div>
+<div class="ttc" id="aa23837_html_a23e44406a7382893cbf8e11aab0dc953"><div class="ttname"><a href="../../d9/de5/a23837.html#a23e44406a7382893cbf8e11aab0dc953">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.processOptions</a></div><div class="ttdeci">void processOptions()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00068">KcAdmV2RequestExecutor.java:68</a></div></div>
+<div class="ttc" id="aa23837_html_a2aacd8a4b499646da8ee4d6f4a76a380"><div class="ttname"><a href="../../d9/de5/a23837.html#a2aacd8a4b499646da8ee4d6f4a76a380">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.API_VERSION</a></div><div class="ttdeci">static final String API_VERSION</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00049">KcAdmV2RequestExecutor.java:49</a></div></div>
+<div class="ttc" id="aa23837_html_a321524ff68c7293e6706da5ce6ac523b"><div class="ttname"><a href="../../d9/de5/a23837.html#a321524ff68c7293e6706da5ce6ac523b">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.KcAdmV2RequestExecutor</a></div><div class="ttdeci">KcAdmV2RequestExecutor(CommandDescriptor descriptor, VariantDescriptor variant)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00056">KcAdmV2RequestExecutor.java:56</a></div></div>
+<div class="ttc" id="aa23837_html_a53a060cdcc6c620e453197f9eae807ea"><div class="ttname"><a href="../../d9/de5/a23837.html#a53a060cdcc6c620e453197f9eae807ea">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.MERGE_PATCH_JSON</a></div><div class="ttdeci">static final String MERGE_PATCH_JSON</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00048">KcAdmV2RequestExecutor.java:48</a></div></div>
+<div class="ttc" id="aa23837_html_a5a53de396610c026bfd16e4036be7ac0"><div class="ttname"><a href="../../d9/de5/a23837.html#a5a53de396610c026bfd16e4036be7ac0">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.descriptor</a></div><div class="ttdeci">final CommandDescriptor descriptor</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00053">KcAdmV2RequestExecutor.java:53</a></div></div>
+<div class="ttc" id="aa23837_html_a76ac962bd6622659a6c44d507608c6a3"><div class="ttname"><a href="../../d9/de5/a23837.html#a76ac962bd6622659a6c44d507608c6a3">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.DEFAULT_REALM</a></div><div class="ttdeci">static final String DEFAULT_REALM</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00050">KcAdmV2RequestExecutor.java:50</a></div></div>
+<div class="ttc" id="aa23837_html_a777f5f9639fbf1fb556e835de456d0ac"><div class="ttname"><a href="../../d9/de5/a23837.html#a777f5f9639fbf1fb556e835de456d0ac">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00084">KcAdmV2RequestExecutor.java:84</a></div></div>
+<div class="ttc" id="aa23837_html_aa270635ebdcde0293906a6c353695973"><div class="ttname"><a href="../../d9/de5/a23837.html#aa270635ebdcde0293906a6c353695973">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.buildRequestBody</a></div><div class="ttdeci">String buildRequestBody()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00202">KcAdmV2RequestExecutor.java:202</a></div></div>
+<div class="ttc" id="aa23837_html_ab2af7049ae1e50d2d8345fce1ab2690f"><div class="ttname"><a href="../../d9/de5/a23837.html#ab2af7049ae1e50d2d8345fce1ab2690f">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.buildUrl</a></div><div class="ttdeci">String buildUrl(ConfigData configData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00186">KcAdmV2RequestExecutor.java:186</a></div></div>
+<div class="ttc" id="aa23837_html_ab6968246ac96d7f63bb453f060f94180"><div class="ttname"><a href="../../d9/de5/a23837.html#ab6968246ac96d7f63bb453f060f94180">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.variant</a></div><div class="ttdeci">final VariantDescriptor variant</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00054">KcAdmV2RequestExecutor.java:54</a></div></div>
+<div class="ttc" id="aa23837_html_ac73a557f9f093d1d118474af9209a8a7"><div class="ttname"><a href="../../d9/de5/a23837.html#ac73a557f9f093d1d118474af9209a8a7">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.hasAnyFieldOptionSet</a></div><div class="ttdeci">boolean hasAnyFieldOptionSet(List&lt; OptionDescriptor &gt; options)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00264">KcAdmV2RequestExecutor.java:264</a></div></div>
+<div class="ttc" id="aa23837_html_ad067f18765d06ccf2156a01ddf1b219d"><div class="ttname"><a href="../../d9/de5/a23837.html#ad067f18765d06ccf2156a01ddf1b219d">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.formatOutput</a></div><div class="ttdeci">String formatOutput(String json)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00277">KcAdmV2RequestExecutor.java:277</a></div></div>
+<div class="ttc" id="aa23837_html_ad3b1ff1a7a12ade8fcb5abd39d4b75bc"><div class="ttname"><a href="../../d9/de5/a23837.html#ad3b1ff1a7a12ade8fcb5abd39d4b75bc">org.keycloak.client.admin.cli.v2.KcAdmV2RequestExecutor.spec</a></div><div class="ttdeci">CommandSpec spec</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d41/a02930_source.html#l00052">KcAdmV2RequestExecutor.java:52</a></div></div>
+<div class="ttc" id="aa23857_html_a106675d13737de5d29121e90e652687f"><div class="ttname"><a href="../../d6/d52/a23857.html#a106675d13737de5d29121e90e652687f">org.keycloak.client.cli.common.BaseAuthOptionsCmd.server</a></div><div class="ttdeci">String server</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00055">BaseAuthOptionsCmd.java:55</a></div></div>
+<div class="ttc" id="aa23857_html_a4535b60fd9a6d838049c80da7cd15ff9"><div class="ttname"><a href="../../d6/d52/a23857.html#a4535b60fd9a6d838049c80da7cd15ff9">org.keycloak.client.cli.common.BaseAuthOptionsCmd.ensureAuthInfo</a></div><div class="ttdeci">ConfigData ensureAuthInfo(ConfigData config)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00195">BaseAuthOptionsCmd.java:195</a></div></div>
+<div class="ttc" id="aa23857_html_a62e25fe8f0307003ef883e22fb23b9f4"><div class="ttname"><a href="../../d6/d52/a23857.html#a62e25fe8f0307003ef883e22fb23b9f4">org.keycloak.client.cli.common.BaseAuthOptionsCmd.config</a></div><div class="ttdeci">String config</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00049">BaseAuthOptionsCmd.java:49</a></div></div>
+<div class="ttc" id="aa23857_html_a6918abb7f051c7e9193ab4ef4bad9ca5"><div class="ttname"><a href="../../d6/d52/a23857.html#a6918abb7f051c7e9193ab4ef4bad9ca5">org.keycloak.client.cli.common.BaseAuthOptionsCmd.ensureToken</a></div><div class="ttdeci">String ensureToken(ConfigData config)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00276">BaseAuthOptionsCmd.java:276</a></div></div>
+<div class="ttc" id="aa23857_html_a6e4418c7f3740f76a111635040039d23"><div class="ttname"><a href="../../d6/d52/a23857.html#a6e4418c7f3740f76a111635040039d23">org.keycloak.client.cli.common.BaseAuthOptionsCmd.getDefaultConfigFilePath</a></div><div class="ttdeci">String getDefaultConfigFilePath()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00106">BaseAuthOptionsCmd.java:106</a></div></div>
+<div class="ttc" id="aa23857_html_a82174a682783545a920aabd094deb72f"><div class="ttname"><a href="../../d6/d52/a23857.html#a82174a682783545a920aabd094deb72f">org.keycloak.client.cli.common.BaseAuthOptionsCmd.noconfig</a></div><div class="ttdeci">boolean noconfig</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00052">BaseAuthOptionsCmd.java:52</a></div></div>
+<div class="ttc" id="aa23857_html_a8b4f4128bf6d7fff6aa0fdcb206d50db"><div class="ttname"><a href="../../d6/d52/a23857.html#a8b4f4128bf6d7fff6aa0fdcb206d50db">org.keycloak.client.cli.common.BaseAuthOptionsCmd.realm</a></div><div class="ttdeci">String realm</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00058">BaseAuthOptionsCmd.java:58</a></div></div>
+<div class="ttc" id="aa23857_html_a8bd9ba192035e61f6de6c3b1106d7bfc"><div class="ttname"><a href="../../d6/d52/a23857.html#a8bd9ba192035e61f6de6c3b1106d7bfc">org.keycloak.client.cli.common.BaseAuthOptionsCmd.setupTruststore</a></div><div class="ttdeci">void setupTruststore(ConfigData configData)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00160">BaseAuthOptionsCmd.java:160</a></div></div>
+<div class="ttc" id="aa23857_html_aee0cb9c1d2a9ee1fd11c98c169f58cff"><div class="ttname"><a href="../../d6/d52/a23857.html#aee0cb9c1d2a9ee1fd11c98c169f58cff">org.keycloak.client.cli.common.BaseAuthOptionsCmd.externalToken</a></div><div class="ttdeci">String externalToken</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00094">BaseAuthOptionsCmd.java:94</a></div></div>
+<div class="ttc" id="aa23857_html_afe0c47eae2ddb9ccebd434037a493154"><div class="ttname"><a href="../../d6/d52/a23857.html#afe0c47eae2ddb9ccebd434037a493154">org.keycloak.client.cli.common.BaseAuthOptionsCmd.copyWithServerInfo</a></div><div class="ttdeci">ConfigData copyWithServerInfo(ConfigData config)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d87/a02939_source.html#l00238">BaseAuthOptionsCmd.java:238</a></div></div>
+<div class="ttc" id="aa23881_html"><div class="ttname"><a href="../../d0/d92/a23881.html">org.keycloak.client.cli.common.Globals</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a02957_source.html#l00030">Globals.java:30</a></div></div>
+<div class="ttc" id="aa23881_html_aad81fd3d5e341e3141dbd301269d03d4"><div class="ttname"><a href="../../d0/d92/a23881.html#aad81fd3d5e341e3141dbd301269d03d4">org.keycloak.client.cli.common.Globals.help</a></div><div class="ttdeci">static boolean help</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a02957_source.html#l00034">Globals.java:34</a></div></div>
+<div class="ttc" id="aa23881_html_ad107a406c1bfa10110854b4d17dd8c7b"><div class="ttname"><a href="../../d0/d92/a23881.html#ad107a406c1bfa10110854b4d17dd8c7b">org.keycloak.client.cli.common.Globals.dumpTrace</a></div><div class="ttdeci">static boolean dumpTrace</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a02957_source.html#l00032">Globals.java:32</a></div></div>
+<div class="ttc" id="aa23889_html"><div class="ttname"><a href="../../db/dc8/a23889.html">org.keycloak.client.cli.config.ConfigData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc1/a02963_source.html#l00030">ConfigData.java:30</a></div></div>
+<div class="ttc" id="aa23889_html_a17e87306faf63cf36d7f85180e4916ab"><div class="ttname"><a href="../../db/dc8/a23889.html#a17e87306faf63cf36d7f85180e4916ab">org.keycloak.client.cli.config.ConfigData.getRealm</a></div><div class="ttdeci">String getRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc1/a02963_source.html#l00064">ConfigData.java:64</a></div></div>
+<div class="ttc" id="aa23889_html_a467f02531781f1602d51fc95e4858feb"><div class="ttname"><a href="../../db/dc8/a23889.html#a467f02531781f1602d51fc95e4858feb">org.keycloak.client.cli.config.ConfigData.setRealm</a></div><div class="ttdeci">void setRealm(String realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc1/a02963_source.html#l00068">ConfigData.java:68</a></div></div>
+<div class="ttc" id="aa23889_html_a715423935c9ae3400578468ddffca864"><div class="ttname"><a href="../../db/dc8/a23889.html#a715423935c9ae3400578468ddffca864">org.keycloak.client.cli.config.ConfigData.getServerUrl</a></div><div class="ttdeci">String getServerUrl()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc1/a02963_source.html#l00046">ConfigData.java:46</a></div></div>
+<div class="ttc" id="aa23889_html_ac99c2e34a76dfd8ef4b7cebffdf764dc"><div class="ttname"><a href="../../db/dc8/a23889.html#ac99c2e34a76dfd8ef4b7cebffdf764dc">org.keycloak.client.cli.config.ConfigData.setExternalToken</a></div><div class="ttdeci">void setExternalToken(String externalToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc1/a02963_source.html#l00060">ConfigData.java:60</a></div></div>
+<div class="ttc" id="aa23889_html_ae6764352739daaa906cdb55f14d12af3"><div class="ttname"><a href="../../db/dc8/a23889.html#ae6764352739daaa906cdb55f14d12af3">org.keycloak.client.cli.config.ConfigData.setServerUrl</a></div><div class="ttdeci">void setServerUrl(String serverUrl)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc1/a02963_source.html#l00050">ConfigData.java:50</a></div></div>
+<div class="ttc" id="aa23901_html"><div class="ttname"><a href="../../db/d62/a23901.html">org.keycloak.client.cli.config.FileConfigHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/daf/a02972_source.html#l00038">FileConfigHandler.java:38</a></div></div>
+<div class="ttc" id="aa23901_html_ade0d640beb58f45e64c19782cb62d735"><div class="ttname"><a href="../../db/d62/a23901.html#ade0d640beb58f45e64c19782cb62d735">org.keycloak.client.cli.config.FileConfigHandler.setConfigFile</a></div><div class="ttdeci">static void setConfigFile(String filename)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/daf/a02972_source.html#l00043">FileConfigHandler.java:43</a></div></div>
+<div class="ttc" id="aa23905_html"><div class="ttname"><a href="../../d2/de3/a23905.html">org.keycloak.client.cli.config.InMemoryConfigHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d24/a02975_source.html#l00022">InMemoryConfigHandler.java:22</a></div></div>
+<div class="ttc" id="aa23905_html_a7164c4b868088e6971299604d05a0e7a"><div class="ttname"><a href="../../d2/de3/a23905.html#a7164c4b868088e6971299604d05a0e7a">org.keycloak.client.cli.config.InMemoryConfigHandler.setConfigData</a></div><div class="ttdeci">void setConfigData(ConfigData data)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d24/a02975_source.html#l00036">InMemoryConfigHandler.java:36</a></div></div>
+<div class="ttc" id="aa23929_html"><div class="ttname"><a href="../../d5/ded/a23929.html">org.keycloak.client.cli.util.ConfigUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d58/a02993_source.html#l00030">ConfigUtil.java:30</a></div></div>
+<div class="ttc" id="aa23929_html_adc96560b9803413042cfeeb5310af15c"><div class="ttname"><a href="../../d5/ded/a23929.html#adc96560b9803413042cfeeb5310af15c">org.keycloak.client.cli.util.ConfigUtil.setHandler</a></div><div class="ttdeci">static void setHandler(ConfigHandler handler)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d58/a02993_source.html#l00040">ConfigUtil.java:40</a></div></div>
+<div class="ttc" id="aa23941_html"><div class="ttname"><a href="../../de/d43/a23941.html">org.keycloak.client.cli.util.Headers</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d27/a03002_source.html#l00028">Headers.java:28</a></div></div>
+<div class="ttc" id="aa23941_html_ab4f01d7fc34f4dca40b82830cd93a7b6"><div class="ttname"><a href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">org.keycloak.client.cli.util.Headers.add</a></div><div class="ttdeci">void add(String header, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d27/a03002_source.html#l00032">Headers.java:32</a></div></div>
+<div class="ttc" id="aa23945_html"><div class="ttname"><a href="../../d7/d58/a23945.html">org.keycloak.client.cli.util.HeadersBody</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/da4/a03005_source.html#l00030">HeadersBody.java:30</a></div></div>
+<div class="ttc" id="aa23945_html_a1a3ff243dd01990155189ae7a8675bbe"><div class="ttname"><a href="../../d7/d58/a23945.html#a1a3ff243dd01990155189ae7a8675bbe">org.keycloak.client.cli.util.HeadersBody.getBody</a></div><div class="ttdeci">InputStream getBody()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/da4/a03005_source.html#l00049">HeadersBody.java:49</a></div></div>
+<div class="ttc" id="aa23949_html"><div class="ttname"><a href="../../db/ddd/a23949.html">org.keycloak.client.cli.util.HeadersBodyStatus</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dbd/a03008_source.html#l00027">HeadersBodyStatus.java:27</a></div></div>
+<div class="ttc" id="aa23949_html_a5e28a401d78ec8f23318d530fa7f1646"><div class="ttname"><a href="../../db/ddd/a23949.html#a5e28a401d78ec8f23318d530fa7f1646">org.keycloak.client.cli.util.HeadersBodyStatus.checkSuccess</a></div><div class="ttdeci">void checkSuccess()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dbd/a03008_source.html#l00044">HeadersBodyStatus.java:44</a></div></div>
+<div class="ttc" id="aa23961_html"><div class="ttname"><a href="../../d0/d6b/a23961.html">org.keycloak.client.cli.util.HttpUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00061">HttpUtil.java:61</a></div></div>
+<div class="ttc" id="aa23961_html_a024a3fd22175cb4faa7d9b6e7fcd7ea2"><div class="ttname"><a href="../../d0/d6b/a23961.html#a024a3fd22175cb4faa7d9b6e7fcd7ea2">org.keycloak.client.cli.util.HttpUtil.urlencode</a></div><div class="ttdeci">static String urlencode(String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00258">HttpUtil.java:258</a></div></div>
+<div class="ttc" id="aa23961_html_ab65618676bbd3ed5bec80fdd3b6915ea"><div class="ttname"><a href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">org.keycloak.client.cli.util.HttpUtil.doRequest</a></div><div class="ttdeci">static HeadersBodyStatus doRequest(String type, String url, HeadersBody request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00124">HttpUtil.java:124</a></div></div>
+<div class="ttc" id="aa23981_html"><div class="ttname"><a href="../../de/dc5/a23981.html">org.keycloak.client.cli.util.OutputUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d1b/a03029_source.html#l00035">OutputUtil.java:35</a></div></div>
+<div class="ttc" id="aa23981_html_ad60d07baf32b50173d3117d1c78bd599"><div class="ttname"><a href="../../de/dc5/a23981.html#ad60d07baf32b50173d3117d1c78bd599">org.keycloak.client.cli.util.OutputUtil.MAPPER</a></div><div class="ttdeci">static ObjectMapper MAPPER</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d1b/a03029_source.html#l00037">OutputUtil.java:37</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_31b277648a83fb9e4f2036de3792f5c5.html">integration</a></li><li class="navelem"><a class="el" href="../../dir_1594c7d0c4d1a60c9d157fb86d1524b8.html">client-cli</a></li><li class="navelem"><a class="el" href="../../dir_e97150abb7cdf264293e1b19c50bc52b.html">admin-cli</a></li><li class="navelem"><a class="el" href="../../dir_5b9b677ef6f80be756340f5cc5d4ce15.html">src</a></li><li class="navelem"><a class="el" href="../../dir_f9b9ede957d7539a55760fa147a2982d.html">main</a></li><li class="navelem"><a class="el" href="../../dir_ff5bbac84dc28d3a219831b526cf4a14.html">java</a></li><li class="navelem"><a class="el" href="../../dir_1c772753bff0ab5b7a15fe85f4a01f9b.html">org</a></li><li class="navelem"><a class="el" href="../../dir_cdd57e94a1fe94d65b681a09f5bb51a3.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4de07832a2901d42bef1ade71619a98a.html">client</a></li><li class="navelem"><a class="el" href="../../dir_63c0839774ffe4b6a0824125404e071c.html">admin</a></li><li class="navelem"><a class="el" href="../../dir_030ab0cc727d4bd4398a6bc488e709a3.html">cli</a></li><li class="navelem"><a class="el" href="../../dir_28f09a46aaf8ec546766270a2a0160f2.html">v2</a></li><li class="navelem"><a class="el" href="../../d6/d41/a02930.html">KcAdmV2RequestExecutor.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

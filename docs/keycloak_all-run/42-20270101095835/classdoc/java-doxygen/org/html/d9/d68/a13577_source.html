@@ -1,0 +1,205 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/services/clientpolicy/executor/SamlSignatureEnforcerExecutor.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/d68/a13577_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SamlSignatureEnforcerExecutor.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/d68/a13577.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2024 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.services.clientpolicy.executor;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.OAuthErrorException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.saml.SamlClient;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.saml.SamlProtocol;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.ClientPolicyExecutorConfigurationRepresentation;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.ClientPolicyContext;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.ClientPolicyException;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.AdminClientRegisteredContext;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.AdminClientUpdatedContext;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.SamlAuthnRequestContext;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.SamlLogoutRequestContext;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html">   37</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d4/d74/a40437.html">SamlSignatureEnforcerExecutor</a> <span class="keyword">implements</span> <a class="code" href="../../dd/dcc/a34917.html">ClientPolicyExecutorProvider</a>&lt;ClientPolicyExecutorConfigurationRepresentation&gt; {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html#afb10c838827c087378cb0650091f4523">   39</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/d74/a40437.html#afb10c838827c087378cb0650091f4523">SamlSignatureEnforcerExecutor</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    @Override</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html#aa5860c2156563b7d3be9cdf68f0be8b7">   43</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d74/a40437.html#aa5860c2156563b7d3be9cdf68f0be8b7">executeOnEvent</a>(<a class="code" href="../../de/d42/a32441.html">ClientPolicyContext</a> context) <span class="keywordflow">throws</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">switch</span> (context.getEvent()) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordflow">case</span> REGISTERED -&gt; {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                <a class="code" href="../../d4/d74/a40437.html#a8d47dd54702a52791521cbcbb8756c22">confirmSignaturesAreForcedRegister</a>(((<a class="code" href="../../d6/db0/a40057.html">AdminClientRegisteredContext</a>)context).getTargetClient());</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            <span class="keywordflow">case</span> UPDATED -&gt; {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                <a class="code" href="../../d4/d74/a40437.html#a8d47dd54702a52791521cbcbb8756c22">confirmSignaturesAreForcedRegister</a>(((<a class="code" href="../../d4/d61/a40069.html">AdminClientUpdatedContext</a>)context).getTargetClient());</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <span class="keywordflow">case</span> SAML_AUTHN_REQUEST -&gt; {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                <a class="code" href="../../d4/d74/a40437.html#a1eb75d2b2b08880528e14c40b245ae8f">confirmSignaturesAreForced</a>(((<a class="code" href="../../de/db7/a40169.html">SamlAuthnRequestContext</a>) context).getClient(), <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            <span class="keywordflow">case</span> SAML_LOGOUT_REQUEST -&gt; {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                <a class="code" href="../../d4/d74/a40437.html#a1eb75d2b2b08880528e14c40b245ae8f">confirmSignaturesAreForced</a>(((<a class="code" href="../../d9/d17/a40173.html">SamlLogoutRequestContext</a>) context).getClient(), <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    @Override</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html#aea9fd18612eb6eb3383d399c64955bc9">   61</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d4/d74/a40437.html#aea9fd18612eb6eb3383d399c64955bc9">getProviderId</a>() {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d4/d3f/a40441.html">SamlSignatureEnforcerExecutorFactory</a>.<a class="code" href="../../d4/d3f/a40441.html#ae9aa931ab597ff747070e2d9fd41cebc">PROVIDER_ID</a>;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html#a15cf459aa7e8b7a9d238c7f3de611dcd">   65</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d4/d74/a40437.html#a15cf459aa7e8b7a9d238c7f3de611dcd">signaturesAreForced</a>(<span class="keywordtype">boolean</span> clientSignature, <span class="keywordtype">boolean</span> serverSignature, <span class="keywordtype">boolean</span> assertionSignature) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <span class="comment">// ensure client is signed and server or asertion is signed</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">return</span> clientSignature &amp;&amp; (serverSignature || assertionSignature);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html#a8d47dd54702a52791521cbcbb8756c22">   70</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d74/a40437.html#a8d47dd54702a52791521cbcbb8756c22">confirmSignaturesAreForcedRegister</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client) <span class="keywordflow">throws</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/dd6/a39773.html">SamlProtocol</a>.<a class="code" href="../../da/dd6/a39773.html#af3bc0827ed8d7ea9a07e892d7001b148">LOGIN_PROTOCOL</a>.equals(client.getProtocol())) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            <a class="code" href="../../d4/d74/a40437.html#a1eb75d2b2b08880528e14c40b245ae8f">confirmSignaturesAreForced</a>(client, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#aacd72f0ddccfc4000a6676475b2d77b6">INVALID_CLIENT_METADATA</a>);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../d4/d74/a40437.html#a1eb75d2b2b08880528e14c40b245ae8f">   76</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d74/a40437.html#a1eb75d2b2b08880528e14c40b245ae8f">confirmSignaturesAreForced</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, String error) <span class="keywordflow">throws</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <a class="code" href="../../db/dfe/a39745.html">SamlClient</a> samlClient = <span class="keyword">new</span> <a class="code" href="../../db/dfe/a39745.html">SamlClient</a>(client);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d4/d74/a40437.html#a15cf459aa7e8b7a9d238c7f3de611dcd">signaturesAreForced</a>(samlClient.<a class="code" href="../../db/dfe/a39745.html#ab72ad88bbf6547e8aac1b90c96b66a5b">requiresClientSignature</a>(), samlClient.<a class="code" href="../../db/dfe/a39745.html#af96dba83f4bb378244a16aaf529a6d32">requiresRealmSignature</a>(),</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                samlClient.<a class="code" href="../../db/dfe/a39745.html#a11e890bb016e9e5e5b035839b9aceac2">requiresAssertionSignature</a>())) {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(error,</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    <span class="stringliteral">&quot;Signatures not ensured for the client. Ensure Client signature required and Sign documents or Sign assertions are ON&quot;</span>);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;}</div>
+<div class="ttc" id="aa20505_html"><div class="ttname"><a href="../../d2/dd5/a20505.html">org.keycloak.OAuthErrorException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00024">OAuthErrorException.java:24</a></div></div>
+<div class="ttc" id="aa20505_html_a6d71769ded26773279ed9cdbb9e94b69"><div class="ttname"><a href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">org.keycloak.OAuthErrorException.INVALID_REQUEST</a></div><div class="ttdeci">static final String INVALID_REQUEST</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00026">OAuthErrorException.java:26</a></div></div>
+<div class="ttc" id="aa20505_html_aacd72f0ddccfc4000a6676475b2d77b6"><div class="ttname"><a href="../../d2/dd5/a20505.html#aacd72f0ddccfc4000a6676475b2d77b6">org.keycloak.OAuthErrorException.INVALID_CLIENT_METADATA</a></div><div class="ttdeci">static final String INVALID_CLIENT_METADATA</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00049">OAuthErrorException.java:49</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32441_html"><div class="ttname"><a href="../../de/d42/a32441.html">org.keycloak.services.clientpolicy.ClientPolicyContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a08378_source.html#l00027">ClientPolicyContext.java:27</a></div></div>
+<div class="ttc" id="aa32449_html"><div class="ttname"><a href="../../d4/d8c/a32449.html">org.keycloak.services.clientpolicy.ClientPolicyException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dca/a08384_source.html#l00031">ClientPolicyException.java:31</a></div></div>
+<div class="ttc" id="aa34917_html"><div class="ttname"><a href="../../dd/dcc/a34917.html">org.keycloak.services.clientpolicy.executor.ClientPolicyExecutorProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d7d/a10073_source.html#l00034">ClientPolicyExecutorProvider.java:34</a></div></div>
+<div class="ttc" id="aa39745_html"><div class="ttname"><a href="../../db/dfe/a39745.html">org.keycloak.protocol.saml.SamlClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d89/a69773_source.html#l00035">SamlClient.java:35</a></div></div>
+<div class="ttc" id="aa39745_html_a11e890bb016e9e5e5b035839b9aceac2"><div class="ttname"><a href="../../db/dfe/a39745.html#a11e890bb016e9e5e5b035839b9aceac2">org.keycloak.protocol.saml.SamlClient.requiresAssertionSignature</a></div><div class="ttdeci">boolean requiresAssertionSignature()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d89/a69773_source.html#l00169">SamlClient.java:169</a></div></div>
+<div class="ttc" id="aa39745_html_ab72ad88bbf6547e8aac1b90c96b66a5b"><div class="ttname"><a href="../../db/dfe/a39745.html#ab72ad88bbf6547e8aac1b90c96b66a5b">org.keycloak.protocol.saml.SamlClient.requiresClientSignature</a></div><div class="ttdeci">boolean requiresClientSignature()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d89/a69773_source.html#l00188">SamlClient.java:188</a></div></div>
+<div class="ttc" id="aa39745_html_af96dba83f4bb378244a16aaf529a6d32"><div class="ttname"><a href="../../db/dfe/a39745.html#af96dba83f4bb378244a16aaf529a6d32">org.keycloak.protocol.saml.SamlClient.requiresRealmSignature</a></div><div class="ttdeci">boolean requiresRealmSignature()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d89/a69773_source.html#l00144">SamlClient.java:144</a></div></div>
+<div class="ttc" id="aa39773_html"><div class="ttname"><a href="../../da/dd6/a39773.html">org.keycloak.protocol.saml.SamlProtocol</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d10/a13187_source.html#l00124">SamlProtocol.java:124</a></div></div>
+<div class="ttc" id="aa39773_html_af3bc0827ed8d7ea9a07e892d7001b148"><div class="ttname"><a href="../../da/dd6/a39773.html#af3bc0827ed8d7ea9a07e892d7001b148">org.keycloak.protocol.saml.SamlProtocol.LOGIN_PROTOCOL</a></div><div class="ttdeci">static final String LOGIN_PROTOCOL</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d10/a13187_source.html#l00135">SamlProtocol.java:135</a></div></div>
+<div class="ttc" id="aa40057_html"><div class="ttname"><a href="../../d6/db0/a40057.html">org.keycloak.services.clientpolicy.context.AdminClientRegisteredContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d6d/a13343_source.html#l00024">AdminClientRegisteredContext.java:24</a></div></div>
+<div class="ttc" id="aa40069_html"><div class="ttname"><a href="../../d4/d61/a40069.html">org.keycloak.services.clientpolicy.context.AdminClientUpdatedContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/df6/a13352_source.html#l00025">AdminClientUpdatedContext.java:25</a></div></div>
+<div class="ttc" id="aa40169_html"><div class="ttname"><a href="../../de/db7/a40169.html">org.keycloak.services.clientpolicy.context.SamlAuthnRequestContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a13424_source.html#l00029">SamlAuthnRequestContext.java:29</a></div></div>
+<div class="ttc" id="aa40173_html"><div class="ttname"><a href="../../d9/d17/a40173.html">org.keycloak.services.clientpolicy.context.SamlLogoutRequestContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dfd/a13427_source.html#l00029">SamlLogoutRequestContext.java:29</a></div></div>
+<div class="ttc" id="aa40437_html"><div class="ttname"><a href="../../d4/d74/a40437.html">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00037">SamlSignatureEnforcerExecutor.java:37</a></div></div>
+<div class="ttc" id="aa40437_html_a15cf459aa7e8b7a9d238c7f3de611dcd"><div class="ttname"><a href="../../d4/d74/a40437.html#a15cf459aa7e8b7a9d238c7f3de611dcd">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor.signaturesAreForced</a></div><div class="ttdeci">boolean signaturesAreForced(boolean clientSignature, boolean serverSignature, boolean assertionSignature)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00065">SamlSignatureEnforcerExecutor.java:65</a></div></div>
+<div class="ttc" id="aa40437_html_a1eb75d2b2b08880528e14c40b245ae8f"><div class="ttname"><a href="../../d4/d74/a40437.html#a1eb75d2b2b08880528e14c40b245ae8f">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor.confirmSignaturesAreForced</a></div><div class="ttdeci">void confirmSignaturesAreForced(ClientModel client, String error)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00076">SamlSignatureEnforcerExecutor.java:76</a></div></div>
+<div class="ttc" id="aa40437_html_a8d47dd54702a52791521cbcbb8756c22"><div class="ttname"><a href="../../d4/d74/a40437.html#a8d47dd54702a52791521cbcbb8756c22">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor.confirmSignaturesAreForcedRegister</a></div><div class="ttdeci">void confirmSignaturesAreForcedRegister(ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00070">SamlSignatureEnforcerExecutor.java:70</a></div></div>
+<div class="ttc" id="aa40437_html_aa5860c2156563b7d3be9cdf68f0be8b7"><div class="ttname"><a href="../../d4/d74/a40437.html#aa5860c2156563b7d3be9cdf68f0be8b7">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor.executeOnEvent</a></div><div class="ttdeci">void executeOnEvent(ClientPolicyContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00043">SamlSignatureEnforcerExecutor.java:43</a></div></div>
+<div class="ttc" id="aa40437_html_aea9fd18612eb6eb3383d399c64955bc9"><div class="ttname"><a href="../../d4/d74/a40437.html#aea9fd18612eb6eb3383d399c64955bc9">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor.getProviderId</a></div><div class="ttdeci">String getProviderId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00061">SamlSignatureEnforcerExecutor.java:61</a></div></div>
+<div class="ttc" id="aa40437_html_afb10c838827c087378cb0650091f4523"><div class="ttname"><a href="../../d4/d74/a40437.html#afb10c838827c087378cb0650091f4523">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutor.SamlSignatureEnforcerExecutor</a></div><div class="ttdeci">SamlSignatureEnforcerExecutor(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a13577_source.html#l00039">SamlSignatureEnforcerExecutor.java:39</a></div></div>
+<div class="ttc" id="aa40441_html"><div class="ttname"><a href="../../d4/d3f/a40441.html">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutorFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/de9/a13580_source.html#l00034">SamlSignatureEnforcerExecutorFactory.java:34</a></div></div>
+<div class="ttc" id="aa40441_html_ae9aa931ab597ff747070e2d9fd41cebc"><div class="ttname"><a href="../../d4/d3f/a40441.html#ae9aa931ab597ff747070e2d9fd41cebc">org.keycloak.services.clientpolicy.executor.SamlSignatureEnforcerExecutorFactory.PROVIDER_ID</a></div><div class="ttdeci">static final String PROVIDER_ID</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/de9/a13580_source.html#l00036">SamlSignatureEnforcerExecutorFactory.java:36</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_3ae91fb3fe24eb64b0b1816f51653f43.html">services</a></li><li class="navelem"><a class="el" href="../../dir_a799037760ec96845cde0db9c1e2c2a5.html">clientpolicy</a></li><li class="navelem"><a class="el" href="../../dir_598151c2384e497a5976f24d64ef1544.html">executor</a></li><li class="navelem"><a class="el" href="../../d9/d68/a13577.html">SamlSignatureEnforcerExecutor.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/broker/provider/IdentityProviderMapperSyncModeDelegate.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/df6/a08906_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">IdentityProviderMapperSyncModeDelegate.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/df6/a08906.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.broker.provider;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> org.keycloak.models.IdentityProviderMapperModel;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> org.keycloak.models.IdentityProviderMapperSyncMode;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.models.IdentityProviderSyncMode;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno"><a class="line" href="../../d3/d76/a33229.html">   12</a></span>&#160;<span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../d3/d76/a33229.html">IdentityProviderMapperSyncModeDelegate</a> {</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d3/d76/a33229.html#a1def177e3e54fa3d6c04319b5d06ae68">   14</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d3/d76/a33229.html#a1def177e3e54fa3d6c04319b5d06ae68">logger</a> = Logger.getLogger(<a class="code" href="../../d3/d76/a33229.html">IdentityProviderMapperSyncModeDelegate</a>.class);</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d3/d76/a33229.html#a747c34c6bb17c125bdeb966dae553f6d">   16</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d76/a33229.html#a747c34c6bb17c125bdeb966dae553f6d">delegateUpdateBrokeredUser</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user, <a class="code" href="../../d3/de9/a31945.html">IdentityProviderMapperModel</a> mapperModel, <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> context, <a class="code" href="../../da/dac/a33221.html">IdentityProviderMapper</a> mapper) {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;        <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a> idpSyncMode = context.<a class="code" href="../../dc/d09/a33173.html#ada3075d61e27a81bfe0bbda24e9dc5e5">getIdpConfig</a>().<a class="code" href="../../d1/d9a/a31953.html#abcb3f8534f6a6c31358e107ce5e6a104">getSyncMode</a>();</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;        <span class="keywordflow">if</span> (idpSyncMode == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;            idpSyncMode = <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a>.<a class="code" href="../../db/dc9/a31977.html#a4a9f3ecfec9caa275bc89dc6fec04402">LEGACY</a>;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;        }</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a> effectiveSyncMode = <a class="code" href="../../d3/d76/a33229.html#ac095350b58a5eb72fbf2918b0251a036">combineIdpAndMapperSyncMode</a>(idpSyncMode, mapperModel.<a class="code" href="../../d3/de9/a31945.html#ae0ce6891bd08eee2e5d2f8281418e802">getSyncMode</a>());</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        <span class="keywordflow">if</span> (!mapper.<a class="code" href="../../da/dac/a33221.html#a1f27d85c378e7027f6fae2cb171de086">supportsSyncMode</a>(effectiveSyncMode)) {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;            <a class="code" href="../../d3/d76/a33229.html#a1def177e3e54fa3d6c04319b5d06ae68">logger</a>.warnf(<span class="stringliteral">&quot;The mapper %s does not explicitly support sync mode %s. Please ensure that the SPI supports the sync mode correctly and update it to reflect this.&quot;</span>, mapper.<a class="code" href="../../da/dac/a33221.html#aae7bc7f0d84fd97b176f41cf750af465">getDisplayType</a>(), effectiveSyncMode);</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        }</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <span class="keywordflow">if</span> (effectiveSyncMode == <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a>.<a class="code" href="../../db/dc9/a31977.html#a4a9f3ecfec9caa275bc89dc6fec04402">LEGACY</a>) {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;            mapper.<a class="code" href="../../da/dac/a33221.html#a1f3886293ba555fdc49d70ac3cf649ad">updateBrokeredUserLegacy</a>(session, realm, user, mapperModel, context);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (effectiveSyncMode == <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a>.<a class="code" href="../../db/dc9/a31977.html#a0bfbc831a80f3213500c37940c34173c">FORCE</a>) {</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;            mapper.<a class="code" href="../../da/dac/a33221.html#a9c1df338b175c08a4a6665a0088c8c75">updateBrokeredUser</a>(session, realm, user, mapperModel, context);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        }</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;    }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../d3/d76/a33229.html#ac095350b58a5eb72fbf2918b0251a036">   34</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a> <a class="code" href="../../d3/d76/a33229.html#ac095350b58a5eb72fbf2918b0251a036">combineIdpAndMapperSyncMode</a>(<a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a> syncMode, <a class="code" href="../../d1/d35/a31949.html">IdentityProviderMapperSyncMode</a> mapperSyncMode) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d1/d35/a31949.html">IdentityProviderMapperSyncMode</a>.<a class="code" href="../../d1/d35/a31949.html#ae1c5f96f3eeeb41f7b33f5de3fe79d5b">INHERIT</a>.equals(mapperSyncMode) ? syncMode : <a class="code" href="../../db/dc9/a31977.html">IdentityProviderSyncMode</a>.valueOf(mapperSyncMode.toString());</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;}</div>
+<div class="ttc" id="aa31945_html"><div class="ttname"><a href="../../d3/de9/a31945.html">org.keycloak.models.IdentityProviderMapperModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d48/a08117_source.html#l00032">IdentityProviderMapperModel.java:32</a></div></div>
+<div class="ttc" id="aa31945_html_ae0ce6891bd08eee2e5d2f8281418e802"><div class="ttname"><a href="../../d3/de9/a31945.html#ae0ce6891bd08eee2e5d2f8281418e802">org.keycloak.models.IdentityProviderMapperModel.getSyncMode</a></div><div class="ttdeci">IdentityProviderMapperSyncMode getSyncMode()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d48/a08117_source.html#l00074">IdentityProviderMapperModel.java:74</a></div></div>
+<div class="ttc" id="aa31949_html"><div class="ttname"><a href="../../d1/d35/a31949.html">org.keycloak.models.IdentityProviderMapperSyncMode</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/da1/a08120_source.html#l00003">IdentityProviderMapperSyncMode.java:3</a></div></div>
+<div class="ttc" id="aa31949_html_ae1c5f96f3eeeb41f7b33f5de3fe79d5b"><div class="ttname"><a href="../../d1/d35/a31949.html#ae1c5f96f3eeeb41f7b33f5de3fe79d5b">org.keycloak.models.IdentityProviderMapperSyncMode.INHERIT</a></div><div class="ttdeci">INHERIT</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/da1/a08120_source.html#l00004">IdentityProviderMapperSyncMode.java:4</a></div></div>
+<div class="ttc" id="aa31953_html_abcb3f8534f6a6c31358e107ce5e6a104"><div class="ttname"><a href="../../d1/d9a/a31953.html#abcb3f8534f6a6c31358e107ce5e6a104">org.keycloak.models.IdentityProviderModel.getSyncMode</a></div><div class="ttdeci">IdentityProviderSyncMode getSyncMode()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7d/a08123_source.html#l00292">IdentityProviderModel.java:292</a></div></div>
+<div class="ttc" id="aa31977_html"><div class="ttname"><a href="../../db/dc9/a31977.html">org.keycloak.models.IdentityProviderSyncMode</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d59/a08135_source.html#l00003">IdentityProviderSyncMode.java:3</a></div></div>
+<div class="ttc" id="aa31977_html_a0bfbc831a80f3213500c37940c34173c"><div class="ttname"><a href="../../db/dc9/a31977.html#a0bfbc831a80f3213500c37940c34173c">org.keycloak.models.IdentityProviderSyncMode.FORCE</a></div><div class="ttdeci">FORCE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d59/a08135_source.html#l00005">IdentityProviderSyncMode.java:4</a></div></div>
+<div class="ttc" id="aa31977_html_a4a9f3ecfec9caa275bc89dc6fec04402"><div class="ttname"><a href="../../db/dc9/a31977.html#a4a9f3ecfec9caa275bc89dc6fec04402">org.keycloak.models.IdentityProviderSyncMode.LEGACY</a></div><div class="ttdeci">LEGACY</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d59/a08135_source.html#l00004">IdentityProviderSyncMode.java:4</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa33173_html"><div class="ttname"><a href="../../dc/d09/a33173.html">org.keycloak.broker.provider.BrokeredIdentityContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00040">BrokeredIdentityContext.java:40</a></div></div>
+<div class="ttc" id="aa33173_html_ada3075d61e27a81bfe0bbda24e9dc5e5"><div class="ttname"><a href="../../dc/d09/a33173.html#ada3075d61e27a81bfe0bbda24e9dc5e5">org.keycloak.broker.provider.BrokeredIdentityContext.getIdpConfig</a></div><div class="ttdeci">IdentityProviderModel getIdpConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00167">BrokeredIdentityContext.java:167</a></div></div>
+<div class="ttc" id="aa33221_html"><div class="ttname"><a href="../../da/dac/a33221.html">org.keycloak.broker.provider.IdentityProviderMapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de1/a08900_source.html#l00037">IdentityProviderMapper.java:37</a></div></div>
+<div class="ttc" id="aa33221_html_a1f27d85c378e7027f6fae2cb171de086"><div class="ttname"><a href="../../da/dac/a33221.html#a1f27d85c378e7027f6fae2cb171de086">org.keycloak.broker.provider.IdentityProviderMapper.supportsSyncMode</a></div><div class="ttdeci">default boolean supportsSyncMode(IdentityProviderSyncMode syncMode)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de1/a08900_source.html#l00045">IdentityProviderMapper.java:45</a></div></div>
+<div class="ttc" id="aa33221_html_a1f3886293ba555fdc49d70ac3cf649ad"><div class="ttname"><a href="../../da/dac/a33221.html#a1f3886293ba555fdc49d70ac3cf649ad">org.keycloak.broker.provider.IdentityProviderMapper.updateBrokeredUserLegacy</a></div><div class="ttdeci">void updateBrokeredUserLegacy(KeycloakSession session, RealmModel realm, UserModel user, IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33221_html_a9c1df338b175c08a4a6665a0088c8c75"><div class="ttname"><a href="../../da/dac/a33221.html#a9c1df338b175c08a4a6665a0088c8c75">org.keycloak.broker.provider.IdentityProviderMapper.updateBrokeredUser</a></div><div class="ttdeci">void updateBrokeredUser(KeycloakSession session, RealmModel realm, UserModel user, IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33221_html_aae7bc7f0d84fd97b176f41cf750af465"><div class="ttname"><a href="../../da/dac/a33221.html#aae7bc7f0d84fd97b176f41cf750af465">org.keycloak.broker.provider.IdentityProviderMapper.getDisplayType</a></div><div class="ttdeci">String getDisplayType()</div></div>
+<div class="ttc" id="aa33229_html"><div class="ttname"><a href="../../d3/d76/a33229.html">org.keycloak.broker.provider.IdentityProviderMapperSyncModeDelegate</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/df6/a08906_source.html#l00012">IdentityProviderMapperSyncModeDelegate.java:12</a></div></div>
+<div class="ttc" id="aa33229_html_a1def177e3e54fa3d6c04319b5d06ae68"><div class="ttname"><a href="../../d3/d76/a33229.html#a1def177e3e54fa3d6c04319b5d06ae68">org.keycloak.broker.provider.IdentityProviderMapperSyncModeDelegate.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../df/df6/a08906_source.html#l00014">IdentityProviderMapperSyncModeDelegate.java:14</a></div></div>
+<div class="ttc" id="aa33229_html_a747c34c6bb17c125bdeb966dae553f6d"><div class="ttname"><a href="../../d3/d76/a33229.html#a747c34c6bb17c125bdeb966dae553f6d">org.keycloak.broker.provider.IdentityProviderMapperSyncModeDelegate.delegateUpdateBrokeredUser</a></div><div class="ttdeci">static void delegateUpdateBrokeredUser(KeycloakSession session, RealmModel realm, UserModel user, IdentityProviderMapperModel mapperModel, BrokeredIdentityContext context, IdentityProviderMapper mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/df6/a08906_source.html#l00016">IdentityProviderMapperSyncModeDelegate.java:16</a></div></div>
+<div class="ttc" id="aa33229_html_ac095350b58a5eb72fbf2918b0251a036"><div class="ttname"><a href="../../d3/d76/a33229.html#ac095350b58a5eb72fbf2918b0251a036">org.keycloak.broker.provider.IdentityProviderMapperSyncModeDelegate.combineIdpAndMapperSyncMode</a></div><div class="ttdeci">static IdentityProviderSyncMode combineIdpAndMapperSyncMode(IdentityProviderSyncMode syncMode, IdentityProviderMapperSyncMode mapperSyncMode)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/df6/a08906_source.html#l00034">IdentityProviderMapperSyncModeDelegate.java:34</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_db79503235b99d986b4b971e44334d92.html">broker</a></li><li class="navelem"><a class="el" href="../../dir_3825187698f3d6871de3c71178b53c1c.html">provider</a></li><li class="navelem"><a class="el" href="../../df/df6/a08906.html">IdentityProviderMapperSyncModeDelegate.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

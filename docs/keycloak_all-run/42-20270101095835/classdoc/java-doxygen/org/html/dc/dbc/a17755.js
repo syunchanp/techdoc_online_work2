@@ -1,0 +1,27 @@
+var a17755 =
+[
+    [ "AdditionalMetadataLocationType", "d8/dde/a30753.html", "d8/dde/a30753" ],
+    [ "AffiliationDescriptorType", "d3/daf/a30757.html", "d3/daf/a30757" ],
+    [ "AttributeAuthorityDescriptorType", "d4/dff/a30761.html", "d4/dff/a30761" ],
+    [ "AttributeConsumingServiceType", "d2/da8/a30765.html", "d2/da8/a30765" ],
+    [ "AuthnAuthorityDescriptorType", "d7/db7/a30769.html", "d7/db7/a30769" ],
+    [ "ContactType", "d1/d4d/a30773.html", "d1/d4d/a30773" ],
+    [ "ContactTypeType", "df/d42/a30777.html", "df/d42/a30777" ],
+    [ "EndpointType", "d7/d22/a30781.html", "d7/d22/a30781" ],
+    [ "EntitiesDescriptorType", "d9/de6/a30785.html", "d9/de6/a30785" ],
+    [ "EntityDescriptorType", "d8/db9/a30789.html", "d8/db9/a30789" ],
+    [ "ExtensionsType", "d9/d55/a30801.html", "d9/d55/a30801" ],
+    [ "IDPSSODescriptorType", "d7/d6f/a30805.html", "d7/d6f/a30805" ],
+    [ "IndexedEndpointType", "db/dc4/a30809.html", "db/dc4/a30809" ],
+    [ "KeyDescriptorType", "de/d71/a30813.html", "de/d71/a30813" ],
+    [ "KeyTypes", "de/d46/a30817.html", "de/d46/a30817" ],
+    [ "LocalizedNameType", "d7/d85/a30821.html", "d7/d85/a30821" ],
+    [ "LocalizedURIType", "d2/d36/a30825.html", "d2/d36/a30825" ],
+    [ "OrganizationType", "d7/d16/a30829.html", "d7/d16/a30829" ],
+    [ "PDPDescriptorType", "db/da8/a30833.html", "db/da8/a30833" ],
+    [ "RequestedAttributeType", "d3/dc6/a30837.html", "d3/dc6/a30837" ],
+    [ "RoleDescriptorType", "db/df1/a30841.html", "db/df1/a30841" ],
+    [ "SPSSODescriptorType", "d4/d57/a30845.html", "d4/d57/a30845" ],
+    [ "SSODescriptorType", "dc/d64/a30849.html", "dc/d64/a30849" ],
+    [ "TypeWithOtherAttributes", "d1/d77/a30853.html", "d1/d77/a30853" ]
+];

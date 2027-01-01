@@ -1,0 +1,290 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/connections/jpa/support/EntityManagerProxy.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d4/de4/a09056_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">EntityManagerProxy.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d4/de4/a09056.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2025 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d5/d51/a17835.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.connections.jpa.support;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.lang.reflect.InvocationTargetException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.lang.reflect.Method;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.lang.reflect.Proxy;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.sql.SQLException;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.sql.SQLIntegrityConstraintViolationException;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.function.Predicate;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> jakarta.persistence.EntityExistsException;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> jakarta.persistence.EntityManager;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> jakarta.persistence.FlushModeType;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> jakarta.persistence.OptimisticLockException;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> jakarta.persistence.Query;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.models.Constants;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelDuplicateException;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelException;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelIllegalStateException;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.hibernate.exception.ConstraintViolationException;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html">   47</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dd/d50/a33441.html">EntityManagerProxy</a> {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a2f428852db33a58f9c4d7b88d14ec88e">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../dd/d50/a33441.html#a2f428852db33a58f9c4d7b88d14ec88e">WRITE_METHOD_NAMES</a> = Pattern.compile(<span class="stringliteral">&quot;persist|merge&quot;</span>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">   51</a></span>&#160;    <span class="keyword">private</span> Set&lt;EntityManagerProxy&gt; <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">   52</a></span>&#160;    <span class="keyword">private</span> EntityManager <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">   53</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">   54</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">   55</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a375da43eb80ddd46d44e2501b714c839">   56</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">int</span> <a class="code" href="../../dd/d50/a33441.html#a375da43eb80ddd46d44e2501b714c839">changeCount</a> = 0;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#adfdedac224855b4c8bd081374129cfe1">   58</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> EntityManager <a class="code" href="../../dd/d50/a33441.html#adfdedac224855b4c8bd081374129cfe1">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>, EntityManager <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>, <span class="keywordtype">boolean</span> sessionManaged) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        Set&lt;EntityManagerProxy&gt; <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">if</span> (sessionManaged) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="comment">// the alternative to this tracking is to have a method on the session for</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="comment">// getting the in use providers - not something that will create all providers</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a> = <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>.<a class="code" href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">getAttribute</a>(<a class="code" href="../../d6/da7/a33445.html">EntityManagers</a>.<a class="code" href="../../d6/da7/a33445.html#a7171ec91339d2a7753e1cdc665604d40">ENTITY_MANAGER_PROXIES</a>, Set.class);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>.<a class="code" href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">setAttribute</a>(<a class="code" href="../../d6/da7/a33445.html">EntityManagers</a>.<a class="code" href="../../d6/da7/a33445.html#a7171ec91339d2a7753e1cdc665604d40">ENTITY_MANAGER_PROXIES</a>, <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a> = <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>.<a class="code" href="../../dd/dde/a31989.html#a8e167efd63fae63b3714bdc388cbda44">getAttributeOrDefault</a>(<a class="code" href="../../d8/dfe/a33989.html">Constants</a>.<a class="code" href="../../d8/dfe/a33989.html#a4f328fee010fd014f5b67a93aacddf7c">STORAGE_BATCH_ENABLED</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <span class="keywordtype">int</span> <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a> = <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>.<a class="code" href="../../dd/dde/a31989.html#a8e167efd63fae63b3714bdc388cbda44">getAttributeOrDefault</a>(<a class="code" href="../../d8/dfe/a33989.html">Constants</a>.<a class="code" href="../../d8/dfe/a33989.html#a5645985a443f3defcf8a6cd4dabc6fa1">STORAGE_BATCH_SIZE</a>, 100);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d50/a33441.html#adfdedac224855b4c8bd081374129cfe1">create</a>(<a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>, <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>, <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>, <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>, <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a7392fd41718d9010531937f160903490">   74</a></span>&#160;    <span class="keyword">static</span> EntityManager <a class="code" href="../../dd/d50/a33441.html#a7392fd41718d9010531937f160903490">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>, EntityManager <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>, Set&lt;EntityManagerProxy&gt; <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>,</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>, <span class="keywordtype">int</span> <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <a class="code" href="../../dd/d50/a33441.html">EntityManagerProxy</a> converter = <span class="keyword">new</span> <a class="code" href="../../dd/d50/a33441.html#a3c35639e1751e7b5da8ed497b07e417a">EntityManagerProxy</a>(<a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>, <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>, <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>, <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>, <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>.add(converter);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keywordflow">return</span> (EntityManager) Proxy.newProxyInstance(EntityManager.class.getClassLoader(), <span class="keyword">new</span> Class[]{EntityManager.class}, converter::invoke);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a3c35639e1751e7b5da8ed497b07e417a">   83</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/d50/a33441.html#a3c35639e1751e7b5da8ed497b07e417a">EntityManagerProxy</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>, EntityManager <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>, Set&lt;EntityManagerProxy&gt; <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>, <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>, <span class="keywordtype">int</span> <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        this.session = <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>;</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        this.batchEnabled = <a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        this.batchSize = <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        this.em = <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        this.entityManagerProxies = <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a4fd46859360038140df9955950f11cda">   91</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../dd/d50/a33441.html#a4fd46859360038140df9955950f11cda">setEntityManager</a>(EntityManager manager) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        this.em = manager;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a9850827911a567e1a124a0b7e18d7c26">   95</a></span>&#160;    EntityManager <a class="code" href="../../dd/d50/a33441.html#a9850827911a567e1a124a0b7e18d7c26">getEntityManager</a>() {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <span class="keywordflow">return</span> this.<a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;    }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a8abea367b98cc6bc6245c46999530fe3">   99</a></span>&#160;    <span class="keyword">private</span> Object <a class="code" href="../../dd/d50/a33441.html#a8abea367b98cc6bc6245c46999530fe3">invoke</a>(Object proxy, Method method, Object[] args) <span class="keywordflow">throws</span> Throwable {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keywordtype">boolean</span> batched = <a class="code" href="../../d6/da7/a33445.html">EntityManagers</a>.<a class="code" href="../../d6/da7/a33445.html#a153f9ff14e1befb5e6f8f37cd32a9a84">isBatchMode</a>();</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordtype">boolean</span> readOnly = <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a> != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">session</a>.<a class="code" href="../../dd/dde/a31989.html#aff11817be75718072be0dcd5b9f3448f">isReadOnly</a>();</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <a class="code" href="../../dd/d50/a33441.html#a49efdebf93b708b2966df50e218ced85">flushInBatchIfEnabled</a>(method);</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            Object result = method.invoke(<a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>, args);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <span class="keywordflow">if</span> ((batched || readOnly) &amp;&amp; result instanceof Query query) {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                <span class="comment">// TODO: it would be safer if there were a way to validate</span></div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                <span class="comment">// if this or disabling persist/detach where correct for a given batch</span></div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                <span class="comment">// and types were correct</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a> != <span class="keyword">null</span> &amp;&amp; args == <span class="keyword">null</span> &amp;&amp; method.getName().equals(<span class="stringliteral">&quot;close&quot;</span>)) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                <a class="code" href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">entityManagerProxies</a>.remove(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        } <span class="keywordflow">catch</span> (InvocationTargetException e) {</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            <span class="keywordflow">throw</span> <a class="code" href="../../dd/d50/a33441.html#ab4e6b5c8ec1d77b6af0915c8b813e558">convert</a>(e.getCause());</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        }</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#a49efdebf93b708b2966df50e218ced85">  120</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d50/a33441.html#a49efdebf93b708b2966df50e218ced85">flushInBatchIfEnabled</a>(Method method) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">batchEnabled</a>) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../dd/d50/a33441.html#a2f428852db33a58f9c4d7b88d14ec88e">WRITE_METHOD_NAMES</a>.matcher(method.getName()).matches()) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../dd/d50/a33441.html#a375da43eb80ddd46d44e2501b714c839">changeCount</a>++ &gt; <a class="code" href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">batchSize</a>) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                    <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>.flush();</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                    <a class="code" href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">em</a>.clear();</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                    <a class="code" href="../../dd/d50/a33441.html#a375da43eb80ddd46d44e2501b714c839">changeCount</a> = 0;</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    <span class="comment">// For JTA, the database operations are executed during the commit phase of a transaction, and DB exceptions can be propagated differently</span></div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#ab4e6b5c8ec1d77b6af0915c8b813e558">  133</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a> <a class="code" href="../../dd/d50/a33441.html#ab4e6b5c8ec1d77b6af0915c8b813e558">convert</a>(Throwable t) {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="keyword">final</span> Predicate&lt;Throwable&gt; checkDuplicationMessage = throwable -&gt; {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            <span class="keyword">final</span> String message = throwable.getCause() != <span class="keyword">null</span> ? throwable.getCause().getMessage() : throwable.getMessage();</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            <span class="keywordflow">return</span> message == <span class="keyword">null</span> ? false : message.toLowerCase().contains(<span class="stringliteral">&quot;duplicate&quot;</span>);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        };</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160; </div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        Predicate&lt;Throwable&gt; throwModelDuplicateEx = throwable -&gt;</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                throwable instanceof EntityExistsException</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                || throwable instanceof ConstraintViolationException</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                || <a class="code" href="../../dd/d50/a33441.html#acf123cb745abca463712913c87c84859">isSqlStateClass23</a>(throwable)</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                || throwable instanceof SQLIntegrityConstraintViolationException;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        throwModelDuplicateEx = throwModelDuplicateEx.or(checkDuplicationMessage);</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160; </div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <span class="keywordflow">if</span> (t.getCause() != <span class="keyword">null</span> &amp;&amp; throwModelDuplicateEx.test(t.getCause())) {</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d6/dfd/a32045.html">ModelDuplicateException</a>(<span class="stringliteral">&quot;Duplicate resource error&quot;</span>, t.getCause());</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (throwModelDuplicateEx.test(t)) {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d6/dfd/a32045.html">ModelDuplicateException</a>(<span class="stringliteral">&quot;Duplicate resource error&quot;</span>, t);</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (t instanceof OptimisticLockException) {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../de/d08/a32053.html">ModelIllegalStateException</a>(<span class="stringliteral">&quot;Database operation failed&quot;</span>, t);</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Database operation failed&quot;</span>, t);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;    }</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160; </div>
+<div class="line"><a name="l00163"></a><span class="lineno"><a class="line" href="../../dd/d50/a33441.html#acf123cb745abca463712913c87c84859">  163</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d50/a33441.html#acf123cb745abca463712913c87c84859">isSqlStateClass23</a>(Throwable t) {</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        <span class="keywordflow">return</span> t instanceof SQLException bue</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            &amp;&amp; bue.getSQLState() != <span class="keyword">null</span></div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;            &amp;&amp; bue.getSQLState().startsWith(<span class="stringliteral">&quot;23&quot;</span>);</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;    }</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160; </div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;}</div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a10bb4b24814035ddcf3b2692cfc6bcfa"><div class="ttname"><a href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">org.keycloak.models.KeycloakSession.setAttribute</a></div><div class="ttdeci">void setAttribute(String name, Object value)</div></div>
+<div class="ttc" id="aa31989_html_a8874573770b248e309a9cce1c1779791"><div class="ttname"><a href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">org.keycloak.models.KeycloakSession.getAttribute</a></div><div class="ttdeci">Object getAttribute(String attribute)</div></div>
+<div class="ttc" id="aa31989_html_a8e167efd63fae63b3714bdc388cbda44"><div class="ttname"><a href="../../dd/dde/a31989.html#a8e167efd63fae63b3714bdc388cbda44">org.keycloak.models.KeycloakSession.getAttributeOrDefault</a></div><div class="ttdeci">default&lt; T &gt; T getAttributeOrDefault(String attribute, T defaultValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00116">KeycloakSession.java:116</a></div></div>
+<div class="ttc" id="aa31989_html_aff11817be75718072be0dcd5b9f3448f"><div class="ttname"><a href="../../dd/dde/a31989.html#aff11817be75718072be0dcd5b9f3448f">org.keycloak.models.KeycloakSession.isReadOnly</a></div><div class="ttdeci">boolean isReadOnly()</div></div>
+<div class="ttc" id="aa32045_html"><div class="ttname"><a href="../../d6/dfd/a32045.html">org.keycloak.models.ModelDuplicateException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d4c/a08174_source.html#l00023">ModelDuplicateException.java:23</a></div></div>
+<div class="ttc" id="aa32049_html"><div class="ttname"><a href="../../d4/d23/a32049.html">org.keycloak.models.ModelException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9a/a08177_source.html#l00025">ModelException.java:25</a></div></div>
+<div class="ttc" id="aa32053_html"><div class="ttname"><a href="../../de/d08/a32053.html">org.keycloak.models.ModelIllegalStateException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/ddf/a08180_source.html#l00031">ModelIllegalStateException.java:31</a></div></div>
+<div class="ttc" id="aa33441_html"><div class="ttname"><a href="../../dd/d50/a33441.html">org.keycloak.connections.jpa.support.EntityManagerProxy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00047">EntityManagerProxy.java:47</a></div></div>
+<div class="ttc" id="aa33441_html_a09c4edef0106c8e8f7b7039f43190af3"><div class="ttname"><a href="../../dd/d50/a33441.html#a09c4edef0106c8e8f7b7039f43190af3">org.keycloak.connections.jpa.support.EntityManagerProxy.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00053">EntityManagerProxy.java:53</a></div></div>
+<div class="ttc" id="aa33441_html_a2ed7897f52b0f29a002077f8ece3d492"><div class="ttname"><a href="../../dd/d50/a33441.html#a2ed7897f52b0f29a002077f8ece3d492">org.keycloak.connections.jpa.support.EntityManagerProxy.em</a></div><div class="ttdeci">EntityManager em</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00052">EntityManagerProxy.java:52</a></div></div>
+<div class="ttc" id="aa33441_html_a2f428852db33a58f9c4d7b88d14ec88e"><div class="ttname"><a href="../../dd/d50/a33441.html#a2f428852db33a58f9c4d7b88d14ec88e">org.keycloak.connections.jpa.support.EntityManagerProxy.WRITE_METHOD_NAMES</a></div><div class="ttdeci">static final Pattern WRITE_METHOD_NAMES</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00049">EntityManagerProxy.java:49</a></div></div>
+<div class="ttc" id="aa33441_html_a375da43eb80ddd46d44e2501b714c839"><div class="ttname"><a href="../../dd/d50/a33441.html#a375da43eb80ddd46d44e2501b714c839">org.keycloak.connections.jpa.support.EntityManagerProxy.changeCount</a></div><div class="ttdeci">int changeCount</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00056">EntityManagerProxy.java:56</a></div></div>
+<div class="ttc" id="aa33441_html_a39e44f405985c00dc9a692faabe210cf"><div class="ttname"><a href="../../dd/d50/a33441.html#a39e44f405985c00dc9a692faabe210cf">org.keycloak.connections.jpa.support.EntityManagerProxy.entityManagerProxies</a></div><div class="ttdeci">Set&lt; EntityManagerProxy &gt; entityManagerProxies</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00051">EntityManagerProxy.java:51</a></div></div>
+<div class="ttc" id="aa33441_html_a3c35639e1751e7b5da8ed497b07e417a"><div class="ttname"><a href="../../dd/d50/a33441.html#a3c35639e1751e7b5da8ed497b07e417a">org.keycloak.connections.jpa.support.EntityManagerProxy.EntityManagerProxy</a></div><div class="ttdeci">EntityManagerProxy(KeycloakSession session, EntityManager em, Set&lt; EntityManagerProxy &gt; entityManagerProxies, boolean batchEnabled, int batchSize)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00083">EntityManagerProxy.java:83</a></div></div>
+<div class="ttc" id="aa33441_html_a45b6733c7770a1bc65c122569d06a40e"><div class="ttname"><a href="../../dd/d50/a33441.html#a45b6733c7770a1bc65c122569d06a40e">org.keycloak.connections.jpa.support.EntityManagerProxy.batchEnabled</a></div><div class="ttdeci">final boolean batchEnabled</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00054">EntityManagerProxy.java:54</a></div></div>
+<div class="ttc" id="aa33441_html_a49efdebf93b708b2966df50e218ced85"><div class="ttname"><a href="../../dd/d50/a33441.html#a49efdebf93b708b2966df50e218ced85">org.keycloak.connections.jpa.support.EntityManagerProxy.flushInBatchIfEnabled</a></div><div class="ttdeci">void flushInBatchIfEnabled(Method method)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00120">EntityManagerProxy.java:120</a></div></div>
+<div class="ttc" id="aa33441_html_a4fd46859360038140df9955950f11cda"><div class="ttname"><a href="../../dd/d50/a33441.html#a4fd46859360038140df9955950f11cda">org.keycloak.connections.jpa.support.EntityManagerProxy.setEntityManager</a></div><div class="ttdeci">void setEntityManager(EntityManager manager)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00091">EntityManagerProxy.java:91</a></div></div>
+<div class="ttc" id="aa33441_html_a7392fd41718d9010531937f160903490"><div class="ttname"><a href="../../dd/d50/a33441.html#a7392fd41718d9010531937f160903490">org.keycloak.connections.jpa.support.EntityManagerProxy.create</a></div><div class="ttdeci">static EntityManager create(KeycloakSession session, EntityManager em, Set&lt; EntityManagerProxy &gt; entityManagerProxies, boolean batchEnabled, int batchSize)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00074">EntityManagerProxy.java:74</a></div></div>
+<div class="ttc" id="aa33441_html_a8abea367b98cc6bc6245c46999530fe3"><div class="ttname"><a href="../../dd/d50/a33441.html#a8abea367b98cc6bc6245c46999530fe3">org.keycloak.connections.jpa.support.EntityManagerProxy.invoke</a></div><div class="ttdeci">Object invoke(Object proxy, Method method, Object[] args)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00099">EntityManagerProxy.java:99</a></div></div>
+<div class="ttc" id="aa33441_html_a9850827911a567e1a124a0b7e18d7c26"><div class="ttname"><a href="../../dd/d50/a33441.html#a9850827911a567e1a124a0b7e18d7c26">org.keycloak.connections.jpa.support.EntityManagerProxy.getEntityManager</a></div><div class="ttdeci">EntityManager getEntityManager()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00095">EntityManagerProxy.java:95</a></div></div>
+<div class="ttc" id="aa33441_html_ab4e6b5c8ec1d77b6af0915c8b813e558"><div class="ttname"><a href="../../dd/d50/a33441.html#ab4e6b5c8ec1d77b6af0915c8b813e558">org.keycloak.connections.jpa.support.EntityManagerProxy.convert</a></div><div class="ttdeci">static ModelException convert(Throwable t)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00133">EntityManagerProxy.java:133</a></div></div>
+<div class="ttc" id="aa33441_html_acf123cb745abca463712913c87c84859"><div class="ttname"><a href="../../dd/d50/a33441.html#acf123cb745abca463712913c87c84859">org.keycloak.connections.jpa.support.EntityManagerProxy.isSqlStateClass23</a></div><div class="ttdeci">static boolean isSqlStateClass23(Throwable t)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00163">EntityManagerProxy.java:163</a></div></div>
+<div class="ttc" id="aa33441_html_adfdedac224855b4c8bd081374129cfe1"><div class="ttname"><a href="../../dd/d50/a33441.html#adfdedac224855b4c8bd081374129cfe1">org.keycloak.connections.jpa.support.EntityManagerProxy.create</a></div><div class="ttdeci">static EntityManager create(KeycloakSession session, EntityManager em, boolean sessionManaged)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00058">EntityManagerProxy.java:58</a></div></div>
+<div class="ttc" id="aa33441_html_ae19e90de1befd7d26ed04b7ab60e102e"><div class="ttname"><a href="../../dd/d50/a33441.html#ae19e90de1befd7d26ed04b7ab60e102e">org.keycloak.connections.jpa.support.EntityManagerProxy.batchSize</a></div><div class="ttdeci">final int batchSize</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00055">EntityManagerProxy.java:55</a></div></div>
+<div class="ttc" id="aa33445_html"><div class="ttname"><a href="../../d6/da7/a33445.html">org.keycloak.connections.jpa.support.EntityManagers</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/db0/a09059_source.html#l00033">EntityManagers.java:33</a></div></div>
+<div class="ttc" id="aa33445_html_a153f9ff14e1befb5e6f8f37cd32a9a84"><div class="ttname"><a href="../../d6/da7/a33445.html#a153f9ff14e1befb5e6f8f37cd32a9a84">org.keycloak.connections.jpa.support.EntityManagers.isBatchMode</a></div><div class="ttdeci">static boolean isBatchMode()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/db0/a09059_source.html#l00051">EntityManagers.java:51</a></div></div>
+<div class="ttc" id="aa33445_html_a7171ec91339d2a7753e1cdc665604d40"><div class="ttname"><a href="../../d6/da7/a33445.html#a7171ec91339d2a7753e1cdc665604d40">org.keycloak.connections.jpa.support.EntityManagers.ENTITY_MANAGER_PROXIES</a></div><div class="ttdeci">static final String ENTITY_MANAGER_PROXIES</div><div class="ttdef"><b>Definition:</b> <a href="../../db/db0/a09059_source.html#l00035">EntityManagers.java:35</a></div></div>
+<div class="ttc" id="aa33989_html"><div class="ttname"><a href="../../d8/dfe/a33989.html">org.keycloak.models.Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d95/a68603_source.html#l00031">Constants.java:31</a></div></div>
+<div class="ttc" id="aa33989_html_a4f328fee010fd014f5b67a93aacddf7c"><div class="ttname"><a href="../../d8/dfe/a33989.html#a4f328fee010fd014f5b67a93aacddf7c">org.keycloak.models.Constants.STORAGE_BATCH_ENABLED</a></div><div class="ttdeci">static final String STORAGE_BATCH_ENABLED</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d95/a68603_source.html#l00153">Constants.java:153</a></div></div>
+<div class="ttc" id="aa33989_html_a5645985a443f3defcf8a6cd4dabc6fa1"><div class="ttname"><a href="../../d8/dfe/a33989.html#a5645985a443f3defcf8a6cd4dabc6fa1">org.keycloak.models.Constants.STORAGE_BATCH_SIZE</a></div><div class="ttdeci">static final String STORAGE_BATCH_SIZE</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d95/a68603_source.html#l00158">Constants.java:158</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_fc99eeb42a81c4c97591d63f77cd899a.html">connections</a></li><li class="navelem"><a class="el" href="../../dir_44ca27d34f53582c527b327cdb6a98bb.html">jpa</a></li><li class="navelem"><a class="el" href="../../dir_4a612f15b7dc7d2545c35380ae2eecd4.html">support</a></li><li class="navelem"><a class="el" href="../../d4/de4/a09056.html">EntityManagerProxy.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

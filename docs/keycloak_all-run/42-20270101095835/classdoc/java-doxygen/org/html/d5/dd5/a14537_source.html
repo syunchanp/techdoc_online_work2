@@ -1,0 +1,175 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/transaction/AsyncResponseTransaction.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/dd5/a14537_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AsyncResponseTransaction.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/dd5/a14537.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.transaction;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.container.AsyncResponse;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakTransaction;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakTransactionManager;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.services.ErrorPage;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.services.messages.Messages;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html">   18</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/db8/a42149.html">AsyncResponseTransaction</a> <span class="keyword">implements</span> <a class="code" href="../../d5/d31/a32005.html">KeycloakTransaction</a> {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">   20</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">   21</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> AsyncResponse <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>;</div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">   22</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Response <a class="code" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">responseToSend</a>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a6c29087546732ea1225909417611b19f">   33</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/db8/a42149.html#a6c29087546732ea1225909417611b19f">finishAsyncResponseInTransaction</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>, AsyncResponse <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>, Response <a class="code" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">responseToSend</a>) {</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        <a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>.<a class="code" href="../../dd/dde/a31989.html#adea5bd9337720cb45a4c414cfcb01847">getTransactionManager</a>().<a class="code" href="../../db/df9/a32009.html#a405d54a3f7059d573094ab322c0366b7">enlistAfterCompletion</a>(<span class="keyword">new</span> <a class="code" href="../../dc/db8/a42149.html#a70e0aae65cacbd0d0f8dea6fe5ff8a71">AsyncResponseTransaction</a>(<a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>, <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>, <a class="code" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">responseToSend</a>));</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;    }</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a70e0aae65cacbd0d0f8dea6fe5ff8a71">   37</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dc/db8/a42149.html#a70e0aae65cacbd0d0f8dea6fe5ff8a71">AsyncResponseTransaction</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>, AsyncResponse <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>, Response <a class="code" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">responseToSend</a>) {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        this.session = <a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        this.responseToFinishInTransaction = <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        this.responseToSend = <a class="code" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">responseToSend</a>;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    }</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    @Override</div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a897d824fb3251a76387556acce4b4b48">   44</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/db8/a42149.html#a897d824fb3251a76387556acce4b4b48">begin</a>() {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    @Override</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a549d5342841a9329a0839b6ba8f435e1">   49</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/db8/a42149.html#a549d5342841a9329a0839b6ba8f435e1">commit</a>() {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>.resume(<a class="code" href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">responseToSend</a>);</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    }</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    @Override</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#aa3504be3d781f85baedf8e2dd3317953">   54</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/db8/a42149.html#aa3504be3d781f85baedf8e2dd3317953">rollback</a>() {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <a class="code" href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">responseToFinishInTransaction</a>.resume(<a class="code" href="../../de/d32/a40897.html">ErrorPage</a>.<a class="code" href="../../de/d32/a40897.html#a213224a08ca7375ea8f894a9c24f43b7">error</a>(<a class="code" href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">session</a>, <span class="keyword">null</span>, Response.Status.INTERNAL_SERVER_ERROR, <a class="code" href="../../d6/d61/a41061.html">Messages</a>.<a class="code" href="../../d6/d61/a41061.html#ad060191c3fed221c089a36a38f168244">INTERNAL_SERVER_ERROR</a>));</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    @Override</div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a2e7aebe1f70aa2427c4babdf650c917b">   59</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/db8/a42149.html#a2e7aebe1f70aa2427c4babdf650c917b">setRollbackOnly</a>() {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    @Override</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a6826aae6e8dcb5b24951686283ff6756">   64</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/db8/a42149.html#a6826aae6e8dcb5b24951686283ff6756">getRollbackOnly</a>() {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    @Override</div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../dc/db8/a42149.html#a212499f3a75185b568eff940afdb4bb5">   69</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/db8/a42149.html#a212499f3a75185b568eff940afdb4bb5">isActive</a>() {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;}</div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_adea5bd9337720cb45a4c414cfcb01847"><div class="ttname"><a href="../../dd/dde/a31989.html#adea5bd9337720cb45a4c414cfcb01847">org.keycloak.models.KeycloakSession.getTransactionManager</a></div><div class="ttdeci">KeycloakTransactionManager getTransactionManager()</div></div>
+<div class="ttc" id="aa32005_html"><div class="ttname"><a href="../../d5/d31/a32005.html">org.keycloak.models.KeycloakTransaction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/de7/a08156_source.html#l00024">KeycloakTransaction.java:24</a></div></div>
+<div class="ttc" id="aa32009_html_a405d54a3f7059d573094ab322c0366b7"><div class="ttname"><a href="../../db/df9/a32009.html#a405d54a3f7059d573094ab322c0366b7">org.keycloak.models.KeycloakTransactionManager.enlistAfterCompletion</a></div><div class="ttdeci">void enlistAfterCompletion(KeycloakTransaction transaction)</div></div>
+<div class="ttc" id="aa40897_html"><div class="ttname"><a href="../../de/d32/a40897.html">org.keycloak.services.ErrorPage</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc3/a69779_source.html#l00028">ErrorPage.java:28</a></div></div>
+<div class="ttc" id="aa40897_html_a213224a08ca7375ea8f894a9c24f43b7"><div class="ttname"><a href="../../de/d32/a40897.html#a213224a08ca7375ea8f894a9c24f43b7">org.keycloak.services.ErrorPage.error</a></div><div class="ttdeci">static Response error(KeycloakSession session, AuthenticationSessionModel authenticationSession, Response.Status status, String message, Object... parameters)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc3/a69779_source.html#l00030">ErrorPage.java:30</a></div></div>
+<div class="ttc" id="aa41061_html"><div class="ttname"><a href="../../d6/d61/a41061.html">org.keycloak.services.messages.Messages</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d38/a69317_source.html#l00022">Messages.java:22</a></div></div>
+<div class="ttc" id="aa41061_html_ad060191c3fed221c089a36a38f168244"><div class="ttname"><a href="../../d6/d61/a41061.html#ad060191c3fed221c089a36a38f168244">org.keycloak.services.messages.Messages.INTERNAL_SERVER_ERROR</a></div><div class="ttdeci">static final String INTERNAL_SERVER_ERROR</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d38/a69317_source.html#l00312">Messages.java:312</a></div></div>
+<div class="ttc" id="aa42149_html"><div class="ttname"><a href="../../dc/db8/a42149.html">org.keycloak.transaction.AsyncResponseTransaction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00018">AsyncResponseTransaction.java:18</a></div></div>
+<div class="ttc" id="aa42149_html_a194765fdb993b95a025d0b08db004ba7"><div class="ttname"><a href="../../dc/db8/a42149.html#a194765fdb993b95a025d0b08db004ba7">org.keycloak.transaction.AsyncResponseTransaction.responseToFinishInTransaction</a></div><div class="ttdeci">final AsyncResponse responseToFinishInTransaction</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00021">AsyncResponseTransaction.java:21</a></div></div>
+<div class="ttc" id="aa42149_html_a212499f3a75185b568eff940afdb4bb5"><div class="ttname"><a href="../../dc/db8/a42149.html#a212499f3a75185b568eff940afdb4bb5">org.keycloak.transaction.AsyncResponseTransaction.isActive</a></div><div class="ttdeci">boolean isActive()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00069">AsyncResponseTransaction.java:69</a></div></div>
+<div class="ttc" id="aa42149_html_a2e7aebe1f70aa2427c4babdf650c917b"><div class="ttname"><a href="../../dc/db8/a42149.html#a2e7aebe1f70aa2427c4babdf650c917b">org.keycloak.transaction.AsyncResponseTransaction.setRollbackOnly</a></div><div class="ttdeci">void setRollbackOnly()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00059">AsyncResponseTransaction.java:59</a></div></div>
+<div class="ttc" id="aa42149_html_a549d5342841a9329a0839b6ba8f435e1"><div class="ttname"><a href="../../dc/db8/a42149.html#a549d5342841a9329a0839b6ba8f435e1">org.keycloak.transaction.AsyncResponseTransaction.commit</a></div><div class="ttdeci">void commit()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00049">AsyncResponseTransaction.java:49</a></div></div>
+<div class="ttc" id="aa42149_html_a6826aae6e8dcb5b24951686283ff6756"><div class="ttname"><a href="../../dc/db8/a42149.html#a6826aae6e8dcb5b24951686283ff6756">org.keycloak.transaction.AsyncResponseTransaction.getRollbackOnly</a></div><div class="ttdeci">boolean getRollbackOnly()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00064">AsyncResponseTransaction.java:64</a></div></div>
+<div class="ttc" id="aa42149_html_a6c29087546732ea1225909417611b19f"><div class="ttname"><a href="../../dc/db8/a42149.html#a6c29087546732ea1225909417611b19f">org.keycloak.transaction.AsyncResponseTransaction.finishAsyncResponseInTransaction</a></div><div class="ttdeci">static void finishAsyncResponseInTransaction(KeycloakSession session, AsyncResponse responseToFinishInTransaction, Response responseToSend)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00033">AsyncResponseTransaction.java:33</a></div></div>
+<div class="ttc" id="aa42149_html_a70e0aae65cacbd0d0f8dea6fe5ff8a71"><div class="ttname"><a href="../../dc/db8/a42149.html#a70e0aae65cacbd0d0f8dea6fe5ff8a71">org.keycloak.transaction.AsyncResponseTransaction.AsyncResponseTransaction</a></div><div class="ttdeci">AsyncResponseTransaction(KeycloakSession session, AsyncResponse responseToFinishInTransaction, Response responseToSend)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00037">AsyncResponseTransaction.java:37</a></div></div>
+<div class="ttc" id="aa42149_html_a7c3ff2fc0786483e04c98bbab88749b7"><div class="ttname"><a href="../../dc/db8/a42149.html#a7c3ff2fc0786483e04c98bbab88749b7">org.keycloak.transaction.AsyncResponseTransaction.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00020">AsyncResponseTransaction.java:20</a></div></div>
+<div class="ttc" id="aa42149_html_a897d824fb3251a76387556acce4b4b48"><div class="ttname"><a href="../../dc/db8/a42149.html#a897d824fb3251a76387556acce4b4b48">org.keycloak.transaction.AsyncResponseTransaction.begin</a></div><div class="ttdeci">void begin()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00044">AsyncResponseTransaction.java:44</a></div></div>
+<div class="ttc" id="aa42149_html_aa3504be3d781f85baedf8e2dd3317953"><div class="ttname"><a href="../../dc/db8/a42149.html#aa3504be3d781f85baedf8e2dd3317953">org.keycloak.transaction.AsyncResponseTransaction.rollback</a></div><div class="ttdeci">void rollback()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00054">AsyncResponseTransaction.java:54</a></div></div>
+<div class="ttc" id="aa42149_html_acca524fbe960c1475840ba5e8e076af8"><div class="ttname"><a href="../../dc/db8/a42149.html#acca524fbe960c1475840ba5e8e076af8">org.keycloak.transaction.AsyncResponseTransaction.responseToSend</a></div><div class="ttdeci">final Response responseToSend</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd5/a14537_source.html#l00022">AsyncResponseTransaction.java:22</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_e6149ab68393dffd208e91718ce7b36c.html">transaction</a></li><li class="navelem"><a class="el" href="../../d5/dd5/a14537.html">AsyncResponseTransaction.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/partialimport/PartialImportManager.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/df1/a11933_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PartialImportManager.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/df1/a11933.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.partialimport;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.connections.jpa.support.EntityManagers;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.PartialImportRepresentation;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html">   33</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dd/df5/a37861.html">PartialImportManager</a> {</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">   34</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> List&lt;PartialImport&gt; <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a> = <span class="keyword">new</span> ArrayList&lt;&gt;();</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">   36</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../de/d49/a21121.html">PartialImportRepresentation</a> <a class="code" href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">rep</a>;</div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">   38</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">realm</a>;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html#a2659c5de0c4c614fd5e9f7f8293345f1">   40</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/df5/a37861.html#a2659c5de0c4c614fd5e9f7f8293345f1">PartialImportManager</a>(<a class="code" href="../../de/d49/a21121.html">PartialImportRepresentation</a> <a class="code" href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">rep</a>, <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>,</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                                <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">realm</a>) {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        this.rep = <a class="code" href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">rep</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        this.session = <a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        this.realm = <a class="code" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">realm</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="comment">// Do not change the order of these!!!</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>.add(<span class="keyword">new</span> <a class="code" href="../../db/d56/a37841.html">ClientsPartialImport</a>());</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>.add(<span class="keyword">new</span> <a class="code" href="../../d3/d37/a37873.html">RolesPartialImport</a>());</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>.add(<span class="keyword">new</span> <a class="code" href="../../db/d10/a37853.html">IdentityProvidersPartialImport</a>());</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>.add(<span class="keyword">new</span> <a class="code" href="../../d4/d8b/a37849.html">IdentityProviderMappersPartialImport</a>());</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>.add(<span class="keyword">new</span> <a class="code" href="../../d9/d1a/a37845.html">GroupsPartialImport</a>());</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>.add(<span class="keyword">new</span> <a class="code" href="../../d4/d08/a37877.html">UsersPartialImport</a>());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dd/df5/a37861.html#ae9abbb8309bc21e9bc25677a1e6d09fd">   55</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/dc6/a34493.html">PartialImportResults</a> <a class="code" href="../../dd/df5/a37861.html#ae9abbb8309bc21e9bc25677a1e6d09fd">saveResources</a>() {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <a class="code" href="../../d1/dc6/a34493.html">PartialImportResults</a> results = <span class="keyword">new</span> <a class="code" href="../../d1/dc6/a34493.html">PartialImportResults</a>();</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d8/d40/a37857.html">PartialImport</a> partialImport : <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            partialImport.prepare(<a class="code" href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">rep</a>, <a class="code" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">realm</a>, <a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d8/d40/a37857.html">PartialImport</a> partialImport : <a class="code" href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">partialImports</a>) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            partialImport.removeOverwrites(<a class="code" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">realm</a>, <a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <a class="code" href="../../d6/da7/a33445.html">EntityManagers</a>.<a class="code" href="../../d6/da7/a33445.html#ab12c6da567710f942020643251d48610">flush</a>(<a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            results.<a class="code" href="../../d1/dc6/a34493.html#a41c4a3d81cb92989d0fa9b918e760cc0">addAllResults</a>(partialImport.doImport(<a class="code" href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">rep</a>, <a class="code" href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">realm</a>, <a class="code" href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">session</a>));</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> results;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;}</div>
+<div class="ttc" id="aa21121_html"><div class="ttname"><a href="../../de/d49/a21121.html">org.keycloak.representations.idm.PartialImportRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/da7/a01283_source.html#l00030">PartialImportRepresentation.java:30</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa33445_html"><div class="ttname"><a href="../../d6/da7/a33445.html">org.keycloak.connections.jpa.support.EntityManagers</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/db0/a09059_source.html#l00033">EntityManagers.java:33</a></div></div>
+<div class="ttc" id="aa33445_html_ab12c6da567710f942020643251d48610"><div class="ttname"><a href="../../d6/da7/a33445.html#ab12c6da567710f942020643251d48610">org.keycloak.connections.jpa.support.EntityManagers.flush</a></div><div class="ttdeci">static void flush(KeycloakSession session, boolean clear)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/db0/a09059_source.html#l00073">EntityManagers.java:73</a></div></div>
+<div class="ttc" id="aa34493_html"><div class="ttname"><a href="../../d1/dc6/a34493.html">org.keycloak.partialimport.PartialImportResults</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d91/a09773_source.html#l00029">PartialImportResults.java:29</a></div></div>
+<div class="ttc" id="aa34493_html_a41c4a3d81cb92989d0fa9b918e760cc0"><div class="ttname"><a href="../../d1/dc6/a34493.html#a41c4a3d81cb92989d0fa9b918e760cc0">org.keycloak.partialimport.PartialImportResults.addAllResults</a></div><div class="ttdeci">void addAllResults(PartialImportResults results)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d91/a09773_source.html#l00045">PartialImportResults.java:45</a></div></div>
+<div class="ttc" id="aa37841_html"><div class="ttname"><a href="../../db/d56/a37841.html">org.keycloak.partialimport.ClientsPartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/df2/a11918_source.html#l00049">ClientsPartialImport.java:49</a></div></div>
+<div class="ttc" id="aa37845_html"><div class="ttname"><a href="../../d9/d1a/a37845.html">org.keycloak.partialimport.GroupsPartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d53/a11921_source.html#l00035">GroupsPartialImport.java:35</a></div></div>
+<div class="ttc" id="aa37849_html"><div class="ttname"><a href="../../d4/d8b/a37849.html">org.keycloak.partialimport.IdentityProviderMappersPartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dfa/a11924_source.html#l00034">IdentityProviderMappersPartialImport.java:34</a></div></div>
+<div class="ttc" id="aa37853_html"><div class="ttname"><a href="../../db/d10/a37853.html">org.keycloak.partialimport.IdentityProvidersPartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d1e/a11927_source.html#l00034">IdentityProvidersPartialImport.java:34</a></div></div>
+<div class="ttc" id="aa37857_html"><div class="ttname"><a href="../../d8/d40/a37857.html">org.keycloak.partialimport.PartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/de9/a11930_source.html#l00029">PartialImport.java:29</a></div></div>
+<div class="ttc" id="aa37861_html"><div class="ttname"><a href="../../dd/df5/a37861.html">org.keycloak.partialimport.PartialImportManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00033">PartialImportManager.java:33</a></div></div>
+<div class="ttc" id="aa37861_html_a2659c5de0c4c614fd5e9f7f8293345f1"><div class="ttname"><a href="../../dd/df5/a37861.html#a2659c5de0c4c614fd5e9f7f8293345f1">org.keycloak.partialimport.PartialImportManager.PartialImportManager</a></div><div class="ttdeci">PartialImportManager(PartialImportRepresentation rep, KeycloakSession session, RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00040">PartialImportManager.java:40</a></div></div>
+<div class="ttc" id="aa37861_html_a644847a20d70763de270ca50ffc05557"><div class="ttname"><a href="../../dd/df5/a37861.html#a644847a20d70763de270ca50ffc05557">org.keycloak.partialimport.PartialImportManager.realm</a></div><div class="ttdeci">final RealmModel realm</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00038">PartialImportManager.java:38</a></div></div>
+<div class="ttc" id="aa37861_html_a9878822fdbf45ddcb9b4365ea29a5116"><div class="ttname"><a href="../../dd/df5/a37861.html#a9878822fdbf45ddcb9b4365ea29a5116">org.keycloak.partialimport.PartialImportManager.rep</a></div><div class="ttdeci">final PartialImportRepresentation rep</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00036">PartialImportManager.java:36</a></div></div>
+<div class="ttc" id="aa37861_html_aa101611e6adae7a09cc4e5a662ea22db"><div class="ttname"><a href="../../dd/df5/a37861.html#aa101611e6adae7a09cc4e5a662ea22db">org.keycloak.partialimport.PartialImportManager.partialImports</a></div><div class="ttdeci">final List&lt; PartialImport &gt; partialImports</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00034">PartialImportManager.java:34</a></div></div>
+<div class="ttc" id="aa37861_html_aa6420cb0deac62b44b12e75824fc42bd"><div class="ttname"><a href="../../dd/df5/a37861.html#aa6420cb0deac62b44b12e75824fc42bd">org.keycloak.partialimport.PartialImportManager.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00037">PartialImportManager.java:37</a></div></div>
+<div class="ttc" id="aa37861_html_ae9abbb8309bc21e9bc25677a1e6d09fd"><div class="ttname"><a href="../../dd/df5/a37861.html#ae9abbb8309bc21e9bc25677a1e6d09fd">org.keycloak.partialimport.PartialImportManager.saveResources</a></div><div class="ttdeci">PartialImportResults saveResources()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a11933_source.html#l00055">PartialImportManager.java:55</a></div></div>
+<div class="ttc" id="aa37873_html"><div class="ttname"><a href="../../d3/d37/a37873.html">org.keycloak.partialimport.RolesPartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/de0/a11939_source.html#l00050">RolesPartialImport.java:50</a></div></div>
+<div class="ttc" id="aa37877_html"><div class="ttname"><a href="../../d4/d08/a37877.html">org.keycloak.partialimport.UsersPartialImport</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/de5/a11942_source.html#l00038">UsersPartialImport.java:38</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_b2424620701871f51968d0ea6811bf38.html">partialimport</a></li><li class="navelem"><a class="el" href="../../dd/df1/a11933.html">PartialImportManager.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

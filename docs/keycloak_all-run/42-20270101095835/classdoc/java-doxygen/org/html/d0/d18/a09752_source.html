@@ -1,0 +1,216 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/models/workflow/WorkflowTask.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d18/a09752_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">WorkflowTask.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d18/a09752.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.workflow;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.concurrent.CompletableFuture;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.concurrent.atomic.AtomicReference;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Time;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.AbstractKeycloakTransaction;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.KeycloakModelUtils;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html">   11</a></span>&#160;<span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../d9/d62/a34461.html">WorkflowTask</a> <span class="keyword">extends</span> <a class="code" href="../../d6/dd8/a31701.html">AbstractKeycloakTransaction</a> implements Runnable {</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">   13</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../de/d03/a34465.html">WorkflowTransactionalTask</a> <a class="code" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">task</a>;</div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">   14</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d2/d54/a34377.html">WorkflowExecutor</a> <a class="code" href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">executor</a>;</div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a5e6bd4a627a1b13467a8bcea91bba18f">   15</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d62/a34461.html#a5e6bd4a627a1b13467a8bcea91bba18f">id</a>;</div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">   16</a></span>&#160;    <span class="keyword">private</span> CompletableFuture&lt;Void&gt; <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>;</div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#ae192648d8c275e1a278a0fc1d09d3216">   17</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">long</span> <a class="code" href="../../d9/d62/a34461.html#ae192648d8c275e1a278a0fc1d09d3216">startTime</a>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">   18</a></span>&#160;    <span class="keyword">private</span> AtomicReference&lt;Thread&gt; <a class="code" href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">thread</a>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a231420aaeb7dd4ae3ec96d48f3c1b4c7">   20</a></span>&#160;    <a class="code" href="../../d9/d62/a34461.html#a231420aaeb7dd4ae3ec96d48f3c1b4c7">WorkflowTask</a>(<a class="code" href="../../d2/d54/a34377.html">WorkflowExecutor</a> <a class="code" href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">executor</a>, <a class="code" href="../../de/d03/a34465.html">WorkflowTransactionalTask</a> <a class="code" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">task</a>) {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        Objects.requireNonNull(<a class="code" href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">executor</a>, <span class="stringliteral">&quot;executor&quot;</span>);</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        Objects.requireNonNull(<a class="code" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">task</a>, <span class="stringliteral">&quot;task&quot;</span>);</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        this.executor = <a class="code" href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">executor</a>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        this.task = <a class="code" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">task</a>;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        <span class="keywordtype">id</span> = <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a23567d4304f75cc051082dcf2d55d836">generateId</a>();</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;    }</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;    @Override</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#aff3c53f8a4078e48ecab7da7e54a9f81">   29</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d62/a34461.html#aff3c53f8a4078e48ecab7da7e54a9f81">run</a>() {</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">thread</a>.compareAndSet(<span class="keyword">null</span>, Thread.currentThread())) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            <a class="code" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">task</a>.<a class="code" href="../../de/d03/a34465.html#ad84e9ddfa39bcbdf67c6bb1275048b91">run</a>();</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;    @Override</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#aaab11eb8a4a4c9899a4b6b70faf9e575">   36</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d62/a34461.html#aaab11eb8a4a4c9899a4b6b70faf9e575">commitImpl</a>() {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <a class="code" href="../../d9/d62/a34461.html#ae192648d8c275e1a278a0fc1d09d3216">startTime</a> = <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#aa7474157856803b1be97dc664bd2e933">currentTimeMillis</a>();</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <a class="code" href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">thread</a> = <span class="keyword">new</span> AtomicReference&lt;&gt;();</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> = <a class="code" href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">executor</a>.<a class="code" href="../../d2/d54/a34377.html#ab3cb7619e04d628fbd5ebe575ec4d636">submit</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    @Override</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a097bab614d8a9d2af397954a3e105080">   43</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d62/a34461.html#a097bab614d8a9d2af397954a3e105080">rollbackImpl</a>() {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> = CompletableFuture.failedFuture(<span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Parent transaction rolled back&quot;</span>));</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    @Override</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a204b113ffeeb3c60a9b231737f493a12">   48</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d62/a34461.html#a204b113ffeeb3c60a9b231737f493a12">isActive</a>() {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> != <span class="keyword">null</span> &amp;&amp; !<a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>.isDone();</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a2d9341282881c321bfc7bc61eff1dbc4">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d62/a34461.html#a2d9341282881c321bfc7bc61eff1dbc4">isScheduled</a>() {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> == <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#ad529a0fba18287a16c1cdfb22afeb4d0">   56</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d62/a34461.html#ad529a0fba18287a16c1cdfb22afeb4d0">isDone</a>() {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>.isDone();</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#a7df16030c57c528fd5518210c77fe187">   60</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d62/a34461.html#a7df16030c57c528fd5518210c77fe187">isCompletedExceptionally</a>() {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>.isCompletedExceptionally();</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#ad951364f4c3660a75c216dc3a638fad8">   64</a></span>&#160;    <span class="keyword">public</span> Throwable <a class="code" href="../../d9/d62/a34461.html#ad951364f4c3660a75c216dc3a638fad8">getThrowable</a>() {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>.isCompletedExceptionally()) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>.join();</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            } <span class="keywordflow">catch</span> (Throwable t) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                <span class="keywordflow">return</span> t;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    @Override</div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#acba348dba7caa016a167eb77f78b35a2">   76</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/d62/a34461.html#acba348dba7caa016a167eb77f78b35a2">toString</a>() {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        String status = <a class="code" href="../../d9/d62/a34461.html#a2d9341282881c321bfc7bc61eff1dbc4">isScheduled</a>() ? <span class="stringliteral">&quot;SCHEDULED&quot;</span> : <a class="code" href="../../d9/d62/a34461.html#a204b113ffeeb3c60a9b231737f493a12">isActive</a>() ? <span class="stringliteral">&quot;ACTIVE&quot;</span> : <a class="code" href="../../d9/d62/a34461.html#a7df16030c57c528fd5518210c77fe187">isCompletedExceptionally</a>() ? <span class="stringliteral">&quot;FAILED&quot;</span> : <span class="stringliteral">&quot;SUCCESS&quot;</span>;</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;id: &quot;</span> + <span class="keywordtype">id</span> + <span class="stringliteral">&quot;, executionTime: &quot;</span> + (System.currentTimeMillis() - <a class="code" href="../../d9/d62/a34461.html#ae192648d8c275e1a278a0fc1d09d3216">startTime</a>) + <span class="stringliteral">&quot;ms , status: &quot;</span> + status + <span class="stringliteral">&quot;, task: [&quot;</span> + <a class="code" href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">task</a>.toString() + <span class="stringliteral">&quot;]&quot;</span>;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d9/d62/a34461.html#ab3795033f998810ba6a99e1c0377c175">   81</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d62/a34461.html#ab3795033f998810ba6a99e1c0377c175">cancel</a>(Throwable error) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        this.task.<a class="code" href="../../de/d03/a34465.html#ae1dc536915baae20c8ec7ae3461b89e5">cancel</a>(error);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <a class="code" href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">future</a>.cancel(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">thread</a>.get() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                <a class="code" href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">thread</a>.get().interrupt();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;}</div>
+<div class="ttc" id="aa20137_html"><div class="ttname"><a href="../../d4/d32/a20137.html">org.keycloak.common.util.Time</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00025">Time.java:25</a></div></div>
+<div class="ttc" id="aa20137_html_aa7474157856803b1be97dc664bd2e933"><div class="ttname"><a href="../../d4/d32/a20137.html#aa7474157856803b1be97dc664bd2e933">org.keycloak.common.util.Time.currentTimeMillis</a></div><div class="ttdeci">static long currentTimeMillis()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00041">Time.java:41</a></div></div>
+<div class="ttc" id="aa31701_html"><div class="ttname"><a href="../../d6/dd8/a31701.html">org.keycloak.models.AbstractKeycloakTransaction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d26/a08009_source.html#l00025">AbstractKeycloakTransaction.java:25</a></div></div>
+<div class="ttc" id="aa34189_html"><div class="ttname"><a href="../../da/da8/a34189.html">org.keycloak.models.utils.KeycloakModelUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00111">KeycloakModelUtils.java:111</a></div></div>
+<div class="ttc" id="aa34189_html_a23567d4304f75cc051082dcf2d55d836"><div class="ttname"><a href="../../da/da8/a34189.html#a23567d4304f75cc051082dcf2d55d836">org.keycloak.models.utils.KeycloakModelUtils.generateId</a></div><div class="ttdeci">static String generateId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00134">KeycloakModelUtils.java:134</a></div></div>
+<div class="ttc" id="aa34377_html"><div class="ttname"><a href="../../d2/d54/a34377.html">org.keycloak.models.workflow.WorkflowExecutor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d0b/a09710_source.html#l00013">WorkflowExecutor.java:13</a></div></div>
+<div class="ttc" id="aa34377_html_ab3cb7619e04d628fbd5ebe575ec4d636"><div class="ttname"><a href="../../d2/d54/a34377.html#ab3cb7619e04d628fbd5ebe575ec4d636">org.keycloak.models.workflow.WorkflowExecutor.submit</a></div><div class="ttdeci">CompletableFuture&lt; Void &gt; submit(WorkflowTask task)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d0b/a09710_source.html#l00031">WorkflowExecutor.java:31</a></div></div>
+<div class="ttc" id="aa34461_html"><div class="ttname"><a href="../../d9/d62/a34461.html">org.keycloak.models.workflow.WorkflowTask</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00011">WorkflowTask.java:11</a></div></div>
+<div class="ttc" id="aa34461_html_a097bab614d8a9d2af397954a3e105080"><div class="ttname"><a href="../../d9/d62/a34461.html#a097bab614d8a9d2af397954a3e105080">org.keycloak.models.workflow.WorkflowTask.rollbackImpl</a></div><div class="ttdeci">void rollbackImpl()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00043">WorkflowTask.java:43</a></div></div>
+<div class="ttc" id="aa34461_html_a140ace3b6f1989127051a0bf4301b96a"><div class="ttname"><a href="../../d9/d62/a34461.html#a140ace3b6f1989127051a0bf4301b96a">org.keycloak.models.workflow.WorkflowTask.thread</a></div><div class="ttdeci">AtomicReference&lt; Thread &gt; thread</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00018">WorkflowTask.java:18</a></div></div>
+<div class="ttc" id="aa34461_html_a204b113ffeeb3c60a9b231737f493a12"><div class="ttname"><a href="../../d9/d62/a34461.html#a204b113ffeeb3c60a9b231737f493a12">org.keycloak.models.workflow.WorkflowTask.isActive</a></div><div class="ttdeci">boolean isActive()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00048">WorkflowTask.java:48</a></div></div>
+<div class="ttc" id="aa34461_html_a231420aaeb7dd4ae3ec96d48f3c1b4c7"><div class="ttname"><a href="../../d9/d62/a34461.html#a231420aaeb7dd4ae3ec96d48f3c1b4c7">org.keycloak.models.workflow.WorkflowTask.WorkflowTask</a></div><div class="ttdeci">WorkflowTask(WorkflowExecutor executor, WorkflowTransactionalTask task)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00020">WorkflowTask.java:20</a></div></div>
+<div class="ttc" id="aa34461_html_a2d9341282881c321bfc7bc61eff1dbc4"><div class="ttname"><a href="../../d9/d62/a34461.html#a2d9341282881c321bfc7bc61eff1dbc4">org.keycloak.models.workflow.WorkflowTask.isScheduled</a></div><div class="ttdeci">boolean isScheduled()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00052">WorkflowTask.java:52</a></div></div>
+<div class="ttc" id="aa34461_html_a5e6bd4a627a1b13467a8bcea91bba18f"><div class="ttname"><a href="../../d9/d62/a34461.html#a5e6bd4a627a1b13467a8bcea91bba18f">org.keycloak.models.workflow.WorkflowTask.id</a></div><div class="ttdeci">final String id</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00015">WorkflowTask.java:15</a></div></div>
+<div class="ttc" id="aa34461_html_a678adc0d60af8066a6d1b4a776472cab"><div class="ttname"><a href="../../d9/d62/a34461.html#a678adc0d60af8066a6d1b4a776472cab">org.keycloak.models.workflow.WorkflowTask.executor</a></div><div class="ttdeci">final WorkflowExecutor executor</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00014">WorkflowTask.java:14</a></div></div>
+<div class="ttc" id="aa34461_html_a7df16030c57c528fd5518210c77fe187"><div class="ttname"><a href="../../d9/d62/a34461.html#a7df16030c57c528fd5518210c77fe187">org.keycloak.models.workflow.WorkflowTask.isCompletedExceptionally</a></div><div class="ttdeci">boolean isCompletedExceptionally()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00060">WorkflowTask.java:60</a></div></div>
+<div class="ttc" id="aa34461_html_aaab11eb8a4a4c9899a4b6b70faf9e575"><div class="ttname"><a href="../../d9/d62/a34461.html#aaab11eb8a4a4c9899a4b6b70faf9e575">org.keycloak.models.workflow.WorkflowTask.commitImpl</a></div><div class="ttdeci">void commitImpl()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00036">WorkflowTask.java:36</a></div></div>
+<div class="ttc" id="aa34461_html_ab3795033f998810ba6a99e1c0377c175"><div class="ttname"><a href="../../d9/d62/a34461.html#ab3795033f998810ba6a99e1c0377c175">org.keycloak.models.workflow.WorkflowTask.cancel</a></div><div class="ttdeci">void cancel(Throwable error)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00081">WorkflowTask.java:81</a></div></div>
+<div class="ttc" id="aa34461_html_ac562f0cb4a3a08775a57a8d5b8823f6c"><div class="ttname"><a href="../../d9/d62/a34461.html#ac562f0cb4a3a08775a57a8d5b8823f6c">org.keycloak.models.workflow.WorkflowTask.task</a></div><div class="ttdeci">final WorkflowTransactionalTask task</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00013">WorkflowTask.java:13</a></div></div>
+<div class="ttc" id="aa34461_html_acba348dba7caa016a167eb77f78b35a2"><div class="ttname"><a href="../../d9/d62/a34461.html#acba348dba7caa016a167eb77f78b35a2">org.keycloak.models.workflow.WorkflowTask.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00076">WorkflowTask.java:76</a></div></div>
+<div class="ttc" id="aa34461_html_ad529a0fba18287a16c1cdfb22afeb4d0"><div class="ttname"><a href="../../d9/d62/a34461.html#ad529a0fba18287a16c1cdfb22afeb4d0">org.keycloak.models.workflow.WorkflowTask.isDone</a></div><div class="ttdeci">boolean isDone()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00056">WorkflowTask.java:56</a></div></div>
+<div class="ttc" id="aa34461_html_ad951364f4c3660a75c216dc3a638fad8"><div class="ttname"><a href="../../d9/d62/a34461.html#ad951364f4c3660a75c216dc3a638fad8">org.keycloak.models.workflow.WorkflowTask.getThrowable</a></div><div class="ttdeci">Throwable getThrowable()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00064">WorkflowTask.java:64</a></div></div>
+<div class="ttc" id="aa34461_html_ae192648d8c275e1a278a0fc1d09d3216"><div class="ttname"><a href="../../d9/d62/a34461.html#ae192648d8c275e1a278a0fc1d09d3216">org.keycloak.models.workflow.WorkflowTask.startTime</a></div><div class="ttdeci">long startTime</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00017">WorkflowTask.java:17</a></div></div>
+<div class="ttc" id="aa34461_html_aeacf99f27aed7ed16d3c1a3e60e3b7fa"><div class="ttname"><a href="../../d9/d62/a34461.html#aeacf99f27aed7ed16d3c1a3e60e3b7fa">org.keycloak.models.workflow.WorkflowTask.future</a></div><div class="ttdeci">CompletableFuture&lt; Void &gt; future</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00016">WorkflowTask.java:16</a></div></div>
+<div class="ttc" id="aa34461_html_aff3c53f8a4078e48ecab7da7e54a9f81"><div class="ttname"><a href="../../d9/d62/a34461.html#aff3c53f8a4078e48ecab7da7e54a9f81">org.keycloak.models.workflow.WorkflowTask.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d18/a09752_source.html#l00029">WorkflowTask.java:29</a></div></div>
+<div class="ttc" id="aa34465_html"><div class="ttname"><a href="../../de/d03/a34465.html">org.keycloak.models.workflow.WorkflowTransactionalTask</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00013">WorkflowTransactionalTask.java:13</a></div></div>
+<div class="ttc" id="aa34465_html_ad84e9ddfa39bcbdf67c6bb1275048b91"><div class="ttname"><a href="../../de/d03/a34465.html#ad84e9ddfa39bcbdf67c6bb1275048b91">org.keycloak.models.workflow.WorkflowTransactionalTask.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00026">WorkflowTransactionalTask.java:26</a></div></div>
+<div class="ttc" id="aa34465_html_ae1dc536915baae20c8ec7ae3461b89e5"><div class="ttname"><a href="../../de/d03/a34465.html#ae1dc536915baae20c8ec7ae3461b89e5">org.keycloak.models.workflow.WorkflowTransactionalTask.cancel</a></div><div class="ttdeci">void cancel(Throwable error)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00030">WorkflowTransactionalTask.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_cd02e3888baba88004093ccc70abf76d.html">models</a></li><li class="navelem"><a class="el" href="../../dir_3d2253e49318822eeb614b1a4efb834a.html">workflow</a></li><li class="navelem"><a class="el" href="../../d0/d18/a09752.html">WorkflowTask.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

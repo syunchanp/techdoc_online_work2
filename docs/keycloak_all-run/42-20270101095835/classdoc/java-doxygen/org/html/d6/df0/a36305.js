@@ -1,0 +1,27 @@
+var a36305 =
+[
+    [ "CloseableKeycloakIdentity", "d6/df0/a36305.html#a557bb07b26440cf89eb508dfc7991b56", null ],
+    [ "addRolesAsAttributes", "d6/df0/a36305.html#acc556fe0c2122accc182d26ab0d53562", null ],
+    [ "close", "d6/df0/a36305.html#a37f5e10b9bbd3f95f927dcd386914231", null ],
+    [ "getAccessToken", "d6/df0/a36305.html#a30648f6bd836dba5314284e64ce22280", null ],
+    [ "getAttributes", "d6/df0/a36305.html#ab8f6886a7f4b7a45b5bd9c1cec097453", null ],
+    [ "getId", "d6/df0/a36305.html#ab6939e84e1a91b6a7c7c60d244d6295f", null ],
+    [ "getRequestingClient", "d6/df0/a36305.html#a2d59cb4cc01029ebc4afe405dc1c4127", null ],
+    [ "getTargetClient", "d6/df0/a36305.html#af980e21451da1e3673e0e7a51d8c7b9a", null ],
+    [ "getUserFromToken", "d6/df0/a36305.html#a2be62d272967e45f290a793caa06641d", null ],
+    [ "hasClientRole", "d6/df0/a36305.html#ab2f873b75de9093745950bad471c810a", null ],
+    [ "hasOneClientRole", "d6/df0/a36305.html#a5737c29a8820d768f09a749bbcb4844c", null ],
+    [ "hasRealmRole", "d6/df0/a36305.html#a2da2ea235f3db9120febcf86a14e3dcb", null ],
+    [ "isResourceServer", "d6/df0/a36305.html#ab9a071c4962f2f28f45acc36ef2cb539", null ],
+    [ "resolveTransientClientScopeRoles", "d6/df0/a36305.html#a06e7ac04ae65758d55544223a3985f09", null ],
+    [ "accessToken", "d6/df0/a36305.html#aef1c8e0a67bc6106a9590404fe007a4d", null ],
+    [ "attributes", "d6/df0/a36305.html#a5c4df818edaeda0bc794a6033c237fc8", null ],
+    [ "id", "d6/df0/a36305.html#a71826ca9d30eb5be412021f36996899b", null ],
+    [ "keycloakSession", "d6/df0/a36305.html#abbfdbe789ad3388c633de19670b45730", null ],
+    [ "realm", "d6/df0/a36305.html#a729552522fc61efe846691bb66d66609", null ],
+    [ "requestingClient", "d6/df0/a36305.html#a85efa7ee5e18d14b00f0482f90ac3b48", null ],
+    [ "resourceServer", "d6/df0/a36305.html#a9236f534f0c5f59207ba4fd50a329b64", null ],
+    [ "transientRolesResolved", "d6/df0/a36305.html#abf78ef014bf751bd0b9d6b402266347e", null ],
+    [ "user", "d6/df0/a36305.html#a071c87ca6c0bf3ede5dd46af6c911afc", null ],
+    [ "userSession", "d6/df0/a36305.html#ab49843682612c0fc1d69c9e5d88882b4", null ]
+];

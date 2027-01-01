@@ -1,0 +1,314 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/kerberos/src/main/java/org/keycloak/federation/kerberos/impl/SPNEGOAuthenticator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d38/a68777_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SPNEGOAuthenticator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d38/a68777.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.federation.kerberos.impl;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.security.PrivilegedExceptionAction;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Iterator;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> javax.security.auth.Subject;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> javax.security.auth.kerberos.KerberosTicket;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.common.constants.KerberosConstants;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KerberosSerializationUtils;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.federation.kerberos.CommonKerberosConfig;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.federation.kerberos.KerberosPrincipal;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.ietf.jgss.GSSContext;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.ietf.jgss.GSSCredential;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.ietf.jgss.GSSException;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.ietf.jgss.GSSManager;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.ietf.jgss.Oid;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html">   42</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/d8f/a22045.html">SPNEGOAuthenticator</a> {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a> = Logger.getLogger(<a class="code" href="../../d6/d8f/a22045.html">SPNEGOAuthenticator</a>.class);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d5/d80/a22025.html">KerberosServerSubjectAuthenticator</a> <a class="code" href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">kerberosSubjectAuthenticator</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">spnegoToken</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#af9f620bd88a0c2fd98646b252b351220">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/d04/a22021.html">CommonKerberosConfig</a> <a class="code" href="../../d6/d8f/a22045.html#af9f620bd88a0c2fd98646b252b351220">kerberosConfig</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a72bcd68459db9239e63dee422f23cbe1">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d8f/a22045.html#a72bcd68459db9239e63dee422f23cbe1">authenticated</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a65d85c40161774709441d5fd57347bcf">   51</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d6/d8f/a22045.html#a65d85c40161774709441d5fd57347bcf">authenticatedKerberosPrincipal</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">   52</a></span>&#160;    <span class="keyword">private</span> GSSCredential <a class="code" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">delegationCredential</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a53a97c985404060099cf55714a258f6e">   53</a></span>&#160;    <span class="keyword">private</span> KerberosTicket <a class="code" href="../../d6/d8f/a22045.html#a53a97c985404060099cf55714a258f6e">kerberosTicket</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#afb552051a53d9a8fad0ddfe75fa5a9b7">   54</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d6/d8f/a22045.html#afb552051a53d9a8fad0ddfe75fa5a9b7">responseToken</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a901c45b013563019069d187cde333bf7">   56</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d8f/a22045.html#a901c45b013563019069d187cde333bf7">SPNEGOAuthenticator</a>(<a class="code" href="../../d4/d04/a22021.html">CommonKerberosConfig</a> <a class="code" href="../../d6/d8f/a22045.html#af9f620bd88a0c2fd98646b252b351220">kerberosConfig</a>, <a class="code" href="../../d5/d80/a22025.html">KerberosServerSubjectAuthenticator</a> <a class="code" href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">kerberosSubjectAuthenticator</a>, String <a class="code" href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">spnegoToken</a>) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        this.kerberosConfig = <a class="code" href="../../d6/d8f/a22045.html#af9f620bd88a0c2fd98646b252b351220">kerberosConfig</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.kerberosSubjectAuthenticator = <a class="code" href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">kerberosSubjectAuthenticator</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        this.spnegoToken = <a class="code" href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">spnegoToken</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a7e29086770499a425f1e7ecaab0ed5d9">   62</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d8f/a22045.html#a7e29086770499a425f1e7ecaab0ed5d9">authenticate</a>() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.trace(<span class="stringliteral">&quot;SPNEGO Login with token: &quot;</span> + <a class="code" href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">spnegoToken</a>);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            Subject serverSubject = <a class="code" href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">kerberosSubjectAuthenticator</a>.<a class="code" href="../../d5/d80/a22025.html#a76330daa31306015b77594469b6a01ca">authenticateServerSubject</a>();</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <a class="code" href="../../d6/d8f/a22045.html#a72bcd68459db9239e63dee422f23cbe1">authenticated</a> = Subject.doAs(serverSubject, <span class="keyword">new</span> <a class="code" href="../../d5/d64/a22049.html">AcceptSecContext</a>());</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            <span class="comment">// kerberosTicketis available in IBM JDK in case that GSSContext supports delegated credentials</span></div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            Set&lt;KerberosTicket&gt; kerberosTickets = serverSubject.getPrivateCredentials(KerberosTicket.class);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            Iterator&lt;KerberosTicket&gt; iterator = kerberosTickets.iterator();</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">if</span> (iterator.hasNext()) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                <a class="code" href="../../d6/d8f/a22045.html#a53a97c985404060099cf55714a258f6e">kerberosTicket</a> = iterator.next();</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.warn(<span class="stringliteral">&quot;SPNEGO login failed&quot;</span>, e);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <a class="code" href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">kerberosSubjectAuthenticator</a>.<a class="code" href="../../d5/d80/a22025.html#a174bf58f34c99cb5430dd83b6471bd8c">logoutServerSubject</a>();</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#a54935e01cd9cc69ef76788cf18baf98b">   85</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d8f/a22045.html#a54935e01cd9cc69ef76788cf18baf98b">isAuthenticated</a>() {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d8f/a22045.html#a72bcd68459db9239e63dee422f23cbe1">authenticated</a>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#af4d2cbfaa5abe9594e21dbe8aee5eb78">   89</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d6/d8f/a22045.html#af4d2cbfaa5abe9594e21dbe8aee5eb78">getResponseToken</a>() {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d8f/a22045.html#afb552051a53d9a8fad0ddfe75fa5a9b7">responseToken</a>;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#acc0aa7115f2a3539f4b187ce8cb8830c">   93</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d6/d8f/a22045.html#acc0aa7115f2a3539f4b187ce8cb8830c">getSerializedDelegationCredential</a>() {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">delegationCredential</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.trace(<span class="stringliteral">&quot;No delegation credential available.&quot;</span>);</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.trace(<span class="stringliteral">&quot;Serializing credential &quot;</span> + <a class="code" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">delegationCredential</a>);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d15/a19993.html">KerberosSerializationUtils</a>.<a class="code" href="../../df/d15/a19993.html#a16086a3b53ed59941cf624a1946dd32a">serializeCredential</a>(<a class="code" href="../../d6/d8f/a22045.html#a53a97c985404060099cf55714a258f6e">kerberosTicket</a>, <a class="code" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">delegationCredential</a>);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../df/d15/a19993.html">KerberosSerializationUtils</a>.<a class="code" href="../../db/d18/a19997.html">KerberosSerializationException</a> kse) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.warn(<span class="stringliteral">&quot;Couldn&#39;t serialize credential: &quot;</span> + <a class="code" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">delegationCredential</a>, kse);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#af422fd7e5ba6d33aa5f4d18f52eb27e5">  116</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d3f/a22065.html">KerberosPrincipal</a> <a class="code" href="../../d6/d8f/a22045.html#af422fd7e5ba6d33aa5f4d18f52eb27e5">getAuthenticatedKerberosPrincipal</a>() {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d3f/a22065.html">KerberosPrincipal</a>(<a class="code" href="../../d6/d8f/a22045.html#a65d85c40161774709441d5fd57347bcf">authenticatedKerberosPrincipal</a>);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../d5/d64/a22049.html">  121</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../d5/d64/a22049.html">AcceptSecContext</a> <span class="keyword">implements</span> PrivilegedExceptionAction&lt;Boolean&gt; {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        @Override</div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../d5/d64/a22049.html#afd621f75cfe8c088a3932ec3851b8c36">  124</a></span>&#160;        <span class="keyword">public</span> Boolean <a class="code" href="../../d5/d64/a22049.html#afd621f75cfe8c088a3932ec3851b8c36">run</a>() throws Exception {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;            GSSContext gssContext = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                    <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.trace(<span class="stringliteral">&quot;Going to establish security context&quot;</span>);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                gssContext = <a class="code" href="../../d6/d8f/a22045.html#adaea3cbc3ab54303c59c6a89e7a13abe">establishContext</a>();</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                <a class="code" href="../../d6/d8f/a22045.html#aaf141fca250f2a4a654b3a8a7f4f52db">logAuthDetails</a>(gssContext);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                <span class="keywordflow">if</span> (gssContext.isEstablished()) {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                    <span class="keywordflow">if</span> (gssContext.getSrcName() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                        <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.warn(<span class="stringliteral">&quot;GSS Context accepted, but no context initiator recognized. Check your kerberos configuration and reverse DNS lookup configuration&quot;</span>);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                    }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                    <a class="code" href="../../d6/d8f/a22045.html#a65d85c40161774709441d5fd57347bcf">authenticatedKerberosPrincipal</a> = gssContext.getSrcName().toString();</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                    <span class="keywordflow">if</span> (gssContext.getCredDelegState()) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                        <a class="code" href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">delegationCredential</a> = gssContext.getDelegCred();</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                }</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                <span class="keywordflow">if</span> (gssContext != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;                    gssContext.dispose();</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            }</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160; </div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#adaea3cbc3ab54303c59c6a89e7a13abe">  160</a></span>&#160;    <span class="keyword">protected</span> GSSContext <a class="code" href="../../d6/d8f/a22045.html#adaea3cbc3ab54303c59c6a89e7a13abe">establishContext</a>() throws GSSException {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        GSSManager manager = GSSManager.getInstance();</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160; </div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        Oid[] supportedMechs = <span class="keyword">new</span> Oid[] { <a class="code" href="../../dc/d67/a19761.html">KerberosConstants</a>.<a class="code" href="../../dc/d67/a19761.html#af712cea6bad3603367b6539f23ed4ef3">KRB5_OID</a>, <a class="code" href="../../dc/d67/a19761.html">KerberosConstants</a>.<a class="code" href="../../dc/d67/a19761.html#a768a7540563a6756e5aae95f51c56bc9">SPNEGO_OID</a> };</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        GSSCredential gssCredential = manager.createCredential(<span class="keyword">null</span>, GSSCredential.INDEFINITE_LIFETIME, supportedMechs, GSSCredential.ACCEPT_ONLY);</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        GSSContext gssContext = manager.createContext(gssCredential);</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        <span class="keywordtype">byte</span>[] inputToken = Base64.getMimeDecoder().decode(<a class="code" href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">spnegoToken</a>);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        <span class="keywordtype">byte</span>[] respToken = gssContext.acceptSecContext(inputToken, 0, inputToken.length);</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <a class="code" href="../../d6/d8f/a22045.html#afb552051a53d9a8fad0ddfe75fa5a9b7">responseToken</a> = Base64.getEncoder().encodeToString(respToken);</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160; </div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        <span class="keywordflow">return</span> gssContext;</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;    }</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160; </div>
+<div class="line"><a name="l00175"></a><span class="lineno"><a class="line" href="../../d6/d8f/a22045.html#aaf141fca250f2a4a654b3a8a7f4f52db">  175</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d8f/a22045.html#aaf141fca250f2a4a654b3a8a7f4f52db">logAuthDetails</a>(GSSContext gssContext) <span class="keywordflow">throws</span> GSSException {</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.isDebugEnabled()) {</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            String message = <span class="keyword">new</span> StringBuilder(<span class="stringliteral">&quot;SPNEGO Security context accepted with token: &quot;</span> + <a class="code" href="../../d6/d8f/a22045.html#afb552051a53d9a8fad0ddfe75fa5a9b7">responseToken</a>)</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;                    .append(<span class="stringliteral">&quot;, established: &quot;</span>).append(gssContext.isEstablished())</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;                    .append(<span class="stringliteral">&quot;, credDelegState: &quot;</span>).append(gssContext.getCredDelegState())</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;                    .append(<span class="stringliteral">&quot;, mutualAuthState: &quot;</span>).append(gssContext.getMutualAuthState())</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;                    .append(<span class="stringliteral">&quot;, lifetime: &quot;</span>).append(gssContext.getLifetime())</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;                    .append(<span class="stringliteral">&quot;, confState: &quot;</span>).append(gssContext.getConfState())</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;                    .append(<span class="stringliteral">&quot;, integState: &quot;</span>).append(gssContext.getIntegState())</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;                    .append(<span class="stringliteral">&quot;, srcName: &quot;</span>).append(gssContext.getSrcName())</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;                    .append(<span class="stringliteral">&quot;, targName: &quot;</span>).append(gssContext.getTargName())</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;                    .toString();</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;            <a class="code" href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">log</a>.debug(message);</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        }</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;    }</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160; </div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;}</div>
+<div class="ttc" id="aa19761_html"><div class="ttname"><a href="../../dc/d67/a19761.html">org.keycloak.common.constants.KerberosConstants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4a/a00479_source.html#l00026">KerberosConstants.java:26</a></div></div>
+<div class="ttc" id="aa19761_html_a768a7540563a6756e5aae95f51c56bc9"><div class="ttname"><a href="../../dc/d67/a19761.html#a768a7540563a6756e5aae95f51c56bc9">org.keycloak.common.constants.KerberosConstants.SPNEGO_OID</a></div><div class="ttdeci">static final Oid SPNEGO_OID</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4a/a00479_source.html#l00038">KerberosConstants.java:38</a></div></div>
+<div class="ttc" id="aa19761_html_af712cea6bad3603367b6539f23ed4ef3"><div class="ttname"><a href="../../dc/d67/a19761.html#af712cea6bad3603367b6539f23ed4ef3">org.keycloak.common.constants.KerberosConstants.KRB5_OID</a></div><div class="ttdeci">static final Oid KRB5_OID</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4a/a00479_source.html#l00045">KerberosConstants.java:45</a></div></div>
+<div class="ttc" id="aa19993_html"><div class="ttname"><a href="../../df/d15/a19993.html">org.keycloak.common.util.KerberosSerializationUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a00596_source.html#l00039">KerberosSerializationUtils.java:39</a></div></div>
+<div class="ttc" id="aa19993_html_a16086a3b53ed59941cf624a1946dd32a"><div class="ttname"><a href="../../df/d15/a19993.html#a16086a3b53ed59941cf624a1946dd32a">org.keycloak.common.util.KerberosSerializationUtils.serializeCredential</a></div><div class="ttdeci">static String serializeCredential(KerberosTicket kerberosTicket, GSSCredential gssCredential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a00596_source.html#l00054">KerberosSerializationUtils.java:54</a></div></div>
+<div class="ttc" id="aa19997_html"><div class="ttname"><a href="../../db/d18/a19997.html">org.keycloak.common.util.KerberosSerializationUtils.KerberosSerializationException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a00596_source.html#l00134">KerberosSerializationUtils.java:134</a></div></div>
+<div class="ttc" id="aa22021_html"><div class="ttname"><a href="../../d4/d04/a22021.html">org.keycloak.federation.kerberos.CommonKerberosConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a01799_source.html#l00030">CommonKerberosConfig.java:30</a></div></div>
+<div class="ttc" id="aa22025_html"><div class="ttname"><a href="../../d5/d80/a22025.html">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00037">KerberosServerSubjectAuthenticator.java:37</a></div></div>
+<div class="ttc" id="aa22025_html_a174bf58f34c99cb5430dd83b6471bd8c"><div class="ttname"><a href="../../d5/d80/a22025.html#a174bf58f34c99cb5430dd83b6471bd8c">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.logoutServerSubject</a></div><div class="ttdeci">void logoutServerSubject()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00067">KerberosServerSubjectAuthenticator.java:67</a></div></div>
+<div class="ttc" id="aa22025_html_a76330daa31306015b77594469b6a01ca"><div class="ttname"><a href="../../d5/d80/a22025.html#a76330daa31306015b77594469b6a01ca">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.authenticateServerSubject</a></div><div class="ttdeci">Subject authenticateServerSubject()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00059">KerberosServerSubjectAuthenticator.java:59</a></div></div>
+<div class="ttc" id="aa22045_html"><div class="ttname"><a href="../../d6/d8f/a22045.html">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00042">SPNEGOAuthenticator.java:42</a></div></div>
+<div class="ttc" id="aa22045_html_a011a53f7e461d187a84bbff4adbf418d"><div class="ttname"><a href="../../d6/d8f/a22045.html#a011a53f7e461d187a84bbff4adbf418d">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.kerberosSubjectAuthenticator</a></div><div class="ttdeci">final KerberosServerSubjectAuthenticator kerberosSubjectAuthenticator</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00046">SPNEGOAuthenticator.java:46</a></div></div>
+<div class="ttc" id="aa22045_html_a53a97c985404060099cf55714a258f6e"><div class="ttname"><a href="../../d6/d8f/a22045.html#a53a97c985404060099cf55714a258f6e">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.kerberosTicket</a></div><div class="ttdeci">KerberosTicket kerberosTicket</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00053">SPNEGOAuthenticator.java:53</a></div></div>
+<div class="ttc" id="aa22045_html_a54935e01cd9cc69ef76788cf18baf98b"><div class="ttname"><a href="../../d6/d8f/a22045.html#a54935e01cd9cc69ef76788cf18baf98b">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.isAuthenticated</a></div><div class="ttdeci">boolean isAuthenticated()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00085">SPNEGOAuthenticator.java:85</a></div></div>
+<div class="ttc" id="aa22045_html_a65d85c40161774709441d5fd57347bcf"><div class="ttname"><a href="../../d6/d8f/a22045.html#a65d85c40161774709441d5fd57347bcf">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.authenticatedKerberosPrincipal</a></div><div class="ttdeci">String authenticatedKerberosPrincipal</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00051">SPNEGOAuthenticator.java:51</a></div></div>
+<div class="ttc" id="aa22045_html_a72bcd68459db9239e63dee422f23cbe1"><div class="ttname"><a href="../../d6/d8f/a22045.html#a72bcd68459db9239e63dee422f23cbe1">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.authenticated</a></div><div class="ttdeci">boolean authenticated</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00050">SPNEGOAuthenticator.java:50</a></div></div>
+<div class="ttc" id="aa22045_html_a7e29086770499a425f1e7ecaab0ed5d9"><div class="ttname"><a href="../../d6/d8f/a22045.html#a7e29086770499a425f1e7ecaab0ed5d9">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.authenticate</a></div><div class="ttdeci">void authenticate()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00062">SPNEGOAuthenticator.java:62</a></div></div>
+<div class="ttc" id="aa22045_html_a901c45b013563019069d187cde333bf7"><div class="ttname"><a href="../../d6/d8f/a22045.html#a901c45b013563019069d187cde333bf7">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.SPNEGOAuthenticator</a></div><div class="ttdeci">SPNEGOAuthenticator(CommonKerberosConfig kerberosConfig, KerberosServerSubjectAuthenticator kerberosSubjectAuthenticator, String spnegoToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00056">SPNEGOAuthenticator.java:56</a></div></div>
+<div class="ttc" id="aa22045_html_a9aa05d616d8b6d80e5bbd51b56a61a18"><div class="ttname"><a href="../../d6/d8f/a22045.html#a9aa05d616d8b6d80e5bbd51b56a61a18">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.delegationCredential</a></div><div class="ttdeci">GSSCredential delegationCredential</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00052">SPNEGOAuthenticator.java:52</a></div></div>
+<div class="ttc" id="aa22045_html_aaf141fca250f2a4a654b3a8a7f4f52db"><div class="ttname"><a href="../../d6/d8f/a22045.html#aaf141fca250f2a4a654b3a8a7f4f52db">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.logAuthDetails</a></div><div class="ttdeci">void logAuthDetails(GSSContext gssContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00175">SPNEGOAuthenticator.java:175</a></div></div>
+<div class="ttc" id="aa22045_html_abe1dd07816ab76058c60f562ee72e25f"><div class="ttname"><a href="../../d6/d8f/a22045.html#abe1dd07816ab76058c60f562ee72e25f">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.spnegoToken</a></div><div class="ttdeci">final String spnegoToken</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00047">SPNEGOAuthenticator.java:47</a></div></div>
+<div class="ttc" id="aa22045_html_acc0aa7115f2a3539f4b187ce8cb8830c"><div class="ttname"><a href="../../d6/d8f/a22045.html#acc0aa7115f2a3539f4b187ce8cb8830c">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.getSerializedDelegationCredential</a></div><div class="ttdeci">String getSerializedDelegationCredential()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00093">SPNEGOAuthenticator.java:93</a></div></div>
+<div class="ttc" id="aa22045_html_adaea3cbc3ab54303c59c6a89e7a13abe"><div class="ttname"><a href="../../d6/d8f/a22045.html#adaea3cbc3ab54303c59c6a89e7a13abe">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.establishContext</a></div><div class="ttdeci">GSSContext establishContext()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00160">SPNEGOAuthenticator.java:160</a></div></div>
+<div class="ttc" id="aa22045_html_af422fd7e5ba6d33aa5f4d18f52eb27e5"><div class="ttname"><a href="../../d6/d8f/a22045.html#af422fd7e5ba6d33aa5f4d18f52eb27e5">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.getAuthenticatedKerberosPrincipal</a></div><div class="ttdeci">KerberosPrincipal getAuthenticatedKerberosPrincipal()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00116">SPNEGOAuthenticator.java:116</a></div></div>
+<div class="ttc" id="aa22045_html_af4d2cbfaa5abe9594e21dbe8aee5eb78"><div class="ttname"><a href="../../d6/d8f/a22045.html#af4d2cbfaa5abe9594e21dbe8aee5eb78">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.getResponseToken</a></div><div class="ttdeci">String getResponseToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00089">SPNEGOAuthenticator.java:89</a></div></div>
+<div class="ttc" id="aa22045_html_af6ee4600b6cd5ae777b68dd82189cc21"><div class="ttname"><a href="../../d6/d8f/a22045.html#af6ee4600b6cd5ae777b68dd82189cc21">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.log</a></div><div class="ttdeci">static final Logger log</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00044">SPNEGOAuthenticator.java:44</a></div></div>
+<div class="ttc" id="aa22045_html_af9f620bd88a0c2fd98646b252b351220"><div class="ttname"><a href="../../d6/d8f/a22045.html#af9f620bd88a0c2fd98646b252b351220">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.kerberosConfig</a></div><div class="ttdeci">final CommonKerberosConfig kerberosConfig</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00048">SPNEGOAuthenticator.java:48</a></div></div>
+<div class="ttc" id="aa22045_html_afb552051a53d9a8fad0ddfe75fa5a9b7"><div class="ttname"><a href="../../d6/d8f/a22045.html#afb552051a53d9a8fad0ddfe75fa5a9b7">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.responseToken</a></div><div class="ttdeci">String responseToken</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00054">SPNEGOAuthenticator.java:54</a></div></div>
+<div class="ttc" id="aa22049_html"><div class="ttname"><a href="../../d5/d64/a22049.html">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.AcceptSecContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00121">SPNEGOAuthenticator.java:121</a></div></div>
+<div class="ttc" id="aa22049_html_afd621f75cfe8c088a3932ec3851b8c36"><div class="ttname"><a href="../../d5/d64/a22049.html#afd621f75cfe8c088a3932ec3851b8c36">org.keycloak.federation.kerberos.impl.SPNEGOAuthenticator.AcceptSecContext.run</a></div><div class="ttdeci">Boolean run()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d38/a68777_source.html#l00124">SPNEGOAuthenticator.java:124</a></div></div>
+<div class="ttc" id="aa22065_html"><div class="ttname"><a href="../../dc/d3f/a22065.html">org.keycloak.federation.kerberos.KerberosPrincipal</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dd6/a01820_source.html#l00025">KerberosPrincipal.java:25</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_671832cc2c945728415154465af00b79.html">kerberos</a></li><li class="navelem"><a class="el" href="../../dir_a8eeb0182ced3f0fa07fc152e4b0ac30.html">src</a></li><li class="navelem"><a class="el" href="../../dir_7e4cbbdf655267cff0d34c5a230e77c5.html">main</a></li><li class="navelem"><a class="el" href="../../dir_41e8d0e99f33026752c1bb9d0d77a34b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_f680680ee3b6591a873851cfcb7da453.html">org</a></li><li class="navelem"><a class="el" href="../../dir_dba1dc57800a07b2442e5abbba7a2417.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_57ef50b86f5b196e4588d73681814ad4.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_31dfa71969e2f0959f4da4470c8bbd2e.html">kerberos</a></li><li class="navelem"><a class="el" href="../../dir_adc6ca5417188829a1fcd93541cc4d37.html">impl</a></li><li class="navelem"><a class="el" href="../../d0/d38/a68777.html">SPNEGOAuthenticator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

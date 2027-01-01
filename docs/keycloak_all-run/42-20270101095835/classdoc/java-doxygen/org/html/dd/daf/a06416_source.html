@@ -1,0 +1,204 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: rest/admin-v2/api/src/main/java/org/keycloak/models/mapper/BaseClientModelMapper.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/daf/a06416_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">BaseClientModelMapper.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/daf/a06416.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno"><a class="line" href="../../dc/d96/a17692.html">    1</a></span>&#160;<span class="keyword">package </span>org.keycloak.models.mapper;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.representations.admin.v2.BaseClientRepresentation;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html">   15</a></span>&#160;<span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../d2/d8d/a29149.html">BaseClientModelMapper</a>&lt;T <span class="keyword">extends</span> <a class="code" href="../../d9/d2b/a29189.html">BaseClientRepresentation</a>&gt; implements <a class="code" href="../../df/d45/a29153.html">ClientModelMapper</a> {</div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#aa1c4ffcc49560a17c36955e976ef872d">   16</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d2/d8d/a29149.html#aa1c4ffcc49560a17c36955e976ef872d">session</a>;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#acaf292d22368f18666db27fcf17b5502">   18</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d8d/a29149.html#acaf292d22368f18666db27fcf17b5502">BaseClientModelMapper</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d2/d8d/a29149.html#aa1c4ffcc49560a17c36955e976ef872d">session</a>) {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;        this.session = <a class="code" href="../../d2/d8d/a29149.html#aa1c4ffcc49560a17c36955e976ef872d">session</a>;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    }</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    @Override</div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#ad9ea4ae5ded1a00c2800691fa7e6316c">   23</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/d2b/a29189.html">BaseClientRepresentation</a> <a class="code" href="../../d2/d8d/a29149.html#ad9ea4ae5ded1a00c2800691fa7e6316c">fromModel</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> model) {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        <span class="comment">// We don&#39;t want reps to depend on any unnecessary fields deps, hence no generated builder.</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        T rep = <a class="code" href="../../d2/d8d/a29149.html#aadc5620dcccf3784d1e8a1e07cf9547f">createClientRepresentation</a>();</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        rep.setUuid(model.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;        rep.setEnabled(model.<a class="code" href="../../d4/d9a/a31761.html#a1319c75a987e0836bf6b226176e11a13">isEnabled</a>());</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        rep.setClientId(model.<a class="code" href="../../d4/d9a/a31761.html#a6a70ff1de0319065c0275c0e7b1f9734">getClientId</a>());</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        rep.setDescription(model.<a class="code" href="../../d4/d9a/a31761.html#ac5f6a73b5e43765305e6ca45e1a31dbd">getDescription</a>());</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        rep.setDisplayName(model.<a class="code" href="../../d4/d9a/a31761.html#ad508616446cd81a4ed7d63dc69c6a389">getName</a>());</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        rep.setAppUrl(model.<a class="code" href="../../d4/d9a/a31761.html#a21ed41b41df29277e0ef09ece88b2544">getBaseUrl</a>());</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        rep.setRedirectUris(<span class="keyword">new</span> HashSet&lt;&gt;(model.<a class="code" href="../../d4/d9a/a31761.html#a466c5a3de8e3025c9ddb8cc02ff6acdb">getRedirectUris</a>()));</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        rep.setRoles(model.<a class="code" href="../../d5/dbd/a32185.html#a031249df83bbcf70f860007d5e3f24e2">getRolesStream</a>().map(<a class="code" href="../../d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2">RoleModel::getName</a>).collect(Collectors.toSet()));</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <a class="code" href="../../d2/d8d/a29149.html#a500415babf79676e713674a63e94ae48">fromModelSpecific</a>(model, rep);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> rep;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    @Override</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    @SuppressWarnings(<span class="stringliteral">&quot;unchecked&quot;</span>)</div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#a7888be1e5a9a1a765581c3aac6fd05aa">   44</a></span>&#160;    public <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../d2/d8d/a29149.html#a7888be1e5a9a1a765581c3aac6fd05aa">toModel</a>(<a class="code" href="../../d9/d2b/a29189.html">BaseClientRepresentation</a> rep, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> existingModel) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="keywordflow">if</span> (existingModel == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            existingModel = <a class="code" href="../../d2/d8d/a29149.html#a59392b1a648361b6b41dd1281fb74b23">createClientModel</a>(rep);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        existingModel.setEnabled(Boolean.TRUE.equals(rep.getEnabled()));</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        existingModel.setClientId(rep.getClientId());</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        existingModel.setDescription(rep.getDescription());</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        existingModel.setName(rep.getDisplayName());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        existingModel.setBaseUrl(rep.getAppUrl());</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        existingModel.setRedirectUris(<span class="keyword">new</span> HashSet&lt;&gt;(rep.getRedirectUris()));</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="comment">// Roles are not handled here</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <a class="code" href="../../d2/d8d/a29149.html#a82df21b87a367ebce524ecbae779e13b">toModelSpecific</a>((T) rep, existingModel);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span> existingModel;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#a59392b1a648361b6b41dd1281fb74b23">   62</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../d2/d8d/a29149.html#a59392b1a648361b6b41dd1281fb74b23">createClientModel</a>(<a class="code" href="../../d9/d2b/a29189.html">BaseClientRepresentation</a> rep) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm = <a class="code" href="../../d2/d8d/a29149.html#aa1c4ffcc49560a17c36955e976ef872d">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">getRealm</a>();</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="comment">// dummy add/remove to obtain a detached model</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        var model = realm.<a class="code" href="../../d9/d0e/a32137.html#a338c3470c8bd21036c95ba28a40aad12">addClient</a>(rep.<a class="code" href="../../d9/d2b/a29189.html#a7b890a7f37e461fe6a061e5021b047de">getClientId</a>());</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        realm.<a class="code" href="../../d9/d0e/a32137.html#ae7e6a62c63368b6327e6aad47ff493fb">removeClient</a>(model.getId());</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> model;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#aadc5620dcccf3784d1e8a1e07cf9547f">   71</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> T <a class="code" href="../../d2/d8d/a29149.html#aadc5620dcccf3784d1e8a1e07cf9547f">createClientRepresentation</a>();</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#a500415babf79676e713674a63e94ae48">   73</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d8d/a29149.html#a500415babf79676e713674a63e94ae48">fromModelSpecific</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> model, T rep);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#a82df21b87a367ebce524ecbae779e13b">   75</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d8d/a29149.html#a82df21b87a367ebce524ecbae779e13b">toModelSpecific</a>(T rep, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> model);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;    @Override</div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../d2/d8d/a29149.html#ad1151d7f3bd97f5271ec77bb5ac0a7f9">   78</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d8d/a29149.html#ad1151d7f3bd97f5271ec77bb5ac0a7f9">close</a>() {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;}</div>
+<div class="ttc" id="aa29149_html"><div class="ttname"><a href="../../d2/d8d/a29149.html">org.keycloak.models.mapper.BaseClientModelMapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00015">BaseClientModelMapper.java:15</a></div></div>
+<div class="ttc" id="aa29149_html_a500415babf79676e713674a63e94ae48"><div class="ttname"><a href="../../d2/d8d/a29149.html#a500415babf79676e713674a63e94ae48">org.keycloak.models.mapper.BaseClientModelMapper.fromModelSpecific</a></div><div class="ttdeci">abstract void fromModelSpecific(ClientModel model, T rep)</div></div>
+<div class="ttc" id="aa29149_html_a59392b1a648361b6b41dd1281fb74b23"><div class="ttname"><a href="../../d2/d8d/a29149.html#a59392b1a648361b6b41dd1281fb74b23">org.keycloak.models.mapper.BaseClientModelMapper.createClientModel</a></div><div class="ttdeci">ClientModel createClientModel(BaseClientRepresentation rep)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00062">BaseClientModelMapper.java:62</a></div></div>
+<div class="ttc" id="aa29149_html_a7888be1e5a9a1a765581c3aac6fd05aa"><div class="ttname"><a href="../../d2/d8d/a29149.html#a7888be1e5a9a1a765581c3aac6fd05aa">org.keycloak.models.mapper.BaseClientModelMapper.toModel</a></div><div class="ttdeci">ClientModel toModel(BaseClientRepresentation rep, ClientModel existingModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00044">BaseClientModelMapper.java:44</a></div></div>
+<div class="ttc" id="aa29149_html_a82df21b87a367ebce524ecbae779e13b"><div class="ttname"><a href="../../d2/d8d/a29149.html#a82df21b87a367ebce524ecbae779e13b">org.keycloak.models.mapper.BaseClientModelMapper.toModelSpecific</a></div><div class="ttdeci">abstract void toModelSpecific(T rep, ClientModel model)</div></div>
+<div class="ttc" id="aa29149_html_aa1c4ffcc49560a17c36955e976ef872d"><div class="ttname"><a href="../../d2/d8d/a29149.html#aa1c4ffcc49560a17c36955e976ef872d">org.keycloak.models.mapper.BaseClientModelMapper.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00016">BaseClientModelMapper.java:16</a></div></div>
+<div class="ttc" id="aa29149_html_aadc5620dcccf3784d1e8a1e07cf9547f"><div class="ttname"><a href="../../d2/d8d/a29149.html#aadc5620dcccf3784d1e8a1e07cf9547f">org.keycloak.models.mapper.BaseClientModelMapper.createClientRepresentation</a></div><div class="ttdeci">abstract T createClientRepresentation()</div></div>
+<div class="ttc" id="aa29149_html_acaf292d22368f18666db27fcf17b5502"><div class="ttname"><a href="../../d2/d8d/a29149.html#acaf292d22368f18666db27fcf17b5502">org.keycloak.models.mapper.BaseClientModelMapper.BaseClientModelMapper</a></div><div class="ttdeci">BaseClientModelMapper(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00018">BaseClientModelMapper.java:18</a></div></div>
+<div class="ttc" id="aa29149_html_ad1151d7f3bd97f5271ec77bb5ac0a7f9"><div class="ttname"><a href="../../d2/d8d/a29149.html#ad1151d7f3bd97f5271ec77bb5ac0a7f9">org.keycloak.models.mapper.BaseClientModelMapper.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00078">BaseClientModelMapper.java:78</a></div></div>
+<div class="ttc" id="aa29149_html_ad9ea4ae5ded1a00c2800691fa7e6316c"><div class="ttname"><a href="../../d2/d8d/a29149.html#ad9ea4ae5ded1a00c2800691fa7e6316c">org.keycloak.models.mapper.BaseClientModelMapper.fromModel</a></div><div class="ttdeci">BaseClientRepresentation fromModel(ClientModel model)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/daf/a06416_source.html#l00023">BaseClientModelMapper.java:23</a></div></div>
+<div class="ttc" id="aa29153_html"><div class="ttname"><a href="../../df/d45/a29153.html">org.keycloak.models.mapper.ClientModelMapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d9c/a06419_source.html#l00010">ClientModelMapper.java:10</a></div></div>
+<div class="ttc" id="aa29189_html"><div class="ttname"><a href="../../d9/d2b/a29189.html">org.keycloak.representations.admin.v2.BaseClientRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/de6/a06446_source.html#l00035">BaseClientRepresentation.java:35</a></div></div>
+<div class="ttc" id="aa29189_html_a7b890a7f37e461fe6a061e5021b047de"><div class="ttname"><a href="../../d9/d2b/a29189.html#a7b890a7f37e461fe6a061e5021b047de">org.keycloak.representations.admin.v2.BaseClientRepresentation.getClientId</a></div><div class="ttdeci">String getClientId()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/de6/a06446_source.html#l00076">BaseClientRepresentation.java:76</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_a1319c75a987e0836bf6b226176e11a13"><div class="ttname"><a href="../../d4/d9a/a31761.html#a1319c75a987e0836bf6b226176e11a13">org.keycloak.models.ClientModel.isEnabled</a></div><div class="ttdeci">boolean isEnabled()</div></div>
+<div class="ttc" id="aa31761_html_a21ed41b41df29277e0ef09ece88b2544"><div class="ttname"><a href="../../d4/d9a/a31761.html#a21ed41b41df29277e0ef09ece88b2544">org.keycloak.models.ClientModel.getBaseUrl</a></div><div class="ttdeci">String getBaseUrl()</div></div>
+<div class="ttc" id="aa31761_html_a466c5a3de8e3025c9ddb8cc02ff6acdb"><div class="ttname"><a href="../../d4/d9a/a31761.html#a466c5a3de8e3025c9ddb8cc02ff6acdb">org.keycloak.models.ClientModel.getRedirectUris</a></div><div class="ttdeci">Set&lt; String &gt; getRedirectUris()</div></div>
+<div class="ttc" id="aa31761_html_a6a70ff1de0319065c0275c0e7b1f9734"><div class="ttname"><a href="../../d4/d9a/a31761.html#a6a70ff1de0319065c0275c0e7b1f9734">org.keycloak.models.ClientModel.getClientId</a></div><div class="ttdeci">String getClientId()</div></div>
+<div class="ttc" id="aa31761_html_ac5f6a73b5e43765305e6ca45e1a31dbd"><div class="ttname"><a href="../../d4/d9a/a31761.html#ac5f6a73b5e43765305e6ca45e1a31dbd">org.keycloak.models.ClientModel.getDescription</a></div><div class="ttdeci">String getDescription()</div></div>
+<div class="ttc" id="aa31761_html_ad30dc8a80cc2c30d8cdb384a7a46620c"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">org.keycloak.models.ClientModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31761_html_ad508616446cd81a4ed7d63dc69c6a389"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad508616446cd81a4ed7d63dc69c6a389">org.keycloak.models.ClientModel.getName</a></div><div class="ttdeci">String getName()</div></div>
+<div class="ttc" id="aa31985_html_a65f96abac3301140a4a6b6eab3931595"><div class="ttname"><a href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">org.keycloak.models.KeycloakContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_a338c3470c8bd21036c95ba28a40aad12"><div class="ttname"><a href="../../d9/d0e/a32137.html#a338c3470c8bd21036c95ba28a40aad12">org.keycloak.models.RealmModel.addClient</a></div><div class="ttdeci">ClientModel addClient(String name)</div></div>
+<div class="ttc" id="aa32137_html_ae7e6a62c63368b6327e6aad47ff493fb"><div class="ttname"><a href="../../d9/d0e/a32137.html#ae7e6a62c63368b6327e6aad47ff493fb">org.keycloak.models.RealmModel.removeClient</a></div><div class="ttdeci">boolean removeClient(String id)</div></div>
+<div class="ttc" id="aa32185_html_a031249df83bbcf70f860007d5e3f24e2"><div class="ttname"><a href="../../d5/dbd/a32185.html#a031249df83bbcf70f860007d5e3f24e2">org.keycloak.models.RoleContainerModel.getRolesStream</a></div><div class="ttdeci">Stream&lt; RoleModel &gt; getRolesStream()</div></div>
+<div class="ttc" id="aa32197_html_a9ddadade0573441c49e6ed748f8267b2"><div class="ttname"><a href="../../d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2">org.keycloak.models.RoleModel.getName</a></div><div class="ttdeci">String getName()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_f22ae342685db2a55da996d10a47cfe8.html">rest</a></li><li class="navelem"><a class="el" href="../../dir_4dba5907b56aca4e655fff50879cd63e.html">admin-v2</a></li><li class="navelem"><a class="el" href="../../dir_602953a885818d79352e0a04341923e0.html">api</a></li><li class="navelem"><a class="el" href="../../dir_c013cdbb906ba1db9f8c34fa1b5a5813.html">src</a></li><li class="navelem"><a class="el" href="../../dir_b5f2aec660a2089b85400de998802766.html">main</a></li><li class="navelem"><a class="el" href="../../dir_dcc6f5c73f9b8508da4435335961b4a9.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e93209964c5dc85fea2545c4602b3da3.html">org</a></li><li class="navelem"><a class="el" href="../../dir_424fe85d15f8dd17a5615c215fee3fda.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_c0c38da184783407e2bd040a5b8c9b7e.html">models</a></li><li class="navelem"><a class="el" href="../../dir_476fabb5dbf46890573c5e861c478f3d.html">mapper</a></li><li class="navelem"><a class="el" href="../../dd/daf/a06416.html">BaseClientModelMapper.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

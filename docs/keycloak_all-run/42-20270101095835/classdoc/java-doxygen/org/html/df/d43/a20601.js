@@ -1,0 +1,27 @@
+var a20601 =
+[
+    [ "getBrowser", "df/d43/a20601.html#a67f27c7af0a28c434f54479eb999cae6", null ],
+    [ "getClients", "df/d43/a20601.html#a81bdfc2967695aae1be055cc86baa36e", null ],
+    [ "getCurrent", "df/d43/a20601.html#aadf2dfe989bb9eb62553a4bf64021c67", null ],
+    [ "getExpires", "df/d43/a20601.html#a5be4954202036085156661c1a632d853", null ],
+    [ "getId", "df/d43/a20601.html#a48af8437714dec645f91962697352951", null ],
+    [ "getIpAddress", "df/d43/a20601.html#a74c06a6f28791a44918e5c6cae4ef801", null ],
+    [ "getLastAccess", "df/d43/a20601.html#aa538af9f6423c7eb15cce5bc7152ac17", null ],
+    [ "getStarted", "df/d43/a20601.html#a4c64cc9a76b04c69b9df7ace111e8d3f", null ],
+    [ "setBrowser", "df/d43/a20601.html#ae7897f1b8f9346e70b2f0869e24fd660", null ],
+    [ "setClients", "df/d43/a20601.html#adef1885eb200d149f56882887541204e", null ],
+    [ "setCurrent", "df/d43/a20601.html#a946619756e3ece098935912c6a8dc2b6", null ],
+    [ "setExpires", "df/d43/a20601.html#aaa08b4849e91d62e68961bcedc8fce4e", null ],
+    [ "setId", "df/d43/a20601.html#a3c75d6bc08986e52f3f9a06ea6ee4486", null ],
+    [ "setIpAddress", "df/d43/a20601.html#abc0c068923684d391ff1ad00bc27d87e", null ],
+    [ "setLastAccess", "df/d43/a20601.html#a016095c24dbfccf1f9665d0173a9d759", null ],
+    [ "setStarted", "df/d43/a20601.html#a41a427dc68ba2ee81afcb800d64d95bd", null ],
+    [ "browser", "df/d43/a20601.html#a43b9853ad166166fafd241b4434c7a75", null ],
+    [ "clients", "df/d43/a20601.html#a22779059b4593cb30aac64b15a6c77f7", null ],
+    [ "current", "df/d43/a20601.html#a33f7c52ab97473e8aa0e67462712f493", null ],
+    [ "expires", "df/d43/a20601.html#af82b53c00485fc907b5590a50cf2afe8", null ],
+    [ "id", "df/d43/a20601.html#a9a381cd965239552d78165b610f4a474", null ],
+    [ "ipAddress", "df/d43/a20601.html#a1e6450435156d8909e17b5fd97a60b63", null ],
+    [ "lastAccess", "df/d43/a20601.html#a8d3d7be410cd633454d8e88838540967", null ],
+    [ "started", "df/d43/a20601.html#aea2b7277c326dfa64c5779ec2c71d675", null ]
+];

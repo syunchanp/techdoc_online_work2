@@ -1,0 +1,318 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: integration/admin-client/src/main/java/org/keycloak/admin/client/token/TokenManager.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/d8f/a69053_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">TokenManager.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/d8f/a69053.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d5/dc2/a17507.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.admin.client.token;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.security.KeyPair;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.BadRequestException;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.client.Client;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.client.WebTarget;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Form;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.admin.client.Config;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.admin.client.Keycloak;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.admin.client.resource.BasicAuthFilter;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.admin.client.resource.DPoPAuthFilter;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KeyUtils;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Time;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AccessTokenResponse;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OAuth2Constants.CLIENT_ID;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OAuth2Constants.GRANT_TYPE;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OAuth2Constants.PASSWORD;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OAuth2Constants.REFRESH_TOKEN;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OAuth2Constants.SCOPE;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OAuth2Constants.USERNAME;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html">   45</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/df8/a23661.html">TokenManager</a> {</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#ade22e3ca901a6b638dcc63751f0054e6">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">long</span> <a class="code" href="../../dc/df8/a23661.html#ade22e3ca901a6b638dcc63751f0054e6">DEFAULT_MIN_VALIDITY</a> = 30;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">   48</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a> <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">long</span> <a class="code" href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">expirationTime</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#aba6398914b2aff01780767519ece49f5">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">long</span> <a class="code" href="../../dc/df8/a23661.html#aba6398914b2aff01780767519ece49f5">refreshExpirationTime</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">   51</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">long</span> <a class="code" href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">minTokenValidity</a> = <a class="code" href="../../dc/df8/a23661.html#ade22e3ca901a6b638dcc63751f0054e6">DEFAULT_MIN_VALIDITY</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">   52</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d64/a23321.html">Config</a> <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a95f5289af1db7fe26f25a24d999c2213">   53</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d2/d98/a23665.html">TokenService</a> <a class="code" href="../../dc/df8/a23661.html#a95f5289af1db7fe26f25a24d999c2213">tokenService</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#ac8c8309878edc62265b26b10a5324279">   54</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../dc/df8/a23661.html#ac8c8309878edc62265b26b10a5324279">accessTokenGrantType</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a6fca351c28f9d434a39a977df295dc04">   55</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> KeyPair <a class="code" href="../../dc/df8/a23661.html#a6fca351c28f9d434a39a977df295dc04">dpopKeyPair</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#af27f6896de9e1a452d71cdb75f8ebd65">   57</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/df8/a23661.html#af27f6896de9e1a452d71cdb75f8ebd65">TokenManager</a>(<a class="code" href="../../df/d64/a23321.html">Config</a> <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>, Client client) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.config = <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        WebTarget target = client.target(<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a3fe54d67143d80f032de6d53f4ae6bfa">getServerUrl</a>());</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#ac99e12b534f260b8846b777485be795c">isPublicClient</a>()) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            target.register(<span class="keyword">new</span> <a class="code" href="../../d6/dc9/a23365.html">BasicAuthFilter</a>(<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#acd5cec0f5aaf98f78afef95b53ce744c">getClientId</a>(), <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a6166893a626afd4a490648ab634efb86">getClientSecret</a>()));</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">if</span> (this.config.<a class="code" href="../../df/d64/a23321.html#ae50175f615929ad71faf68526b6e3efe">isUseDPoP</a>()) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            this.dpopKeyPair = <a class="code" href="../../d1/d58/a20013.html">KeyUtils</a>.<a class="code" href="../../d1/d58/a20013.html#a64d591b7f75b6adabbf9425e950587e4">generateRsaKeyPair</a>(2048);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            target.register(<span class="keyword">new</span> <a class="code" href="../../d8/d9f/a23437.html">DPoPAuthFilter</a>(<span class="keyword">this</span>, <span class="keyword">true</span>));</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            this.dpopKeyPair = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        this.tokenService = <a class="code" href="../../db/d02/a23337.html">Keycloak</a>.<a class="code" href="../../db/d02/a23337.html#ac95035e2d97c5a4fc2d3d1b7877a1d9f">getClientProvider</a>().<a class="code" href="../../dd/ddd/a23657.html#ad09bd237962e15dfa545984106021e8a">targetProxy</a>(target, <a class="code" href="../../d2/d98/a23665.html">TokenService</a>.class);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        this.accessTokenGrantType = <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a92180caf489a2a4e38ac1197baccb32c">getGrantType</a>();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a571dd3ebdf72af900e8e1767f9e83f0d">   75</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../dc/df8/a23661.html#a571dd3ebdf72af900e8e1767f9e83f0d">getAccessTokenString</a>() {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#af36703f6dd8e7e5bdc9efb7a95d0ab37">getAccessToken</a>().<a class="code" href="../../d3/df1/a20561.html#a2581c17d96360a8699203030e22fdf1b">getToken</a>();</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;    }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#af36703f6dd8e7e5bdc9efb7a95d0ab37">   79</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a> <a class="code" href="../../dc/df8/a23661.html#af36703f6dd8e7e5bdc9efb7a95d0ab37">getAccessToken</a>() {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#a2fa10723bb4e96c511e2779bf8a9067d">grantToken</a>();</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#a00457443d0888086f701a2a835fbdd69">tokenExpired</a>()) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#ada73a5918545b72c7b490cc7b8dd1a87">refreshToken</a>();</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a2fa10723bb4e96c511e2779bf8a9067d">   88</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a> <a class="code" href="../../dc/df8/a23661.html#a2fa10723bb4e96c511e2779bf8a9067d">grantToken</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        Form form = <span class="keyword">new</span> Form().param(GRANT_TYPE, <a class="code" href="../../dc/df8/a23661.html#ac8c8309878edc62265b26b10a5324279">accessTokenGrantType</a>);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordflow">if</span> (PASSWORD.equals(<a class="code" href="../../dc/df8/a23661.html#ac8c8309878edc62265b26b10a5324279">accessTokenGrantType</a>)) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            form.param(USERNAME, <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#abfdb2f85bca577dc25c9cba1d83fabfd">getUsername</a>())</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                .param(PASSWORD, <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#af28993967b8d68005296683f67f5f84c">getPassword</a>());</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a6068405bc697da05be4ee86ec453715e">getScope</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            form.param(SCOPE, <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a6068405bc697da05be4ee86ec453715e">getScope</a>());</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#ac99e12b534f260b8846b777485be795c">isPublicClient</a>()) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            form.param(CLIENT_ID, <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#acd5cec0f5aaf98f78afef95b53ce744c">getClientId</a>());</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordtype">int</span> requestTime = <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>();</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <span class="keyword">synchronized</span> (<span class="keyword">this</span>) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a> = <a class="code" href="../../dc/df8/a23661.html#a95f5289af1db7fe26f25a24d999c2213">tokenService</a>.<a class="code" href="../../d2/d98/a23665.html#a587abeba1b6e10b6761853064f2667ff">grantToken</a>(<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a6ac2451718af2fafea08f02d89211650">getRealm</a>(), form.asMap());</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">expirationTime</a> = requestTime + <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#a12277617e2818c4130fe846515c713bd">getExpiresIn</a>();</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#aba6398914b2aff01780767519ece49f5">refreshExpirationTime</a> = requestTime + <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#a752846755105617d83425bd6f93468e3">getRefreshExpiresIn</a>();</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#ada73a5918545b72c7b490cc7b8dd1a87">  112</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a> <a class="code" href="../../dc/df8/a23661.html#ada73a5918545b72c7b490cc7b8dd1a87">refreshToken</a>() {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#aec5000ecf547c74483086b0a4a0c349f">getRefreshToken</a>() == <span class="keyword">null</span> || <a class="code" href="../../dc/df8/a23661.html#a0aaef5e7329109e8e39c92d1003f73e7">refreshTokenExpired</a>()) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#a2fa10723bb4e96c511e2779bf8a9067d">grantToken</a>();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        Form form = <span class="keyword">new</span> Form().param(GRANT_TYPE, REFRESH_TOKEN)</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                              .param(REFRESH_TOKEN, <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#aec5000ecf547c74483086b0a4a0c349f">getRefreshToken</a>());</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#ac99e12b534f260b8846b777485be795c">isPublicClient</a>()) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            form.param(CLIENT_ID, <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#acd5cec0f5aaf98f78afef95b53ce744c">getClientId</a>());</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;            <span class="keywordtype">int</span> requestTime = <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>();</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a> = <a class="code" href="../../dc/df8/a23661.html#a95f5289af1db7fe26f25a24d999c2213">tokenService</a>.<a class="code" href="../../d2/d98/a23665.html#aeb7b7ececfbe78b3ebd9fb3c5c4ca08f">refreshToken</a>(<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a6ac2451718af2fafea08f02d89211650">getRealm</a>(), form.asMap());</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">expirationTime</a> = requestTime + <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#a12277617e2818c4130fe846515c713bd">getExpiresIn</a>();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        } <span class="keywordflow">catch</span> (BadRequestException e) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#a2fa10723bb4e96c511e2779bf8a9067d">grantToken</a>();</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a1a033acb0611e943714e88e030497f83">  135</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/df8/a23661.html#a1a033acb0611e943714e88e030497f83">logout</a>() {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a> == <span class="keyword">null</span> || <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#aec5000ecf547c74483086b0a4a0c349f">getRefreshToken</a>() == <span class="keyword">null</span> || <a class="code" href="../../dc/df8/a23661.html#a0aaef5e7329109e8e39c92d1003f73e7">refreshTokenExpired</a>()) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        Form form = <span class="keyword">new</span> Form().param(REFRESH_TOKEN, <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#aec5000ecf547c74483086b0a4a0c349f">getRefreshToken</a>());</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#ac99e12b534f260b8846b777485be795c">isPublicClient</a>()) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            form.param(CLIENT_ID, <a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#acd5cec0f5aaf98f78afef95b53ce744c">getClientId</a>());</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        <a class="code" href="../../dc/df8/a23661.html#a95f5289af1db7fe26f25a24d999c2213">tokenService</a>.<a class="code" href="../../d2/d98/a23665.html#a1139fcb793f5606b58f952755a5adc21">logout</a>(<a class="code" href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">config</a>.<a class="code" href="../../df/d64/a23321.html#a6ac2451718af2fafea08f02d89211650">getRealm</a>(), form.asMap());</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    }</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a70df48f5d96618db641bc15f0b3abb6d">  150</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/df8/a23661.html#a70df48f5d96618db641bc15f0b3abb6d">setMinTokenValidity</a>(<span class="keywordtype">long</span> <a class="code" href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">minTokenValidity</a>) {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        this.minTokenValidity = <a class="code" href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">minTokenValidity</a>;</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;    }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160; </div>
+<div class="line"><a name="l00154"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a00457443d0888086f701a2a835fbdd69">  154</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">synchronized</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/df8/a23661.html#a00457443d0888086f701a2a835fbdd69">tokenExpired</a>() {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <span class="keywordflow">return</span> (<a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>() + <a class="code" href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">minTokenValidity</a>) &gt;= <a class="code" href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">expirationTime</a>;</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;    }</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160; </div>
+<div class="line"><a name="l00158"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a0aaef5e7329109e8e39c92d1003f73e7">  158</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">synchronized</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/df8/a23661.html#a0aaef5e7329109e8e39c92d1003f73e7">refreshTokenExpired</a>() { <span class="keywordflow">return</span> (<a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>() + <a class="code" href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">minTokenValidity</a>) &gt;= <a class="code" href="../../dc/df8/a23661.html#aba6398914b2aff01780767519ece49f5">refreshExpirationTime</a>; }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00165"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a427911e919b159227c7ebdfb914ef4d2">  165</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/df8/a23661.html#a427911e919b159227c7ebdfb914ef4d2">invalidate</a>(String token) {</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            <span class="keywordflow">return</span>; <span class="comment">// There&#39;s nothing to invalidate.</span></div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <span class="keywordflow">if</span> (token.equals(<a class="code" href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">currentToken</a>.<a class="code" href="../../d3/df1/a20561.html#a2581c17d96360a8699203030e22fdf1b">getToken</a>())) {</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            <span class="comment">// When used next, this cause a refresh attempt, that in turn will cause a grant attempt if refreshing fails.</span></div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            <a class="code" href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">expirationTime</a> = -1;</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        }</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;    }</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160; </div>
+<div class="line"><a name="l00178"></a><span class="lineno"><a class="line" href="../../dc/df8/a23661.html#a7c8c3ff2346a91253a96c8afafeb2706">  178</a></span>&#160;    <span class="keyword">public</span> KeyPair <a class="code" href="../../dc/df8/a23661.html#a7c8c3ff2346a91253a96c8afafeb2706">getDpopKeyPair</a>() {</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/df8/a23661.html#a6fca351c28f9d434a39a977df295dc04">dpopKeyPair</a>;</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    }</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;}</div>
+<div class="ttc" id="aa20013_html"><div class="ttname"><a href="../../d1/d58/a20013.html">org.keycloak.common.util.KeyUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dc0/a68648_source.html#l00040">KeyUtils.java:40</a></div></div>
+<div class="ttc" id="aa20013_html_a64d591b7f75b6adabbf9425e950587e4"><div class="ttname"><a href="../../d1/d58/a20013.html#a64d591b7f75b6adabbf9425e950587e4">org.keycloak.common.util.KeyUtils.generateRsaKeyPair</a></div><div class="ttdeci">static KeyPair generateRsaKeyPair(int keysize)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dc0/a68648_source.html#l00051">KeyUtils.java:51</a></div></div>
+<div class="ttc" id="aa20137_html"><div class="ttname"><a href="../../d4/d32/a20137.html">org.keycloak.common.util.Time</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00025">Time.java:25</a></div></div>
+<div class="ttc" id="aa20137_html_ae7dee7dc1c72036dbd5b60cfda8f9eb1"><div class="ttname"><a href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">org.keycloak.common.util.Time.currentTime</a></div><div class="ttdeci">static int currentTime()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00033">Time.java:33</a></div></div>
+<div class="ttc" id="aa20561_html"><div class="ttname"><a href="../../d3/df1/a20561.html">org.keycloak.representations.AccessTokenResponse</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d35/a68693_source.html#l00036">AccessTokenResponse.java:36</a></div></div>
+<div class="ttc" id="aa20561_html_a12277617e2818c4130fe846515c713bd"><div class="ttname"><a href="../../d3/df1/a20561.html#a12277617e2818c4130fe846515c713bd">org.keycloak.representations.AccessTokenResponse.getExpiresIn</a></div><div class="ttdeci">long getExpiresIn()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d35/a68693_source.html#l00103">AccessTokenResponse.java:103</a></div></div>
+<div class="ttc" id="aa20561_html_a2581c17d96360a8699203030e22fdf1b"><div class="ttname"><a href="../../d3/df1/a20561.html#a2581c17d96360a8699203030e22fdf1b">org.keycloak.representations.AccessTokenResponse.getToken</a></div><div class="ttdeci">String getToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d35/a68693_source.html#l00095">AccessTokenResponse.java:95</a></div></div>
+<div class="ttc" id="aa20561_html_a752846755105617d83425bd6f93468e3"><div class="ttname"><a href="../../d3/df1/a20561.html#a752846755105617d83425bd6f93468e3">org.keycloak.representations.AccessTokenResponse.getRefreshExpiresIn</a></div><div class="ttdeci">long getRefreshExpiresIn()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d35/a68693_source.html#l00111">AccessTokenResponse.java:111</a></div></div>
+<div class="ttc" id="aa20561_html_aec5000ecf547c74483086b0a4a0c349f"><div class="ttname"><a href="../../d3/df1/a20561.html#aec5000ecf547c74483086b0a4a0c349f">org.keycloak.representations.AccessTokenResponse.getRefreshToken</a></div><div class="ttdeci">String getRefreshToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d35/a68693_source.html#l00119">AccessTokenResponse.java:119</a></div></div>
+<div class="ttc" id="aa23321_html"><div class="ttname"><a href="../../df/d64/a23321.html">org.keycloak.admin.client.Config</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00026">Config.java:26</a></div></div>
+<div class="ttc" id="aa23321_html_a3fe54d67143d80f032de6d53f4ae6bfa"><div class="ttname"><a href="../../df/d64/a23321.html#a3fe54d67143d80f032de6d53f4ae6bfa">org.keycloak.admin.client.Config.getServerUrl</a></div><div class="ttdeci">String getServerUrl()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00054">Config.java:54</a></div></div>
+<div class="ttc" id="aa23321_html_a6068405bc697da05be4ee86ec453715e"><div class="ttname"><a href="../../df/d64/a23321.html#a6068405bc697da05be4ee86ec453715e">org.keycloak.admin.client.Config.getScope</a></div><div class="ttdeci">String getScope()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00106">Config.java:106</a></div></div>
+<div class="ttc" id="aa23321_html_a6166893a626afd4a490648ab634efb86"><div class="ttname"><a href="../../df/d64/a23321.html#a6166893a626afd4a490648ab634efb86">org.keycloak.admin.client.Config.getClientSecret</a></div><div class="ttdeci">String getClientSecret()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00094">Config.java:94</a></div></div>
+<div class="ttc" id="aa23321_html_a6ac2451718af2fafea08f02d89211650"><div class="ttname"><a href="../../df/d64/a23321.html#a6ac2451718af2fafea08f02d89211650">org.keycloak.admin.client.Config.getRealm</a></div><div class="ttdeci">String getRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00062">Config.java:62</a></div></div>
+<div class="ttc" id="aa23321_html_a92180caf489a2a4e38ac1197baccb32c"><div class="ttname"><a href="../../df/d64/a23321.html#a92180caf489a2a4e38ac1197baccb32c">org.keycloak.admin.client.Config.getGrantType</a></div><div class="ttdeci">String getGrantType()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00114">Config.java:114</a></div></div>
+<div class="ttc" id="aa23321_html_abfdb2f85bca577dc25c9cba1d83fabfd"><div class="ttname"><a href="../../df/d64/a23321.html#abfdb2f85bca577dc25c9cba1d83fabfd">org.keycloak.admin.client.Config.getUsername</a></div><div class="ttdeci">String getUsername()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00070">Config.java:70</a></div></div>
+<div class="ttc" id="aa23321_html_ac99e12b534f260b8846b777485be795c"><div class="ttname"><a href="../../df/d64/a23321.html#ac99e12b534f260b8846b777485be795c">org.keycloak.admin.client.Config.isPublicClient</a></div><div class="ttdeci">boolean isPublicClient()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00102">Config.java:102</a></div></div>
+<div class="ttc" id="aa23321_html_acd5cec0f5aaf98f78afef95b53ce744c"><div class="ttname"><a href="../../df/d64/a23321.html#acd5cec0f5aaf98f78afef95b53ce744c">org.keycloak.admin.client.Config.getClientId</a></div><div class="ttdeci">String getClientId()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00086">Config.java:86</a></div></div>
+<div class="ttc" id="aa23321_html_ae50175f615929ad71faf68526b6e3efe"><div class="ttname"><a href="../../df/d64/a23321.html#ae50175f615929ad71faf68526b6e3efe">org.keycloak.admin.client.Config.isUseDPoP</a></div><div class="ttdeci">boolean isUseDPoP()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00130">Config.java:130</a></div></div>
+<div class="ttc" id="aa23321_html_af28993967b8d68005296683f67f5f84c"><div class="ttname"><a href="../../df/d64/a23321.html#af28993967b8d68005296683f67f5f84c">org.keycloak.admin.client.Config.getPassword</a></div><div class="ttdeci">String getPassword()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0c/a68669_source.html#l00078">Config.java:78</a></div></div>
+<div class="ttc" id="aa23337_html"><div class="ttname"><a href="../../db/d02/a23337.html">org.keycloak.admin.client.Keycloak</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbe/a68822_source.html#l00049">Keycloak.java:49</a></div></div>
+<div class="ttc" id="aa23337_html_ac95035e2d97c5a4fc2d3d1b7877a1d9f"><div class="ttname"><a href="../../db/d02/a23337.html#ac95035e2d97c5a4fc2d3d1b7877a1d9f">org.keycloak.admin.client.Keycloak.getClientProvider</a></div><div class="ttdeci">static ResteasyClientProvider getClientProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbe/a68822_source.html#l00081">Keycloak.java:81</a></div></div>
+<div class="ttc" id="aa23365_html"><div class="ttname"><a href="../../d6/dc9/a23365.html">org.keycloak.admin.client.resource.BasicAuthFilter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d23/a02603_source.html#l00031">BasicAuthFilter.java:31</a></div></div>
+<div class="ttc" id="aa23437_html"><div class="ttname"><a href="../../d8/d9f/a23437.html">org.keycloak.admin.client.resource.DPoPAuthFilter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/de8/a02657_source.html#l00033">DPoPAuthFilter.java:33</a></div></div>
+<div class="ttc" id="aa23657_html_ad09bd237962e15dfa545984106021e8a"><div class="ttname"><a href="../../dd/ddd/a23657.html#ad09bd237962e15dfa545984106021e8a">org.keycloak.admin.client.spi.ResteasyClientProvider.targetProxy</a></div><div class="ttdeci">&lt; R &gt; R targetProxy(WebTarget target, Class&lt; R &gt; targetClass)</div></div>
+<div class="ttc" id="aa23661_html"><div class="ttname"><a href="../../dc/df8/a23661.html">org.keycloak.admin.client.token.TokenManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00045">TokenManager.java:45</a></div></div>
+<div class="ttc" id="aa23661_html_a00457443d0888086f701a2a835fbdd69"><div class="ttname"><a href="../../dc/df8/a23661.html#a00457443d0888086f701a2a835fbdd69">org.keycloak.admin.client.token.TokenManager.tokenExpired</a></div><div class="ttdeci">synchronized boolean tokenExpired()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00154">TokenManager.java:154</a></div></div>
+<div class="ttc" id="aa23661_html_a0aaef5e7329109e8e39c92d1003f73e7"><div class="ttname"><a href="../../dc/df8/a23661.html#a0aaef5e7329109e8e39c92d1003f73e7">org.keycloak.admin.client.token.TokenManager.refreshTokenExpired</a></div><div class="ttdeci">synchronized boolean refreshTokenExpired()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00158">TokenManager.java:158</a></div></div>
+<div class="ttc" id="aa23661_html_a1a033acb0611e943714e88e030497f83"><div class="ttname"><a href="../../dc/df8/a23661.html#a1a033acb0611e943714e88e030497f83">org.keycloak.admin.client.token.TokenManager.logout</a></div><div class="ttdeci">synchronized void logout()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00135">TokenManager.java:135</a></div></div>
+<div class="ttc" id="aa23661_html_a2fa10723bb4e96c511e2779bf8a9067d"><div class="ttname"><a href="../../dc/df8/a23661.html#a2fa10723bb4e96c511e2779bf8a9067d">org.keycloak.admin.client.token.TokenManager.grantToken</a></div><div class="ttdeci">AccessTokenResponse grantToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00088">TokenManager.java:88</a></div></div>
+<div class="ttc" id="aa23661_html_a427911e919b159227c7ebdfb914ef4d2"><div class="ttname"><a href="../../dc/df8/a23661.html#a427911e919b159227c7ebdfb914ef4d2">org.keycloak.admin.client.token.TokenManager.invalidate</a></div><div class="ttdeci">synchronized void invalidate(String token)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00165">TokenManager.java:165</a></div></div>
+<div class="ttc" id="aa23661_html_a46d5e78a4948ab8a07d73f519e637245"><div class="ttname"><a href="../../dc/df8/a23661.html#a46d5e78a4948ab8a07d73f519e637245">org.keycloak.admin.client.token.TokenManager.currentToken</a></div><div class="ttdeci">AccessTokenResponse currentToken</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00048">TokenManager.java:48</a></div></div>
+<div class="ttc" id="aa23661_html_a4b16fc3327f26e45e1efc9ed176f8b2c"><div class="ttname"><a href="../../dc/df8/a23661.html#a4b16fc3327f26e45e1efc9ed176f8b2c">org.keycloak.admin.client.token.TokenManager.minTokenValidity</a></div><div class="ttdeci">long minTokenValidity</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00051">TokenManager.java:51</a></div></div>
+<div class="ttc" id="aa23661_html_a571dd3ebdf72af900e8e1767f9e83f0d"><div class="ttname"><a href="../../dc/df8/a23661.html#a571dd3ebdf72af900e8e1767f9e83f0d">org.keycloak.admin.client.token.TokenManager.getAccessTokenString</a></div><div class="ttdeci">String getAccessTokenString()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00075">TokenManager.java:75</a></div></div>
+<div class="ttc" id="aa23661_html_a6fca351c28f9d434a39a977df295dc04"><div class="ttname"><a href="../../dc/df8/a23661.html#a6fca351c28f9d434a39a977df295dc04">org.keycloak.admin.client.token.TokenManager.dpopKeyPair</a></div><div class="ttdeci">final KeyPair dpopKeyPair</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00055">TokenManager.java:55</a></div></div>
+<div class="ttc" id="aa23661_html_a70df48f5d96618db641bc15f0b3abb6d"><div class="ttname"><a href="../../dc/df8/a23661.html#a70df48f5d96618db641bc15f0b3abb6d">org.keycloak.admin.client.token.TokenManager.setMinTokenValidity</a></div><div class="ttdeci">synchronized void setMinTokenValidity(long minTokenValidity)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00150">TokenManager.java:150</a></div></div>
+<div class="ttc" id="aa23661_html_a7c8c3ff2346a91253a96c8afafeb2706"><div class="ttname"><a href="../../dc/df8/a23661.html#a7c8c3ff2346a91253a96c8afafeb2706">org.keycloak.admin.client.token.TokenManager.getDpopKeyPair</a></div><div class="ttdeci">KeyPair getDpopKeyPair()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00178">TokenManager.java:178</a></div></div>
+<div class="ttc" id="aa23661_html_a91a6d5564076f7363d40ede9d2e99a6b"><div class="ttname"><a href="../../dc/df8/a23661.html#a91a6d5564076f7363d40ede9d2e99a6b">org.keycloak.admin.client.token.TokenManager.expirationTime</a></div><div class="ttdeci">long expirationTime</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00049">TokenManager.java:49</a></div></div>
+<div class="ttc" id="aa23661_html_a95f5289af1db7fe26f25a24d999c2213"><div class="ttname"><a href="../../dc/df8/a23661.html#a95f5289af1db7fe26f25a24d999c2213">org.keycloak.admin.client.token.TokenManager.tokenService</a></div><div class="ttdeci">final TokenService tokenService</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00053">TokenManager.java:53</a></div></div>
+<div class="ttc" id="aa23661_html_ab58d5b08fc42a986766c9acf9673fc20"><div class="ttname"><a href="../../dc/df8/a23661.html#ab58d5b08fc42a986766c9acf9673fc20">org.keycloak.admin.client.token.TokenManager.config</a></div><div class="ttdeci">final Config config</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00052">TokenManager.java:52</a></div></div>
+<div class="ttc" id="aa23661_html_aba6398914b2aff01780767519ece49f5"><div class="ttname"><a href="../../dc/df8/a23661.html#aba6398914b2aff01780767519ece49f5">org.keycloak.admin.client.token.TokenManager.refreshExpirationTime</a></div><div class="ttdeci">long refreshExpirationTime</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00050">TokenManager.java:50</a></div></div>
+<div class="ttc" id="aa23661_html_ac8c8309878edc62265b26b10a5324279"><div class="ttname"><a href="../../dc/df8/a23661.html#ac8c8309878edc62265b26b10a5324279">org.keycloak.admin.client.token.TokenManager.accessTokenGrantType</a></div><div class="ttdeci">final String accessTokenGrantType</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00054">TokenManager.java:54</a></div></div>
+<div class="ttc" id="aa23661_html_ada73a5918545b72c7b490cc7b8dd1a87"><div class="ttname"><a href="../../dc/df8/a23661.html#ada73a5918545b72c7b490cc7b8dd1a87">org.keycloak.admin.client.token.TokenManager.refreshToken</a></div><div class="ttdeci">synchronized AccessTokenResponse refreshToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00112">TokenManager.java:112</a></div></div>
+<div class="ttc" id="aa23661_html_ade22e3ca901a6b638dcc63751f0054e6"><div class="ttname"><a href="../../dc/df8/a23661.html#ade22e3ca901a6b638dcc63751f0054e6">org.keycloak.admin.client.token.TokenManager.DEFAULT_MIN_VALIDITY</a></div><div class="ttdeci">static final long DEFAULT_MIN_VALIDITY</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00046">TokenManager.java:46</a></div></div>
+<div class="ttc" id="aa23661_html_af27f6896de9e1a452d71cdb75f8ebd65"><div class="ttname"><a href="../../dc/df8/a23661.html#af27f6896de9e1a452d71cdb75f8ebd65">org.keycloak.admin.client.token.TokenManager.TokenManager</a></div><div class="ttdeci">TokenManager(Config config, Client client)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00057">TokenManager.java:57</a></div></div>
+<div class="ttc" id="aa23661_html_af36703f6dd8e7e5bdc9efb7a95d0ab37"><div class="ttname"><a href="../../dc/df8/a23661.html#af36703f6dd8e7e5bdc9efb7a95d0ab37">org.keycloak.admin.client.token.TokenManager.getAccessToken</a></div><div class="ttdeci">synchronized AccessTokenResponse getAccessToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8f/a69053_source.html#l00079">TokenManager.java:79</a></div></div>
+<div class="ttc" id="aa23665_html"><div class="ttname"><a href="../../d2/d98/a23665.html">org.keycloak.admin.client.token.TokenService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d7d/a02825_source.html#l00035">TokenService.java:35</a></div></div>
+<div class="ttc" id="aa23665_html_a1139fcb793f5606b58f952755a5adc21"><div class="ttname"><a href="../../d2/d98/a23665.html#a1139fcb793f5606b58f952755a5adc21">org.keycloak.admin.client.token.TokenService.logout</a></div><div class="ttdeci">void logout(@PathParam(&quot;realm&quot;) String realm, MultivaluedMap&lt; String, String &gt; map)</div></div>
+<div class="ttc" id="aa23665_html_a587abeba1b6e10b6761853064f2667ff"><div class="ttname"><a href="../../d2/d98/a23665.html#a587abeba1b6e10b6761853064f2667ff">org.keycloak.admin.client.token.TokenService.grantToken</a></div><div class="ttdeci">AccessTokenResponse grantToken(@PathParam(&quot;realm&quot;) String realm, MultivaluedMap&lt; String, String &gt; map)</div></div>
+<div class="ttc" id="aa23665_html_aeb7b7ececfbe78b3ebd9fb3c5c4ca08f"><div class="ttname"><a href="../../d2/d98/a23665.html#aeb7b7ececfbe78b3ebd9fb3c5c4ca08f">org.keycloak.admin.client.token.TokenService.refreshToken</a></div><div class="ttdeci">AccessTokenResponse refreshToken(@PathParam(&quot;realm&quot;) String realm, MultivaluedMap&lt; String, String &gt; map)</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_31b277648a83fb9e4f2036de3792f5c5.html">integration</a></li><li class="navelem"><a class="el" href="../../dir_3a2bf555fae5792c0e4d0dde0b56b117.html">admin-client</a></li><li class="navelem"><a class="el" href="../../dir_ecc29d721042ac36c120da02de348a1d.html">src</a></li><li class="navelem"><a class="el" href="../../dir_6d79371ec98d8635ed94fec36cdc2080.html">main</a></li><li class="navelem"><a class="el" href="../../dir_e40a76155a2cc8a825c771da4cb62339.html">java</a></li><li class="navelem"><a class="el" href="../../dir_f5c093fed6dacbc98e9205a1cbf9cc51.html">org</a></li><li class="navelem"><a class="el" href="../../dir_69e2279ca9bc7c7bb2e100fcaf73005a.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_7dffa78057a980e13072ac7263fc773a.html">admin</a></li><li class="navelem"><a class="el" href="../../dir_c93b6c004b9bc48b9e9535b39d8e8f29.html">client</a></li><li class="navelem"><a class="el" href="../../dir_d8d609b58c3a4719f14524d960ee2ad1.html">token</a></li><li class="navelem"><a class="el" href="../../dd/d8f/a69053.html">TokenManager.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

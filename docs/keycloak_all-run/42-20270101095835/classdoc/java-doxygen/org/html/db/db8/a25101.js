@@ -1,0 +1,27 @@
+var a25101 =
+[
+    [ "PersistentSessionsChangelogBasedTransaction", "db/db8/a25101.html#aa6c0d1e446c1b7512cc2f13f2526d24a", null ],
+    [ "addTask", "db/db8/a25101.html#a720d8c32a8165ccb0f8dcc7257fca5c6", null ],
+    [ "addTask", "db/db8/a25101.html#a608dd116fc0f599afe2161619e90dbaa", null ],
+    [ "asyncCommit", "db/db8/a25101.html#a8aa669042fcd311aea94fe31d078140a", null ],
+    [ "asyncRollback", "db/db8/a25101.html#a60d8927fc4c0199378e939029496fc84", null ],
+    [ "generateKey", "db/db8/a25101.html#ae9388e2ef4bedda4de3b7a18e8fe3e35", null ],
+    [ "get", "db/db8/a25101.html#ac8c87c173cfdf233e05f2c8938da62ff", null ],
+    [ "getCache", "db/db8/a25101.html#a4c9b0a0ec04b4458e0d0c037540d5628", null ],
+    [ "getLifespanMsLoader", "db/db8/a25101.html#af46d5dc483fe0d5b141aaf3f2a3e245a", null ],
+    [ "getMaxIdleMsLoader", "db/db8/a25101.html#ac9107ffc462de682d436542cc026eeb5", null ],
+    [ "getUpdates", "db/db8/a25101.html#a85ccd13447d9a7b557a76ea4f3857b84", null ],
+    [ "importSession", "db/db8/a25101.html#a079639b85e14983e82560d1e4d179220", null ],
+    [ "importSessionsConcurrently", "db/db8/a25101.html#aeda81d202e26513da2a21bf9057bbea9", null ],
+    [ "lookupAndAndExecuteTask", "db/db8/a25101.html#a8b7097dc218a8fc0654f1acae913429a", null ],
+    [ "reloadEntityInCurrentTransaction", "db/db8/a25101.html#a3dacc8e2c66d191112d9d82749ae6e33", null ],
+    [ "restartEntity", "db/db8/a25101.html#a2711ab9de670ee3575a32c2554ea609a", null ],
+    [ "batchingQueue", "db/db8/a25101.html#aa5a052f0a390be45249699844bfd44a1", null ],
+    [ "cacheHolder", "db/db8/a25101.html#a5a16cd13e3cbd463597726fd974cbae1", null ],
+    [ "cacheName", "db/db8/a25101.html#a51c4459d05262895efe63e2a9137549e", null ],
+    [ "kcSession", "db/db8/a25101.html#a534e7acc6577dac3f61d0b4987130324", null ],
+    [ "LOG", "db/db8/a25101.html#a27c88e4298a0e6058cc2e02ad7d67f97", null ],
+    [ "offlineCacheHolder", "db/db8/a25101.html#a24bbfaefd9bf393643284abf2807e163", null ],
+    [ "offlineUpdates", "db/db8/a25101.html#ab58ef6a595dc76fbfe7516b38a076a3b", null ],
+    [ "updates", "db/db8/a25101.html#acf84c3cb518405959f1c1e2ba03e6d1b", null ]
+];

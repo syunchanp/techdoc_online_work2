@@ -1,0 +1,25 @@
+var a24665 =
+[
+    [ "CacheManager", "db/da3/a24665.html#abf3177ca059b992a2d057835c60c5071", null ],
+    [ "addInvalidations", "db/da3/a24665.html#ae50b0c0f8b2e41ac12526b5a2d6a56b2", null ],
+    [ "addInvalidationsFromEvent", "db/da3/a24665.html#af6e197cb6fe054456439ce70c31b1d8f", null ],
+    [ "addRevisioned", "db/da3/a24665.html#aa44c10a532cb68d3e36f513715143580", null ],
+    [ "addRevisioned", "db/da3/a24665.html#aa7fc7b8d384dd76a95834b28227a23d7", null ],
+    [ "bumpVersion", "db/da3/a24665.html#a86fd7afa65ef4897c92ca0691058c6aa", null ],
+    [ "clear", "db/da3/a24665.html#a485974e3ba2774a7c35850e264da2141", null ],
+    [ "endRevisionBatch", "db/da3/a24665.html#af4d4a8dcab66693e5fddf18b5bd74f66", null ],
+    [ "get", "db/da3/a24665.html#a30690d1edad1ca56297ffa5af870b172", null ],
+    [ "getCache", "db/da3/a24665.html#ae8427c7fa2cab0f2e53074fff2ea6070", null ],
+    [ "getCurrentCounter", "db/da3/a24665.html#ac957fd2ff64f27796424156489ee04d1", null ],
+    [ "getCurrentRevision", "db/da3/a24665.html#a9223e450a5b99dfd40c744efa0ca86d8", null ],
+    [ "getEntryIterator", "db/da3/a24665.html#a74c9774041ddebabf0373f74d6141d56", null ],
+    [ "getLogger", "db/da3/a24665.html#a797502af8eb3677cbc666912c0231695", null ],
+    [ "invalidateCacheKey", "db/da3/a24665.html#aa65226e29571f81201125f2bb9d240fe", null ],
+    [ "invalidateObject", "db/da3/a24665.html#a153d83b0239a1309ad9ed4eec63bf887", null ],
+    [ "invalidationEventReceived", "db/da3/a24665.html#a754046d2f6739c36bf1f979d51ff82a5", null ],
+    [ "put", "db/da3/a24665.html#aa36f849680997647fab87e7aa6d11287", null ],
+    [ "sendInvalidationEvents", "db/da3/a24665.html#a248268a0a8c30caca5734852848f3a1c", null ],
+    [ "cache", "db/da3/a24665.html#af9ca5ffe713f742bc75df3808d9596a5", null ],
+    [ "counter", "db/da3/a24665.html#a4ec3aad3f44a1bdd292b4e71d61449fc", null ],
+    [ "revisions", "db/da3/a24665.html#ac210b7d05404fe05e4fb86d51f1e0ece", null ]
+];

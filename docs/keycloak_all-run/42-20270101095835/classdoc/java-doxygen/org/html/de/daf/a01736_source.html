@@ -1,0 +1,556 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: crypto/fips1402/src/main/java/org/keycloak/crypto/fips/FIPS1402Provider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/daf/a01736_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">FIPS1402Provider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/daf/a01736.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.crypto.fips;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.io.InputStream;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.net.InetAddress;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.net.InetSocketAddress;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.net.Socket;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.net.SocketAddress;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.net.UnknownHostException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.nio.file.Files;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.nio.file.Paths;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> java.security.InvalidAlgorithmParameterException;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> java.security.KeyFactory;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> java.security.KeyPairGenerator;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> java.security.KeyStore;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> java.security.KeyStoreException;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> java.security.NoSuchAlgorithmException;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> java.security.NoSuchProviderException;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.security.Provider;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.security.SecureRandom;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.security.Security;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.security.Signature;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.security.cert.CertPathBuilder;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.security.cert.CertStore;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.security.cert.CertificateException;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.security.cert.CertificateFactory;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.security.cert.CollectionCertStoreParameters;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.security.spec.ECField;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.security.spec.ECFieldF2m;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.security.spec.ECFieldFp;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> java.security.spec.ECParameterSpec;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> java.security.spec.ECPoint;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> java.security.spec.EllipticCurve;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> java.util.concurrent.ConcurrentHashMap;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> javax.crypto.Cipher;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> javax.crypto.NoSuchPaddingException;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> javax.crypto.SecretKeyFactory;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> javax.net.ssl.KeyManagerFactory;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> javax.net.ssl.SNIHostName;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> javax.net.ssl.SSLParameters;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> javax.net.ssl.SSLSocket;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">import</span> javax.net.ssl.SSLSocketFactory;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> javax.net.ssl.TrustManagerFactory;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CertificateUtilsProvider;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoConstants;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoProvider;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.ECDSACryptoProvider;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.PemUtilsProvider;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.UserIdentityExtractorProvider;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.BouncyIntegration;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KeystoreUtil.KeystoreFormat;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.JavaAlgorithm;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="keyword">import</span> org.bouncycastle.asn1.x9.ECNamedCurveTable;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="keyword">import</span> org.bouncycastle.asn1.x9.X9ECParameters;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="keyword">import</span> org.bouncycastle.crypto.CryptoServicesRegistrar;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="keyword">import</span> org.bouncycastle.crypto.fips.FipsRSA;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="keyword">import</span> org.bouncycastle.crypto.fips.FipsSHS;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;<span class="keyword">import</span> org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="keyword">import</span> org.bouncycastle.jsse.provider.BouncyCastleJsseProvider;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;<span class="keyword">import</span> org.bouncycastle.jsse.util.CustomSSLSocketFactory;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;<span class="keyword">import</span> org.bouncycastle.math.ec.ECCurve;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;<span class="keyword">import</span> org.bouncycastle.util.IPAddress;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html">   78</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../da/d71/a21909.html">FIPS1402Provider</a> <span class="keyword">implements</span> <a class="code" href="../../de/d35/a19781.html">CryptoProvider</a> {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">   80</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a> = Logger.getLogger(<a class="code" href="../../da/d71/a21909.html">FIPS1402Provider</a>.class);</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a69d8f55aa2abd4bacb601dc899aae2a8">   81</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../da/d71/a21909.html#a69d8f55aa2abd4bacb601dc899aae2a8">FIPS_FILE</a> = <span class="stringliteral">&quot;/proc/sys/crypto/fips_enabled&quot;</span>;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    <span class="comment">// The fips provider is different in 21 and 25</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#ac24dbe601c85a8439de8a1c6ee8d2f0b">   83</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../da/d71/a21909.html#ac24dbe601c85a8439de8a1c6ee8d2f0b">PKCS11_FIPS_NAME</a> = <span class="stringliteral">&quot;SunPKCS11(-NSS)?-FIPS&quot;</span>;</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a1bf8c03612951cb958c9306c4f02801f">   85</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> BouncyCastleFipsProvider <a class="code" href="../../da/d71/a21909.html#a1bf8c03612951cb958c9306c4f02801f">bcFipsProvider</a>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">   86</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, Object&gt; <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a> = <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#ae3e4867402da1dbdabaf1a5f6441be11">   88</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/d71/a21909.html#ae3e4867402da1dbdabaf1a5f6441be11">FIPS1402Provider</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="comment">// Case when BCFIPS provider already registered in Java security file</span></div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        BouncyCastleFipsProvider existingBcFipsProvider = (BouncyCastleFipsProvider) Security.getProvider(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#a7e5176d5c93b64150de87187accc463f">BCFIPS_PROVIDER_ID</a>);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        this.bcFipsProvider = existingBcFipsProvider == <span class="keyword">null</span> ? <span class="keyword">new</span> BouncyCastleFipsProvider() : existingBcFipsProvider;</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#a7f50572f56107789e060e7a5099350ca">A128KW</a>, <span class="keyword">new</span> <a class="code" href="../../dd/d0c/a21917.html">FIPSAesKeyWrapAlgorithmProvider</a>());</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#a65f1c52a6a7c692c903bde9efc9ce219">RSA1_5</a>, <span class="keyword">new</span> <a class="code" href="../../da/d04/a21921.html">FIPSRsaKeyEncryptionJWEAlgorithmProvider</a>(FipsRSA.WRAP_PKCS1v1_5));</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#a579e58ca27bca67e83d307348daeb56d">RSA_OAEP</a>, <span class="keyword">new</span> <a class="code" href="../../da/d04/a21921.html">FIPSRsaKeyEncryptionJWEAlgorithmProvider</a>(FipsRSA.WRAP_OAEP));</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#aad182a4f33ebd5aaa1ce122a8f994ee9">RSA_OAEP_256</a>, <span class="keyword">new</span> <a class="code" href="../../da/d04/a21921.html">FIPSRsaKeyEncryptionJWEAlgorithmProvider</a>(FipsRSA.WRAP_OAEP.withDigest(FipsSHS.Algorithm.SHA256)));</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#ab322580b8dfc569053c2db0a713e2b91">ECDH_ES</a>, <span class="keyword">new</span> <a class="code" href="../../dd/dba/a21881.html">BCFIPSEcdhEsAlgorithmProvider</a>());</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#a8b477156b8a37073ae5eaf8ac65918f3">ECDH_ES_A128KW</a>, <span class="keyword">new</span> <a class="code" href="../../dd/dba/a21881.html">BCFIPSEcdhEsAlgorithmProvider</a>());</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#aa13949e7142d4bd45523d966d2e94d8f">ECDH_ES_A192KW</a>, <span class="keyword">new</span> <a class="code" href="../../dd/dba/a21881.html">BCFIPSEcdhEsAlgorithmProvider</a>());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.put(<a class="code" href="../../da/d21/a19773.html">CryptoConstants</a>.<a class="code" href="../../da/d21/a19773.html#ad9d7b3d814765c6801a494b6436e05db">ECDH_ES_A256KW</a>, <span class="keyword">new</span> <a class="code" href="../../dd/dba/a21881.html">BCFIPSEcdhEsAlgorithmProvider</a>());</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">if</span> (existingBcFipsProvider == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="keyword">final</span> String <a class="code" href="../../da/d71/a21909.html#a2ca12cba5eb80a0e911b6f901b21591a">isSystemFipsEnabled</a> = <a class="code" href="../../da/d71/a21909.html#a2ca12cba5eb80a0e911b6f901b21591a">isSystemFipsEnabled</a>();</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a4a0b3c84cb23292ce49cc642e15c0466">checkSecureRandom</a>(() -&gt; Security.insertProviderAt(<span class="keyword">this</span>.bcFipsProvider, 1));</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            Provider bcJsseProvider = <span class="keyword">new</span> BouncyCastleJsseProvider(<span class="stringliteral">&quot;fips:BCFIPS&quot;</span>);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            Security.insertProviderAt(bcJsseProvider, 2);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            <span class="comment">// force the key and trust manager factories if default values not present in BCJSSE</span></div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <a class="code" href="../../da/d71/a21909.html#ae71b325f8f432278c0782636ca676eda">modifyKeyTrustManagerSecurityProperties</a>(bcJsseProvider);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.infof(<span class="stringliteral">&quot;FIPS1402Provider created: KC(%s%s, FIPS-JVM: %s)&quot;</span>, <a class="code" href="../../da/d71/a21909.html#a1bf8c03612951cb958c9306c4f02801f">bcFipsProvider</a>,</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                    CryptoServicesRegistrar.isInApprovedOnlyMode() ? <span class="stringliteral">&quot; Approved Mode&quot;</span> : <span class="stringliteral">&quot;&quot;</span>,</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                    <a class="code" href="../../da/d71/a21909.html#a2ca12cba5eb80a0e911b6f901b21591a">isSystemFipsEnabled</a>);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.debugf(<span class="stringliteral">&quot;Inserted security providers: %s&quot;</span>, Arrays.asList(<span class="keyword">this</span>.bcFipsProvider.getName(),bcJsseProvider.getName()));</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.debugf(<span class="stringliteral">&quot;Security provider %s already loaded&quot;</span>, existingBcFipsProvider.getName());</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    @Override</div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#af4f62fcf041ba1c9f31296dbc4734c00">  120</a></span>&#160;    <span class="keyword">public</span> Provider <a class="code" href="../../da/d71/a21909.html#af4f62fcf041ba1c9f31296dbc4734c00">getBouncyCastleProvider</a>() {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d71/a21909.html#a1bf8c03612951cb958c9306c4f02801f">bcFipsProvider</a>;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    @Override</div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#aaed82258f0bd7c196221580d646cc1c3">  125</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../da/d71/a21909.html#aaed82258f0bd7c196221580d646cc1c3">order</a>() {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keywordflow">return</span> 200;</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;    }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    @Override</div>
+<div class="line"><a name="l00130"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a808f08b54431a93a2ca24084efacc567">  130</a></span>&#160;    public &lt;T&gt; T <a class="code" href="../../da/d71/a21909.html#a808f08b54431a93a2ca24084efacc567">getAlgorithmProvider</a>(Class&lt;T&gt; clazz, String algorithm) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        Object o = <a class="code" href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">providers</a>.get(algorithm);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        <span class="keywordflow">if</span> (o == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Not found provider of algorithm: &quot;</span> + algorithm);</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <span class="keywordflow">return</span> clazz.cast(o);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    @Override</div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a79dfcd47e99ed5bb333abbbf27be3622">  139</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/dfb/a19769.html">CertificateUtilsProvider</a> <a class="code" href="../../da/d71/a21909.html#a79dfcd47e99ed5bb333abbbf27be3622">getCertificateUtils</a>() {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../de/d88/a21877.html">BCFIPSCertificateUtilsProvider</a>();</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;    }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    @Override</div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#aad37b5ff9051be5726651ac917480e80">  144</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/dce/a19793.html">PemUtilsProvider</a> <a class="code" href="../../da/d71/a21909.html#aad37b5ff9051be5726651ac917480e80">getPemUtils</a>() {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d4/d84/a21893.html">BCFIPSPemUtilsProvider</a>();</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    <span class="comment">/* Create EC Params using BC FipS APIs.</span></div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;<span class="comment">     *</span></div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;<span class="comment">     * @see org.keycloak.common.crypto.CryptoProvider#createECParams(java.lang.String)</span></div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;<span class="comment">     */</span></div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;    @Override</div>
+<div class="line"><a name="l00153"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a09b703b4982be596847dd4b9c3d6fa15">  153</a></span>&#160;    <span class="keyword">public</span> ECParameterSpec <a class="code" href="../../da/d71/a21909.html#a09b703b4982be596847dd4b9c3d6fa15">createECParams</a>(String curveName) {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        X9ECParameters params = ECNamedCurveTable.getByName(curveName);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        ECField field ;</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        ECCurve ecCurve = params.getCurve();</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <span class="keywordflow">if</span> (ecCurve instanceof ECCurve.F2m) {</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            ECCurve.F2m f2m = (ECCurve.F2m) ecCurve;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            field = <span class="keyword">new</span> ECFieldF2m(f2m.getM(), <span class="keyword">new</span> <span class="keywordtype">int</span>[] { f2m.getK1(), f2m.getK2(), f2m.getK3()});</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        }</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <span class="keywordflow">else</span></div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        <span class="keywordflow">if</span> (ecCurve instanceof ECCurve.Fp) {</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            ECCurve.Fp fp = (ECCurve.Fp) ecCurve;</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;            field = <span class="keyword">new</span> ECFieldFp(fp.getQ());</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        }</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        <span class="keywordflow">else</span></div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Unsupported curve&quot;</span>);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160; </div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        EllipticCurve c = <span class="keyword">new</span> EllipticCurve(field,</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;                ecCurve.getA().toBigInteger(),</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;                ecCurve.getB().toBigInteger(),</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;                params.getSeed());</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        ECPoint point = <span class="keyword">new</span> ECPoint( params.getG().getXCoord().toBigInteger(), params.getG().getYCoord().toBigInteger());</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> ECParameterSpec( c,point, params.getN(), params.getH().intValue());</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;    }</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160; </div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    @Override</div>
+<div class="line"><a name="l00179"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#ab03d1377fea7e0d2fa78dff815fe8080">  179</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dcb/a19801.html">UserIdentityExtractorProvider</a> <a class="code" href="../../da/d71/a21909.html#ab03d1377fea7e0d2fa78dff815fe8080">getIdentityExtractorProvider</a>() {</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d88/a21897.html">BCFIPSUserIdentityExtractorProvider</a>();</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;    }</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;    @Override</div>
+<div class="line"><a name="l00184"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#adae07dcbae1bf7463b32daeeca2e0d30">  184</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/dc0/a19785.html">ECDSACryptoProvider</a> <a class="code" href="../../da/d71/a21909.html#adae07dcbae1bf7463b32daeeca2e0d30">getEcdsaCryptoProvider</a>() {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d3/d15/a21885.html">BCFIPSECDSACryptoProvider</a>();</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;    }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160; </div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;    @Override</div>
+<div class="line"><a name="l00190"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#ab3f18ca63391f01045e60f25bf6b2c0d">  190</a></span>&#160;    public &lt;T&gt; T <a class="code" href="../../da/d71/a21909.html#ab3f18ca63391f01045e60f25bf6b2c0d">getOCSPProver</a>(Class&lt;T&gt; clazz) {</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        <span class="keywordflow">return</span> clazz.cast(<span class="keyword">new</span> <a class="code" href="../../d2/ddd/a21889.html">BCFIPSOCSPProvider</a>());</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;    }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160; </div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160; </div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;    @Override</div>
+<div class="line"><a name="l00196"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a88e684396a9791916278020d33717ea9">  196</a></span>&#160;    <span class="keyword">public</span> KeyPairGenerator <a class="code" href="../../da/d71/a21909.html#a88e684396a9791916278020d33717ea9">getKeyPairGen</a>(String algorithm) <span class="keywordflow">throws</span> NoSuchAlgorithmException, NoSuchProviderException {</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <span class="keywordflow">return</span> KeyPairGenerator.getInstance(algorithm, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;    }</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;    @Override</div>
+<div class="line"><a name="l00201"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a2836212973e53355b807c53aca419df9">  201</a></span>&#160;    <span class="keyword">public</span> KeyFactory <a class="code" href="../../da/d71/a21909.html#a2836212973e53355b807c53aca419df9">getKeyFactory</a>(String algorithm) <span class="keywordflow">throws</span> NoSuchAlgorithmException, NoSuchProviderException {</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        <span class="keywordflow">return</span> KeyFactory.getInstance(algorithm , <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;    }</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160; </div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;    @Override</div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a7af883d3d30eddb9a5e2d7b71396f8e4">  206</a></span>&#160;    <span class="keyword">public</span> Cipher <a class="code" href="../../da/d71/a21909.html#a7af883d3d30eddb9a5e2d7b71396f8e4">getAesCbcCipher</a>() throws NoSuchAlgorithmException, NoSuchProviderException, NoSuchPaddingException {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        <span class="keywordflow">return</span> Cipher.getInstance(<span class="stringliteral">&quot;AES/CBC/PKCS7Padding&quot;</span>, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;    }</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160; </div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;    @Override</div>
+<div class="line"><a name="l00211"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a02e36230f427526b7dc5c4147f4722ac">  211</a></span>&#160;    <span class="keyword">public</span> Cipher <a class="code" href="../../da/d71/a21909.html#a02e36230f427526b7dc5c4147f4722ac">getAesGcmCipher</a>() throws NoSuchAlgorithmException, NoSuchProviderException, NoSuchPaddingException {</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        <span class="keywordflow">return</span> Cipher.getInstance(<span class="stringliteral">&quot;AES/GCM/NoPadding&quot;</span>, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;    }</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160; </div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;    @Override</div>
+<div class="line"><a name="l00216"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a98a5455949955ca28aaee16d1ca8894b">  216</a></span>&#160;    <span class="keyword">public</span> SecretKeyFactory <a class="code" href="../../da/d71/a21909.html#a98a5455949955ca28aaee16d1ca8894b">getSecretKeyFact</a>(String keyAlgorithm) <span class="keywordflow">throws</span> NoSuchAlgorithmException, NoSuchProviderException {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;        <span class="keywordflow">return</span> SecretKeyFactory.getInstance(keyAlgorithm, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;    }</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160; </div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;    @Override</div>
+<div class="line"><a name="l00221"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#af4c28392c9454f2bf0f33ab01149168f">  221</a></span>&#160;    <span class="keyword">public</span> KeyStore <a class="code" href="../../da/d71/a21909.html#af4c28392c9454f2bf0f33ab01149168f">getKeyStore</a>(<a class="code" href="../../d0/d7b/a20009.html">KeystoreFormat</a> format) <span class="keywordflow">throws</span> KeyStoreException, NoSuchProviderException {</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        <span class="keywordflow">return</span> KeyStore.getInstance(format.toString(), <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;    }</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160; </div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;    @Override</div>
+<div class="line"><a name="l00226"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#acf35fbb172a6d2f830e89eec9caa2176">  226</a></span>&#160;    <span class="keyword">public</span> CertificateFactory <a class="code" href="../../da/d71/a21909.html#acf35fbb172a6d2f830e89eec9caa2176">getX509CertFactory</a>() throws CertificateException, NoSuchProviderException {</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <span class="keywordflow">return</span> CertificateFactory.getInstance(<span class="stringliteral">&quot;X.509&quot;</span>, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;    }</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160; </div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;    @Override</div>
+<div class="line"><a name="l00231"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a60c33aee9b6a26b1a4b6017be3c16cd3">  231</a></span>&#160;    <span class="keyword">public</span> CertStore <a class="code" href="../../da/d71/a21909.html#a60c33aee9b6a26b1a4b6017be3c16cd3">getCertStore</a>(CollectionCertStoreParameters certStoreParams) <span class="keywordflow">throws</span> InvalidAlgorithmParameterException, NoSuchAlgorithmException, NoSuchProviderException {</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160; </div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        <span class="keywordflow">return</span> CertStore.getInstance(<span class="stringliteral">&quot;Collection&quot;</span>, certStoreParams, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160; </div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;    }</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160; </div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;    @Override</div>
+<div class="line"><a name="l00238"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a978ba5a897767b1c187380eb13845a13">  238</a></span>&#160;    <span class="keyword">public</span> CertPathBuilder <a class="code" href="../../da/d71/a21909.html#a978ba5a897767b1c187380eb13845a13">getCertPathBuilder</a>() throws NoSuchAlgorithmException, NoSuchProviderException {</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        <span class="keywordflow">return</span> CertPathBuilder.getInstance(<span class="stringliteral">&quot;PKIX&quot;</span>, <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    }</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160; </div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;    @Override</div>
+<div class="line"><a name="l00243"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#af8e42aef217a626c9896302e7a214930">  243</a></span>&#160;    <span class="keyword">public</span> Signature <a class="code" href="../../da/d71/a21909.html#af8e42aef217a626c9896302e7a214930">getSignature</a>(String sigAlgName) <span class="keywordflow">throws</span> NoSuchAlgorithmException, NoSuchProviderException {</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;        <span class="keywordflow">return</span> Signature.getInstance(<a class="code" href="../../d8/dff/a20229.html">JavaAlgorithm</a>.<a class="code" href="../../d8/dff/a20229.html#aee5a5f5a610f631cb2a75eb9b76b71a9">getJavaAlgorithm</a>(sigAlgName), <a class="code" href="../../de/d4c/a19901.html">BouncyIntegration</a>.<a class="code" href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">PROVIDER</a>);</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160; </div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;    }</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160; </div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;    @Override</div>
+<div class="line"><a name="l00249"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a9091cd814e788e7c79d9609f982ab57e">  249</a></span>&#160;    <span class="keyword">public</span> SSLSocketFactory <a class="code" href="../../da/d71/a21909.html#a9091cd814e788e7c79d9609f982ab57e">wrapFactoryForTruststore</a>(SSLSocketFactory delegate) {</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;        <span class="comment">// See https://downloads.bouncycastle.org/fips-java/BC-FJA-(D)TLSUserGuide-1.0.9.pdf - Section 3.5.2 (Endpoint identification)</span></div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> CustomSSLSocketFactory(delegate) {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160; </div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;            @Override</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;            <span class="keyword">public</span> Socket createSocket() <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;                <span class="comment">// Creating unconnected socket (Used for example by com.sun.jndi.ldap.Connection.createSocket - when connectionTimeout &gt; 0)</span></div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;                <span class="comment">// Configuration of SNI hostname needs to be postponed as we don&#39;t yet know the hostname</span></div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;                Socket socket = delegate.createSocket();</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160; </div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;                <span class="keywordflow">if</span> (socket instanceof SSLSocket) {</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/da6/a21873.html">AbstractDelegatingSSLSocket</a>((SSLSocket) socket) {</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;                        @Override</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;                        <span class="keyword">public</span> <span class="keywordtype">void</span> connect(SocketAddress endpoint) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;                            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.tracef(<span class="stringliteral">&quot;Calling connect(%s)&quot;</span>, endpoint);</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;                            <span class="keywordflow">if</span> (endpoint instanceof InetSocketAddress) {</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;                                configureSocket(getDelegate(), ((InetSocketAddress) endpoint).getHostName());</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;                            }</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;                            super.connect(endpoint);</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;                        }</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160; </div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;                        @Override</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;                        <span class="keyword">public</span> <span class="keywordtype">void</span> connect(SocketAddress endpoint, <span class="keywordtype">int</span> timeout) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;                            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.tracef(<span class="stringliteral">&quot;Calling connect(%s, %d)&quot;</span>, endpoint, timeout);</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;                            <span class="keywordflow">if</span> (endpoint instanceof InetSocketAddress) {</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;                                configureSocket(getDelegate(), ((InetSocketAddress) endpoint).getHostName());</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;                            }</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160;                            super.connect(endpoint, timeout);</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;                        }</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;                    };</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;                }</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;                <span class="keywordflow">return</span> socket;</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;            }</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160; </div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;            @Override</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;            <span class="keyword">public</span> Socket createSocket(String host, <span class="keywordtype">int</span> port) <span class="keywordflow">throws</span> IOException, UnknownHostException {</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;                <span class="keywordflow">return</span> configureSocket(delegate.createSocket(host, port), host);</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            }</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160; </div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;            @Override</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;            <span class="keyword">public</span> Socket createSocket(String host, <span class="keywordtype">int</span> port, InetAddress localHost, <span class="keywordtype">int</span> localPort) <span class="keywordflow">throws</span> IOException, UnknownHostException {</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;                <span class="keywordflow">return</span> configureSocket(delegate.createSocket(host, port, localHost, localPort), host);</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;            }</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160; </div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;            @Override</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;            <span class="keyword">protected</span> Socket configureSocket(Socket s) {</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;                <span class="keywordflow">if</span> (s instanceof SSLSocket) {</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;                    <span class="keywordflow">if</span> (s.getInetAddress() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;                        <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Socket not connected before trying to configure SSL Hostname&quot;</span>);</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;                    }</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;                    String hostname = s.getInetAddress().getHostName();</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;                    configureSocket(s, hostname);</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;                }</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;                <span class="keywordflow">return</span> s;</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;            }</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160; </div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;            <span class="keyword">private</span> Socket configureSocket(Socket s, String hostname) {</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;                <span class="keywordflow">if</span> (s instanceof SSLSocket) {</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;                    SSLSocket ssl = (SSLSocket)s;</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;                    SNIHostName sniHostname = getSNIHostName(hostname);</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;                    <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.tracef(<span class="stringliteral">&quot;Configuration of SSL Socket - using sniHostname &#39;%s&#39; for the socket host &#39;%s&#39;&quot;</span>, sniHostname, hostname);</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160; </div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;                    <span class="keywordflow">if</span> (sniHostname != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;                        SSLParameters sslParameters = ssl.getSSLParameters();</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;                        <span class="keywordflow">if</span> (sslParameters == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;                            sslParameters = <span class="keyword">new</span> SSLParameters();</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;                        }</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;                        sslParameters.setServerNames(Collections.singletonList(sniHostname));</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;                        ssl.setSSLParameters(sslParameters);</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;                    }</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;                }</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;                <span class="keywordflow">return</span> s;</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;            }</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160; </div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;            <span class="keyword">private</span> SNIHostName getSNIHostName(String host) {</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;                <span class="keywordflow">if</span> (!IPAddress.isValid(host)) {</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;                    <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;                        <span class="keywordflow">return</span> <span class="keyword">new</span> SNIHostName(host);</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;                    } <span class="keywordflow">catch</span> (RuntimeException e) {</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;                        <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.warnf(e, <span class="stringliteral">&quot;Not possible to create SNIHostName from the host &#39;%s&#39;&quot;</span>, host);</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;                    }</div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;                }</div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;            }</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160; </div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;        };</div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;    }</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160; </div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;    <span class="comment">// BCFIPS require &quot;SecureRandom.getInstanceStrong&quot; to be available. But it may not be available on RHEL 8 on OpenJDK 17 due the https://bugzilla.redhat.com/show_bug.cgi?id=2155060</span></div>
+<div class="line"><a name="l00338"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a4a0b3c84cb23292ce49cc642e15c0466">  338</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d71/a21909.html#a4a0b3c84cb23292ce49cc642e15c0466">checkSecureRandom</a>(Runnable insertBcFipsProvider) {</div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;            SecureRandom sr = SecureRandom.getInstanceStrong();</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.debugf(<span class="stringliteral">&quot;Strong secure random available. Algorithm: %s, Provider: %s&quot;</span>, sr.getAlgorithm(), sr.getProvider());</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;            insertBcFipsProvider.run();</div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;        } <span class="keywordflow">catch</span> (NoSuchAlgorithmException nsae) {</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160; </div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;            <span class="comment">// Fallback to regular SecureRandom</span></div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;            <span class="comment">// We could delete this once https://issues.redhat.com/browse/RHEL-3478 is fixed</span></div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;            SecureRandom secRandom = <span class="keyword">new</span> SecureRandom();</div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160;            String origStrongAlgs = Security.getProperty(<span class="stringliteral">&quot;securerandom.strongAlgorithms&quot;</span>);</div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;            String usedAlg = secRandom.getAlgorithm() + <span class="stringliteral">&quot;:&quot;</span> + secRandom.getProvider().getName();</div>
+<div class="line"><a name="l00350"></a><span class="lineno">  350</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.debugf(<span class="stringliteral">&quot;Strong secure random not available. Tried algorithms: %s. Using algorithm as a fallback for strong secure random: %s&quot;</span>, origStrongAlgs, usedAlg);</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160; </div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;            Security.setProperty(<span class="stringliteral">&quot;securerandom.strongAlgorithms&quot;</span>, usedAlg);</div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160; </div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;                <span class="comment">// Need to insert BCFIPS provider to security providers with &quot;strong algorithm&quot; available</span></div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;                insertBcFipsProvider.run();</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;                SecureRandom.getInstance(<span class="stringliteral">&quot;DEFAULT&quot;</span>, <span class="stringliteral">&quot;BCFIPS&quot;</span>);</div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;                <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.debugf(<span class="stringliteral">&quot;Initialized BCFIPS secured random&quot;</span>);</div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;            } <span class="keywordflow">catch</span> (NoSuchAlgorithmException | NoSuchProviderException nsaee) {</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalStateException(<span class="stringliteral">&quot;Not possible to initiate BCFIPS secure random&quot;</span>, nsaee);</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160;            }</div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;        }</div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160;    }</div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160; </div>
+<div class="line"><a name="l00375"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#ae71b325f8f432278c0782636ca676eda">  375</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d71/a21909.html#ae71b325f8f432278c0782636ca676eda">modifyKeyTrustManagerSecurityProperties</a>(Provider bcJsseProvider) {</div>
+<div class="line"><a name="l00376"></a><span class="lineno">  376</span>&#160;        <span class="keywordtype">boolean</span> setKey = bcJsseProvider.getService(KeyManagerFactory.class.getSimpleName(), KeyManagerFactory.getDefaultAlgorithm()) == <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00377"></a><span class="lineno">  377</span>&#160;        <span class="keywordtype">boolean</span> setTrust = bcJsseProvider.getService(TrustManagerFactory.class.getSimpleName(), TrustManagerFactory.getDefaultAlgorithm()) == <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00378"></a><span class="lineno">  378</span>&#160;        <span class="keywordflow">if</span> (!setKey &amp;&amp; !setTrust) {</div>
+<div class="line"><a name="l00379"></a><span class="lineno">  379</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00380"></a><span class="lineno">  380</span>&#160;        }</div>
+<div class="line"><a name="l00381"></a><span class="lineno">  381</span>&#160;        Set&lt;Provider.Service&gt; services = bcJsseProvider.getServices();</div>
+<div class="line"><a name="l00382"></a><span class="lineno">  382</span>&#160;        <span class="keywordflow">if</span> (services != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00383"></a><span class="lineno">  383</span>&#160;            <span class="keywordflow">for</span> (Provider.Service service : services) {</div>
+<div class="line"><a name="l00384"></a><span class="lineno">  384</span>&#160;                <span class="keywordflow">if</span> (setKey &amp;&amp; KeyManagerFactory.class.getSimpleName().equals(service.getType())) {</div>
+<div class="line"><a name="l00385"></a><span class="lineno">  385</span>&#160;                    Security.setProperty(<span class="stringliteral">&quot;ssl.KeyManagerFactory.algorithm&quot;</span>, service.getAlgorithm());</div>
+<div class="line"><a name="l00386"></a><span class="lineno">  386</span>&#160;                    setKey = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00387"></a><span class="lineno">  387</span>&#160;                    <span class="keywordflow">if</span> (!setTrust) {</div>
+<div class="line"><a name="l00388"></a><span class="lineno">  388</span>&#160;                        <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00389"></a><span class="lineno">  389</span>&#160;                    }</div>
+<div class="line"><a name="l00390"></a><span class="lineno">  390</span>&#160;                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (setTrust &amp;&amp; TrustManagerFactory.class.getSimpleName().equals(service.getType())) {</div>
+<div class="line"><a name="l00391"></a><span class="lineno">  391</span>&#160;                    Security.setProperty(<span class="stringliteral">&quot;ssl.TrustManagerFactory.algorithm&quot;</span>, service.getAlgorithm());</div>
+<div class="line"><a name="l00392"></a><span class="lineno">  392</span>&#160;                    setTrust = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00393"></a><span class="lineno">  393</span>&#160;                    <span class="keywordflow">if</span> (!setKey) {</div>
+<div class="line"><a name="l00394"></a><span class="lineno">  394</span>&#160;                        <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00395"></a><span class="lineno">  395</span>&#160;                    }</div>
+<div class="line"><a name="l00396"></a><span class="lineno">  396</span>&#160;                }</div>
+<div class="line"><a name="l00397"></a><span class="lineno">  397</span>&#160;            }</div>
+<div class="line"><a name="l00398"></a><span class="lineno">  398</span>&#160;        }</div>
+<div class="line"><a name="l00399"></a><span class="lineno">  399</span>&#160;        <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalStateException(<span class="stringliteral">&quot;Provider &quot;</span> + bcJsseProvider.getName()</div>
+<div class="line"><a name="l00400"></a><span class="lineno">  400</span>&#160;                + <span class="stringliteral">&quot; does not provide KeyManagerFactory or TrustManagerFactory algorithms for TLS&quot;</span>);</div>
+<div class="line"><a name="l00401"></a><span class="lineno">  401</span>&#160;    }</div>
+<div class="line"><a name="l00402"></a><span class="lineno">  402</span>&#160; </div>
+<div class="line"><a name="l00403"></a><span class="lineno"><a class="line" href="../../da/d71/a21909.html#a2ca12cba5eb80a0e911b6f901b21591a">  403</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../da/d71/a21909.html#a2ca12cba5eb80a0e911b6f901b21591a">isSystemFipsEnabled</a>() {</div>
+<div class="line"><a name="l00404"></a><span class="lineno">  404</span>&#160;        <span class="comment">// java 25 does not have any class and checks directly the file</span></div>
+<div class="line"><a name="l00405"></a><span class="lineno">  405</span>&#160;        <span class="comment">// check kernel file is 1 and the first security provider is the FIPS one</span></div>
+<div class="line"><a name="l00406"></a><span class="lineno">  406</span>&#160;        <span class="keywordflow">try</span> (InputStream is = Files.newInputStream(Paths.get(<a class="code" href="../../da/d71/a21909.html#a69d8f55aa2abd4bacb601dc899aae2a8">FIPS_FILE</a>))) {</div>
+<div class="line"><a name="l00407"></a><span class="lineno">  407</span>&#160;            <span class="keyword">final</span> String name =  Security.getProviders()[0].getName();</div>
+<div class="line"><a name="l00408"></a><span class="lineno">  408</span>&#160;            <span class="keywordflow">return</span> is.read() == <span class="charliteral">&#39;1&#39;</span> &amp;&amp; Pattern.matches(<a class="code" href="../../da/d71/a21909.html#ac24dbe601c85a8439de8a1c6ee8d2f0b">PKCS11_FIPS_NAME</a>, name) ? <span class="stringliteral">&quot;enabled&quot;</span> : <span class="stringliteral">&quot;disabled&quot;</span>;</div>
+<div class="line"><a name="l00409"></a><span class="lineno">  409</span>&#160;        } <span class="keywordflow">catch</span> (Throwable ignore) {</div>
+<div class="line"><a name="l00410"></a><span class="lineno">  410</span>&#160;            <a class="code" href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">log</a>.debug(<span class="stringliteral">&quot;Could not detect if FIPS is enabled from the host&quot;</span>, ignore);</div>
+<div class="line"><a name="l00411"></a><span class="lineno">  411</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;unknown&quot;</span>;</div>
+<div class="line"><a name="l00412"></a><span class="lineno">  412</span>&#160;        }</div>
+<div class="line"><a name="l00413"></a><span class="lineno">  413</span>&#160;    }</div>
+<div class="line"><a name="l00414"></a><span class="lineno">  414</span>&#160;}</div>
+<div class="ttc" id="aa19769_html"><div class="ttname"><a href="../../d6/dfb/a19769.html">org.keycloak.common.crypto.CertificateUtilsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d1a/a00485_source.html#l00033">CertificateUtilsProvider.java:33</a></div></div>
+<div class="ttc" id="aa19773_html"><div class="ttname"><a href="../../da/d21/a19773.html">org.keycloak.common.crypto.CryptoConstants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00006">CryptoConstants.java:6</a></div></div>
+<div class="ttc" id="aa19773_html_a579e58ca27bca67e83d307348daeb56d"><div class="ttname"><a href="../../da/d21/a19773.html#a579e58ca27bca67e83d307348daeb56d">org.keycloak.common.crypto.CryptoConstants.RSA_OAEP</a></div><div class="ttdeci">static final String RSA_OAEP</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00011">CryptoConstants.java:11</a></div></div>
+<div class="ttc" id="aa19773_html_a65f1c52a6a7c692c903bde9efc9ce219"><div class="ttname"><a href="../../da/d21/a19773.html#a65f1c52a6a7c692c903bde9efc9ce219">org.keycloak.common.crypto.CryptoConstants.RSA1_5</a></div><div class="ttdeci">static final String RSA1_5</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00010">CryptoConstants.java:10</a></div></div>
+<div class="ttc" id="aa19773_html_a7e5176d5c93b64150de87187accc463f"><div class="ttname"><a href="../../da/d21/a19773.html#a7e5176d5c93b64150de87187accc463f">org.keycloak.common.crypto.CryptoConstants.BCFIPS_PROVIDER_ID</a></div><div class="ttdeci">static final String BCFIPS_PROVIDER_ID</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00025">CryptoConstants.java:25</a></div></div>
+<div class="ttc" id="aa19773_html_a7f50572f56107789e060e7a5099350ca"><div class="ttname"><a href="../../da/d21/a19773.html#a7f50572f56107789e060e7a5099350ca">org.keycloak.common.crypto.CryptoConstants.A128KW</a></div><div class="ttdeci">static final String A128KW</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00009">CryptoConstants.java:9</a></div></div>
+<div class="ttc" id="aa19773_html_a8b477156b8a37073ae5eaf8ac65918f3"><div class="ttname"><a href="../../da/d21/a19773.html#a8b477156b8a37073ae5eaf8ac65918f3">org.keycloak.common.crypto.CryptoConstants.ECDH_ES_A128KW</a></div><div class="ttdeci">static final String ECDH_ES_A128KW</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00014">CryptoConstants.java:14</a></div></div>
+<div class="ttc" id="aa19773_html_aa13949e7142d4bd45523d966d2e94d8f"><div class="ttname"><a href="../../da/d21/a19773.html#aa13949e7142d4bd45523d966d2e94d8f">org.keycloak.common.crypto.CryptoConstants.ECDH_ES_A192KW</a></div><div class="ttdeci">static final String ECDH_ES_A192KW</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00015">CryptoConstants.java:15</a></div></div>
+<div class="ttc" id="aa19773_html_aad182a4f33ebd5aaa1ce122a8f994ee9"><div class="ttname"><a href="../../da/d21/a19773.html#aad182a4f33ebd5aaa1ce122a8f994ee9">org.keycloak.common.crypto.CryptoConstants.RSA_OAEP_256</a></div><div class="ttdeci">static final String RSA_OAEP_256</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00012">CryptoConstants.java:12</a></div></div>
+<div class="ttc" id="aa19773_html_ab322580b8dfc569053c2db0a713e2b91"><div class="ttname"><a href="../../da/d21/a19773.html#ab322580b8dfc569053c2db0a713e2b91">org.keycloak.common.crypto.CryptoConstants.ECDH_ES</a></div><div class="ttdeci">static final String ECDH_ES</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00013">CryptoConstants.java:13</a></div></div>
+<div class="ttc" id="aa19773_html_ad9d7b3d814765c6801a494b6436e05db"><div class="ttname"><a href="../../da/d21/a19773.html#ad9d7b3d814765c6801a494b6436e05db">org.keycloak.common.crypto.CryptoConstants.ECDH_ES_A256KW</a></div><div class="ttdeci">static final String ECDH_ES_A256KW</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a00488_source.html#l00016">CryptoConstants.java:16</a></div></div>
+<div class="ttc" id="aa19781_html"><div class="ttname"><a href="../../de/d35/a19781.html">org.keycloak.common.crypto.CryptoProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d0f/a00494_source.html#l00031">CryptoProvider.java:31</a></div></div>
+<div class="ttc" id="aa19785_html"><div class="ttname"><a href="../../d0/dc0/a19785.html">org.keycloak.common.crypto.ECDSACryptoProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1e/a00497_source.html#l00007">ECDSACryptoProvider.java:7</a></div></div>
+<div class="ttc" id="aa19793_html"><div class="ttname"><a href="../../d1/dce/a19793.html">org.keycloak.common.crypto.PemUtilsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de5/a00503_source.html#l00040">PemUtilsProvider.java:40</a></div></div>
+<div class="ttc" id="aa19801_html"><div class="ttname"><a href="../../d4/dcb/a19801.html">org.keycloak.common.crypto.UserIdentityExtractorProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/db6/a00509_source.html#l00039">UserIdentityExtractorProvider.java:39</a></div></div>
+<div class="ttc" id="aa19901_html"><div class="ttname"><a href="../../de/d4c/a19901.html">org.keycloak.common.util.BouncyIntegration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/de6/a00548_source.html#l00029">BouncyIntegration.java:29</a></div></div>
+<div class="ttc" id="aa19901_html_a04b442765348cf46bf5141ab589f59fa"><div class="ttname"><a href="../../de/d4c/a19901.html#a04b442765348cf46bf5141ab589f59fa">org.keycloak.common.util.BouncyIntegration.PROVIDER</a></div><div class="ttdeci">static final String PROVIDER</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/de6/a00548_source.html#l00031">BouncyIntegration.java:31</a></div></div>
+<div class="ttc" id="aa20009_html"><div class="ttname"><a href="../../d0/d7b/a20009.html">org.keycloak.common.util.KeystoreUtil.KeystoreFormat</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d0a/a00602_source.html#l00040">KeystoreUtil.java:40</a></div></div>
+<div class="ttc" id="aa20229_html"><div class="ttname"><a href="../../d8/dff/a20229.html">org.keycloak.crypto.JavaAlgorithm</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db9/a00725_source.html#l00019">JavaAlgorithm.java:19</a></div></div>
+<div class="ttc" id="aa20229_html_aee5a5f5a610f631cb2a75eb9b76b71a9"><div class="ttname"><a href="../../d8/dff/a20229.html#aee5a5f5a610f631cb2a75eb9b76b71a9">org.keycloak.crypto.JavaAlgorithm.getJavaAlgorithm</a></div><div class="ttdeci">static String getJavaAlgorithm(String algorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db9/a00725_source.html#l00043">JavaAlgorithm.java:43</a></div></div>
+<div class="ttc" id="aa21873_html"><div class="ttname"><a href="../../d5/da6/a21873.html">org.keycloak.crypto.fips.AbstractDelegatingSSLSocket</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d9a/a01715_source.html#l00041">AbstractDelegatingSSLSocket.java:41</a></div></div>
+<div class="ttc" id="aa21877_html"><div class="ttname"><a href="../../de/d88/a21877.html">org.keycloak.crypto.fips.BCFIPSCertificateUtilsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d7f/a01718_source.html#l00078">BCFIPSCertificateUtilsProvider.java:78</a></div></div>
+<div class="ttc" id="aa21881_html"><div class="ttname"><a href="../../dd/dba/a21881.html">org.keycloak.crypto.fips.BCFIPSEcdhEsAlgorithmProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d66/a01721_source.html#l00077">BCFIPSEcdhEsAlgorithmProvider.java:77</a></div></div>
+<div class="ttc" id="aa21885_html"><div class="ttname"><a href="../../d3/d15/a21885.html">org.keycloak.crypto.fips.BCFIPSECDSACryptoProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d4c/a01724_source.html#l00025">BCFIPSECDSACryptoProvider.java:25</a></div></div>
+<div class="ttc" id="aa21889_html"><div class="ttname"><a href="../../d2/ddd/a21889.html">org.keycloak.crypto.fips.BCFIPSOCSPProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0f/a01727_source.html#l00091">BCFIPSOCSPProvider.java:91</a></div></div>
+<div class="ttc" id="aa21893_html"><div class="ttname"><a href="../../d4/d84/a21893.html">org.keycloak.crypto.fips.BCFIPSPemUtilsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/db5/a01730_source.html#l00044">BCFIPSPemUtilsProvider.java:44</a></div></div>
+<div class="ttc" id="aa21897_html"><div class="ttname"><a href="../../dc/d88/a21897.html">org.keycloak.crypto.fips.BCFIPSUserIdentityExtractorProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d9c/a01733_source.html#l00054">BCFIPSUserIdentityExtractorProvider.java:54</a></div></div>
+<div class="ttc" id="aa21909_html"><div class="ttname"><a href="../../da/d71/a21909.html">org.keycloak.crypto.fips.FIPS1402Provider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00078">FIPS1402Provider.java:78</a></div></div>
+<div class="ttc" id="aa21909_html_a02e36230f427526b7dc5c4147f4722ac"><div class="ttname"><a href="../../da/d71/a21909.html#a02e36230f427526b7dc5c4147f4722ac">org.keycloak.crypto.fips.FIPS1402Provider.getAesGcmCipher</a></div><div class="ttdeci">Cipher getAesGcmCipher()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00211">FIPS1402Provider.java:211</a></div></div>
+<div class="ttc" id="aa21909_html_a09b703b4982be596847dd4b9c3d6fa15"><div class="ttname"><a href="../../da/d71/a21909.html#a09b703b4982be596847dd4b9c3d6fa15">org.keycloak.crypto.fips.FIPS1402Provider.createECParams</a></div><div class="ttdeci">ECParameterSpec createECParams(String curveName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00153">FIPS1402Provider.java:153</a></div></div>
+<div class="ttc" id="aa21909_html_a1bf8c03612951cb958c9306c4f02801f"><div class="ttname"><a href="../../da/d71/a21909.html#a1bf8c03612951cb958c9306c4f02801f">org.keycloak.crypto.fips.FIPS1402Provider.bcFipsProvider</a></div><div class="ttdeci">final BouncyCastleFipsProvider bcFipsProvider</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00085">FIPS1402Provider.java:85</a></div></div>
+<div class="ttc" id="aa21909_html_a2836212973e53355b807c53aca419df9"><div class="ttname"><a href="../../da/d71/a21909.html#a2836212973e53355b807c53aca419df9">org.keycloak.crypto.fips.FIPS1402Provider.getKeyFactory</a></div><div class="ttdeci">KeyFactory getKeyFactory(String algorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00201">FIPS1402Provider.java:201</a></div></div>
+<div class="ttc" id="aa21909_html_a2ca12cba5eb80a0e911b6f901b21591a"><div class="ttname"><a href="../../da/d71/a21909.html#a2ca12cba5eb80a0e911b6f901b21591a">org.keycloak.crypto.fips.FIPS1402Provider.isSystemFipsEnabled</a></div><div class="ttdeci">static String isSystemFipsEnabled()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00403">FIPS1402Provider.java:403</a></div></div>
+<div class="ttc" id="aa21909_html_a4a0b3c84cb23292ce49cc642e15c0466"><div class="ttname"><a href="../../da/d71/a21909.html#a4a0b3c84cb23292ce49cc642e15c0466">org.keycloak.crypto.fips.FIPS1402Provider.checkSecureRandom</a></div><div class="ttdeci">void checkSecureRandom(Runnable insertBcFipsProvider)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00338">FIPS1402Provider.java:338</a></div></div>
+<div class="ttc" id="aa21909_html_a60c33aee9b6a26b1a4b6017be3c16cd3"><div class="ttname"><a href="../../da/d71/a21909.html#a60c33aee9b6a26b1a4b6017be3c16cd3">org.keycloak.crypto.fips.FIPS1402Provider.getCertStore</a></div><div class="ttdeci">CertStore getCertStore(CollectionCertStoreParameters certStoreParams)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00231">FIPS1402Provider.java:231</a></div></div>
+<div class="ttc" id="aa21909_html_a69d8f55aa2abd4bacb601dc899aae2a8"><div class="ttname"><a href="../../da/d71/a21909.html#a69d8f55aa2abd4bacb601dc899aae2a8">org.keycloak.crypto.fips.FIPS1402Provider.FIPS_FILE</a></div><div class="ttdeci">static final String FIPS_FILE</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00081">FIPS1402Provider.java:81</a></div></div>
+<div class="ttc" id="aa21909_html_a6efb866e7d6a1e21d5530f2cc99831a7"><div class="ttname"><a href="../../da/d71/a21909.html#a6efb866e7d6a1e21d5530f2cc99831a7">org.keycloak.crypto.fips.FIPS1402Provider.log</a></div><div class="ttdeci">static final Logger log</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00080">FIPS1402Provider.java:80</a></div></div>
+<div class="ttc" id="aa21909_html_a79dfcd47e99ed5bb333abbbf27be3622"><div class="ttname"><a href="../../da/d71/a21909.html#a79dfcd47e99ed5bb333abbbf27be3622">org.keycloak.crypto.fips.FIPS1402Provider.getCertificateUtils</a></div><div class="ttdeci">CertificateUtilsProvider getCertificateUtils()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00139">FIPS1402Provider.java:139</a></div></div>
+<div class="ttc" id="aa21909_html_a7af883d3d30eddb9a5e2d7b71396f8e4"><div class="ttname"><a href="../../da/d71/a21909.html#a7af883d3d30eddb9a5e2d7b71396f8e4">org.keycloak.crypto.fips.FIPS1402Provider.getAesCbcCipher</a></div><div class="ttdeci">Cipher getAesCbcCipher()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00206">FIPS1402Provider.java:206</a></div></div>
+<div class="ttc" id="aa21909_html_a808f08b54431a93a2ca24084efacc567"><div class="ttname"><a href="../../da/d71/a21909.html#a808f08b54431a93a2ca24084efacc567">org.keycloak.crypto.fips.FIPS1402Provider.getAlgorithmProvider</a></div><div class="ttdeci">public&lt; T &gt; T getAlgorithmProvider(Class&lt; T &gt; clazz, String algorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00130">FIPS1402Provider.java:130</a></div></div>
+<div class="ttc" id="aa21909_html_a88e684396a9791916278020d33717ea9"><div class="ttname"><a href="../../da/d71/a21909.html#a88e684396a9791916278020d33717ea9">org.keycloak.crypto.fips.FIPS1402Provider.getKeyPairGen</a></div><div class="ttdeci">KeyPairGenerator getKeyPairGen(String algorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00196">FIPS1402Provider.java:196</a></div></div>
+<div class="ttc" id="aa21909_html_a9091cd814e788e7c79d9609f982ab57e"><div class="ttname"><a href="../../da/d71/a21909.html#a9091cd814e788e7c79d9609f982ab57e">org.keycloak.crypto.fips.FIPS1402Provider.wrapFactoryForTruststore</a></div><div class="ttdeci">SSLSocketFactory wrapFactoryForTruststore(SSLSocketFactory delegate)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00249">FIPS1402Provider.java:249</a></div></div>
+<div class="ttc" id="aa21909_html_a978ba5a897767b1c187380eb13845a13"><div class="ttname"><a href="../../da/d71/a21909.html#a978ba5a897767b1c187380eb13845a13">org.keycloak.crypto.fips.FIPS1402Provider.getCertPathBuilder</a></div><div class="ttdeci">CertPathBuilder getCertPathBuilder()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00238">FIPS1402Provider.java:238</a></div></div>
+<div class="ttc" id="aa21909_html_a98a5455949955ca28aaee16d1ca8894b"><div class="ttname"><a href="../../da/d71/a21909.html#a98a5455949955ca28aaee16d1ca8894b">org.keycloak.crypto.fips.FIPS1402Provider.getSecretKeyFact</a></div><div class="ttdeci">SecretKeyFactory getSecretKeyFact(String keyAlgorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00216">FIPS1402Provider.java:216</a></div></div>
+<div class="ttc" id="aa21909_html_aad37b5ff9051be5726651ac917480e80"><div class="ttname"><a href="../../da/d71/a21909.html#aad37b5ff9051be5726651ac917480e80">org.keycloak.crypto.fips.FIPS1402Provider.getPemUtils</a></div><div class="ttdeci">PemUtilsProvider getPemUtils()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00144">FIPS1402Provider.java:144</a></div></div>
+<div class="ttc" id="aa21909_html_aaed82258f0bd7c196221580d646cc1c3"><div class="ttname"><a href="../../da/d71/a21909.html#aaed82258f0bd7c196221580d646cc1c3">org.keycloak.crypto.fips.FIPS1402Provider.order</a></div><div class="ttdeci">int order()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00125">FIPS1402Provider.java:125</a></div></div>
+<div class="ttc" id="aa21909_html_ab03d1377fea7e0d2fa78dff815fe8080"><div class="ttname"><a href="../../da/d71/a21909.html#ab03d1377fea7e0d2fa78dff815fe8080">org.keycloak.crypto.fips.FIPS1402Provider.getIdentityExtractorProvider</a></div><div class="ttdeci">UserIdentityExtractorProvider getIdentityExtractorProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00179">FIPS1402Provider.java:179</a></div></div>
+<div class="ttc" id="aa21909_html_ab3f18ca63391f01045e60f25bf6b2c0d"><div class="ttname"><a href="../../da/d71/a21909.html#ab3f18ca63391f01045e60f25bf6b2c0d">org.keycloak.crypto.fips.FIPS1402Provider.getOCSPProver</a></div><div class="ttdeci">public&lt; T &gt; T getOCSPProver(Class&lt; T &gt; clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00190">FIPS1402Provider.java:190</a></div></div>
+<div class="ttc" id="aa21909_html_ab42ab0db3b5f883fc674423c7d2931bd"><div class="ttname"><a href="../../da/d71/a21909.html#ab42ab0db3b5f883fc674423c7d2931bd">org.keycloak.crypto.fips.FIPS1402Provider.providers</a></div><div class="ttdeci">final Map&lt; String, Object &gt; providers</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00086">FIPS1402Provider.java:86</a></div></div>
+<div class="ttc" id="aa21909_html_ac24dbe601c85a8439de8a1c6ee8d2f0b"><div class="ttname"><a href="../../da/d71/a21909.html#ac24dbe601c85a8439de8a1c6ee8d2f0b">org.keycloak.crypto.fips.FIPS1402Provider.PKCS11_FIPS_NAME</a></div><div class="ttdeci">static final String PKCS11_FIPS_NAME</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00083">FIPS1402Provider.java:83</a></div></div>
+<div class="ttc" id="aa21909_html_acf35fbb172a6d2f830e89eec9caa2176"><div class="ttname"><a href="../../da/d71/a21909.html#acf35fbb172a6d2f830e89eec9caa2176">org.keycloak.crypto.fips.FIPS1402Provider.getX509CertFactory</a></div><div class="ttdeci">CertificateFactory getX509CertFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00226">FIPS1402Provider.java:226</a></div></div>
+<div class="ttc" id="aa21909_html_adae07dcbae1bf7463b32daeeca2e0d30"><div class="ttname"><a href="../../da/d71/a21909.html#adae07dcbae1bf7463b32daeeca2e0d30">org.keycloak.crypto.fips.FIPS1402Provider.getEcdsaCryptoProvider</a></div><div class="ttdeci">ECDSACryptoProvider getEcdsaCryptoProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00184">FIPS1402Provider.java:184</a></div></div>
+<div class="ttc" id="aa21909_html_ae3e4867402da1dbdabaf1a5f6441be11"><div class="ttname"><a href="../../da/d71/a21909.html#ae3e4867402da1dbdabaf1a5f6441be11">org.keycloak.crypto.fips.FIPS1402Provider.FIPS1402Provider</a></div><div class="ttdeci">FIPS1402Provider()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00088">FIPS1402Provider.java:88</a></div></div>
+<div class="ttc" id="aa21909_html_ae71b325f8f432278c0782636ca676eda"><div class="ttname"><a href="../../da/d71/a21909.html#ae71b325f8f432278c0782636ca676eda">org.keycloak.crypto.fips.FIPS1402Provider.modifyKeyTrustManagerSecurityProperties</a></div><div class="ttdeci">static void modifyKeyTrustManagerSecurityProperties(Provider bcJsseProvider)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00375">FIPS1402Provider.java:375</a></div></div>
+<div class="ttc" id="aa21909_html_af4c28392c9454f2bf0f33ab01149168f"><div class="ttname"><a href="../../da/d71/a21909.html#af4c28392c9454f2bf0f33ab01149168f">org.keycloak.crypto.fips.FIPS1402Provider.getKeyStore</a></div><div class="ttdeci">KeyStore getKeyStore(KeystoreFormat format)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00221">FIPS1402Provider.java:221</a></div></div>
+<div class="ttc" id="aa21909_html_af4f62fcf041ba1c9f31296dbc4734c00"><div class="ttname"><a href="../../da/d71/a21909.html#af4f62fcf041ba1c9f31296dbc4734c00">org.keycloak.crypto.fips.FIPS1402Provider.getBouncyCastleProvider</a></div><div class="ttdeci">Provider getBouncyCastleProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00120">FIPS1402Provider.java:120</a></div></div>
+<div class="ttc" id="aa21909_html_af8e42aef217a626c9896302e7a214930"><div class="ttname"><a href="../../da/d71/a21909.html#af8e42aef217a626c9896302e7a214930">org.keycloak.crypto.fips.FIPS1402Provider.getSignature</a></div><div class="ttdeci">Signature getSignature(String sigAlgName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/daf/a01736_source.html#l00243">FIPS1402Provider.java:243</a></div></div>
+<div class="ttc" id="aa21917_html"><div class="ttname"><a href="../../dd/d0c/a21917.html">org.keycloak.crypto.fips.FIPSAesKeyWrapAlgorithmProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dd5/a01742_source.html#l00020">FIPSAesKeyWrapAlgorithmProvider.java:20</a></div></div>
+<div class="ttc" id="aa21921_html"><div class="ttname"><a href="../../da/d04/a21921.html">org.keycloak.crypto.fips.FIPSRsaKeyEncryptionJWEAlgorithmProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d78/a01745_source.html#l00024">FIPSRsaKeyEncryptionJWEAlgorithmProvider.java:24</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_53403d93963d3f5d2fcffd0698f5bddb.html">crypto</a></li><li class="navelem"><a class="el" href="../../dir_d1d9e39a4109791e1026d93559ee4c31.html">fips1402</a></li><li class="navelem"><a class="el" href="../../dir_6840396e7a1ab2955ad87aeea28cd69c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_995c368b953d9787d8682ea49c4e56e7.html">main</a></li><li class="navelem"><a class="el" href="../../dir_3a4aa5f5b52b40fd02538e6d3a0e2da9.html">java</a></li><li class="navelem"><a class="el" href="../../dir_d6ce60a9dcee86579817f8a86538e482.html">org</a></li><li class="navelem"><a class="el" href="../../dir_425766868f6a6fa8e19c22a2e9242f63.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_309152f4d8550f50781f391f6b8fc91b.html">crypto</a></li><li class="navelem"><a class="el" href="../../dir_f9051f6d618cccb609f047fe7c3b1d66.html">fips</a></li><li class="navelem"><a class="el" href="../../de/daf/a01736.html">FIPS1402Provider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

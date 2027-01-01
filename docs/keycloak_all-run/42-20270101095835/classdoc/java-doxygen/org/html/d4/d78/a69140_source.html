@@ -1,0 +1,592 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: integration/client-cli/admin-cli/src/main/java/org/keycloak/client/cli/util/HttpUtil.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d4/d78/a69140_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">HttpUtil.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d4/d78/a69140.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.client.cli.util;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.io.ByteArrayInputStream;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.File;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.io.InputStream;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.io.UnsupportedEncodingException;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.net.HttpURLConnection;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.net.URLEncoder;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.security.KeyManagementException;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.security.KeyStoreException;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.security.NoSuchAlgorithmException;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.security.cert.CertificateException;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.LinkedHashMap;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> java.util.concurrent.atomic.AtomicBoolean;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> javax.net.ssl.SSLContext;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.apache.http.HeaderIterator;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.apache.http.HttpHeaders;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.apache.http.HttpResponse;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.apache.http.client.HttpClient;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpEntityEnclosingRequestBase;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpGet;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpHead;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpOptions;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpPatch;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpPost;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpPut;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpRequestBase;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="keyword">import</span> org.apache.http.conn.ssl.SSLConnectionSocketFactory;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="keyword">import</span> org.apache.http.conn.ssl.TrustSelfSignedStrategy;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="keyword">import</span> org.apache.http.entity.InputStreamEntity;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="keyword">import</span> org.apache.http.entity.StringEntity;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="keyword">import</span> org.apache.http.impl.client.HttpClientBuilder;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="keyword">import</span> org.apache.http.ssl.SSLContextBuilder;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="keyword">import</span> org.apache.http.ssl.SSLContexts;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html">   61</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a> {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a8617ed7f9b8c1e809c8abfb735cd6afd">   63</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d6b/a23961.html#a8617ed7f9b8c1e809c8abfb735cd6afd">APPLICATION_XML</a> = <span class="stringliteral">&quot;application/xml&quot;</span>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a1d55e475e7eb08df68494ed03c76a04d">   64</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d6b/a23961.html#a1d55e475e7eb08df68494ed03c76a04d">APPLICATION_JSON</a> = <span class="stringliteral">&quot;application/json&quot;</span>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#af39fcc5d77ecc51c7b16eb1ad76df391">   65</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d6b/a23961.html#af39fcc5d77ecc51c7b16eb1ad76df391">APPLICATION_FORM_URL_ENCODED</a> = <span class="stringliteral">&quot;application/x-www-form-urlencoded&quot;</span>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ace4af366904a954aff296be488a657ed">   66</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d6b/a23961.html#ace4af366904a954aff296be488a657ed">UTF_8</a> = <span class="stringliteral">&quot;utf-8&quot;</span>;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">   68</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> HttpClient <a class="code" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">httpClient</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">   69</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> SSLConnectionSocketFactory <a class="code" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">sslsf</a>;</div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#af74ea2ca725e15b341bd3c843fec07fc">   70</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> AtomicBoolean <a class="code" href="../../d0/d6b/a23961.html#af74ea2ca725e15b341bd3c843fec07fc">tlsWarningEmitted</a> = <span class="keyword">new</span> AtomicBoolean();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a00b2b531dd0a87b573b9c3185a1f61d5">   72</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> InputStream <a class="code" href="../../d0/d6b/a23961.html#a00b2b531dd0a87b573b9c3185a1f61d5">doGet</a>(String url, String acceptType, String authorization) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            HttpGet request = <span class="keyword">new</span> HttpGet(url);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            request.setHeader(HttpHeaders.ACCEPT, acceptType);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(authorization, request);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to send request - &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a0743484da48493e66dd16d58a3c7ffeb">   82</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> InputStream <a class="code" href="../../d0/d6b/a23961.html#a0743484da48493e66dd16d58a3c7ffeb">doPost</a>(String url, String contentType, String acceptType, String content, String authorization) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#a46d9a5e9778a6adab7fefd6206a89496">doPostOrPut</a>(contentType, acceptType, content, authorization, <span class="keyword">new</span> HttpPost(url));</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to send request - &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a1ceefa06172cc440a0a46b5682e49a26">   90</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> InputStream <a class="code" href="../../d0/d6b/a23961.html#a1ceefa06172cc440a0a46b5682e49a26">doPut</a>(String url, String contentType, String acceptType, String content, String authorization) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#a46d9a5e9778a6adab7fefd6206a89496">doPostOrPut</a>(contentType, acceptType, content, authorization, <span class="keyword">new</span> HttpPut(url));</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to send request - &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#abebdaa19ff0e531f50a61f5a3448f437">   98</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#abebdaa19ff0e531f50a61f5a3448f437">doDelete</a>(String url, String authorization) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <a class="code" href="../../dd/dfd/a23953.html">HttpDelete</a> request = <span class="keyword">new</span> <a class="code" href="../../dd/dfd/a23953.html">HttpDelete</a>(url);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(authorization, request);</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to send request - &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a6ac33c168a822349abb45394578d8ee9">  108</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> <a class="code" href="../../d0/d6b/a23961.html#a6ac33c168a822349abb45394578d8ee9">doGet</a>(String url, <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a> request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;get&quot;</span>, url, request);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a7adcf3e5f46b7271e8125f19e4827e08">  112</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> <a class="code" href="../../d0/d6b/a23961.html#a7adcf3e5f46b7271e8125f19e4827e08">doPost</a>(String url, <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a> request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;post&quot;</span>, url, request);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#aa37fecdc9e33595982e2b3ff0e736afa">  116</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> <a class="code" href="../../d0/d6b/a23961.html#aa37fecdc9e33595982e2b3ff0e736afa">doPut</a>(String url, <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a> request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;put&quot;</span>, url, request);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a0feaf49412ec97d6e8d431bc75d76ef4">  120</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> <a class="code" href="../../d0/d6b/a23961.html#a0feaf49412ec97d6e8d431bc75d76ef4">doDelete</a>(String url, <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a> request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;delete&quot;</span>, url, request);</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">  124</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(String type, String url, <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a> request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        HttpRequestBase req;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keywordflow">switch</span> (type) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;get&quot;</span>:</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                req = <span class="keyword">new</span> HttpGet(url);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;post&quot;</span>:</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                req = <span class="keyword">new</span> HttpPost(url);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;put&quot;</span>:</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                req = <span class="keyword">new</span> HttpPut(url);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;delete&quot;</span>:</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                req = <span class="keyword">new</span> <a class="code" href="../../dd/dfd/a23953.html">HttpDelete</a>(url);</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;patch&quot;</span>:</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                req = <span class="keyword">new</span> HttpPatch(url);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;options&quot;</span>:</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                req = <span class="keyword">new</span> HttpOptions(url);</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            <span class="keywordflow">case</span> <span class="stringliteral">&quot;head&quot;</span>:</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;                req = <span class="keyword">new</span> HttpHead(url);</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            <span class="keywordflow">default</span>:</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Method not supported: &quot;</span> + type);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#acb5d483f5d813d3fb4b0048d51338c37">addHeaders</a>(req, request.getHeaders());</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160; </div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        <span class="keywordflow">if</span> (request.getBody() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            <span class="keywordflow">if</span> (req instanceof HttpEntityEnclosingRequestBase == <span class="keyword">false</span>) {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Request type does not support body: &quot;</span> + type);</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            }</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            ((HttpEntityEnclosingRequestBase) req).setEntity(<span class="keyword">new</span> InputStreamEntity(request.getBody()));</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        HttpResponse res = <a class="code" href="../../d0/d6b/a23961.html#a5cf3238640319c4b05a9a0270c3af633">getHttpClient</a>().execute(req);</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        InputStream responseStream = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        <span class="keywordflow">if</span> (res.getEntity() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            responseStream = res.getEntity().getContent();</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            responseStream = <span class="keyword">new</span> InputStream() {</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                @Override</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;                <span class="keyword">public</span> <span class="keywordtype">int</span> read () <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;                    <span class="keywordflow">return</span> -1;</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;                }</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            };</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        <a class="code" href="../../de/d43/a23941.html">Headers</a> headers = <span class="keyword">new</span> <a class="code" href="../../de/d43/a23941.html">Headers</a>();</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        HeaderIterator it = res.headerIterator();</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;        <span class="keywordflow">while</span> (it.hasNext()) {</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            org.apache.http.Header header = it.nextHeader();</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(header.getName(), header.getValue());</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160; </div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a>(res.getStatusLine().toString(), headers, responseStream);</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;    }</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#acb5d483f5d813d3fb4b0048d51338c37">  183</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#acb5d483f5d813d3fb4b0048d51338c37">addHeaders</a>(HttpRequestBase request, <a class="code" href="../../de/d43/a23941.html">Headers</a> headers) {</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d0/d43/a23937.html">Header</a> header: headers) {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;            request.setHeader(header.getName(), header.getValue());</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;        }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;    }</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160; </div>
+<div class="line"><a name="l00189"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a46d9a5e9778a6adab7fefd6206a89496">  189</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> InputStream <a class="code" href="../../d0/d6b/a23961.html#a46d9a5e9778a6adab7fefd6206a89496">doPostOrPut</a>(String contentType, String acceptType, String content, String authorization, HttpEntityEnclosingRequestBase request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;        request.setHeader(HttpHeaders.CONTENT_TYPE, contentType);</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        request.setHeader(HttpHeaders.ACCEPT, acceptType);</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        <span class="keywordflow">if</span> (content != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            request.setEntity(<span class="keyword">new</span> StringEntity(content));</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        }</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160; </div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(authorization, request);</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;    }</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160; </div>
+<div class="line"><a name="l00199"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a299383689d3d31aead88fb9fc5e29985">  199</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> InputStream <a class="code" href="../../d0/d6b/a23961.html#a299383689d3d31aead88fb9fc5e29985">doRequest</a>(String authorization, HttpRequestBase request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#a745212411d6d4ee88abeda692cd190c4">addAuth</a>(request, authorization);</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        HttpResponse response = <a class="code" href="../../d0/d6b/a23961.html#a5cf3238640319c4b05a9a0270c3af633">getHttpClient</a>().execute(request);</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        InputStream responseStream = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;        <span class="keywordflow">if</span> (response.getEntity() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;            responseStream = response.getEntity().getContent();</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;        }</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160; </div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        <span class="keywordtype">int</span> code = response.getStatusLine().getStatusCode();</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;        <span class="keywordflow">if</span> (code &gt;= 200 &amp;&amp; code &lt; 300) {</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;            <span class="keywordflow">return</span> responseStream;</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (code &gt;= HttpURLConnection.HTTP_MOVED_PERM &amp;&amp; code &lt;= HttpURLConnection.HTTP_SEE_OTHER) {</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;                    <span class="stringliteral">&quot;Request was unsuccessful as the server responded with a redirect to %s - please check that your server URL is correct.&quot;</span></div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;                            .formatted(Optional.ofNullable(response.getFirstHeader(<span class="stringliteral">&quot;Location&quot;</span>)).map(org.apache.http.Header::getValue).orElse(<span class="stringliteral">&quot;UNKNOWN&quot;</span>)));</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;            Map&lt;String, String&gt; error = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;                org.apache.http.Header header = response.getEntity().getContentType();</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;                <span class="keywordflow">if</span> (header != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../d0/d6b/a23961.html#a1d55e475e7eb08df68494ed03c76a04d">APPLICATION_JSON</a>.equals(header.getValue())) {</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;                    error = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(responseStream, Map.class);</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;                }</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;            } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to read error response - &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;            } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;                responseStream.close();</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;            }</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160; </div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;            String message = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;            <span class="keywordflow">if</span> (error != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;                message = error.get(<span class="stringliteral">&quot;error_description&quot;</span>) + <span class="stringliteral">&quot; [&quot;</span> + error.get(<span class="stringliteral">&quot;error&quot;</span>) + <span class="stringliteral">&quot;]&quot;</span>;</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;            }</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(message != <span class="keyword">null</span> ? message : response.getStatusLine().getStatusCode() + <span class="stringliteral">&quot; &quot;</span> + response.getStatusLine().getReasonPhrase());</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        }</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;    }</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160; </div>
+<div class="line"><a name="l00236"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a745212411d6d4ee88abeda692cd190c4">  236</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#a745212411d6d4ee88abeda692cd190c4">addAuth</a>(HttpRequestBase request, String authorization) {</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        <span class="keywordflow">if</span> (authorization != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;            request.setHeader(HttpHeaders.AUTHORIZATION, authorization);</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        }</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    }</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160; </div>
+<div class="line"><a name="l00242"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ac45db4c60f1302ffd9a14a3f36c135e2">  242</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#ac45db4c60f1302ffd9a14a3f36c135e2">clearHttpClient</a>() {</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">httpClient</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">sslsf</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;    }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a5cf3238640319c4b05a9a0270c3af633">  247</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> HttpClient <a class="code" href="../../d0/d6b/a23961.html#a5cf3238640319c4b05a9a0270c3af633">getHttpClient</a>() {</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">httpClient</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">sslsf</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;                <a class="code" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">httpClient</a> = HttpClientBuilder.create().useSystemProperties().setSSLSocketFactory(<a class="code" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">sslsf</a>).build();</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;                <a class="code" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">httpClient</a> = HttpClientBuilder.create().useSystemProperties().build();</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;            }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;        }</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">httpClient</a>;</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;    }</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160; </div>
+<div class="line"><a name="l00258"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a024a3fd22175cb4faa7d9b6e7fcd7ea2">  258</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#a024a3fd22175cb4faa7d9b6e7fcd7ea2">urlencode</a>(String value) {</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;            <span class="keywordflow">return</span> URLEncoder.encode(value, <a class="code" href="../../d0/d6b/a23961.html#ace4af366904a954aff296be488a657ed">UTF_8</a>);</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;        } <span class="keywordflow">catch</span> (UnsupportedEncodingException e) {</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to urlencode&quot;</span>, e);</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;        }</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;    }</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160; </div>
+<div class="line"><a name="l00266"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#affcb2ecd057542efa3554ca768896dbd">  266</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#affcb2ecd057542efa3554ca768896dbd">setTruststore</a>(File file, String password) <span class="keywordflow">throws</span> CertificateException, NoSuchAlgorithmException, KeyStoreException, IOException, KeyManagementException {</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;        <span class="keywordflow">if</span> (!file.isFile()) {</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Truststore file not found: &quot;</span> + file.getAbsolutePath());</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        }</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;        SSLContext theContext = SSLContexts.custom()</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;                .useProtocol(<span class="stringliteral">&quot;TLS&quot;</span>)</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;                .loadTrustMaterial(file, password == <span class="keyword">null</span> ? <span class="keyword">null</span> : password.toCharArray())</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;                .build();</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">sslsf</a> = <span class="keyword">new</span> SSLConnectionSocketFactory(theContext);</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;    }</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160; </div>
+<div class="line"><a name="l00277"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a4dcda04f467beeee874e7fd8f89c700a">  277</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#a4dcda04f467beeee874e7fd8f89c700a">setSkipCertificateValidation</a>() {</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d0/d6b/a23961.html#af74ea2ca725e15b341bd3c843fec07fc">tlsWarningEmitted</a>.getAndSet(<span class="keyword">true</span>)) {</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;            <span class="comment">// Since this is a static util, it may happen that TLS is setup many times in one command</span></div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;            <span class="comment">// invocation (e.g. when a command requires logging in). However, we would like to</span></div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;            <span class="comment">// prevent this warning from appearing multiple times. That&#39;s why we need to guard it with a boolean.</span></div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;            System.err.println(<span class="stringliteral">&quot;The server is configured to use TLS but there is no truststore specified.&quot;</span>);</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;            System.err.println(<span class="stringliteral">&quot;The tool will skip certificate validation. This is highly discouraged for production use cases&quot;</span>);</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;        }</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160; </div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;        SSLContextBuilder builder = <span class="keyword">new</span> SSLContextBuilder();</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;            builder.loadTrustMaterial(<span class="keyword">null</span>, <span class="keyword">new</span> TrustSelfSignedStrategy());</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;            <a class="code" href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">sslsf</a> = <span class="keyword">new</span> SSLConnectionSocketFactory(builder.build());</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed setting up TLS&quot;</span>, e);</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;        }</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;    }</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160; </div>
+<div class="line"><a name="l00295"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#acdf8a4c7b972921f327d8e088e8bf9e9">  295</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#acdf8a4c7b972921f327d8e088e8bf9e9">extractIdFromLocation</a>(String location) {</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;        <span class="keywordtype">int</span> last = location.lastIndexOf(<span class="stringliteral">&quot;/&quot;</span>);</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;        <span class="keywordflow">if</span> (last != -1) {</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;            <span class="keywordflow">return</span> location.substring(last + 1);</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;        }</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;    }</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160; </div>
+<div class="line"><a name="l00303"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a9e65ff1c9b6e162af6bdf19442d6cb6f">  303</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#a9e65ff1c9b6e162af6bdf19442d6cb6f">addQueryParamsToUri</a>(String uri, String ... queryParams) {</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;        <span class="keywordflow">if</span> (queryParams == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;            <span class="keywordflow">return</span> uri;</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;        }</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160; </div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;        <span class="keywordflow">if</span> (queryParams.length % 2 != 0) {</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Value missing for query parameter: &quot;</span> + queryParams[queryParams.length-1]);</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;        }</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160; </div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;        Map&lt;String, String&gt; params = <span class="keyword">new</span> LinkedHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; queryParams.length; i += 2) {</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;            params.put(queryParams[i], queryParams[i+1]);</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;        }</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d6b/a23961.html#a9e65ff1c9b6e162af6bdf19442d6cb6f">addQueryParamsToUri</a>(uri, params);</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;    }</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160; </div>
+<div class="line"><a name="l00319"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a761d52c13c2ef628abe692ef334e6745">  319</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#a761d52c13c2ef628abe692ef334e6745">addQueryParamsToUri</a>(String uri, Map&lt;String, String&gt; queryParams) {</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160; </div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;        <span class="keywordflow">if</span> (queryParams.size() == 0) {</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;            <span class="keywordflow">return</span> uri;</div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;        }</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160; </div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;        StringBuilder query = <span class="keyword">new</span> StringBuilder();</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;        <span class="keywordflow">for</span> (Map.Entry&lt;String, String&gt; params: queryParams.entrySet()) {</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;                <span class="keywordflow">if</span> (query.length() &gt; 0) {</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;                    query.append(<span class="stringliteral">&quot;&amp;&quot;</span>);</div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;                }</div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;                query.append(params.getKey()).append(<span class="stringliteral">&quot;=&quot;</span>).append(URLEncoder.encode(params.getValue(), <span class="stringliteral">&quot;utf-8&quot;</span>));</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;            } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Failed to encode query params: &quot;</span> + params.getKey() + <span class="stringliteral">&quot;=&quot;</span> + params.getValue());</div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;            }</div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;        }</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160; </div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;        <span class="keywordflow">return</span> uri + (uri.indexOf(<span class="stringliteral">&quot;?&quot;</span>) == -1 ? <span class="stringliteral">&quot;?&quot;</span> : <span class="stringliteral">&quot;&amp;&quot;</span>) + query;</div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160;    }</div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160; </div>
+<div class="line"><a name="l00340"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a5d7e7f34cba4cb2ce6a4d6f8305ed175">  340</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#a5d7e7f34cba4cb2ce6a4d6f8305ed175">composeResourceUrl</a>(String adminRoot, String realm, String uri) {</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;        <span class="keywordflow">if</span> (!uri.startsWith(<span class="stringliteral">&quot;http:&quot;</span>) &amp;&amp; !uri.startsWith(<span class="stringliteral">&quot;https:&quot;</span>)) {</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;            <span class="keywordflow">if</span> (<span class="stringliteral">&quot;realms&quot;</span>.equals(uri) || uri.startsWith(<span class="stringliteral">&quot;realms/&quot;</span>)) {</div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;                uri = <a class="code" href="../../d0/d6b/a23961.html#ab8406766de158f0aaab5484a43cf27a4">normalize</a>(adminRoot) + uri;</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<span class="stringliteral">&quot;serverinfo&quot;</span>.equals(uri)) {</div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;                    uri = <a class="code" href="../../d0/d6b/a23961.html#ab8406766de158f0aaab5484a43cf27a4">normalize</a>(adminRoot) + uri;</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;                uri = <a class="code" href="../../d0/d6b/a23961.html#ab8406766de158f0aaab5484a43cf27a4">normalize</a>(adminRoot) + <span class="stringliteral">&quot;realms/&quot;</span> + realm + <span class="stringliteral">&quot;/&quot;</span> + uri;</div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160;            }</div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;        }</div>
+<div class="line"><a name="l00350"></a><span class="lineno">  350</span>&#160;        <span class="keywordflow">return</span> uri;</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160;    }</div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160; </div>
+<div class="line"><a name="l00353"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ab8406766de158f0aaab5484a43cf27a4">  353</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#ab8406766de158f0aaab5484a43cf27a4">normalize</a>(String value) {</div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;        <span class="keywordflow">return</span> value.endsWith(<span class="stringliteral">&quot;/&quot;</span>) ? value : value + <span class="stringliteral">&quot;/&quot;</span>;</div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;    }</div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160; </div>
+<div class="line"><a name="l00357"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ac46d8f5677d7204258ad1f6009f22c6b">  357</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#ac46d8f5677d7204258ad1f6009f22c6b">checkSuccess</a>(String url, <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> response) {</div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;            response.<a class="code" href="../../db/ddd/a23949.html#a5e28a401d78ec8f23318d530fa7f1646">checkSuccess</a>();</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../dd/d25/a23957.html">HttpResponseException</a> e) {</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160;            <span class="keywordflow">if</span> (e.<a class="code" href="../../dd/d25/a23957.html#af1a42acf8d503b1d1c3585d084e0b7b1">getStatusCode</a>() == 404) {</div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Resource not found for url: &quot;</span> + url, e);</div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160;            }</div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;            <span class="keywordflow">throw</span> e;</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160;        }</div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160;    }</div>
+<div class="line"><a name="l00367"></a><span class="lineno">  367</span>&#160; </div>
+<div class="line"><a name="l00368"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ad62199a682b811a8e186a9406338cab1">  368</a></span>&#160;    <span class="keyword">public</span> static &lt;T&gt; T <a class="code" href="../../d0/d6b/a23961.html#ad62199a682b811a8e186a9406338cab1">doGetJSON</a>(Class&lt;T&gt; type, String resourceUrl, String auth) {</div>
+<div class="line"><a name="l00369"></a><span class="lineno">  369</span>&#160; </div>
+<div class="line"><a name="l00370"></a><span class="lineno">  370</span>&#160;        <a class="code" href="../../de/d43/a23941.html">Headers</a> headers = <span class="keyword">new</span> <a class="code" href="../../de/d43/a23941.html">Headers</a>();</div>
+<div class="line"><a name="l00371"></a><span class="lineno">  371</span>&#160;        <span class="keywordflow">if</span> (auth != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00372"></a><span class="lineno">  372</span>&#160;            headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(<span class="stringliteral">&quot;Authorization&quot;</span>, auth);</div>
+<div class="line"><a name="l00373"></a><span class="lineno">  373</span>&#160;        }</div>
+<div class="line"><a name="l00374"></a><span class="lineno">  374</span>&#160;        headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(<span class="stringliteral">&quot;Accept&quot;</span>, <span class="stringliteral">&quot;application/json&quot;</span>);</div>
+<div class="line"><a name="l00375"></a><span class="lineno">  375</span>&#160; </div>
+<div class="line"><a name="l00376"></a><span class="lineno">  376</span>&#160;        <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> response;</div>
+<div class="line"><a name="l00377"></a><span class="lineno">  377</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00378"></a><span class="lineno">  378</span>&#160;            response = <a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a>.<a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;get&quot;</span>, resourceUrl, <span class="keyword">new</span> <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a>(headers));</div>
+<div class="line"><a name="l00379"></a><span class="lineno">  379</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00380"></a><span class="lineno">  380</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;HTTP request failed: GET &quot;</span> + resourceUrl, e);</div>
+<div class="line"><a name="l00381"></a><span class="lineno">  381</span>&#160;        }</div>
+<div class="line"><a name="l00382"></a><span class="lineno">  382</span>&#160; </div>
+<div class="line"><a name="l00383"></a><span class="lineno">  383</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#ac46d8f5677d7204258ad1f6009f22c6b">checkSuccess</a>(resourceUrl, response);</div>
+<div class="line"><a name="l00384"></a><span class="lineno">  384</span>&#160; </div>
+<div class="line"><a name="l00385"></a><span class="lineno">  385</span>&#160;        T result;</div>
+<div class="line"><a name="l00386"></a><span class="lineno">  386</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00387"></a><span class="lineno">  387</span>&#160;            result = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(response.<a class="code" href="../../d7/d58/a23945.html#a1a3ff243dd01990155189ae7a8675bbe">getBody</a>(), type);</div>
+<div class="line"><a name="l00388"></a><span class="lineno">  388</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00389"></a><span class="lineno">  389</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to read JSON response&quot;</span>, e);</div>
+<div class="line"><a name="l00390"></a><span class="lineno">  390</span>&#160;        }</div>
+<div class="line"><a name="l00391"></a><span class="lineno">  391</span>&#160; </div>
+<div class="line"><a name="l00392"></a><span class="lineno">  392</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00393"></a><span class="lineno">  393</span>&#160;    }</div>
+<div class="line"><a name="l00394"></a><span class="lineno">  394</span>&#160; </div>
+<div class="line"><a name="l00395"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#ac255b41d666ff0ec3fa71f17c15bc164">  395</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#ac255b41d666ff0ec3fa71f17c15bc164">doPostJSON</a>(String resourceUrl, String auth, Object content) {</div>
+<div class="line"><a name="l00396"></a><span class="lineno">  396</span>&#160;        <a class="code" href="../../de/d43/a23941.html">Headers</a> headers = <span class="keyword">new</span> <a class="code" href="../../de/d43/a23941.html">Headers</a>();</div>
+<div class="line"><a name="l00397"></a><span class="lineno">  397</span>&#160;        <span class="keywordflow">if</span> (auth != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00398"></a><span class="lineno">  398</span>&#160;            headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(<span class="stringliteral">&quot;Authorization&quot;</span>, auth);</div>
+<div class="line"><a name="l00399"></a><span class="lineno">  399</span>&#160;        }</div>
+<div class="line"><a name="l00400"></a><span class="lineno">  400</span>&#160;        headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(<span class="stringliteral">&quot;Content-Type&quot;</span>, <span class="stringliteral">&quot;application/json&quot;</span>);</div>
+<div class="line"><a name="l00401"></a><span class="lineno">  401</span>&#160; </div>
+<div class="line"><a name="l00402"></a><span class="lineno">  402</span>&#160;        <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> response;</div>
+<div class="line"><a name="l00403"></a><span class="lineno">  403</span>&#160; </div>
+<div class="line"><a name="l00404"></a><span class="lineno">  404</span>&#160;        <span class="keywordtype">byte</span>[] body;</div>
+<div class="line"><a name="l00405"></a><span class="lineno">  405</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00406"></a><span class="lineno">  406</span>&#160;            body = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">writeValueAsBytes</a>(content);</div>
+<div class="line"><a name="l00407"></a><span class="lineno">  407</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00408"></a><span class="lineno">  408</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to serialize JSON&quot;</span>, e);</div>
+<div class="line"><a name="l00409"></a><span class="lineno">  409</span>&#160;        }</div>
+<div class="line"><a name="l00410"></a><span class="lineno">  410</span>&#160; </div>
+<div class="line"><a name="l00411"></a><span class="lineno">  411</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00412"></a><span class="lineno">  412</span>&#160;            response = <a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a>.<a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;post&quot;</span>, resourceUrl, <span class="keyword">new</span> <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a>(headers, <span class="keyword">new</span> ByteArrayInputStream(body)));</div>
+<div class="line"><a name="l00413"></a><span class="lineno">  413</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00414"></a><span class="lineno">  414</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;HTTP request failed: POST &quot;</span> + resourceUrl + <span class="stringliteral">&quot;\n&quot;</span> + <span class="keyword">new</span> String(body), e);</div>
+<div class="line"><a name="l00415"></a><span class="lineno">  415</span>&#160;        }</div>
+<div class="line"><a name="l00416"></a><span class="lineno">  416</span>&#160; </div>
+<div class="line"><a name="l00417"></a><span class="lineno">  417</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#ac46d8f5677d7204258ad1f6009f22c6b">checkSuccess</a>(resourceUrl, response);</div>
+<div class="line"><a name="l00418"></a><span class="lineno">  418</span>&#160;    }</div>
+<div class="line"><a name="l00419"></a><span class="lineno">  419</span>&#160; </div>
+<div class="line"><a name="l00420"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a8a04b805bd5baa2f9e2009054e50c34c">  420</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d6b/a23961.html#a8a04b805bd5baa2f9e2009054e50c34c">doDeleteJSON</a>(String resourceUrl, String auth, Object content) {</div>
+<div class="line"><a name="l00421"></a><span class="lineno">  421</span>&#160;        <a class="code" href="../../de/d43/a23941.html">Headers</a> headers = <span class="keyword">new</span> <a class="code" href="../../de/d43/a23941.html">Headers</a>();</div>
+<div class="line"><a name="l00422"></a><span class="lineno">  422</span>&#160;        <span class="keywordflow">if</span> (auth != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00423"></a><span class="lineno">  423</span>&#160;            headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(<span class="stringliteral">&quot;Authorization&quot;</span>, auth);</div>
+<div class="line"><a name="l00424"></a><span class="lineno">  424</span>&#160;        }</div>
+<div class="line"><a name="l00425"></a><span class="lineno">  425</span>&#160;        headers.<a class="code" href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">add</a>(<span class="stringliteral">&quot;Content-Type&quot;</span>, <span class="stringliteral">&quot;application/json&quot;</span>);</div>
+<div class="line"><a name="l00426"></a><span class="lineno">  426</span>&#160; </div>
+<div class="line"><a name="l00427"></a><span class="lineno">  427</span>&#160;        <a class="code" href="../../db/ddd/a23949.html">HeadersBodyStatus</a> response;</div>
+<div class="line"><a name="l00428"></a><span class="lineno">  428</span>&#160; </div>
+<div class="line"><a name="l00429"></a><span class="lineno">  429</span>&#160;        <span class="keywordtype">byte</span>[] body;</div>
+<div class="line"><a name="l00430"></a><span class="lineno">  430</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00431"></a><span class="lineno">  431</span>&#160;            body = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">writeValueAsBytes</a>(content);</div>
+<div class="line"><a name="l00432"></a><span class="lineno">  432</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00433"></a><span class="lineno">  433</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to serialize JSON&quot;</span>, e);</div>
+<div class="line"><a name="l00434"></a><span class="lineno">  434</span>&#160;        }</div>
+<div class="line"><a name="l00435"></a><span class="lineno">  435</span>&#160; </div>
+<div class="line"><a name="l00436"></a><span class="lineno">  436</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00437"></a><span class="lineno">  437</span>&#160;            response = <a class="code" href="../../d0/d6b/a23961.html">HttpUtil</a>.<a class="code" href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">doRequest</a>(<span class="stringliteral">&quot;delete&quot;</span>, resourceUrl, <span class="keyword">new</span> <a class="code" href="../../d7/d58/a23945.html">HeadersBody</a>(headers, <span class="keyword">new</span> ByteArrayInputStream(body)));</div>
+<div class="line"><a name="l00438"></a><span class="lineno">  438</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00439"></a><span class="lineno">  439</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;HTTP request failed: DELETE &quot;</span> + resourceUrl + <span class="stringliteral">&quot;\n&quot;</span> + <span class="keyword">new</span> String(body), e);</div>
+<div class="line"><a name="l00440"></a><span class="lineno">  440</span>&#160;        }</div>
+<div class="line"><a name="l00441"></a><span class="lineno">  441</span>&#160; </div>
+<div class="line"><a name="l00442"></a><span class="lineno">  442</span>&#160;        <a class="code" href="../../d0/d6b/a23961.html#ac46d8f5677d7204258ad1f6009f22c6b">checkSuccess</a>(resourceUrl, response);</div>
+<div class="line"><a name="l00443"></a><span class="lineno">  443</span>&#160;    }</div>
+<div class="line"><a name="l00444"></a><span class="lineno">  444</span>&#160; </div>
+<div class="line"><a name="l00445"></a><span class="lineno"><a class="line" href="../../d0/d6b/a23961.html#a46d23bce407c413204c508fa73b1c7bb">  445</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d0/d6b/a23961.html#a46d23bce407c413204c508fa73b1c7bb">singularize</a>(String value) {</div>
+<div class="line"><a name="l00446"></a><span class="lineno">  446</span>&#160;        <span class="keywordflow">return</span> value.substring(0, value.length()-1);</div>
+<div class="line"><a name="l00447"></a><span class="lineno">  447</span>&#160;    }</div>
+<div class="line"><a name="l00448"></a><span class="lineno">  448</span>&#160;}</div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a8ac1cc54a3c09a3902cee2fea60df43b"><div class="ttname"><a href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">org.keycloak.util.JsonSerialization.readValue</a></div><div class="ttdeci">static&lt; T &gt; T readValue(byte[] bytes, Class&lt; T &gt; type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00108">JsonSerialization.java:108</a></div></div>
+<div class="ttc" id="aa21741_html_ab06b2eb3c7b7e612114259bb1cb957db"><div class="ttname"><a href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">org.keycloak.util.JsonSerialization.writeValueAsBytes</a></div><div class="ttdeci">static byte[] writeValueAsBytes(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00100">JsonSerialization.java:100</a></div></div>
+<div class="ttc" id="aa23937_html"><div class="ttname"><a href="../../d0/d43/a23937.html">org.keycloak.client.cli.util.Header</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d94/a02999_source.html#l00022">Header.java:22</a></div></div>
+<div class="ttc" id="aa23941_html"><div class="ttname"><a href="../../de/d43/a23941.html">org.keycloak.client.cli.util.Headers</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d27/a03002_source.html#l00028">Headers.java:28</a></div></div>
+<div class="ttc" id="aa23941_html_ab4f01d7fc34f4dca40b82830cd93a7b6"><div class="ttname"><a href="../../de/d43/a23941.html#ab4f01d7fc34f4dca40b82830cd93a7b6">org.keycloak.client.cli.util.Headers.add</a></div><div class="ttdeci">void add(String header, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d27/a03002_source.html#l00032">Headers.java:32</a></div></div>
+<div class="ttc" id="aa23945_html"><div class="ttname"><a href="../../d7/d58/a23945.html">org.keycloak.client.cli.util.HeadersBody</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/da4/a03005_source.html#l00030">HeadersBody.java:30</a></div></div>
+<div class="ttc" id="aa23945_html_a1a3ff243dd01990155189ae7a8675bbe"><div class="ttname"><a href="../../d7/d58/a23945.html#a1a3ff243dd01990155189ae7a8675bbe">org.keycloak.client.cli.util.HeadersBody.getBody</a></div><div class="ttdeci">InputStream getBody()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/da4/a03005_source.html#l00049">HeadersBody.java:49</a></div></div>
+<div class="ttc" id="aa23949_html"><div class="ttname"><a href="../../db/ddd/a23949.html">org.keycloak.client.cli.util.HeadersBodyStatus</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dbd/a03008_source.html#l00027">HeadersBodyStatus.java:27</a></div></div>
+<div class="ttc" id="aa23949_html_a5e28a401d78ec8f23318d530fa7f1646"><div class="ttname"><a href="../../db/ddd/a23949.html#a5e28a401d78ec8f23318d530fa7f1646">org.keycloak.client.cli.util.HeadersBodyStatus.checkSuccess</a></div><div class="ttdeci">void checkSuccess()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dbd/a03008_source.html#l00044">HeadersBodyStatus.java:44</a></div></div>
+<div class="ttc" id="aa23953_html"><div class="ttname"><a href="../../dd/dfd/a23953.html">org.keycloak.client.cli.util.HttpDelete</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d97/a03011_source.html#l00029">HttpDelete.java:29</a></div></div>
+<div class="ttc" id="aa23957_html"><div class="ttname"><a href="../../dd/d25/a23957.html">org.keycloak.client.cli.util.HttpResponseException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d54/a68633_source.html#l00022">HttpResponseException.java:22</a></div></div>
+<div class="ttc" id="aa23957_html_af1a42acf8d503b1d1c3585d084e0b7b1"><div class="ttname"><a href="../../dd/d25/a23957.html#af1a42acf8d503b1d1c3585d084e0b7b1">org.keycloak.client.cli.util.HttpResponseException.getStatusCode</a></div><div class="ttdeci">int getStatusCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d54/a68633_source.html#l00031">HttpResponseException.java:31</a></div></div>
+<div class="ttc" id="aa23961_html"><div class="ttname"><a href="../../d0/d6b/a23961.html">org.keycloak.client.cli.util.HttpUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00061">HttpUtil.java:61</a></div></div>
+<div class="ttc" id="aa23961_html_a00b2b531dd0a87b573b9c3185a1f61d5"><div class="ttname"><a href="../../d0/d6b/a23961.html#a00b2b531dd0a87b573b9c3185a1f61d5">org.keycloak.client.cli.util.HttpUtil.doGet</a></div><div class="ttdeci">static InputStream doGet(String url, String acceptType, String authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00072">HttpUtil.java:72</a></div></div>
+<div class="ttc" id="aa23961_html_a024a3fd22175cb4faa7d9b6e7fcd7ea2"><div class="ttname"><a href="../../d0/d6b/a23961.html#a024a3fd22175cb4faa7d9b6e7fcd7ea2">org.keycloak.client.cli.util.HttpUtil.urlencode</a></div><div class="ttdeci">static String urlencode(String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00258">HttpUtil.java:258</a></div></div>
+<div class="ttc" id="aa23961_html_a0743484da48493e66dd16d58a3c7ffeb"><div class="ttname"><a href="../../d0/d6b/a23961.html#a0743484da48493e66dd16d58a3c7ffeb">org.keycloak.client.cli.util.HttpUtil.doPost</a></div><div class="ttdeci">static InputStream doPost(String url, String contentType, String acceptType, String content, String authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00082">HttpUtil.java:82</a></div></div>
+<div class="ttc" id="aa23961_html_a0feaf49412ec97d6e8d431bc75d76ef4"><div class="ttname"><a href="../../d0/d6b/a23961.html#a0feaf49412ec97d6e8d431bc75d76ef4">org.keycloak.client.cli.util.HttpUtil.doDelete</a></div><div class="ttdeci">static HeadersBodyStatus doDelete(String url, HeadersBody request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00120">HttpUtil.java:120</a></div></div>
+<div class="ttc" id="aa23961_html_a1b753c3d8758ca9f5e8c6574e5789682"><div class="ttname"><a href="../../d0/d6b/a23961.html#a1b753c3d8758ca9f5e8c6574e5789682">org.keycloak.client.cli.util.HttpUtil.sslsf</a></div><div class="ttdeci">static SSLConnectionSocketFactory sslsf</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00069">HttpUtil.java:69</a></div></div>
+<div class="ttc" id="aa23961_html_a1ceefa06172cc440a0a46b5682e49a26"><div class="ttname"><a href="../../d0/d6b/a23961.html#a1ceefa06172cc440a0a46b5682e49a26">org.keycloak.client.cli.util.HttpUtil.doPut</a></div><div class="ttdeci">static InputStream doPut(String url, String contentType, String acceptType, String content, String authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00090">HttpUtil.java:90</a></div></div>
+<div class="ttc" id="aa23961_html_a1d55e475e7eb08df68494ed03c76a04d"><div class="ttname"><a href="../../d0/d6b/a23961.html#a1d55e475e7eb08df68494ed03c76a04d">org.keycloak.client.cli.util.HttpUtil.APPLICATION_JSON</a></div><div class="ttdeci">static final String APPLICATION_JSON</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00064">HttpUtil.java:64</a></div></div>
+<div class="ttc" id="aa23961_html_a299383689d3d31aead88fb9fc5e29985"><div class="ttname"><a href="../../d0/d6b/a23961.html#a299383689d3d31aead88fb9fc5e29985">org.keycloak.client.cli.util.HttpUtil.doRequest</a></div><div class="ttdeci">static InputStream doRequest(String authorization, HttpRequestBase request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00199">HttpUtil.java:199</a></div></div>
+<div class="ttc" id="aa23961_html_a46d23bce407c413204c508fa73b1c7bb"><div class="ttname"><a href="../../d0/d6b/a23961.html#a46d23bce407c413204c508fa73b1c7bb">org.keycloak.client.cli.util.HttpUtil.singularize</a></div><div class="ttdeci">static String singularize(String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00445">HttpUtil.java:445</a></div></div>
+<div class="ttc" id="aa23961_html_a46d9a5e9778a6adab7fefd6206a89496"><div class="ttname"><a href="../../d0/d6b/a23961.html#a46d9a5e9778a6adab7fefd6206a89496">org.keycloak.client.cli.util.HttpUtil.doPostOrPut</a></div><div class="ttdeci">static InputStream doPostOrPut(String contentType, String acceptType, String content, String authorization, HttpEntityEnclosingRequestBase request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00189">HttpUtil.java:189</a></div></div>
+<div class="ttc" id="aa23961_html_a4dcda04f467beeee874e7fd8f89c700a"><div class="ttname"><a href="../../d0/d6b/a23961.html#a4dcda04f467beeee874e7fd8f89c700a">org.keycloak.client.cli.util.HttpUtil.setSkipCertificateValidation</a></div><div class="ttdeci">static void setSkipCertificateValidation()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00277">HttpUtil.java:277</a></div></div>
+<div class="ttc" id="aa23961_html_a5003925b81281ad368835a0e6fa793d1"><div class="ttname"><a href="../../d0/d6b/a23961.html#a5003925b81281ad368835a0e6fa793d1">org.keycloak.client.cli.util.HttpUtil.httpClient</a></div><div class="ttdeci">static HttpClient httpClient</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00068">HttpUtil.java:68</a></div></div>
+<div class="ttc" id="aa23961_html_a5cf3238640319c4b05a9a0270c3af633"><div class="ttname"><a href="../../d0/d6b/a23961.html#a5cf3238640319c4b05a9a0270c3af633">org.keycloak.client.cli.util.HttpUtil.getHttpClient</a></div><div class="ttdeci">static HttpClient getHttpClient()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00247">HttpUtil.java:247</a></div></div>
+<div class="ttc" id="aa23961_html_a5d7e7f34cba4cb2ce6a4d6f8305ed175"><div class="ttname"><a href="../../d0/d6b/a23961.html#a5d7e7f34cba4cb2ce6a4d6f8305ed175">org.keycloak.client.cli.util.HttpUtil.composeResourceUrl</a></div><div class="ttdeci">static String composeResourceUrl(String adminRoot, String realm, String uri)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00340">HttpUtil.java:340</a></div></div>
+<div class="ttc" id="aa23961_html_a6ac33c168a822349abb45394578d8ee9"><div class="ttname"><a href="../../d0/d6b/a23961.html#a6ac33c168a822349abb45394578d8ee9">org.keycloak.client.cli.util.HttpUtil.doGet</a></div><div class="ttdeci">static HeadersBodyStatus doGet(String url, HeadersBody request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00108">HttpUtil.java:108</a></div></div>
+<div class="ttc" id="aa23961_html_a745212411d6d4ee88abeda692cd190c4"><div class="ttname"><a href="../../d0/d6b/a23961.html#a745212411d6d4ee88abeda692cd190c4">org.keycloak.client.cli.util.HttpUtil.addAuth</a></div><div class="ttdeci">static void addAuth(HttpRequestBase request, String authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00236">HttpUtil.java:236</a></div></div>
+<div class="ttc" id="aa23961_html_a761d52c13c2ef628abe692ef334e6745"><div class="ttname"><a href="../../d0/d6b/a23961.html#a761d52c13c2ef628abe692ef334e6745">org.keycloak.client.cli.util.HttpUtil.addQueryParamsToUri</a></div><div class="ttdeci">static String addQueryParamsToUri(String uri, Map&lt; String, String &gt; queryParams)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00319">HttpUtil.java:319</a></div></div>
+<div class="ttc" id="aa23961_html_a7adcf3e5f46b7271e8125f19e4827e08"><div class="ttname"><a href="../../d0/d6b/a23961.html#a7adcf3e5f46b7271e8125f19e4827e08">org.keycloak.client.cli.util.HttpUtil.doPost</a></div><div class="ttdeci">static HeadersBodyStatus doPost(String url, HeadersBody request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00112">HttpUtil.java:112</a></div></div>
+<div class="ttc" id="aa23961_html_a8617ed7f9b8c1e809c8abfb735cd6afd"><div class="ttname"><a href="../../d0/d6b/a23961.html#a8617ed7f9b8c1e809c8abfb735cd6afd">org.keycloak.client.cli.util.HttpUtil.APPLICATION_XML</a></div><div class="ttdeci">static final String APPLICATION_XML</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00063">HttpUtil.java:63</a></div></div>
+<div class="ttc" id="aa23961_html_a8a04b805bd5baa2f9e2009054e50c34c"><div class="ttname"><a href="../../d0/d6b/a23961.html#a8a04b805bd5baa2f9e2009054e50c34c">org.keycloak.client.cli.util.HttpUtil.doDeleteJSON</a></div><div class="ttdeci">static void doDeleteJSON(String resourceUrl, String auth, Object content)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00420">HttpUtil.java:420</a></div></div>
+<div class="ttc" id="aa23961_html_a9e65ff1c9b6e162af6bdf19442d6cb6f"><div class="ttname"><a href="../../d0/d6b/a23961.html#a9e65ff1c9b6e162af6bdf19442d6cb6f">org.keycloak.client.cli.util.HttpUtil.addQueryParamsToUri</a></div><div class="ttdeci">static String addQueryParamsToUri(String uri, String ... queryParams)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00303">HttpUtil.java:303</a></div></div>
+<div class="ttc" id="aa23961_html_aa37fecdc9e33595982e2b3ff0e736afa"><div class="ttname"><a href="../../d0/d6b/a23961.html#aa37fecdc9e33595982e2b3ff0e736afa">org.keycloak.client.cli.util.HttpUtil.doPut</a></div><div class="ttdeci">static HeadersBodyStatus doPut(String url, HeadersBody request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00116">HttpUtil.java:116</a></div></div>
+<div class="ttc" id="aa23961_html_ab65618676bbd3ed5bec80fdd3b6915ea"><div class="ttname"><a href="../../d0/d6b/a23961.html#ab65618676bbd3ed5bec80fdd3b6915ea">org.keycloak.client.cli.util.HttpUtil.doRequest</a></div><div class="ttdeci">static HeadersBodyStatus doRequest(String type, String url, HeadersBody request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00124">HttpUtil.java:124</a></div></div>
+<div class="ttc" id="aa23961_html_ab8406766de158f0aaab5484a43cf27a4"><div class="ttname"><a href="../../d0/d6b/a23961.html#ab8406766de158f0aaab5484a43cf27a4">org.keycloak.client.cli.util.HttpUtil.normalize</a></div><div class="ttdeci">static String normalize(String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00353">HttpUtil.java:353</a></div></div>
+<div class="ttc" id="aa23961_html_abebdaa19ff0e531f50a61f5a3448f437"><div class="ttname"><a href="../../d0/d6b/a23961.html#abebdaa19ff0e531f50a61f5a3448f437">org.keycloak.client.cli.util.HttpUtil.doDelete</a></div><div class="ttdeci">static void doDelete(String url, String authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00098">HttpUtil.java:98</a></div></div>
+<div class="ttc" id="aa23961_html_ac255b41d666ff0ec3fa71f17c15bc164"><div class="ttname"><a href="../../d0/d6b/a23961.html#ac255b41d666ff0ec3fa71f17c15bc164">org.keycloak.client.cli.util.HttpUtil.doPostJSON</a></div><div class="ttdeci">static void doPostJSON(String resourceUrl, String auth, Object content)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00395">HttpUtil.java:395</a></div></div>
+<div class="ttc" id="aa23961_html_ac45db4c60f1302ffd9a14a3f36c135e2"><div class="ttname"><a href="../../d0/d6b/a23961.html#ac45db4c60f1302ffd9a14a3f36c135e2">org.keycloak.client.cli.util.HttpUtil.clearHttpClient</a></div><div class="ttdeci">static void clearHttpClient()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00242">HttpUtil.java:242</a></div></div>
+<div class="ttc" id="aa23961_html_ac46d8f5677d7204258ad1f6009f22c6b"><div class="ttname"><a href="../../d0/d6b/a23961.html#ac46d8f5677d7204258ad1f6009f22c6b">org.keycloak.client.cli.util.HttpUtil.checkSuccess</a></div><div class="ttdeci">static void checkSuccess(String url, HeadersBodyStatus response)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00357">HttpUtil.java:357</a></div></div>
+<div class="ttc" id="aa23961_html_acb5d483f5d813d3fb4b0048d51338c37"><div class="ttname"><a href="../../d0/d6b/a23961.html#acb5d483f5d813d3fb4b0048d51338c37">org.keycloak.client.cli.util.HttpUtil.addHeaders</a></div><div class="ttdeci">static void addHeaders(HttpRequestBase request, Headers headers)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00183">HttpUtil.java:183</a></div></div>
+<div class="ttc" id="aa23961_html_acdf8a4c7b972921f327d8e088e8bf9e9"><div class="ttname"><a href="../../d0/d6b/a23961.html#acdf8a4c7b972921f327d8e088e8bf9e9">org.keycloak.client.cli.util.HttpUtil.extractIdFromLocation</a></div><div class="ttdeci">static String extractIdFromLocation(String location)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00295">HttpUtil.java:295</a></div></div>
+<div class="ttc" id="aa23961_html_ace4af366904a954aff296be488a657ed"><div class="ttname"><a href="../../d0/d6b/a23961.html#ace4af366904a954aff296be488a657ed">org.keycloak.client.cli.util.HttpUtil.UTF_8</a></div><div class="ttdeci">static final String UTF_8</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00066">HttpUtil.java:66</a></div></div>
+<div class="ttc" id="aa23961_html_ad62199a682b811a8e186a9406338cab1"><div class="ttname"><a href="../../d0/d6b/a23961.html#ad62199a682b811a8e186a9406338cab1">org.keycloak.client.cli.util.HttpUtil.doGetJSON</a></div><div class="ttdeci">static&lt; T &gt; T doGetJSON(Class&lt; T &gt; type, String resourceUrl, String auth)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00368">HttpUtil.java:368</a></div></div>
+<div class="ttc" id="aa23961_html_af39fcc5d77ecc51c7b16eb1ad76df391"><div class="ttname"><a href="../../d0/d6b/a23961.html#af39fcc5d77ecc51c7b16eb1ad76df391">org.keycloak.client.cli.util.HttpUtil.APPLICATION_FORM_URL_ENCODED</a></div><div class="ttdeci">static final String APPLICATION_FORM_URL_ENCODED</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00065">HttpUtil.java:65</a></div></div>
+<div class="ttc" id="aa23961_html_af74ea2ca725e15b341bd3c843fec07fc"><div class="ttname"><a href="../../d0/d6b/a23961.html#af74ea2ca725e15b341bd3c843fec07fc">org.keycloak.client.cli.util.HttpUtil.tlsWarningEmitted</a></div><div class="ttdeci">static final AtomicBoolean tlsWarningEmitted</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00070">HttpUtil.java:70</a></div></div>
+<div class="ttc" id="aa23961_html_affcb2ecd057542efa3554ca768896dbd"><div class="ttname"><a href="../../d0/d6b/a23961.html#affcb2ecd057542efa3554ca768896dbd">org.keycloak.client.cli.util.HttpUtil.setTruststore</a></div><div class="ttdeci">static void setTruststore(File file, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d78/a69140_source.html#l00266">HttpUtil.java:266</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_31b277648a83fb9e4f2036de3792f5c5.html">integration</a></li><li class="navelem"><a class="el" href="../../dir_1594c7d0c4d1a60c9d157fb86d1524b8.html">client-cli</a></li><li class="navelem"><a class="el" href="../../dir_e97150abb7cdf264293e1b19c50bc52b.html">admin-cli</a></li><li class="navelem"><a class="el" href="../../dir_5b9b677ef6f80be756340f5cc5d4ce15.html">src</a></li><li class="navelem"><a class="el" href="../../dir_f9b9ede957d7539a55760fa147a2982d.html">main</a></li><li class="navelem"><a class="el" href="../../dir_ff5bbac84dc28d3a219831b526cf4a14.html">java</a></li><li class="navelem"><a class="el" href="../../dir_1c772753bff0ab5b7a15fe85f4a01f9b.html">org</a></li><li class="navelem"><a class="el" href="../../dir_cdd57e94a1fe94d65b681a09f5bb51a3.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4de07832a2901d42bef1ade71619a98a.html">client</a></li><li class="navelem"><a class="el" href="../../dir_ef2c277cc036da69a1d72070e238cafb.html">cli</a></li><li class="navelem"><a class="el" href="../../dir_82c5cef70c97fd5c762375d3803db24f.html">util</a></li><li class="navelem"><a class="el" href="../../d4/d78/a69140.html">HttpUtil.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

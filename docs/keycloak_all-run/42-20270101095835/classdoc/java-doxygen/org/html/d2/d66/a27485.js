@@ -1,0 +1,28 @@
+var a27485 =
+[
+    [ "close", "d2/d66/a27485.html#a821167c3ed1940e7f5ea60315b13357c", null ],
+    [ "create", "d2/d66/a27485.html#ae25117e571b2a12b8cb9d6fb245e09e1", null ],
+    [ "dependsOn", "d2/d66/a27485.html#a2256f8ca5869374d54b40a036e06ca9a", null ],
+    [ "getClientStorageProviderTimeout", "d2/d66/a27485.html#af17eb92154f09cc3eea226e8f7a499af", null ],
+    [ "getConfigMetadata", "d2/d66/a27485.html#ad7e26f440b340f311dfbdf13a93c13e8", null ],
+    [ "getId", "d2/d66/a27485.html#add3880201ed105de82cfa3ac79ce7900", null ],
+    [ "getRoleStorageProviderTimeout", "d2/d66/a27485.html#a55468a6bc23b7a05a5e4101cd5f7353a", null ],
+    [ "getScheduledInterval", "d2/d66/a27485.html#aa61eb74aad987d2ad124d7ee7a8dfd39", null ],
+    [ "getScheduledTasks", "d2/d66/a27485.html#af141a48b9ca9b9fbae3947b5f9a83dca", null ],
+    [ "init", "d2/d66/a27485.html#a5687d59eafff97e1eb40786461a19b94", null ],
+    [ "isAllowMigrateExistingDatabaseToSnapshot", "d2/d66/a27485.html#a226e27c2a39b9da713e818945e626e8a", null ],
+    [ "onEvent", "d2/d66/a27485.html#a267d912683058ebbe78a5adf393003f0", null ],
+    [ "order", "d2/d66/a27485.html#aee9e5e84c9c119c5c96bf8998ab6545b", null ],
+    [ "postInit", "d2/d66/a27485.html#a008b231ba7707ad051fe58871263f1e7", null ],
+    [ "scheduleTask", "d2/d66/a27485.html#a6f41b7f607f69441d7a7aeab184fe4dd", null ],
+    [ "scheduleTasks", "d2/d66/a27485.html#a5424ce4e5c5ae70e74515f68ecd6571c", null ],
+    [ "setupClearExpiredRevokedTokensScheduledTask", "d2/d66/a27485.html#ab519108de99e244f960803e054e9eaeb", null ],
+    [ "setupScheduledTasks", "d2/d66/a27485.html#a2d4823fb29eeb81d38c403c1d16f236f", null ],
+    [ "ALLOW_MIGRATE_EXISTING_DB_TO_SNAPSHOT_OPTION", "d2/d66/a27485.html#aa323424291f823c5e2d7e47aa44a5cd4", null ],
+    [ "allowMigrateExistingDatabaseToSnapshot", "d2/d66/a27485.html#adbab689dd9116400730a9f2481c75114", null ],
+    [ "clientStorageProviderTimeout", "d2/d66/a27485.html#a3a1a73939247ccbc48f0dfa7ab24e0c2", null ],
+    [ "logger", "d2/d66/a27485.html#ab05bc4aa73b9c06f48f12a7acd989687", null ],
+    [ "onClose", "d2/d66/a27485.html#a2fcb6ab0f0619ceed97e1102d4691808", null ],
+    [ "PROVIDER_ID", "d2/d66/a27485.html#a231d54c30911aee6388f2245d82820ce", null ],
+    [ "roleStorageProviderTimeout", "d2/d66/a27485.html#a669c8961f730e62445b9ab272da260b1", null ]
+];

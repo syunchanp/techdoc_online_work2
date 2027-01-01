@@ -1,0 +1,342 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authentication/authenticators/browser/SpnegoAuthenticator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d2/da7/a68780_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SpnegoAuthenticator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d2/da7/a68780.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.authentication.authenticators.browser;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.HttpHeaders;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MediaType;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.AuthenticationFlowContext;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.AuthenticationFlowError;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.AuthenticationProcessor;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.Authenticator;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.common.constants.KerberosConstants;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.events.Errors;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.forms.login.LoginFormsProvider;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.http.HttpRequest;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.models.CredentialValidationOutput;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserCredentialModel;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.services.messages.Messages;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html">   48</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/d16/a35721.html">SpnegoAuthenticator</a> <span class="keyword">extends</span> <a class="code" href="../../dd/d9b/a35645.html">AbstractUsernameFormAuthenticator</a> implements <a class="code" href="../../d5/d3b/a32753.html">Authenticator</a>{</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">logger</a> = Logger.getLogger(<a class="code" href="../../d6/d16/a35721.html">SpnegoAuthenticator</a>.class);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    @Override</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#abdad8f169388169a7179e3ac2c715fb7">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d16/a35721.html#abdad8f169388169a7179e3ac2c715fb7">requiresUser</a>() {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    @Override</div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a1f84691c0119a28a792fd9cd14dfc092">   57</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d16/a35721.html#a1f84691c0119a28a792fd9cd14dfc092">action</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        context.<a class="code" href="../../d4/d06/a32721.html#a5a53935f96c5c557d79b1c0a782f7850">attempted</a>();</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    @Override</div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a7cb769b163ad7af2fbbfb424f75015f8">   63</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d16/a35721.html#a7cb769b163ad7af2fbbfb424f75015f8">authenticate</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> request = context.<a class="code" href="../../d4/d06/a32721.html#a1795245f4ba21377c08f18a04e0f619a">getHttpRequest</a>();</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        String authHeader = request.<a class="code" href="../../d0/d08/a31649.html#a882a54614a02f80316a6d7480ef10b48">getHttpHeaders</a>().getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <span class="keywordflow">if</span> (authHeader == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            <span class="keywordflow">if</span> (context.<a class="code" href="../../dc/dbd/a32737.html#a3d1585168ecf40e15a4091e44b359762">getAuthenticationSession</a>().<a class="code" href="../../df/d6d/a32461.html#adbc724c3e0ef6c06e2888ef404069a32">getAuthNote</a>(<a class="code" href="../../d7/d9b/a35521.html">AuthenticationProcessor</a>.<a class="code" href="../../d7/d9b/a35521.html#a53a5f055529c40bc095937b856d3b455">FORKED_FROM</a>) != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                <span class="comment">// skip spnego authentication if it was forked (reset-credentials)</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                context.<a class="code" href="../../d4/d06/a32721.html#a5a53935f96c5c557d79b1c0a782f7850">attempted</a>();</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            Response <a class="code" href="../../dd/d9b/a35645.html#ac618641b13646317a30bbe1a17841b14">challenge</a> = <a class="code" href="../../d6/d16/a35721.html#a71f69c0bf3c63a35a55e84eab7b6f064">challengeNegotiation</a>(context, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a6910c199f43841d14c30f71e6833b668">forceChallenge</a>(<a class="code" href="../../dd/d9b/a35645.html#ac618641b13646317a30bbe1a17841b14">challenge</a>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        String[] tokens = authHeader.split(<span class="stringliteral">&quot; &quot;</span>);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="keywordflow">if</span> (tokens.length == 0) { <span class="comment">// assume not supported</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <a class="code" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">logger</a>.debug(<span class="stringliteral">&quot;Invalid length of tokens: &quot;</span> + tokens.length);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a5a53935f96c5c557d79b1c0a782f7850">attempted</a>();</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../dc/d67/a19761.html">KerberosConstants</a>.<a class="code" href="../../dc/d67/a19761.html#aba7efcf6bb5fac0e15ac33b0e4ccaa4c">NEGOTIATE</a>.equalsIgnoreCase(tokens[0])) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <a class="code" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">logger</a>.debug(<span class="stringliteral">&quot;Unknown scheme &quot;</span> + tokens[0]);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a5a53935f96c5c557d79b1c0a782f7850">attempted</a>();</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">if</span> (tokens.length != 2) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a1f7f9cd46113e0f7ca29b4bd7fc436d5">failure</a>(<a class="code" href="../../db/d15/a17814.html#d7/da6/a32741">AuthenticationFlowError</a>.<a class="code" href="../../db/d15/a17814.html#a681d41c198a5285904bf2411f4daa177">INVALID_CREDENTIALS</a>);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        String spnegoToken = tokens[1];</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <a class="code" href="../../d3/dd7/a32261.html">UserCredentialModel</a> spnegoCredential = <a class="code" href="../../d3/dd7/a32261.html">UserCredentialModel</a>.<a class="code" href="../../d3/dd7/a32261.html#a79e8f14e47a7f190302236a0c8194f03">kerberos</a>(spnegoToken);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <a class="code" href="../../da/d11/a31877.html">CredentialValidationOutput</a> output = context.<a class="code" href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">getSession</a>().<a class="code" href="../../dd/dde/a31989.html#a9ba046b332be9970686a2dec6fa732f9">users</a>().<a class="code" href="../../d9/d10/a32529.html#afd3bb6c5f048b7c1d1ebeec8ded2bea9">getUserByCredential</a>(context.<a class="code" href="../../d4/d06/a32721.html#ab902420f687b577ef263258524b9772b">getRealm</a>(), spnegoCredential);</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">if</span> (output == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <a class="code" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">logger</a>.warn(<span class="stringliteral">&quot;Received kerberos token, but there is no user storage provider that handles kerberos credentials.&quot;</span>);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a5a53935f96c5c557d79b1c0a782f7850">attempted</a>();</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">if</span> (output.<a class="code" href="../../da/d11/a31877.html#a56d592f98209bf3c5639f66441d66e14">getAuthStatus</a>() == <a class="code" href="../../da/d11/a31877.html">CredentialValidationOutput</a>.<a class="code" href="../../da/d11/a31877.html#dc/d83/a31881">Status</a>.<a class="code" href="../../da/d11/a31877.html#a29e742fbd87c0e151fef6f28506a066e">AUTHENTICATED</a>) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            context.<a class="code" href="../../dc/dbd/a32737.html#a7dd3210ac85b2280912350caffb8811f">setUser</a>(output.<a class="code" href="../../da/d11/a31877.html#af981f4ae04c8e83c9588dc46c2cdfa57">getAuthenticatedUser</a>());</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <span class="keywordflow">if</span> (output.<a class="code" href="../../da/d11/a31877.html#ac4a554a019509ba254ac8b5fda4ef8ec">getState</a>() != <span class="keyword">null</span> &amp;&amp; !output.<a class="code" href="../../da/d11/a31877.html#ac4a554a019509ba254ac8b5fda4ef8ec">getState</a>().isEmpty()) {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                <span class="keywordflow">for</span> (Map.Entry&lt;String, String&gt; entry : output.<a class="code" href="../../da/d11/a31877.html#ac4a554a019509ba254ac8b5fda4ef8ec">getState</a>().entrySet()) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                    context.<a class="code" href="../../dc/dbd/a32737.html#a3d1585168ecf40e15a4091e44b359762">getAuthenticationSession</a>().<a class="code" href="../../df/d6d/a32461.html#ad6601e95a47c31f42e19e7fe9b01153b">setUserSessionNote</a>(entry.getKey(), entry.getValue());</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#af25b01903cda859e36321009782484e5">success</a>(<a class="code" href="../../d3/dd7/a32261.html">UserCredentialModel</a>.<a class="code" href="../../d3/dd7/a32261.html#ab86e160c5adb2061841d167645563c76">KERBEROS</a>);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (output.<a class="code" href="../../da/d11/a31877.html#a56d592f98209bf3c5639f66441d66e14">getAuthStatus</a>() == <a class="code" href="../../da/d11/a31877.html">CredentialValidationOutput</a>.<a class="code" href="../../da/d11/a31877.html#dc/d83/a31881">Status</a>.<a class="code" href="../../da/d11/a31877.html#a02483fe1a248c7ade6008e0955414fda">CONTINUE</a>) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            String spnegoResponseToken = (String) output.<a class="code" href="../../da/d11/a31877.html#ac4a554a019509ba254ac8b5fda4ef8ec">getState</a>().get(<a class="code" href="../../dc/d67/a19761.html">KerberosConstants</a>.<a class="code" href="../../dc/d67/a19761.html#a5002bee3bf0cbbef6f0ea63cf2c49524">RESPONSE_TOKEN</a>);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            Response <a class="code" href="../../dd/d9b/a35645.html#ac618641b13646317a30bbe1a17841b14">challenge</a> =  <a class="code" href="../../d6/d16/a35721.html#a71f69c0bf3c63a35a55e84eab7b6f064">challengeNegotiation</a>(context, spnegoResponseToken);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a06e5141dfb6e211a8619f603b2b91c67">challenge</a>(<a class="code" href="../../dd/d9b/a35645.html#ac618641b13646317a30bbe1a17841b14">challenge</a>);</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#ababe2143aac575a204a73d24e32374f6">getEvent</a>().<a class="code" href="../../d4/dcb/a33693.html#acbcb6379154048e9614ab1f60276b55b">error</a>(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#a6396720963758dad259837ab36ed3a34">INVALID_USER_CREDENTIALS</a>);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            context.<a class="code" href="../../d4/d06/a32721.html#a1f7f9cd46113e0f7ca29b4bd7fc436d5">failure</a>(<a class="code" href="../../db/d15/a17814.html#d7/da6/a32741">AuthenticationFlowError</a>.<a class="code" href="../../db/d15/a17814.html#a681d41c198a5285904bf2411f4daa177">INVALID_CREDENTIALS</a>);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a71f69c0bf3c63a35a55e84eab7b6f064">  121</a></span>&#160;    <span class="keyword">private</span> Response <a class="code" href="../../d6/d16/a35721.html#a71f69c0bf3c63a35a55e84eab7b6f064">challengeNegotiation</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context, <span class="keyword">final</span> String negotiateToken) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        String negotiateHeader = negotiateToken == <span class="keyword">null</span> ? <a class="code" href="../../dc/d67/a19761.html">KerberosConstants</a>.<a class="code" href="../../dc/d67/a19761.html#aba7efcf6bb5fac0e15ac33b0e4ccaa4c">NEGOTIATE</a> : <a class="code" href="../../dc/d67/a19761.html">KerberosConstants</a>.<a class="code" href="../../dc/d67/a19761.html#aba7efcf6bb5fac0e15ac33b0e4ccaa4c">NEGOTIATE</a> + <span class="stringliteral">&quot; &quot;</span> + negotiateToken;</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">logger</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;            <a class="code" href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">logger</a>.trace(<span class="stringliteral">&quot;Sending back &quot;</span> + HttpHeaders.WWW_AUTHENTICATE + <span class="stringliteral">&quot;: &quot;</span> + negotiateHeader);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">if</span> (context.<a class="code" href="../../d4/d06/a32721.html#a2d1789be463b8db77b4ce1f7d0181641">getExecution</a>().<a class="code" href="../../da/d21/a31713.html#aceebb9b1ffe23845a4de2258bc0da580">isRequired</a>()) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            <span class="keywordflow">return</span> context.<a class="code" href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">getSession</a>().<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d4/ddd/a33797.html">LoginFormsProvider</a>.class)</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                    .setAuthenticationSession(context.<a class="code" href="../../dc/dbd/a32737.html#a3d1585168ecf40e15a4091e44b359762">getAuthenticationSession</a>())</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                    .setResponseHeader(HttpHeaders.WWW_AUTHENTICATE, negotiateHeader)</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                    .setError(<a class="code" href="../../d6/d61/a41061.html">Messages</a>.<a class="code" href="../../d6/d61/a41061.html#ac54f93f2f10a41f77240b82eb27202d7">KERBEROS_NOT_ENABLED</a>).createErrorPage(Response.Status.UNAUTHORIZED);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d6/d16/a35721.html#afccee54c232b4fd602419d4e6097d11c">optionalChallengeRedirect</a>(context, negotiateHeader);</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;    <span class="comment">// This is used for testing only.  Selenium will execute the HTML challenge sent back which results in the javascript</span></div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    <span class="comment">// redirecting.  Our old Selenium tests expect that the current URL will be the original openid redirect.</span></div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#ab0abd1d67e8448835b2dbf7416fd3830">  139</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d16/a35721.html#ab0abd1d67e8448835b2dbf7416fd3830">bypassChallengeJavascript</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160; </div>
+<div class="line"><a name="l00147"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#afccee54c232b4fd602419d4e6097d11c">  147</a></span>&#160;    <span class="keyword">protected</span> Response <a class="code" href="../../d6/d16/a35721.html#afccee54c232b4fd602419d4e6097d11c">optionalChallengeRedirect</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context, String negotiateHeader) {</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        String accessCode = context.<a class="code" href="../../d4/d06/a32721.html#ac64d761575b7bb21f65add342940e688">generateAccessCode</a>();</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        URI <a class="code" href="../../d6/d16/a35721.html#a1f84691c0119a28a792fd9cd14dfc092">action</a> = context.<a class="code" href="../../dc/dbd/a32737.html#a35b710ab76d84be87828dc2dea4de29a">getActionUrl</a>(accessCode);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        StringBuilder builder = <span class="keyword">new</span> StringBuilder();</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160; </div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;HTML&gt;&quot;</span>);</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;HEAD&gt;&quot;</span>);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160; </div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;TITLE&gt;Kerberos Unsupported&lt;/TITLE&gt;&quot;</span>);</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;/HEAD&gt;&quot;</span>);</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/d16/a35721.html#ab0abd1d67e8448835b2dbf7416fd3830">bypassChallengeJavascript</a>) {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            builder.append(<span class="stringliteral">&quot;&lt;BODY&gt;&quot;</span>);</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;            builder.append(<span class="stringliteral">&quot;&lt;BODY Onload=\&quot;document.forms[0].submit()\&quot;&gt;&quot;</span>);</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        }</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;FORM METHOD=\&quot;POST\&quot; ACTION=\&quot;&quot;</span> + <a class="code" href="../../d6/d16/a35721.html#a1f84691c0119a28a792fd9cd14dfc092">action</a>.toString() + <span class="stringliteral">&quot;\&quot;&gt;&quot;</span>);</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;NOSCRIPT&gt;&quot;</span>);</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;P&gt;JavaScript is disabled. We strongly recommend to enable it. You were unable to login via Kerberos.  Click the button below to login via an alternative method .&lt;/P&gt;&quot;</span>);</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;INPUT name=\&quot;continue\&quot; TYPE=\&quot;SUBMIT\&quot; VALUE=\&quot;CONTINUE\&quot; /&gt;&quot;</span>);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;/NOSCRIPT&gt;&quot;</span>);</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        builder.append(<span class="stringliteral">&quot;&lt;/FORM&gt;&lt;/BODY&gt;&lt;/HTML&gt;&quot;</span>);</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        <span class="keywordflow">return</span> Response.status(Response.Status.UNAUTHORIZED)</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;                .header(HttpHeaders.WWW_AUTHENTICATE, negotiateHeader)</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;                .type(MediaType.TEXT_HTML_TYPE)</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;                .entity(builder.toString()).build();</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;    }</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160; </div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160; </div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    @Override</div>
+<div class="line"><a name="l00179"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a150c9cd454a8213c2f97f9dc8ec94584">  179</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d16/a35721.html#a150c9cd454a8213c2f97f9dc8ec94584">configuredFor</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;    }</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;    @Override</div>
+<div class="line"><a name="l00184"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a4c087f0c87feed64c569ef17ec94f94c">  184</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d16/a35721.html#a4c087f0c87feed64c569ef17ec94f94c">setRequiredActions</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;    }</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160; </div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;    @Override</div>
+<div class="line"><a name="l00188"></a><span class="lineno"><a class="line" href="../../d6/d16/a35721.html#a87c3020ae4ec837e5c4fbf540f3e849e">  188</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d16/a35721.html#a87c3020ae4ec837e5c4fbf540f3e849e">close</a>() {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160; </div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;    }</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;}</div>
+<div class="ttc" id="aa17814_html_a681d41c198a5285904bf2411f4daa177"><div class="ttname"><a href="../../db/d15/a17814.html#a681d41c198a5285904bf2411f4daa177">org.keycloak.authentication.AuthenticationFlowError.INVALID_CREDENTIALS</a></div><div class="ttdeci">INVALID_CREDENTIALS</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d14/a08582_source.html#l00030">AuthenticationFlowError.java:30</a></div></div>
+<div class="ttc" id="aa17814_html_d7/da6/a32741"><div class="ttname"><a href="../../db/d15/a17814.html#d7/da6/a32741">org.keycloak.authentication.AuthenticationFlowError</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d14/a08582_source.html#l00026">AuthenticationFlowError.java:26</a></div></div>
+<div class="ttc" id="aa19761_html"><div class="ttname"><a href="../../dc/d67/a19761.html">org.keycloak.common.constants.KerberosConstants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4a/a00479_source.html#l00026">KerberosConstants.java:26</a></div></div>
+<div class="ttc" id="aa19761_html_a5002bee3bf0cbbef6f0ea63cf2c49524"><div class="ttname"><a href="../../dc/d67/a19761.html#a5002bee3bf0cbbef6f0ea63cf2c49524">org.keycloak.common.constants.KerberosConstants.RESPONSE_TOKEN</a></div><div class="ttdeci">static final String RESPONSE_TOKEN</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4a/a00479_source.html#l00087">KerberosConstants.java:87</a></div></div>
+<div class="ttc" id="aa19761_html_aba7efcf6bb5fac0e15ac33b0e4ccaa4c"><div class="ttname"><a href="../../dc/d67/a19761.html#aba7efcf6bb5fac0e15ac33b0e4ccaa4c">org.keycloak.common.constants.KerberosConstants.NEGOTIATE</a></div><div class="ttdeci">static final String NEGOTIATE</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4a/a00479_source.html#l00031">KerberosConstants.java:31</a></div></div>
+<div class="ttc" id="aa31649_html"><div class="ttname"><a href="../../d0/d08/a31649.html">org.keycloak.http.HttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d71/a07970_source.html#l00033">HttpRequest.java:33</a></div></div>
+<div class="ttc" id="aa31649_html_a882a54614a02f80316a6d7480ef10b48"><div class="ttname"><a href="../../d0/d08/a31649.html#a882a54614a02f80316a6d7480ef10b48">org.keycloak.http.HttpRequest.getHttpHeaders</a></div><div class="ttdeci">HttpHeaders getHttpHeaders()</div></div>
+<div class="ttc" id="aa31713_html_aceebb9b1ffe23845a4de2258bc0da580"><div class="ttname"><a href="../../da/d21/a31713.html#aceebb9b1ffe23845a4de2258bc0da580">org.keycloak.models.AuthenticationExecutionModel.isRequired</a></div><div class="ttdeci">boolean isRequired()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d21/a08015_source.html#l00149">AuthenticationExecutionModel.java:149</a></div></div>
+<div class="ttc" id="aa31877_html"><div class="ttname"><a href="../../da/d11/a31877.html">org.keycloak.models.CredentialValidationOutput</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00028">CredentialValidationOutput.java:28</a></div></div>
+<div class="ttc" id="aa31877_html_a02483fe1a248c7ade6008e0955414fda"><div class="ttname"><a href="../../da/d11/a31877.html#a02483fe1a248c7ade6008e0955414fda">org.keycloak.models.CredentialValidationOutput.Status.CONTINUE</a></div><div class="ttdeci">CONTINUE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00091">CredentialValidationOutput.java:91</a></div></div>
+<div class="ttc" id="aa31877_html_a29e742fbd87c0e151fef6f28506a066e"><div class="ttname"><a href="../../da/d11/a31877.html#a29e742fbd87c0e151fef6f28506a066e">org.keycloak.models.CredentialValidationOutput.Status.AUTHENTICATED</a></div><div class="ttdeci">AUTHENTICATED</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00074">CredentialValidationOutput.java:74</a></div></div>
+<div class="ttc" id="aa31877_html_a56d592f98209bf3c5639f66441d66e14"><div class="ttname"><a href="../../da/d11/a31877.html#a56d592f98209bf3c5639f66441d66e14">org.keycloak.models.CredentialValidationOutput.getAuthStatus</a></div><div class="ttdeci">Status getAuthStatus()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00052">CredentialValidationOutput.java:52</a></div></div>
+<div class="ttc" id="aa31877_html_ac4a554a019509ba254ac8b5fda4ef8ec"><div class="ttname"><a href="../../da/d11/a31877.html#ac4a554a019509ba254ac8b5fda4ef8ec">org.keycloak.models.CredentialValidationOutput.getState</a></div><div class="ttdeci">Map&lt; String, String &gt; getState()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00061">CredentialValidationOutput.java:61</a></div></div>
+<div class="ttc" id="aa31877_html_af981f4ae04c8e83c9588dc46c2cdfa57"><div class="ttname"><a href="../../da/d11/a31877.html#af981f4ae04c8e83c9588dc46c2cdfa57">org.keycloak.models.CredentialValidationOutput.getAuthenticatedUser</a></div><div class="ttdeci">UserModel getAuthenticatedUser()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00048">CredentialValidationOutput.java:48</a></div></div>
+<div class="ttc" id="aa31877_html_dc/d83/a31881"><div class="ttname"><a href="../../da/d11/a31877.html#dc/d83/a31881">org.keycloak.models.CredentialValidationOutput.Status</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dc3/a08099_source.html#l00069">CredentialValidationOutput.java:69</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a9ba046b332be9970686a2dec6fa732f9"><div class="ttname"><a href="../../dd/dde/a31989.html#a9ba046b332be9970686a2dec6fa732f9">org.keycloak.models.KeycloakSession.users</a></div><div class="ttdeci">UserProvider users()</div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32261_html"><div class="ttname"><a href="../../d3/dd7/a32261.html">org.keycloak.models.UserCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4b/a08270_source.html#l00035">UserCredentialModel.java:35</a></div></div>
+<div class="ttc" id="aa32261_html_a79e8f14e47a7f190302236a0c8194f03"><div class="ttname"><a href="../../d3/dd7/a32261.html#a79e8f14e47a7f190302236a0c8194f03">org.keycloak.models.UserCredentialModel.kerberos</a></div><div class="ttdeci">static UserCredentialModel kerberos(String token)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4b/a08270_source.html#l00122">UserCredentialModel.java:122</a></div></div>
+<div class="ttc" id="aa32261_html_ab86e160c5adb2061841d167645563c76"><div class="ttname"><a href="../../d3/dd7/a32261.html#ab86e160c5adb2061841d167645563c76">org.keycloak.models.UserCredentialModel.KERBEROS</a></div><div class="ttdeci">static final String KERBEROS</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4b/a08270_source.html#l00053">UserCredentialModel.java:53</a></div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32461_html_ad6601e95a47c31f42e19e7fe9b01153b"><div class="ttname"><a href="../../df/d6d/a32461.html#ad6601e95a47c31f42e19e7fe9b01153b">org.keycloak.sessions.AuthenticationSessionModel.setUserSessionNote</a></div><div class="ttdeci">void setUserSessionNote(String name, String value)</div></div>
+<div class="ttc" id="aa32461_html_adbc724c3e0ef6c06e2888ef404069a32"><div class="ttname"><a href="../../df/d6d/a32461.html#adbc724c3e0ef6c06e2888ef404069a32">org.keycloak.sessions.AuthenticationSessionModel.getAuthNote</a></div><div class="ttdeci">String getAuthNote(String name)</div></div>
+<div class="ttc" id="aa32529_html_afd3bb6c5f048b7c1d1ebeec8ded2bea9"><div class="ttname"><a href="../../d9/d10/a32529.html#afd3bb6c5f048b7c1d1ebeec8ded2bea9">org.keycloak.storage.user.UserLookupProvider.getUserByCredential</a></div><div class="ttdeci">default CredentialValidationOutput getUserByCredential(RealmModel realm, CredentialInput input)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/ded/a08438_source.html#l00060">UserLookupProvider.java:60</a></div></div>
+<div class="ttc" id="aa32721_html_a06e5141dfb6e211a8619f603b2b91c67"><div class="ttname"><a href="../../d4/d06/a32721.html#a06e5141dfb6e211a8619f603b2b91c67">org.keycloak.authentication.AbstractAuthenticationFlowContext.challenge</a></div><div class="ttdeci">void challenge(Response challenge)</div></div>
+<div class="ttc" id="aa32721_html_a1795245f4ba21377c08f18a04e0f619a"><div class="ttname"><a href="../../d4/d06/a32721.html#a1795245f4ba21377c08f18a04e0f619a">org.keycloak.authentication.AbstractAuthenticationFlowContext.getHttpRequest</a></div><div class="ttdeci">HttpRequest getHttpRequest()</div></div>
+<div class="ttc" id="aa32721_html_a1f7f9cd46113e0f7ca29b4bd7fc436d5"><div class="ttname"><a href="../../d4/d06/a32721.html#a1f7f9cd46113e0f7ca29b4bd7fc436d5">org.keycloak.authentication.AbstractAuthenticationFlowContext.failure</a></div><div class="ttdeci">void failure(AuthenticationFlowError error)</div></div>
+<div class="ttc" id="aa32721_html_a2d1789be463b8db77b4ce1f7d0181641"><div class="ttname"><a href="../../d4/d06/a32721.html#a2d1789be463b8db77b4ce1f7d0181641">org.keycloak.authentication.AbstractAuthenticationFlowContext.getExecution</a></div><div class="ttdeci">AuthenticationExecutionModel getExecution()</div></div>
+<div class="ttc" id="aa32721_html_a5a53935f96c5c557d79b1c0a782f7850"><div class="ttname"><a href="../../d4/d06/a32721.html#a5a53935f96c5c557d79b1c0a782f7850">org.keycloak.authentication.AbstractAuthenticationFlowContext.attempted</a></div><div class="ttdeci">void attempted()</div></div>
+<div class="ttc" id="aa32721_html_a6910c199f43841d14c30f71e6833b668"><div class="ttname"><a href="../../d4/d06/a32721.html#a6910c199f43841d14c30f71e6833b668">org.keycloak.authentication.AbstractAuthenticationFlowContext.forceChallenge</a></div><div class="ttdeci">void forceChallenge(Response challenge)</div></div>
+<div class="ttc" id="aa32721_html_aad94b1d89515c1daa64b0daa68b2b3ee"><div class="ttname"><a href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">org.keycloak.authentication.AbstractAuthenticationFlowContext.getSession</a></div><div class="ttdeci">KeycloakSession getSession()</div></div>
+<div class="ttc" id="aa32721_html_ab902420f687b577ef263258524b9772b"><div class="ttname"><a href="../../d4/d06/a32721.html#ab902420f687b577ef263258524b9772b">org.keycloak.authentication.AbstractAuthenticationFlowContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa32721_html_ababe2143aac575a204a73d24e32374f6"><div class="ttname"><a href="../../d4/d06/a32721.html#ababe2143aac575a204a73d24e32374f6">org.keycloak.authentication.AbstractAuthenticationFlowContext.getEvent</a></div><div class="ttdeci">EventBuilder getEvent()</div></div>
+<div class="ttc" id="aa32721_html_ac64d761575b7bb21f65add342940e688"><div class="ttname"><a href="../../d4/d06/a32721.html#ac64d761575b7bb21f65add342940e688">org.keycloak.authentication.AbstractAuthenticationFlowContext.generateAccessCode</a></div><div class="ttdeci">String generateAccessCode()</div></div>
+<div class="ttc" id="aa32721_html_af25b01903cda859e36321009782484e5"><div class="ttname"><a href="../../d4/d06/a32721.html#af25b01903cda859e36321009782484e5">org.keycloak.authentication.AbstractAuthenticationFlowContext.success</a></div><div class="ttdeci">void success()</div></div>
+<div class="ttc" id="aa32737_html"><div class="ttname"><a href="../../dc/dbd/a32737.html">org.keycloak.authentication.AuthenticationFlowContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dce/a08579_source.html#l00037">AuthenticationFlowContext.java:37</a></div></div>
+<div class="ttc" id="aa32737_html_a35b710ab76d84be87828dc2dea4de29a"><div class="ttname"><a href="../../dc/dbd/a32737.html#a35b710ab76d84be87828dc2dea4de29a">org.keycloak.authentication.AuthenticationFlowContext.getActionUrl</a></div><div class="ttdeci">URI getActionUrl(String code)</div></div>
+<div class="ttc" id="aa32737_html_a3d1585168ecf40e15a4091e44b359762"><div class="ttname"><a href="../../dc/dbd/a32737.html#a3d1585168ecf40e15a4091e44b359762">org.keycloak.authentication.AuthenticationFlowContext.getAuthenticationSession</a></div><div class="ttdeci">AuthenticationSessionModel getAuthenticationSession()</div></div>
+<div class="ttc" id="aa32737_html_a7dd3210ac85b2280912350caffb8811f"><div class="ttname"><a href="../../dc/dbd/a32737.html#a7dd3210ac85b2280912350caffb8811f">org.keycloak.authentication.AuthenticationFlowContext.setUser</a></div><div class="ttdeci">void setUser(UserModel user)</div></div>
+<div class="ttc" id="aa32753_html"><div class="ttname"><a href="../../d5/d3b/a32753.html">org.keycloak.authentication.Authenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8c/a08591_source.html#l00036">Authenticator.java:36</a></div></div>
+<div class="ttc" id="aa33685_html"><div class="ttname"><a href="../../d4/db3/a33685.html">org.keycloak.events.Errors</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00023">Errors.java:23</a></div></div>
+<div class="ttc" id="aa33685_html_a6396720963758dad259837ab36ed3a34"><div class="ttname"><a href="../../d4/db3/a33685.html#a6396720963758dad259837ab36ed3a34">org.keycloak.events.Errors.INVALID_USER_CREDENTIALS</a></div><div class="ttdeci">String INVALID_USER_CREDENTIALS</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00040">Errors.java:40</a></div></div>
+<div class="ttc" id="aa33693_html_acbcb6379154048e9614ab1f60276b55b"><div class="ttname"><a href="../../d4/dcb/a33693.html#acbcb6379154048e9614ab1f60276b55b">org.keycloak.events.EventBuilder.error</a></div><div class="ttdeci">void error(String error)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00228">EventBuilder.java:228</a></div></div>
+<div class="ttc" id="aa33797_html"><div class="ttname"><a href="../../d4/ddd/a33797.html">org.keycloak.forms.login.LoginFormsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d78/a09305_source.html#l00038">LoginFormsProvider.java:38</a></div></div>
+<div class="ttc" id="aa35521_html"><div class="ttname"><a href="../../d7/d9b/a35521.html">org.keycloak.authentication.AuthenticationProcessor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d15/a10454_source.html#l00091">AuthenticationProcessor.java:91</a></div></div>
+<div class="ttc" id="aa35521_html_a53a5f055529c40bc095937b856d3b455"><div class="ttname"><a href="../../d7/d9b/a35521.html#a53a5f055529c40bc095937b856d3b455">org.keycloak.authentication.AuthenticationProcessor.FORKED_FROM</a></div><div class="ttdeci">static final String FORKED_FROM</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d15/a10454_source.html#l00095">AuthenticationProcessor.java:95</a></div></div>
+<div class="ttc" id="aa35645_html"><div class="ttname"><a href="../../dd/d9b/a35645.html">org.keycloak.authentication.authenticators.browser.AbstractUsernameFormAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dea/a10535_source.html#l00050">AbstractUsernameFormAuthenticator.java:50</a></div></div>
+<div class="ttc" id="aa35645_html_ac618641b13646317a30bbe1a17841b14"><div class="ttname"><a href="../../dd/d9b/a35645.html#ac618641b13646317a30bbe1a17841b14">org.keycloak.authentication.authenticators.browser.AbstractUsernameFormAuthenticator.challenge</a></div><div class="ttdeci">Response challenge(AuthenticationFlowContext context, String error)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dea/a10535_source.html#l00072">AbstractUsernameFormAuthenticator.java:72</a></div></div>
+<div class="ttc" id="aa35721_html"><div class="ttname"><a href="../../d6/d16/a35721.html">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00048">SpnegoAuthenticator.java:48</a></div></div>
+<div class="ttc" id="aa35721_html_a150c9cd454a8213c2f97f9dc8ec94584"><div class="ttname"><a href="../../d6/d16/a35721.html#a150c9cd454a8213c2f97f9dc8ec94584">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.configuredFor</a></div><div class="ttdeci">boolean configuredFor(KeycloakSession session, RealmModel realm, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00179">SpnegoAuthenticator.java:179</a></div></div>
+<div class="ttc" id="aa35721_html_a17c1ccc235869c22a7072074b8606d00"><div class="ttname"><a href="../../d6/d16/a35721.html#a17c1ccc235869c22a7072074b8606d00">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00049">SpnegoAuthenticator.java:49</a></div></div>
+<div class="ttc" id="aa35721_html_a1f84691c0119a28a792fd9cd14dfc092"><div class="ttname"><a href="../../d6/d16/a35721.html#a1f84691c0119a28a792fd9cd14dfc092">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.action</a></div><div class="ttdeci">void action(AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00057">SpnegoAuthenticator.java:57</a></div></div>
+<div class="ttc" id="aa35721_html_a4c087f0c87feed64c569ef17ec94f94c"><div class="ttname"><a href="../../d6/d16/a35721.html#a4c087f0c87feed64c569ef17ec94f94c">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.setRequiredActions</a></div><div class="ttdeci">void setRequiredActions(KeycloakSession session, RealmModel realm, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00184">SpnegoAuthenticator.java:184</a></div></div>
+<div class="ttc" id="aa35721_html_a71f69c0bf3c63a35a55e84eab7b6f064"><div class="ttname"><a href="../../d6/d16/a35721.html#a71f69c0bf3c63a35a55e84eab7b6f064">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.challengeNegotiation</a></div><div class="ttdeci">Response challengeNegotiation(AuthenticationFlowContext context, final String negotiateToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00121">SpnegoAuthenticator.java:121</a></div></div>
+<div class="ttc" id="aa35721_html_a7cb769b163ad7af2fbbfb424f75015f8"><div class="ttname"><a href="../../d6/d16/a35721.html#a7cb769b163ad7af2fbbfb424f75015f8">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.authenticate</a></div><div class="ttdeci">void authenticate(AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00063">SpnegoAuthenticator.java:63</a></div></div>
+<div class="ttc" id="aa35721_html_a87c3020ae4ec837e5c4fbf540f3e849e"><div class="ttname"><a href="../../d6/d16/a35721.html#a87c3020ae4ec837e5c4fbf540f3e849e">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00188">SpnegoAuthenticator.java:188</a></div></div>
+<div class="ttc" id="aa35721_html_ab0abd1d67e8448835b2dbf7416fd3830"><div class="ttname"><a href="../../d6/d16/a35721.html#ab0abd1d67e8448835b2dbf7416fd3830">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.bypassChallengeJavascript</a></div><div class="ttdeci">static boolean bypassChallengeJavascript</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00139">SpnegoAuthenticator.java:139</a></div></div>
+<div class="ttc" id="aa35721_html_abdad8f169388169a7179e3ac2c715fb7"><div class="ttname"><a href="../../d6/d16/a35721.html#abdad8f169388169a7179e3ac2c715fb7">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.requiresUser</a></div><div class="ttdeci">boolean requiresUser()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00052">SpnegoAuthenticator.java:52</a></div></div>
+<div class="ttc" id="aa35721_html_afccee54c232b4fd602419d4e6097d11c"><div class="ttname"><a href="../../d6/d16/a35721.html#afccee54c232b4fd602419d4e6097d11c">org.keycloak.authentication.authenticators.browser.SpnegoAuthenticator.optionalChallengeRedirect</a></div><div class="ttdeci">Response optionalChallengeRedirect(AuthenticationFlowContext context, String negotiateHeader)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da7/a68780_source.html#l00147">SpnegoAuthenticator.java:147</a></div></div>
+<div class="ttc" id="aa41061_html"><div class="ttname"><a href="../../d6/d61/a41061.html">org.keycloak.services.messages.Messages</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d38/a69317_source.html#l00022">Messages.java:22</a></div></div>
+<div class="ttc" id="aa41061_html_ac54f93f2f10a41f77240b82eb27202d7"><div class="ttname"><a href="../../d6/d61/a41061.html#ac54f93f2f10a41f77240b82eb27202d7">org.keycloak.services.messages.Messages.KERBEROS_NOT_ENABLED</a></div><div class="ttdeci">static final String KERBEROS_NOT_ENABLED</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d38/a69317_source.html#l00200">Messages.java:200</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9b6f2af71f292973a0027c826f706ef6.html">authentication</a></li><li class="navelem"><a class="el" href="../../dir_60bb2a16b5264e7b4257050cd7ccb61b.html">authenticators</a></li><li class="navelem"><a class="el" href="../../dir_041accc2900576288adbdb37837c528e.html">browser</a></li><li class="navelem"><a class="el" href="../../d2/da7/a68780.html">SpnegoAuthenticator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

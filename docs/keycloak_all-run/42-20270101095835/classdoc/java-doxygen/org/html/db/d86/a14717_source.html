@@ -1,0 +1,183 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/vault/FilesPlainTextVaultProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('db/d86/a14717_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">FilesPlainTextVaultProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../db/d86/a14717.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.vault;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.lang.invoke.MethodHandles;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.nio.ByteBuffer;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.nio.file.Files;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.nio.file.Path;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> jakarta.annotation.Nonnull;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html">   33</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/de4/a42441.html">FilesPlainTextVaultProvider</a> <span class="keyword">extends</span> <a class="code" href="../../dd/d60/a42405.html">AbstractVaultProvider</a> {</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html#ae005aac54de4e41f64d01181724cee37">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../dc/de4/a42441.html#ae005aac54de4e41f64d01181724cee37">logger</a> = Logger.getLogger(MethodHandles.lookup().lookupClass());</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Path <a class="code" href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">vaultPath</a>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html#aeeac1172ba2c74b88238a4d525099c7f">   45</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/de4/a42441.html#aeeac1172ba2c74b88238a4d525099c7f">FilesPlainTextVaultProvider</a>(@Nonnull Path path, @Nonnull String realmName, @Nonnull List&lt;VaultKeyResolver&gt; <a class="code" href="../../dd/d60/a42405.html#a8dc9dc1490125860563b85bc111ec789">resolvers</a>) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        super(realmName, <a class="code" href="../../dd/d60/a42405.html#a8dc9dc1490125860563b85bc111ec789">resolvers</a>);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        this.vaultPath = path;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <a class="code" href="../../dc/de4/a42441.html#ae005aac54de4e41f64d01181724cee37">logger</a>.debugf(<span class="stringliteral">&quot;PlainTextVaultProvider will operate in %s directory&quot;</span>, <a class="code" href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">vaultPath</a>.toAbsolutePath());</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    @Override</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html#a1e551cfdff5738c714303d98b877039d">   52</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d7/d09/a32705.html">VaultRawSecret</a> <a class="code" href="../../dc/de4/a42441.html#a1e551cfdff5738c714303d98b877039d">obtainSecretInternal</a>(String vaultSecretId) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        Path secretPath = <a class="code" href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">vaultPath</a>.resolve(vaultSecretId).normalize();</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordflow">if</span> (!Files.exists(secretPath)) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            <a class="code" href="../../dc/de4/a42441.html#ae005aac54de4e41f64d01181724cee37">logger</a>.warnf(<span class="stringliteral">&quot;Cannot find secret %s in %s&quot;</span>, vaultSecretId, secretPath);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d6/d28/a42421.html">DefaultVaultRawSecret</a>.<a class="code" href="../../d6/d28/a42421.html#a55b85af5f537ed4b3d639ff94a3eb29a">forBuffer</a>(Optional.empty());</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keywordtype">byte</span>[] bytes = Files.readAllBytes(secretPath);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d6/d28/a42421.html">DefaultVaultRawSecret</a>.<a class="code" href="../../d6/d28/a42421.html#a55b85af5f537ed4b3d639ff94a3eb29a">forBuffer</a>(Optional.of(ByteBuffer.wrap(bytes)));</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    @Override</div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html#a8dcab1af50ee7a65f24cca58e801b16d">   68</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/de4/a42441.html#a8dcab1af50ee7a65f24cca58e801b16d">validate</a>(<a class="code" href="../../db/d6e/a32693.html">VaultKeyResolver</a> resolver, String key, String resolvedKey) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">if</span> (!super.validate(resolver, key, resolvedKey)) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        Path secretPath = <a class="code" href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">vaultPath</a>.resolve(resolvedKey).normalize();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        Path expectedPath = <a class="code" href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">vaultPath</a>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">if</span> (resolver == <a class="code" href="../../dc/d59/a42409.html">AbstractVaultProviderFactory</a>.<a class="code" href="../../dc/d87/a42413.html">AvailableResolvers</a>.<a class="code" href="../../dc/d87/a42413.html#a5aa71a92d672c524f6e79485958b3e7b">REALM_FILESEPARATOR_KEY</a>.getVaultKeyResolver()) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            expectedPath = expectedPath.resolve(<a class="code" href="../../dd/d60/a42405.html#afa03db9458127594d1e319ab0d0c4aad">realm</a>);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        expectedPath = expectedPath.normalize();</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        Path parent = secretPath.getParent();</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">if</span> (parent == <span class="keyword">null</span> || !parent.equals(expectedPath)) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <a class="code" href="../../dc/de4/a42441.html#ae005aac54de4e41f64d01181724cee37">logger</a>.warnf(<span class="stringliteral">&quot;Path traversal attempt detected in secret %s.&quot;</span>, key);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    @Override</div>
+<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="../../dc/de4/a42441.html#a8b9385ce8339b20902d34d6fcfd82fef">   89</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/de4/a42441.html#a8b9385ce8339b20902d34d6fcfd82fef">close</a>() {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;}</div>
+<div class="ttc" id="aa32693_html"><div class="ttname"><a href="../../db/d6e/a32693.html">org.keycloak.vault.VaultKeyResolver</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d80/a08546_source.html#l00032">VaultKeyResolver.java:32</a></div></div>
+<div class="ttc" id="aa32705_html"><div class="ttname"><a href="../../d7/d09/a32705.html">org.keycloak.vault.VaultRawSecret</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dfe/a08555_source.html#l00027">VaultRawSecret.java:27</a></div></div>
+<div class="ttc" id="aa42405_html"><div class="ttname"><a href="../../dd/d60/a42405.html">org.keycloak.vault.AbstractVaultProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d15/a14696_source.html#l00043">AbstractVaultProvider.java:43</a></div></div>
+<div class="ttc" id="aa42405_html_a8dc9dc1490125860563b85bc111ec789"><div class="ttname"><a href="../../dd/d60/a42405.html#a8dc9dc1490125860563b85bc111ec789">org.keycloak.vault.AbstractVaultProvider.resolvers</a></div><div class="ttdeci">final List&lt; VaultKeyResolver &gt; resolvers</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d15/a14696_source.html#l00048">AbstractVaultProvider.java:48</a></div></div>
+<div class="ttc" id="aa42405_html_afa03db9458127594d1e319ab0d0c4aad"><div class="ttname"><a href="../../dd/d60/a42405.html#afa03db9458127594d1e319ab0d0c4aad">org.keycloak.vault.AbstractVaultProvider.realm</a></div><div class="ttdeci">final String realm</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d15/a14696_source.html#l00047">AbstractVaultProvider.java:47</a></div></div>
+<div class="ttc" id="aa42409_html"><div class="ttname"><a href="../../dc/d59/a42409.html">org.keycloak.vault.AbstractVaultProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a14699_source.html#l00066">AbstractVaultProviderFactory.java:66</a></div></div>
+<div class="ttc" id="aa42413_html"><div class="ttname"><a href="../../dc/d87/a42413.html">org.keycloak.vault.AbstractVaultProviderFactory.AvailableResolvers</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a14699_source.html#l00137">AbstractVaultProviderFactory.java:137</a></div></div>
+<div class="ttc" id="aa42413_html_a5aa71a92d672c524f6e79485958b3e7b"><div class="ttname"><a href="../../dc/d87/a42413.html#a5aa71a92d672c524f6e79485958b3e7b">org.keycloak.vault.AbstractVaultProviderFactory.AvailableResolvers.REALM_FILESEPARATOR_KEY</a></div><div class="ttdeci">REALM_FILESEPARATOR_KEY</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a14699_source.html#l00156">AbstractVaultProviderFactory.java:156</a></div></div>
+<div class="ttc" id="aa42421_html"><div class="ttname"><a href="../../d6/d28/a42421.html">org.keycloak.vault.DefaultVaultRawSecret</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/de0/a14705_source.html#l00027">DefaultVaultRawSecret.java:27</a></div></div>
+<div class="ttc" id="aa42421_html_a55b85af5f537ed4b3d639ff94a3eb29a"><div class="ttname"><a href="../../d6/d28/a42421.html#a55b85af5f537ed4b3d639ff94a3eb29a">org.keycloak.vault.DefaultVaultRawSecret.forBuffer</a></div><div class="ttdeci">static VaultRawSecret forBuffer(Optional&lt; ByteBuffer &gt; buffer)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/de0/a14705_source.html#l00051">DefaultVaultRawSecret.java:51</a></div></div>
+<div class="ttc" id="aa42441_html"><div class="ttname"><a href="../../dc/de4/a42441.html">org.keycloak.vault.FilesPlainTextVaultProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00033">FilesPlainTextVaultProvider.java:33</a></div></div>
+<div class="ttc" id="aa42441_html_a1e551cfdff5738c714303d98b877039d"><div class="ttname"><a href="../../dc/de4/a42441.html#a1e551cfdff5738c714303d98b877039d">org.keycloak.vault.FilesPlainTextVaultProvider.obtainSecretInternal</a></div><div class="ttdeci">VaultRawSecret obtainSecretInternal(String vaultSecretId)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00052">FilesPlainTextVaultProvider.java:52</a></div></div>
+<div class="ttc" id="aa42441_html_a5455dec8810c51a7fda701ebbe1473d8"><div class="ttname"><a href="../../dc/de4/a42441.html#a5455dec8810c51a7fda701ebbe1473d8">org.keycloak.vault.FilesPlainTextVaultProvider.vaultPath</a></div><div class="ttdeci">final Path vaultPath</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00037">FilesPlainTextVaultProvider.java:37</a></div></div>
+<div class="ttc" id="aa42441_html_a8b9385ce8339b20902d34d6fcfd82fef"><div class="ttname"><a href="../../dc/de4/a42441.html#a8b9385ce8339b20902d34d6fcfd82fef">org.keycloak.vault.FilesPlainTextVaultProvider.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00089">FilesPlainTextVaultProvider.java:89</a></div></div>
+<div class="ttc" id="aa42441_html_a8dcab1af50ee7a65f24cca58e801b16d"><div class="ttname"><a href="../../dc/de4/a42441.html#a8dcab1af50ee7a65f24cca58e801b16d">org.keycloak.vault.FilesPlainTextVaultProvider.validate</a></div><div class="ttdeci">boolean validate(VaultKeyResolver resolver, String key, String resolvedKey)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00068">FilesPlainTextVaultProvider.java:68</a></div></div>
+<div class="ttc" id="aa42441_html_ae005aac54de4e41f64d01181724cee37"><div class="ttname"><a href="../../dc/de4/a42441.html#ae005aac54de4e41f64d01181724cee37">org.keycloak.vault.FilesPlainTextVaultProvider.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00035">FilesPlainTextVaultProvider.java:35</a></div></div>
+<div class="ttc" id="aa42441_html_aeeac1172ba2c74b88238a4d525099c7f"><div class="ttname"><a href="../../dc/de4/a42441.html#aeeac1172ba2c74b88238a4d525099c7f">org.keycloak.vault.FilesPlainTextVaultProvider.FilesPlainTextVaultProvider</a></div><div class="ttdeci">FilesPlainTextVaultProvider(@Nonnull Path path, @Nonnull String realmName, @Nonnull List&lt; VaultKeyResolver &gt; resolvers)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d86/a14717_source.html#l00045">FilesPlainTextVaultProvider.java:45</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_b16a3c1950273b68300046322e4abb25.html">vault</a></li><li class="navelem"><a class="el" href="../../db/d86/a14717.html">FilesPlainTextVaultProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

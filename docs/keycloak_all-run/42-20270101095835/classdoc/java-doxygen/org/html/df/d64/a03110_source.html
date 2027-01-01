@@ -1,0 +1,231 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: misc/db-compatibility-verifier/src/main/java/org/keycloak/db/compatibility/verifier/VerifyMojo.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d64/a03110_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">VerifyMojo.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d64/a03110.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.db.compatibility.verifier;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.File;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.core.type.TypeReference;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.apache.maven.plugin.MojoExecutionException;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.apache.maven.plugins.annotations.Mojo;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.apache.maven.plugins.annotations.Parameter;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;@Mojo(name = <span class="stringliteral">&quot;verify&quot;</span>)</div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html">   17</a></span>&#160;public class <a class="code" href="../../df/dc6/a24149.html">VerifyMojo</a> extends <a class="code" href="../../de/dc5/a24129.html">AbstractMojo</a> {</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;    @Parameter(property = <span class="stringliteral">&quot;db.verify.migration.package&quot;</span>)</div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#af30e6c420486091d35faf1a25e0d4182">   20</a></span>&#160;    String migrationsPackage;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    @Override</div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#a23e3d35869f9b2870418fd358aa466ee">   23</a></span>&#160;    public <span class="keywordtype">void</span> execute() throws MojoExecutionException {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        <span class="keywordflow">if</span> (skip) {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;            getLog().info(<span class="stringliteral">&quot;Skipping execution&quot;</span>);</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        }</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;            File root = project.getBasedir();</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            File sFile = <span class="keyword">new</span> File(root, supportedFile);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            File uFile = <span class="keyword">new</span> File(root, unsupportedFile);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            verify(classLoader(), sFile, uFile);</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> MojoExecutionException(<span class="stringliteral">&quot;Error loading project resources&quot;</span>, e);</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#a736a12c0791ee9825da0f544edd366ea">   39</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../df/dc6/a24149.html#a736a12c0791ee9825da0f544edd366ea">verify</a>(ClassLoader classLoader, File sFile, File uFile) <span class="keywordflow">throws</span> IOException, MojoExecutionException {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <span class="keywordflow">if</span> (!sFile.exists() &amp;&amp; !uFile.exists()) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;            getLog().info(<span class="stringliteral">&quot;No JSON files exist to verify&quot;</span>);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        verifyChangeSets(classLoader, sFile, uFile);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        verifyMigrations(classLoader, sFile, uFile);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#a5c05805a532305d33447b94c16e41625">   49</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../df/dc6/a24149.html#a5c05805a532305d33447b94c16e41625">verifyChangeSets</a>(ClassLoader classLoader, File sFile, File uFile) <span class="keywordflow">throws</span> IOException, MojoExecutionException {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="comment">// Parse JSON files to determine all committed ChangeSets</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        Collection&lt;ChangeSet&gt; sChanges = objectMapper.readValue(sFile, <span class="keyword">new</span> TypeReference&lt;JsonParent&gt;() {}).changeSets();</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        Collection&lt;ChangeSet&gt; uChanges = objectMapper.readValue(uFile, <span class="keyword">new</span> TypeReference&lt;JsonParent&gt;() {}).changeSets();</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        Set&lt;ChangeSet&gt; recordedChanges = Stream.of(sChanges, uChanges)</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;              .flatMap(Collection::stream)</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;              .collect(Collectors.toSet());</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        var description = <span class="stringliteral">&quot;ChangeSet&quot;</span>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">if</span> (recordedChanges.isEmpty()) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            getLog().info(<span class="stringliteral">&quot;No supported or unsupported ChangeSets exist in specified files&quot;</span>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        verifyIntersection(description, sChanges, uChanges);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="comment">// Parse all ChangeSets currently defined in the jpa-changelog* files</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <a class="code" href="../../d2/deb/a17522.html#a7f1a4c0f251fd440ee7b789018fac1cb">ChangeLogXMLParser</a> xmlParser = <span class="keyword">new</span> <a class="code" href="../../d2/deb/a17522.html#a7f1a4c0f251fd440ee7b789018fac1cb">ChangeLogXMLParser</a>(classLoader);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        Set&lt;ChangeSet&gt; currentChanges = xmlParser.discoverAllChangeSets();</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        verifyMissing(description, currentChanges, recordedChanges, sFile, uFile);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#a25e41ce49a83ac425378acb3c9f68b99">   71</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../df/dc6/a24149.html#a25e41ce49a83ac425378acb3c9f68b99">verifyMigrations</a>(ClassLoader classLoader, File sFile, File uFile) <span class="keywordflow">throws</span> IOException, MojoExecutionException {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">if</span> (migrationsPackage != <span class="keyword">null</span> &amp;&amp; migrationsPackage.isEmpty()) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            getLog().info(<span class="stringliteral">&quot;Skipping Migrations verification as no package configured&quot;</span>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="comment">// Parse JSON files to determine all committed Migrations</span></div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        Collection&lt;Migration&gt; sChanges = objectMapper.readValue(sFile, <span class="keyword">new</span> TypeReference&lt;JsonParent&gt;() {}).migrations();</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        Collection&lt;Migration&gt; uChanges = objectMapper.readValue(uFile, <span class="keyword">new</span> TypeReference&lt;JsonParent&gt;() {}).migrations();</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        Set&lt;Migration&gt; recordedChanges = Stream.of(sChanges, uChanges)</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;              .flatMap(Collection::stream)</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;              .collect(Collectors.toSet());</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        var description = <span class="stringliteral">&quot;Migration&quot;</span>;</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">if</span> (recordedChanges.isEmpty()) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            getLog().info(<span class="stringliteral">&quot;No supported or unsupported Migrations exist in specified files&quot;</span>);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        verifyIntersection(description, sChanges, uChanges);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="comment">// Parse all Migrations currently defined in the configured migrationsPackage</span></div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        Set&lt;Migration&gt; currentChanges = <span class="keyword">new</span> <a class="code" href="../../d2/deb/a17522.html#a0a98aeb3811f4a563fb24ec3c70f7d6a">KeycloakMigrationParser</a>(classLoader, migrationsPackage).discoverAllMigrations();</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        verifyMissing(description, currentChanges, recordedChanges, sFile, uFile);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#ac68a26eb8fe879c55e53a14f4e09a217">   95</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../df/dc6/a24149.html#ac68a26eb8fe879c55e53a14f4e09a217">verifyIntersection</a>(String description, Collection&lt;?&gt; sChanges, Collection&lt;?&gt; uChanges) <span class="keywordflow">throws</span> MojoExecutionException {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        Set&lt;?&gt; intersection = <span class="keyword">new</span> HashSet&lt;&gt;(sChanges);</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        intersection.retainAll(uChanges);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">if</span> (!intersection.isEmpty()) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            getLog().error(<span class="stringliteral">&quot;The following %s should be defined in either the supported or unsupported file, they cannot appear in both:&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            intersection.forEach(change -&gt; getLog().error(<span class="stringliteral">&quot;\t\t&quot;</span> + change.toString()));</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            getLog().error(<span class="stringliteral">&quot;The offending %s should be removed from one of the files&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> MojoExecutionException(<span class="stringliteral">&quot;One or more %s definitions exist in both the supported and unsupported file&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../df/dc6/a24149.html#a4e6d221d6872d4151ae8b4c214205d37">  106</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../df/dc6/a24149.html#a4e6d221d6872d4151ae8b4c214205d37">verifyMissing</a>(String description, Set&lt;?&gt; currentChanges, Set&lt;?&gt; recordedChanges, File sFile, File uFile) <span class="keywordflow">throws</span> MojoExecutionException {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">if</span> (recordedChanges.equals(currentChanges)) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            getLog().info(<span class="stringliteral">&quot;All %s in the module recorded as expected in the supported and unsupported files&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            getLog().error(<span class="stringliteral">&quot;The recorded %s differ from the current repository state&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            getLog().error(<span class="stringliteral">&quot;The following %s should be defined in either the supported &#39;%s&#39; or unsupported &#39;%s&#39; file:&quot;</span>.formatted(description, sFile.toString(), uFile.toString()));</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            currentChanges.removeAll(recordedChanges);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            currentChanges.forEach(change -&gt; getLog().error(<span class="stringliteral">&quot;\t\t&quot;</span> + change.toString()));</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            getLog().error(<span class="stringliteral">&quot;You must determine whether the %s is compatible with rolling upgrades or not&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            getLog().error(<span class="stringliteral">&quot;A %s that requires locking preventing other cluster members accessing the database or makes schema changes that breaks functionality in earlier Keycloak versions is NOT compatible with rolling upgrades&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            getLog().error(<span class="stringliteral">&quot;Rolling upgrade compatibility must be verified against all supported database vendors before the supported file is updated&quot;</span>);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            getLog().error(<span class="stringliteral">&quot;If the schema change IS compatible, then it should be committed to the repository in the supported file: &#39;%s&#39;&quot;</span>.formatted(sFile.toString()));</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            getLog().error(<span class="stringliteral">&quot;If the schema change IS NOT compatible, then it should be committed to the repository in the unsupported file: &#39;%s&#39;&quot;</span>.formatted(sFile.toString()));</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            getLog().error(<span class="stringliteral">&quot;Adding a %s to the unsupported file ensures that a rolling upgrade is not attempted when upgrading to the first patch version containing the change&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            getLog().error(<span class="stringliteral">&quot;%s can be added to the supported or unsupported files using the org.keycloak:db-compatibility-verifier-maven-plugin. See the module README for usage instructions&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> MojoExecutionException(<span class="stringliteral">&quot;One or more %s definitions are missing from the supported or unsupported files&quot;</span>.formatted(description));</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;}</div>
+<div class="ttc" id="aa17522_html_a0a98aeb3811f4a563fb24ec3c70f7d6a"><div class="ttname"><a href="../../d2/deb/a17522.html#a0a98aeb3811f4a563fb24ec3c70f7d6a">org.keycloak.db.compatibility.verifier.KeycloakMigrationParser</a></div><div class="ttdeci">record KeycloakMigrationParser(ClassLoader classLoader, String packageName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2b/a03095_source.html#l00018">KeycloakMigrationParser.java:18</a></div></div>
+<div class="ttc" id="aa17522_html_a7f1a4c0f251fd440ee7b789018fac1cb"><div class="ttname"><a href="../../d2/deb/a17522.html#a7f1a4c0f251fd440ee7b789018fac1cb">org.keycloak.db.compatibility.verifier.ChangeLogXMLParser</a></div><div class="ttdeci">record ChangeLogXMLParser(ClassLoader classLoader)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d5e/a03086_source.html#l00025">ChangeLogXMLParser.java:25</a></div></div>
+<div class="ttc" id="aa24129_html"><div class="ttname"><a href="../../de/dc5/a24129.html">org.keycloak.db.compatibility.verifier.AbstractMojo</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a03080_source.html#l00015">AbstractMojo.java:15</a></div></div>
+<div class="ttc" id="aa24149_html"><div class="ttname"><a href="../../df/dc6/a24149.html">org.keycloak.db.compatibility.verifier.VerifyMojo</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d64/a03110_source.html#l00017">VerifyMojo.java:17</a></div></div>
+<div class="ttc" id="aa24149_html_a25e41ce49a83ac425378acb3c9f68b99"><div class="ttname"><a href="../../df/dc6/a24149.html#a25e41ce49a83ac425378acb3c9f68b99">org.keycloak.db.compatibility.verifier.VerifyMojo.verifyMigrations</a></div><div class="ttdeci">void verifyMigrations(ClassLoader classLoader, File sFile, File uFile)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d64/a03110_source.html#l00071">VerifyMojo.java:71</a></div></div>
+<div class="ttc" id="aa24149_html_a4e6d221d6872d4151ae8b4c214205d37"><div class="ttname"><a href="../../df/dc6/a24149.html#a4e6d221d6872d4151ae8b4c214205d37">org.keycloak.db.compatibility.verifier.VerifyMojo.verifyMissing</a></div><div class="ttdeci">void verifyMissing(String description, Set&lt;?&gt; currentChanges, Set&lt;?&gt; recordedChanges, File sFile, File uFile)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d64/a03110_source.html#l00106">VerifyMojo.java:106</a></div></div>
+<div class="ttc" id="aa24149_html_a5c05805a532305d33447b94c16e41625"><div class="ttname"><a href="../../df/dc6/a24149.html#a5c05805a532305d33447b94c16e41625">org.keycloak.db.compatibility.verifier.VerifyMojo.verifyChangeSets</a></div><div class="ttdeci">void verifyChangeSets(ClassLoader classLoader, File sFile, File uFile)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d64/a03110_source.html#l00049">VerifyMojo.java:49</a></div></div>
+<div class="ttc" id="aa24149_html_a736a12c0791ee9825da0f544edd366ea"><div class="ttname"><a href="../../df/dc6/a24149.html#a736a12c0791ee9825da0f544edd366ea">org.keycloak.db.compatibility.verifier.VerifyMojo.verify</a></div><div class="ttdeci">void verify(ClassLoader classLoader, File sFile, File uFile)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d64/a03110_source.html#l00039">VerifyMojo.java:39</a></div></div>
+<div class="ttc" id="aa24149_html_ac68a26eb8fe879c55e53a14f4e09a217"><div class="ttname"><a href="../../df/dc6/a24149.html#ac68a26eb8fe879c55e53a14f4e09a217">org.keycloak.db.compatibility.verifier.VerifyMojo.verifyIntersection</a></div><div class="ttdeci">void verifyIntersection(String description, Collection&lt;?&gt; sChanges, Collection&lt;?&gt; uChanges)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d64/a03110_source.html#l00095">VerifyMojo.java:95</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a52f4d3d586a58b02f3a4ddf0a992157.html">misc</a></li><li class="navelem"><a class="el" href="../../dir_f9a20a67f1e377fb78f42cec109aa901.html">db-compatibility-verifier</a></li><li class="navelem"><a class="el" href="../../dir_0d72a2a11a9ba020d5683b9b99d7bc0b.html">src</a></li><li class="navelem"><a class="el" href="../../dir_b71044dc6af79f9337866382546fb5e1.html">main</a></li><li class="navelem"><a class="el" href="../../dir_f327cdd28d27a791934e9632341f02ad.html">java</a></li><li class="navelem"><a class="el" href="../../dir_5842d77e43db0857000959e66aa91483.html">org</a></li><li class="navelem"><a class="el" href="../../dir_e7e1b2fa4bc9d9ebdce0aa6b8a847c96.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9845093e92cc4cb6f3c3095870532de4.html">db</a></li><li class="navelem"><a class="el" href="../../dir_6c83dfc5106ff2e00dacc71e50f35703.html">compatibility</a></li><li class="navelem"><a class="el" href="../../dir_b212779662318590d3ac4fda96b3cfbb.html">verifier</a></li><li class="navelem"><a class="el" href="../../df/d64/a03110.html">VerifyMojo.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

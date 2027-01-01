@@ -1,0 +1,206 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/broker/kubernetes/KubernetesJwksEndpointLoader.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/d5a/a11018_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">KubernetesJwksEndpointLoader.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/d5a/a11018.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.broker.kubernetes;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.File;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.PublicKeysWrapper;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttp;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttpRequest;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwk.JSONWebKeySet;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwk.JWK;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.JWSInput;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.keys.PublicKeyLoader;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.representations.OIDCConfigurationRepresentation;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.representations.JsonWebToken;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.util.JWKSUtils;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.apache.commons.io.FileUtils;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.apache.http.HttpHeaders;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.broker.kubernetes.KubernetesConstants.SERVICE_ACCOUNT_TOKEN_PATH;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html">   24</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d8/d02/a36469.html">KubernetesJwksEndpointLoader</a> <span class="keyword">implements</span> <a class="code" href="../../dd/d57/a33869.html">PublicKeyLoader</a> {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html#aa0504d4c3309862d18bcdf95be21b441">   26</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d8/d02/a36469.html#aa0504d4c3309862d18bcdf95be21b441">logger</a> = Logger.getLogger(<a class="code" href="../../d8/d02/a36469.html">KubernetesJwksEndpointLoader</a>.class);</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html#a9ac500b6d0ac3825356332b0e804bfa0">   28</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d8/d02/a36469.html#a9ac500b6d0ac3825356332b0e804bfa0">session</a>;</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">   29</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a>;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html#adae7c7c42ca33910655400970381cc98">   31</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d8/d02/a36469.html#adae7c7c42ca33910655400970381cc98">KubernetesJwksEndpointLoader</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d8/d02/a36469.html#a9ac500b6d0ac3825356332b0e804bfa0">session</a>, String <a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a>) {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        this.session = <a class="code" href="../../d8/d02/a36469.html#a9ac500b6d0ac3825356332b0e804bfa0">session</a>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        this.issuer = <a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;    }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    @Override</div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html#aab52356f4988f431c5502f509f41cff8">   37</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/df4/a20257.html">PublicKeysWrapper</a> <a class="code" href="../../d8/d02/a36469.html#aab52356f4988f431c5502f509f41cff8">loadKeys</a>() throws Exception {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> simpleHttp = <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a>.<a class="code" href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">create</a>(<a class="code" href="../../d8/d02/a36469.html#a9ac500b6d0ac3825356332b0e804bfa0">session</a>);</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        String token = <a class="code" href="../../d8/d02/a36469.html#a81d355f20487d1428427d34039398759">getToken</a>(<a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a>);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        String wellKnownEndpoint = <a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a> + <span class="stringliteral">&quot;/.well-known/openid-configuration&quot;</span>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> wellKnownReqest = simpleHttp.<a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(wellKnownEndpoint).<a class="code" href="../../d4/dd1/a33849.html#aafd95a700e0f0e109ccb16320900910f">acceptJson</a>();</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="keywordflow">if</span> (token != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            wellKnownReqest.<a class="code" href="../../d4/dd1/a33849.html#a754fd4ee0b797e3f7f210f11d562627f">auth</a>(token);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        String jwksUri = wellKnownReqest.<a class="code" href="../../d4/dd1/a33849.html#a63e93a30c41f5d9c3a991b38b01aecc5">asJson</a>(<a class="code" href="../../df/d7c/a20541.html">OIDCConfigurationRepresentation</a>.class).getJwksUri();</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> jwksRequest = simpleHttp.<a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(jwksUri).<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.ACCEPT, <span class="stringliteral">&quot;application/jwk-set+json&quot;</span>);</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">if</span> (token != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            jwksRequest.<a class="code" href="../../d4/dd1/a33849.html#a754fd4ee0b797e3f7f210f11d562627f">auth</a>(token);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <a class="code" href="../../d8/dab/a20401.html">JSONWebKeySet</a> jwks = jwksRequest.<a class="code" href="../../d4/dd1/a33849.html#a63e93a30c41f5d9c3a991b38b01aecc5">asJson</a>(<a class="code" href="../../d8/dab/a20401.html">JSONWebKeySet</a>.class);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dce/a21745.html">JWKSUtils</a>.<a class="code" href="../../d8/dce/a21745.html#adf74db963af96f8f5734d18c77201e0a">getKeyWrappersForUse</a>(jwks, <a class="code" href="../../dc/d93/a20405.html">JWK</a>.<a class="code" href="../../db/d5c/a20409.html">Use</a>.<a class="code" href="../../db/d5c/a20409.html#a3de957449d222b81cc682cb33529e468">SIG</a>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../d8/d02/a36469.html#a81d355f20487d1428427d34039398759">   59</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d8/d02/a36469.html#a81d355f20487d1428427d34039398759">getToken</a>(String <a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a>) {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            File file = <span class="keyword">new</span> File(SERVICE_ACCOUNT_TOKEN_PATH);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="keywordflow">if</span> (!file.exists()) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            String token = FileUtils.readFileToString(file, StandardCharsets.UTF_8);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> jwt = <span class="keyword">new</span> <a class="code" href="../../db/d3e/a20469.html">JWSInput</a>(token).<a class="code" href="../../db/d3e/a20469.html#a5be2e4a18e31acfdd3ee0f8f17de844f">readJsonContent</a>(<a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a>.class);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <span class="keywordflow">if</span> (jwt.<a class="code" href="../../d0/d84/a21301.html#a3288e8f419b04c53af5bf140733e4f09">getIssuer</a>().equals(<a class="code" href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">issuer</a>)) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                <a class="code" href="../../d8/d02/a36469.html#aa0504d4c3309862d18bcdf95be21b441">logger</a>.trace(<span class="stringliteral">&quot;Including service account token in request&quot;</span>);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                <span class="keywordflow">return</span> token;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                <a class="code" href="../../d8/d02/a36469.html#aa0504d4c3309862d18bcdf95be21b441">logger</a>.debug(<span class="stringliteral">&quot;Not including service account token due to issuer missmatch&quot;</span>);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <a class="code" href="../../d8/d02/a36469.html#aa0504d4c3309862d18bcdf95be21b441">logger</a>.warn(<span class="stringliteral">&quot;Failed to read service account token file&quot;</span>, e);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;}</div>
+<div class="ttc" id="aa20257_html"><div class="ttname"><a href="../../d7/df4/a20257.html">org.keycloak.crypto.PublicKeysWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dfa/a00746_source.html#l00032">PublicKeysWrapper.java:32</a></div></div>
+<div class="ttc" id="aa20401_html"><div class="ttname"><a href="../../d8/dab/a20401.html">org.keycloak.jose.jwk.JSONWebKeySet</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/de8/a00839_source.html#l00027">JSONWebKeySet.java:27</a></div></div>
+<div class="ttc" id="aa20405_html"><div class="ttname"><a href="../../dc/d93/a20405.html">org.keycloak.jose.jwk.JWK</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d11/a00842_source.html#l00034">JWK.java:34</a></div></div>
+<div class="ttc" id="aa20409_html"><div class="ttname"><a href="../../db/d5c/a20409.html">org.keycloak.jose.jwk.JWK.Use</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d11/a00842_source.html#l00054">JWK.java:54</a></div></div>
+<div class="ttc" id="aa20409_html_a3de957449d222b81cc682cb33529e468"><div class="ttname"><a href="../../db/d5c/a20409.html#a3de957449d222b81cc682cb33529e468">org.keycloak.jose.jwk.JWK.Use.SIG</a></div><div class="ttdeci">SIG</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d11/a00842_source.html#l00055">JWK.java:55</a></div></div>
+<div class="ttc" id="aa20469_html"><div class="ttname"><a href="../../db/d3e/a20469.html">org.keycloak.jose.jws.JWSInput</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00033">JWSInput.java:33</a></div></div>
+<div class="ttc" id="aa20469_html_a5be2e4a18e31acfdd3ee0f8f17de844f"><div class="ttname"><a href="../../db/d3e/a20469.html#a5be2e4a18e31acfdd3ee0f8f17de844f">org.keycloak.jose.jws.JWSInput.readJsonContent</a></div><div class="ttdeci">public&lt; T &gt; T readJsonContent(Class&lt; T &gt; type)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00096">JWSInput.java:96</a></div></div>
+<div class="ttc" id="aa20541_html"><div class="ttname"><a href="../../df/d7c/a20541.html">org.keycloak.protocol.oidc.representations.OIDCConfigurationRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dbb/a00932_source.html#l00032">OIDCConfigurationRepresentation.java:32</a></div></div>
+<div class="ttc" id="aa21301_html"><div class="ttname"><a href="../../d0/d84/a21301.html">org.keycloak.representations.JsonWebToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00046">JsonWebToken.java:46</a></div></div>
+<div class="ttc" id="aa21301_html_a3288e8f419b04c53af5bf140733e4f09"><div class="ttname"><a href="../../d0/d84/a21301.html#a3288e8f419b04c53af5bf140733e4f09">org.keycloak.representations.JsonWebToken.getIssuer</a></div><div class="ttdeci">String getIssuer()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00166">JsonWebToken.java:166</a></div></div>
+<div class="ttc" id="aa21745_html"><div class="ttname"><a href="../../d8/dce/a21745.html">org.keycloak.util.JWKSUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d99/a01634_source.html#l00047">JWKSUtils.java:47</a></div></div>
+<div class="ttc" id="aa21745_html_adf74db963af96f8f5734d18c77201e0a"><div class="ttname"><a href="../../d8/dce/a21745.html#adf74db963af96f8f5734d18c77201e0a">org.keycloak.util.JWKSUtils.getKeyWrappersForUse</a></div><div class="ttdeci">static PublicKeysWrapper getKeyWrappersForUse(JSONWebKeySet keySet, JWK.Use requestedUse)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d99/a01634_source.html#l00070">JWKSUtils.java:70</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa33841_html"><div class="ttname"><a href="../../d6/d03/a33841.html">org.keycloak.http.simple.SimpleHttp</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00011">SimpleHttp.java:11</a></div></div>
+<div class="ttc" id="aa33841_html_a6842e9756523a12d569ad55c9d449632"><div class="ttname"><a href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">org.keycloak.http.simple.SimpleHttp.create</a></div><div class="ttdeci">static SimpleHttp create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00026">SimpleHttp.java:26</a></div></div>
+<div class="ttc" id="aa33841_html_a9fa02682e912f39f8638c84c7f6c76fc"><div class="ttname"><a href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">org.keycloak.http.simple.SimpleHttp.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00054">SimpleHttp.java:54</a></div></div>
+<div class="ttc" id="aa33849_html"><div class="ttname"><a href="../../d4/dd1/a33849.html">org.keycloak.http.simple.SimpleHttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00059">SimpleHttpRequest.java:59</a></div></div>
+<div class="ttc" id="aa33849_html_a60734736ab02059f77f1bc0260b4693a"><div class="ttname"><a href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">org.keycloak.http.simple.SimpleHttpRequest.header</a></div><div class="ttdeci">SimpleHttpRequest header(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00083">SimpleHttpRequest.java:83</a></div></div>
+<div class="ttc" id="aa33849_html_a63e93a30c41f5d9c3a991b38b01aecc5"><div class="ttname"><a href="../../d4/dd1/a33849.html#a63e93a30c41f5d9c3a991b38b01aecc5">org.keycloak.http.simple.SimpleHttpRequest.asJson</a></div><div class="ttdeci">JsonNode asJson()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00168">SimpleHttpRequest.java:168</a></div></div>
+<div class="ttc" id="aa33849_html_a754fd4ee0b797e3f7f210f11d562627f"><div class="ttname"><a href="../../d4/dd1/a33849.html#a754fd4ee0b797e3f7f210f11d562627f">org.keycloak.http.simple.SimpleHttpRequest.auth</a></div><div class="ttdeci">SimpleHttpRequest auth(String token)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00150">SimpleHttpRequest.java:150</a></div></div>
+<div class="ttc" id="aa33849_html_aafd95a700e0f0e109ccb16320900910f"><div class="ttname"><a href="../../d4/dd1/a33849.html#aafd95a700e0f0e109ccb16320900910f">org.keycloak.http.simple.SimpleHttpRequest.acceptJson</a></div><div class="ttdeci">SimpleHttpRequest acceptJson()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00161">SimpleHttpRequest.java:161</a></div></div>
+<div class="ttc" id="aa33869_html"><div class="ttname"><a href="../../dd/d57/a33869.html">org.keycloak.keys.PublicKeyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d11/a09356_source.html#l00025">PublicKeyLoader.java:25</a></div></div>
+<div class="ttc" id="aa36469_html"><div class="ttname"><a href="../../d8/d02/a36469.html">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00024">KubernetesJwksEndpointLoader.java:24</a></div></div>
+<div class="ttc" id="aa36469_html_a4c8a333e96bfbcf5001bcf971b495637"><div class="ttname"><a href="../../d8/d02/a36469.html#a4c8a333e96bfbcf5001bcf971b495637">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader.issuer</a></div><div class="ttdeci">final String issuer</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00029">KubernetesJwksEndpointLoader.java:29</a></div></div>
+<div class="ttc" id="aa36469_html_a81d355f20487d1428427d34039398759"><div class="ttname"><a href="../../d8/d02/a36469.html#a81d355f20487d1428427d34039398759">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader.getToken</a></div><div class="ttdeci">String getToken(String issuer)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00059">KubernetesJwksEndpointLoader.java:59</a></div></div>
+<div class="ttc" id="aa36469_html_a9ac500b6d0ac3825356332b0e804bfa0"><div class="ttname"><a href="../../d8/d02/a36469.html#a9ac500b6d0ac3825356332b0e804bfa0">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00028">KubernetesJwksEndpointLoader.java:28</a></div></div>
+<div class="ttc" id="aa36469_html_aa0504d4c3309862d18bcdf95be21b441"><div class="ttname"><a href="../../d8/d02/a36469.html#aa0504d4c3309862d18bcdf95be21b441">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00026">KubernetesJwksEndpointLoader.java:26</a></div></div>
+<div class="ttc" id="aa36469_html_aab52356f4988f431c5502f509f41cff8"><div class="ttname"><a href="../../d8/d02/a36469.html#aab52356f4988f431c5502f509f41cff8">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader.loadKeys</a></div><div class="ttdeci">PublicKeysWrapper loadKeys()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00037">KubernetesJwksEndpointLoader.java:37</a></div></div>
+<div class="ttc" id="aa36469_html_adae7c7c42ca33910655400970381cc98"><div class="ttname"><a href="../../d8/d02/a36469.html#adae7c7c42ca33910655400970381cc98">org.keycloak.broker.kubernetes.KubernetesJwksEndpointLoader.KubernetesJwksEndpointLoader</a></div><div class="ttdeci">KubernetesJwksEndpointLoader(KeycloakSession session, String issuer)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5a/a11018_source.html#l00031">KubernetesJwksEndpointLoader.java:31</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_546d78ddf758a698a28286b910acf084.html">broker</a></li><li class="navelem"><a class="el" href="../../dir_de9a51b59f77b287ff9423c8687037f9.html">kubernetes</a></li><li class="navelem"><a class="el" href="../../d1/d5a/a11018.html">KubernetesJwksEndpointLoader.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

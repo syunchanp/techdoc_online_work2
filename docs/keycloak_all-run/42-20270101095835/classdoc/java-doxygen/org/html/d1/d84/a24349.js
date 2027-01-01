@@ -1,0 +1,26 @@
+var a24349 =
+[
+    [ "InfinispanUtils", "d1/d84/a24349.html#a99497b6a9ca1dbe4719bcfce9f9091e9", null ],
+    [ "configureMaxRetries", "d1/d84/a24349.html#a84a003602b1b693c5dfb3ed0091ad80e", null ],
+    [ "configureRetryBaseTime", "d1/d84/a24349.html#ab94216556c37b96f36b2acba00b9be66", null ],
+    [ "configureVirtualThreads", "d1/d84/a24349.html#ac0ed457aa0d2b28ad2644da4fbb3af24", null ],
+    [ "ensureVirtualThreadsParallelism", "d1/d84/a24349.html#a8fb3381deae3741ca17dd3df201231ae", null ],
+    [ "getMaxPoolSize", "d1/d84/a24349.html#a8d9b510054dd54147509169acc376107", null ],
+    [ "getMaxRetries", "d1/d84/a24349.html#a88f51529d63b271a6e752b2961b0e909", null ],
+    [ "getParallelism", "d1/d84/a24349.html#a27f65ea576f7b1264cf531bd7fb8efd6", null ],
+    [ "getRetryBaseTimeMillis", "d1/d84/a24349.html#a8d41758efc80d3309a2a5f9a63516771", null ],
+    [ "isEmbeddedInfinispan", "d1/d84/a24349.html#a0e866bea511f7f13594ca6382653ca39", null ],
+    [ "isRemoteInfinispan", "d1/d84/a24349.html#acb6ffcb4cc4b487df90b74cb7bdfb7c6", null ],
+    [ "isVirtualThreadsEnabled", "d1/d84/a24349.html#a0330dabb8d9fdf3d58958eb973437bbb", null ],
+    [ "maxRetriesToOperationalInfo", "d1/d84/a24349.html#a1399e691cbd77ae1b4d3c51945613aa5", null ],
+    [ "retryBaseTimeMillisToOperationalInfo", "d1/d84/a24349.html#a8749cdb1f689ad4026811ad6e47a939c", null ],
+    [ "CONFIG_MAX_RETRIES", "d1/d84/a24349.html#a17b11c77922745adc8b6f4e21867cb57", null ],
+    [ "CONFIG_RETRIES_BASE_TIME_MILLIS", "d1/d84/a24349.html#ab7d08fd664a28021721793894bd76dc2", null ],
+    [ "DEFAULT_MAX_RETRIES", "d1/d84/a24349.html#a2e6d89d450910a225f773676c89f7e29", null ],
+    [ "DEFAULT_RETRIES_BASE_TIME_MILLIS", "d1/d84/a24349.html#a270ac4d6e0bbd570775338d90bbe3dde", null ],
+    [ "EMBEDDED_PROVIDER_ID", "d1/d84/a24349.html#addbf102b998c24949e108330cc0c88ae", null ],
+    [ "INFINISPAN_VIRTUAL_THREADS_PROP", "d1/d84/a24349.html#aff4162b52a8ee9738b3c317a7aa5a9c1", null ],
+    [ "MIN_VT_POOL_SIZE", "d1/d84/a24349.html#a76e655cdfbda933cd63aa8e3d216a35d", null ],
+    [ "PROVIDER_ORDER", "d1/d84/a24349.html#aae87e2cc81defda86ecd309d520b0347", null ],
+    [ "REMOTE_PROVIDER_ID", "d1/d84/a24349.html#a5551579d81050ae3e1e13aedc9594c24", null ]
+];

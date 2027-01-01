@@ -1,0 +1,174 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: test-framework/ui/src/main/java/org/keycloak/testframework/ui/webdriver/WaitUtils.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('db/d28/a69983_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">WaitUtils.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../db/d28/a69983.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.testframework.ui.webdriver;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.time.Duration;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.function.Function;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.testframework.ui.page.AbstractPage;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160; </div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.junit.jupiter.api.Assertions;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.openqa.selenium.StaleElementReferenceException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.openqa.selenium.TimeoutException;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.openqa.selenium.WebDriver;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.openqa.selenium.WebDriverException;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.openqa.selenium.support.ui.WebDriverWait;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html">   15</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../df/d41/a43789.html">WaitUtils</a> {</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">   17</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/db0/a43777.html">ManagedWebDriver</a> <a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#af629c00087ec0d7540d337a05e803dc8">   19</a></span>&#160;    <a class="code" href="../../df/d41/a43789.html#af629c00087ec0d7540d337a05e803dc8">WaitUtils</a>(<a class="code" href="../../df/db0/a43777.html">ManagedWebDriver</a> <a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>) {</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;        this.managed = <a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;    }</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#a4df470b8190aa47bb7435789e613f978">   23</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d41/a43789.html">WaitUtils</a> <a class="code" href="../../df/d41/a43789.html#a4df470b8190aa47bb7435789e613f978">waitForPage</a>(<a class="code" href="../../dd/d75/a43637.html">AbstractPage</a> page) {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        String expectedPageId = page.<a class="code" href="../../dd/d75/a43637.html#a7a59976ab18f0d139bbd7d595b2ebd9a">getExpectedPageId</a>();</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;            <a class="code" href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">createDefaultWait</a>()</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;                    .ignoring(StaleElementReferenceException.class)</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                    <span class="comment">// Also ignore WebDriverException: Chrome CDP throws &quot;Node with given id does not belong to the document&quot;</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;                    <span class="comment">// instead of StaleElementReferenceException when getCurrentPageId() polls during a page navigation.</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;                    .ignoring(WebDriverException.class)</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;                    .until(d -&gt; expectedPageId.equals(<a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>.<a class="code" href="../../df/db0/a43777.html#a367911b4a13deb39f31a1814cd5e7482">page</a>().<a class="code" href="../../d1/d5d/a43785.html#a5cffa319c3e3684f96e87bdb1824ed10">getCurrentPageId</a>()));</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        } <span class="keywordflow">catch</span> (TimeoutException e) {</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            Assertions.fail(<span class="stringliteral">&quot;Expected page &#39;&quot;</span> + expectedPageId + <span class="stringliteral">&quot;&#39; to be loaded, but currently on page &#39;&quot;</span> + <a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>.<a class="code" href="../../df/db0/a43777.html#a367911b4a13deb39f31a1814cd5e7482">page</a>().<a class="code" href="../../d1/d5d/a43785.html#a5cffa319c3e3684f96e87bdb1824ed10">getCurrentPageId</a>() + <span class="stringliteral">&quot;&#39; after timeout&quot;</span>);</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#ab4fd7a07d50801f34e404c04adde7aeb">   38</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d41/a43789.html">WaitUtils</a> <a class="code" href="../../df/d41/a43789.html#ab4fd7a07d50801f34e404c04adde7aeb">waitForOAuthCallback</a>() {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;            <a class="code" href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">createDefaultWait</a>().until(d -&gt; d.getCurrentUrl().contains(<span class="stringliteral">&quot;code=&quot;</span>) || d.getCurrentUrl().contains(<span class="stringliteral">&quot;error=&quot;</span>));</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        } <span class="keywordflow">catch</span> (TimeoutException e) {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            Assertions.fail(<span class="stringliteral">&quot;Expected OAuth callback, but URL was &#39;&quot;</span> + <a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>.<a class="code" href="../../df/db0/a43777.html#ad583005e42c80e42e7f61fd3b28e2f46">getCurrentUrl</a>() + <span class="stringliteral">&quot;&#39; after timeout&quot;</span>);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#a8125eef5b204c177722865f97416c2fc">   47</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d41/a43789.html">WaitUtils</a> <a class="code" href="../../df/d41/a43789.html#a8125eef5b204c177722865f97416c2fc">waitForTitle</a>(String title) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <a class="code" href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">createDefaultWait</a>().until(d -&gt; d.getTitle().equals(title));</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#a612a975bc9d1a52b5be0d638eab8e69d">   52</a></span>&#160;    public &lt;V&gt; <a class="code" href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a> <a class="code" href="../../df/d41/a43789.html#a612a975bc9d1a52b5be0d638eab8e69d">until</a>(Function&lt;WebDriver, V&gt; isTrue) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">createDefaultWait</a>().until(isTrue);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">   56</a></span>&#160;    <span class="keyword">private</span> WebDriverWait <a class="code" href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">createDefaultWait</a>() {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> WebDriverWait(<a class="code" href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">managed</a>.<a class="code" href="../../df/db0/a43777.html#a6615e655804eac5b6a4580be4f8b5567">driver</a>(), Duration.ofSeconds(5), Duration.ofMillis(50));</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;}</div>
+<div class="ttc" id="aa04106_html_ace92290beb1f6acd01d6a483bb0aaa39"><div class="ttname"><a href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a></div><div class="ttdeci">record V</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a04106_source.html#l00171">RemoteInfinispanKeycloakTransaction.java:171</a></div></div>
+<div class="ttc" id="aa43637_html"><div class="ttname"><a href="../../dd/d75/a43637.html">org.keycloak.testframework.ui.page.AbstractPage</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/db1/a69872_source.html#l00005">AbstractPage.java:5</a></div></div>
+<div class="ttc" id="aa43637_html_a7a59976ab18f0d139bbd7d595b2ebd9a"><div class="ttname"><a href="../../dd/d75/a43637.html#a7a59976ab18f0d139bbd7d595b2ebd9a">org.keycloak.testframework.ui.page.AbstractPage.getExpectedPageId</a></div><div class="ttdeci">abstract String getExpectedPageId()</div></div>
+<div class="ttc" id="aa43777_html"><div class="ttname"><a href="../../df/db0/a43777.html">org.keycloak.testframework.ui.webdriver.ManagedWebDriver</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d15/a15587_source.html#l00014">ManagedWebDriver.java:14</a></div></div>
+<div class="ttc" id="aa43777_html_a367911b4a13deb39f31a1814cd5e7482"><div class="ttname"><a href="../../df/db0/a43777.html#a367911b4a13deb39f31a1814cd5e7482">org.keycloak.testframework.ui.webdriver.ManagedWebDriver.page</a></div><div class="ttdeci">PageUtils page()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d15/a15587_source.html#l00069">ManagedWebDriver.java:69</a></div></div>
+<div class="ttc" id="aa43777_html_a6615e655804eac5b6a4580be4f8b5567"><div class="ttname"><a href="../../df/db0/a43777.html#a6615e655804eac5b6a4580be4f8b5567">org.keycloak.testframework.ui.webdriver.ManagedWebDriver.driver</a></div><div class="ttdeci">WebDriver driver</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d15/a15587_source.html#l00016">ManagedWebDriver.java:16</a></div></div>
+<div class="ttc" id="aa43777_html_ad583005e42c80e42e7f61fd3b28e2f46"><div class="ttname"><a href="../../df/db0/a43777.html#ad583005e42c80e42e7f61fd3b28e2f46">org.keycloak.testframework.ui.webdriver.ManagedWebDriver.getCurrentUrl</a></div><div class="ttdeci">String getCurrentUrl()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d15/a15587_source.html#l00045">ManagedWebDriver.java:45</a></div></div>
+<div class="ttc" id="aa43785_html_a5cffa319c3e3684f96e87bdb1824ed10"><div class="ttname"><a href="../../d1/d5d/a43785.html#a5cffa319c3e3684f96e87bdb1824ed10">org.keycloak.testframework.ui.webdriver.PageUtils.getCurrentPageId</a></div><div class="ttdeci">String getCurrentPageId()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d89/a69977_source.html#l00029">PageUtils.java:29</a></div></div>
+<div class="ttc" id="aa43789_html"><div class="ttname"><a href="../../df/d41/a43789.html">org.keycloak.testframework.ui.webdriver.WaitUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00015">WaitUtils.java:15</a></div></div>
+<div class="ttc" id="aa43789_html_a35de5ac5283c815f2e4c940f192931d2"><div class="ttname"><a href="../../df/d41/a43789.html#a35de5ac5283c815f2e4c940f192931d2">org.keycloak.testframework.ui.webdriver.WaitUtils.createDefaultWait</a></div><div class="ttdeci">WebDriverWait createDefaultWait()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00056">WaitUtils.java:56</a></div></div>
+<div class="ttc" id="aa43789_html_a4df470b8190aa47bb7435789e613f978"><div class="ttname"><a href="../../df/d41/a43789.html#a4df470b8190aa47bb7435789e613f978">org.keycloak.testframework.ui.webdriver.WaitUtils.waitForPage</a></div><div class="ttdeci">WaitUtils waitForPage(AbstractPage page)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00023">WaitUtils.java:23</a></div></div>
+<div class="ttc" id="aa43789_html_a612a975bc9d1a52b5be0d638eab8e69d"><div class="ttname"><a href="../../df/d41/a43789.html#a612a975bc9d1a52b5be0d638eab8e69d">org.keycloak.testframework.ui.webdriver.WaitUtils.until</a></div><div class="ttdeci">public&lt; V &gt; V until(Function&lt; WebDriver, V &gt; isTrue)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00052">WaitUtils.java:52</a></div></div>
+<div class="ttc" id="aa43789_html_a8125eef5b204c177722865f97416c2fc"><div class="ttname"><a href="../../df/d41/a43789.html#a8125eef5b204c177722865f97416c2fc">org.keycloak.testframework.ui.webdriver.WaitUtils.waitForTitle</a></div><div class="ttdeci">WaitUtils waitForTitle(String title)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00047">WaitUtils.java:47</a></div></div>
+<div class="ttc" id="aa43789_html_ab4fd7a07d50801f34e404c04adde7aeb"><div class="ttname"><a href="../../df/d41/a43789.html#ab4fd7a07d50801f34e404c04adde7aeb">org.keycloak.testframework.ui.webdriver.WaitUtils.waitForOAuthCallback</a></div><div class="ttdeci">WaitUtils waitForOAuthCallback()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00038">WaitUtils.java:38</a></div></div>
+<div class="ttc" id="aa43789_html_ac7fba5947a72db7dccbcb6161c6b9bc6"><div class="ttname"><a href="../../df/d41/a43789.html#ac7fba5947a72db7dccbcb6161c6b9bc6">org.keycloak.testframework.ui.webdriver.WaitUtils.managed</a></div><div class="ttdeci">final ManagedWebDriver managed</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00017">WaitUtils.java:17</a></div></div>
+<div class="ttc" id="aa43789_html_af629c00087ec0d7540d337a05e803dc8"><div class="ttname"><a href="../../df/d41/a43789.html#af629c00087ec0d7540d337a05e803dc8">org.keycloak.testframework.ui.webdriver.WaitUtils.WaitUtils</a></div><div class="ttdeci">WaitUtils(ManagedWebDriver managed)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a69983_source.html#l00019">WaitUtils.java:19</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_f53d48e2165fe1fc89ce03bbdc23102c.html">test-framework</a></li><li class="navelem"><a class="el" href="../../dir_3761b6771fa9fcef8b2f3292b0918e20.html">ui</a></li><li class="navelem"><a class="el" href="../../dir_f5a6f55ec43497d08638c1e5bef3e26e.html">src</a></li><li class="navelem"><a class="el" href="../../dir_cf797a5131de5255c26d2f27a6d573a8.html">main</a></li><li class="navelem"><a class="el" href="../../dir_699b9295231fc49b35790061602bbb88.html">java</a></li><li class="navelem"><a class="el" href="../../dir_a4c2fd9f645ef61ca5b54b42bdb5aa96.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b97fa4cff1768daf8984881752769e41.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_5e3b98d2805fe16589c58673d45fe2ef.html">testframework</a></li><li class="navelem"><a class="el" href="../../dir_0f6c660ebeb28ffb213bdf04c1640d78.html">ui</a></li><li class="navelem"><a class="el" href="../../dir_b8e64d6d15e29a4609d9dfff0c27f303.html">webdriver</a></li><li class="navelem"><a class="el" href="../../db/d28/a69983.html">WaitUtils.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

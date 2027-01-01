@@ -1,0 +1,291 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/storage-private/src/main/java/org/keycloak/storage/GroupStorageManager.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d5a/a05423_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">GroupStorageManager.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d5a/a05423.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2020 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.storage;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.models.GroupModel;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.models.GroupModel.Type;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.models.GroupProvider;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.storage.group.GroupLookupProvider;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.storage.group.GroupStorageProvider;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.storage.group.GroupStorageProviderFactory;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.storage.group.GroupStorageProviderModel;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html">   34</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../da/d7e/a27513.html">GroupStorageManager</a> <span class="keyword">extends</span> <a class="code" href="../../da/de6/a26885.html">AbstractStorageManager</a>&lt;GroupStorageProvider, GroupStorageProviderModel&gt; implements <a class="code" href="../../d6/d33/a31937.html">GroupProvider</a> {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a2a26ed6e720089eed7f2bdadf2433995">   36</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/d7e/a27513.html#a2a26ed6e720089eed7f2bdadf2433995">GroupStorageManager</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../da/de6/a26885.html#aa1c48b8a5c1391ff63197f2ef46b87b9">session</a>) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        super(<a class="code" href="../../da/de6/a26885.html#aa1c48b8a5c1391ff63197f2ef46b87b9">session</a>, <a class="code" href="../../d5/de5/a27505.html">GroupStorageProviderFactory</a>.class, <a class="code" href="../../d0/d97/a27009.html">GroupStorageProvider</a>.class,</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;                GroupStorageProviderModel::new, <span class="stringliteral">&quot;group&quot;</span>);</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    <span class="comment">/* GROUP PROVIDER LOOKUP METHODS - implemented by group storage providers */</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">   43</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d6/d33/a31937.html">GroupProvider</a> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>() {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/de6/a26885.html#aa1c48b8a5c1391ff63197f2ef46b87b9">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d6/d33/a31937.html">GroupProvider</a>.class);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    @Override</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a05ef9f1e2f6f5491908860fb11065ff8">   48</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> <a class="code" href="../../da/d7e/a27513.html#a05ef9f1e2f6f5491908860fb11065ff8">getGroupById</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <a class="code" href="../../d5/de1/a32509.html">StorageId</a> storageId = <span class="keyword">new</span> <a class="code" href="../../d5/de1/a32509.html">StorageId</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordflow">if</span> (storageId.<a class="code" href="../../d5/de1/a32509.html#aa31d484c9b28858c967de45ced9d1cab">getProviderId</a>() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/db9/a32493.html#a078e1a8a4f15ea1e970080b31acc47c9">getGroupById</a>(realm, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <a class="code" href="../../d6/db9/a32493.html">GroupLookupProvider</a> provider = <a class="code" href="../../da/de6/a26885.html#a9fb3adc7e53bc8a6776c165b853aee37">getStorageProviderInstance</a>(realm, storageId.<a class="code" href="../../d5/de1/a32509.html#aa31d484c9b28858c967de45ced9d1cab">getProviderId</a>(), <a class="code" href="../../d6/db9/a32493.html">GroupLookupProvider</a>.class);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">if</span> (provider == <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> provider.<a class="code" href="../../d6/db9/a32493.html#a078e1a8a4f15ea1e970080b31acc47c9">getGroupById</a>(realm, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    @Override</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#aa305cdae28f232e4aa96c089256e822e">   61</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> <a class="code" href="../../da/d7e/a27513.html#aa305cdae28f232e4aa96c089256e822e">getGroupByName</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> parent, String name) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/db9/a32493.html#af72f46fbe0ff668462812c54c352afa9">getGroupByName</a>(realm, parent, name);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    @Override</div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a910d9391b2df92b61d350aa18d85ab2b">   66</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../da/d7e/a27513.html#a910d9391b2df92b61d350aa18d85ab2b">searchGroupsByAttributes</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, Map&lt;String, String&gt; attributes, Integer firstResult, Integer maxResults) {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        Stream&lt;GroupModel&gt; local = <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/db9/a32493.html#a43078453d9a2219bf41fc935891537bc">searchGroupsByAttributes</a>(realm, attributes, firstResult, maxResults);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        Stream&lt;GroupModel&gt; ext = <a class="code" href="../../da/de6/a26885.html#ae0cdd3a957296adff08eca9cc38a28d2">flatMapEnabledStorageProvidersWithTimeout</a>(realm, <a class="code" href="../../d6/d33/a31937.html">GroupProvider</a>.class,</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                p -&gt; p.<a class="code" href="../../d6/db9/a32493.html#a43078453d9a2219bf41fc935891537bc">searchGroupsByAttributes</a>(realm, attributes, firstResult, maxResults));</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> Stream.concat(local, ext);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    @Override</div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a0dcfaf98151fe58ec39aff1f3060908f">   83</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../da/d7e/a27513.html#a0dcfaf98151fe58ec39aff1f3060908f">searchForGroupByNameStream</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, String search, Boolean exact, Integer firstResult, Integer maxResults) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        Stream&lt;GroupModel&gt; local = <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/db9/a32493.html#a72506d1b5eb2d0caf057f5d7bae48357">searchForGroupByNameStream</a>(realm, search, exact,  firstResult, maxResults);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        Stream&lt;GroupModel&gt; ext = <a class="code" href="../../da/de6/a26885.html#ae0cdd3a957296adff08eca9cc38a28d2">flatMapEnabledStorageProvidersWithTimeout</a>(realm, <a class="code" href="../../d6/db9/a32493.html">GroupLookupProvider</a>.class,</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                p -&gt; p.<a class="code" href="../../d6/db9/a32493.html#a72506d1b5eb2d0caf057f5d7bae48357">searchForGroupByNameStream</a>(realm, search, exact, firstResult, maxResults));</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> Stream.concat(local, ext);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    <span class="comment">/* GROUP PROVIDER METHODS - provided only by local storage (e.g. not supported by storage providers) */</span></div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    @Override</div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a8316c6dea412568788edc3811766155f">   94</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../da/d7e/a27513.html#a8316c6dea412568788edc3811766155f">getGroupsStream</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#afde135d6b9c7f61e419d9cf3c77ebe70">getGroupsStream</a>(realm);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    @Override</div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a4be6bd19ae7707a5b6fe36b96391a946">   99</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../da/d7e/a27513.html#a4be6bd19ae7707a5b6fe36b96391a946">getGroupsStream</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, Stream&lt;String&gt; ids, String search, Integer first, Integer max) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#afde135d6b9c7f61e419d9cf3c77ebe70">getGroupsStream</a>(realm, ids, search, first, max);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;    }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    @Override</div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#abe6ffaacbd5e18db5c81792fe7e6338f">  104</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../da/d7e/a27513.html#abe6ffaacbd5e18db5c81792fe7e6338f">getGroupsCount</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, Boolean onlyTopGroups) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a768589a44e75ce49431d5768fddc208f">getGroupsCount</a>(realm, onlyTopGroups);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    @Override</div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a6cc11342e613bb646c991581dd2f1489">  109</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../da/d7e/a27513.html#a6cc11342e613bb646c991581dd2f1489">getGroupsCountByNameContaining</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, String search) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a17f9965927ebc3dd775e3e988853d75e">getGroupsCountByNameContaining</a>(realm, search);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    @Override</div>
+<div class="line"><a name="l00114"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a44402951844c74e01265ae337a8b40a2">  114</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../da/d7e/a27513.html#a44402951844c74e01265ae337a8b40a2">getGroupsByRoleStream</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role, Integer firstResult, Integer maxResults) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a52d75c86c8dc8e37d7f6d2368d737f1f">getGroupsByRoleStream</a>(realm, role, firstResult, maxResults);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    @Override</div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a7957bd2f2587c0fed131f144e6b59326">  119</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../da/d7e/a27513.html#a7957bd2f2587c0fed131f144e6b59326">getTopLevelGroupsStream</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, String search, Boolean exact, Integer firstResult, Integer maxResults) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a7fddc2e640f9c7cac85972e3e33bf2cf">getTopLevelGroupsStream</a>(realm, search, exact, firstResult, maxResults);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    @Override</div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a8681b6539d8bc122e9f40a1d54ea5316">  124</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> <a class="code" href="../../da/d7e/a27513.html#a8681b6539d8bc122e9f40a1d54ea5316">createGroup</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, String <span class="keywordtype">id</span>, <a class="code" href="../../dd/d88/a31905.html">Type</a> type, String name, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> toParent) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a32c8ab09fcdf98aaabede93f2ce639bd">createGroup</a>(realm, <span class="keywordtype">id</span>, type, name, toParent);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;    @Override</div>
+<div class="line"><a name="l00129"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a915889669dc77ee60968af4b6e75bdb6">  129</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../da/d7e/a27513.html#a915889669dc77ee60968af4b6e75bdb6">removeGroup</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a6dc9e1ffd65deb6c09cb009af9234712">removeGroup</a>(realm, group);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;    }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    @Override</div>
+<div class="line"><a name="l00134"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a7447f2f4cadbcfc401ac3f84ebf5b290">  134</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d7e/a27513.html#a7447f2f4cadbcfc401ac3f84ebf5b290">moveGroup</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> toParent) {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a25dbb9344b80af8dbfbb2e6630378be6">moveGroup</a>(realm, group, toParent);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    @Override</div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a6f86f35f2769065ae01c543037b00952">  139</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d7e/a27513.html#a6f86f35f2769065ae01c543037b00952">addTopLevelGroup</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> subGroup) {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#aef872dc68bee6a80aae97491b0e0ee7c">addTopLevelGroup</a>(realm, subGroup);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;    }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    @Override</div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#ac9bd05af3bde1b2feed49f959eaf699f">  144</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d7e/a27513.html#ac9bd05af3bde1b2feed49f959eaf699f">preRemove</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <a class="code" href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">localStorage</a>().<a class="code" href="../../d6/d33/a31937.html#a88c60c154f256407b0b1fe54c0a18d9f">preRemove</a>(realm);</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    @Override</div>
+<div class="line"><a name="l00149"></a><span class="lineno"><a class="line" href="../../da/d7e/a27513.html#a210f68559296d4367a420232271a15f0">  149</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d7e/a27513.html#a210f68559296d4367a420232271a15f0">close</a>() {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;    }</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;}</div>
+<div class="ttc" id="aa26885_html"><div class="ttname"><a href="../../da/de6/a26885.html">org.keycloak.storage.AbstractStorageManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dc0/a05006_source.html#l00044">AbstractStorageManager.java:45</a></div></div>
+<div class="ttc" id="aa26885_html_a9fb3adc7e53bc8a6776c165b853aee37"><div class="ttname"><a href="../../da/de6/a26885.html#a9fb3adc7e53bc8a6776c165b853aee37">org.keycloak.storage.AbstractStorageManager&lt; GroupStorageProvider, GroupStorageProviderModel &gt;::getStorageProviderInstance</a></div><div class="ttdeci">protected&lt; T &gt; T getStorageProviderInstance(RealmModel realm, String providerId, Class&lt; T &gt; capabilityInterface)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dc0/a05006_source.html#l00156">AbstractStorageManager.java:156</a></div></div>
+<div class="ttc" id="aa26885_html_aa1c48b8a5c1391ff63197f2ef46b87b9"><div class="ttname"><a href="../../da/de6/a26885.html#aa1c48b8a5c1391ff63197f2ef46b87b9">org.keycloak.storage.AbstractStorageManager&lt; GroupStorageProvider, GroupStorageProviderModel &gt;::session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dc0/a05006_source.html#l00054">AbstractStorageManager.java:54</a></div></div>
+<div class="ttc" id="aa26885_html_ae0cdd3a957296adff08eca9cc38a28d2"><div class="ttname"><a href="../../da/de6/a26885.html#ae0cdd3a957296adff08eca9cc38a28d2">org.keycloak.storage.AbstractStorageManager&lt; GroupStorageProvider, GroupStorageProviderModel &gt;::flatMapEnabledStorageProvidersWithTimeout</a></div><div class="ttdeci">protected&lt; R, T &gt; Stream&lt; R &gt; flatMapEnabledStorageProvidersWithTimeout(RealmModel realm, Class&lt; T &gt; capabilityInterface, Function&lt; T, ? extends Stream&lt; R &gt;&gt; applyFunction)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dc0/a05006_source.html#l00116">AbstractStorageManager.java:116</a></div></div>
+<div class="ttc" id="aa27009_html"><div class="ttname"><a href="../../d0/d97/a27009.html">org.keycloak.storage.group.GroupStorageProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc7/a05066_source.html#l00021">GroupStorageProvider.java:21</a></div></div>
+<div class="ttc" id="aa27505_html"><div class="ttname"><a href="../../d5/de5/a27505.html">org.keycloak.storage.group.GroupStorageProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dd2/a05417_source.html#l00034">GroupStorageProviderFactory.java:34</a></div></div>
+<div class="ttc" id="aa27513_html"><div class="ttname"><a href="../../da/d7e/a27513.html">org.keycloak.storage.GroupStorageManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00034">GroupStorageManager.java:34</a></div></div>
+<div class="ttc" id="aa27513_html_a05ef9f1e2f6f5491908860fb11065ff8"><div class="ttname"><a href="../../da/d7e/a27513.html#a05ef9f1e2f6f5491908860fb11065ff8">org.keycloak.storage.GroupStorageManager.getGroupById</a></div><div class="ttdeci">GroupModel getGroupById(RealmModel realm, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00048">GroupStorageManager.java:48</a></div></div>
+<div class="ttc" id="aa27513_html_a0dcfaf98151fe58ec39aff1f3060908f"><div class="ttname"><a href="../../da/d7e/a27513.html#a0dcfaf98151fe58ec39aff1f3060908f">org.keycloak.storage.GroupStorageManager.searchForGroupByNameStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; searchForGroupByNameStream(RealmModel realm, String search, Boolean exact, Integer firstResult, Integer maxResults)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00083">GroupStorageManager.java:83</a></div></div>
+<div class="ttc" id="aa27513_html_a210f68559296d4367a420232271a15f0"><div class="ttname"><a href="../../da/d7e/a27513.html#a210f68559296d4367a420232271a15f0">org.keycloak.storage.GroupStorageManager.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00149">GroupStorageManager.java:149</a></div></div>
+<div class="ttc" id="aa27513_html_a2a26ed6e720089eed7f2bdadf2433995"><div class="ttname"><a href="../../da/d7e/a27513.html#a2a26ed6e720089eed7f2bdadf2433995">org.keycloak.storage.GroupStorageManager.GroupStorageManager</a></div><div class="ttdeci">GroupStorageManager(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00036">GroupStorageManager.java:36</a></div></div>
+<div class="ttc" id="aa27513_html_a44402951844c74e01265ae337a8b40a2"><div class="ttname"><a href="../../da/d7e/a27513.html#a44402951844c74e01265ae337a8b40a2">org.keycloak.storage.GroupStorageManager.getGroupsByRoleStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getGroupsByRoleStream(RealmModel realm, RoleModel role, Integer firstResult, Integer maxResults)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00114">GroupStorageManager.java:114</a></div></div>
+<div class="ttc" id="aa27513_html_a4be6bd19ae7707a5b6fe36b96391a946"><div class="ttname"><a href="../../da/d7e/a27513.html#a4be6bd19ae7707a5b6fe36b96391a946">org.keycloak.storage.GroupStorageManager.getGroupsStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getGroupsStream(RealmModel realm, Stream&lt; String &gt; ids, String search, Integer first, Integer max)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00099">GroupStorageManager.java:99</a></div></div>
+<div class="ttc" id="aa27513_html_a6cc11342e613bb646c991581dd2f1489"><div class="ttname"><a href="../../da/d7e/a27513.html#a6cc11342e613bb646c991581dd2f1489">org.keycloak.storage.GroupStorageManager.getGroupsCountByNameContaining</a></div><div class="ttdeci">Long getGroupsCountByNameContaining(RealmModel realm, String search)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00109">GroupStorageManager.java:109</a></div></div>
+<div class="ttc" id="aa27513_html_a6f86f35f2769065ae01c543037b00952"><div class="ttname"><a href="../../da/d7e/a27513.html#a6f86f35f2769065ae01c543037b00952">org.keycloak.storage.GroupStorageManager.addTopLevelGroup</a></div><div class="ttdeci">void addTopLevelGroup(RealmModel realm, GroupModel subGroup)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00139">GroupStorageManager.java:139</a></div></div>
+<div class="ttc" id="aa27513_html_a7447f2f4cadbcfc401ac3f84ebf5b290"><div class="ttname"><a href="../../da/d7e/a27513.html#a7447f2f4cadbcfc401ac3f84ebf5b290">org.keycloak.storage.GroupStorageManager.moveGroup</a></div><div class="ttdeci">void moveGroup(RealmModel realm, GroupModel group, GroupModel toParent)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00134">GroupStorageManager.java:134</a></div></div>
+<div class="ttc" id="aa27513_html_a7957bd2f2587c0fed131f144e6b59326"><div class="ttname"><a href="../../da/d7e/a27513.html#a7957bd2f2587c0fed131f144e6b59326">org.keycloak.storage.GroupStorageManager.getTopLevelGroupsStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getTopLevelGroupsStream(RealmModel realm, String search, Boolean exact, Integer firstResult, Integer maxResults)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00119">GroupStorageManager.java:119</a></div></div>
+<div class="ttc" id="aa27513_html_a8316c6dea412568788edc3811766155f"><div class="ttname"><a href="../../da/d7e/a27513.html#a8316c6dea412568788edc3811766155f">org.keycloak.storage.GroupStorageManager.getGroupsStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getGroupsStream(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00094">GroupStorageManager.java:94</a></div></div>
+<div class="ttc" id="aa27513_html_a8681b6539d8bc122e9f40a1d54ea5316"><div class="ttname"><a href="../../da/d7e/a27513.html#a8681b6539d8bc122e9f40a1d54ea5316">org.keycloak.storage.GroupStorageManager.createGroup</a></div><div class="ttdeci">GroupModel createGroup(RealmModel realm, String id, Type type, String name, GroupModel toParent)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00124">GroupStorageManager.java:124</a></div></div>
+<div class="ttc" id="aa27513_html_a910d9391b2df92b61d350aa18d85ab2b"><div class="ttname"><a href="../../da/d7e/a27513.html#a910d9391b2df92b61d350aa18d85ab2b">org.keycloak.storage.GroupStorageManager.searchGroupsByAttributes</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; searchGroupsByAttributes(RealmModel realm, Map&lt; String, String &gt; attributes, Integer firstResult, Integer maxResults)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00066">GroupStorageManager.java:66</a></div></div>
+<div class="ttc" id="aa27513_html_a915889669dc77ee60968af4b6e75bdb6"><div class="ttname"><a href="../../da/d7e/a27513.html#a915889669dc77ee60968af4b6e75bdb6">org.keycloak.storage.GroupStorageManager.removeGroup</a></div><div class="ttdeci">boolean removeGroup(RealmModel realm, GroupModel group)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00129">GroupStorageManager.java:129</a></div></div>
+<div class="ttc" id="aa27513_html_aa305cdae28f232e4aa96c089256e822e"><div class="ttname"><a href="../../da/d7e/a27513.html#aa305cdae28f232e4aa96c089256e822e">org.keycloak.storage.GroupStorageManager.getGroupByName</a></div><div class="ttdeci">GroupModel getGroupByName(RealmModel realm, GroupModel parent, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00061">GroupStorageManager.java:61</a></div></div>
+<div class="ttc" id="aa27513_html_abe6ffaacbd5e18db5c81792fe7e6338f"><div class="ttname"><a href="../../da/d7e/a27513.html#abe6ffaacbd5e18db5c81792fe7e6338f">org.keycloak.storage.GroupStorageManager.getGroupsCount</a></div><div class="ttdeci">Long getGroupsCount(RealmModel realm, Boolean onlyTopGroups)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00104">GroupStorageManager.java:104</a></div></div>
+<div class="ttc" id="aa27513_html_ac9bd05af3bde1b2feed49f959eaf699f"><div class="ttname"><a href="../../da/d7e/a27513.html#ac9bd05af3bde1b2feed49f959eaf699f">org.keycloak.storage.GroupStorageManager.preRemove</a></div><div class="ttdeci">void preRemove(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00144">GroupStorageManager.java:144</a></div></div>
+<div class="ttc" id="aa27513_html_aefb48906b44fe0ef8bd66ca934a5adc4"><div class="ttname"><a href="../../da/d7e/a27513.html#aefb48906b44fe0ef8bd66ca934a5adc4">org.keycloak.storage.GroupStorageManager.localStorage</a></div><div class="ttdeci">GroupProvider localStorage()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d5a/a05423_source.html#l00043">GroupStorageManager.java:43</a></div></div>
+<div class="ttc" id="aa31901_html"><div class="ttname"><a href="../../d2/d3c/a31901.html">org.keycloak.models.GroupModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d0d/a08108_source.html#l00031">GroupModel.java:31</a></div></div>
+<div class="ttc" id="aa31905_html"><div class="ttname"><a href="../../dd/d88/a31905.html">org.keycloak.models.GroupModel.Type</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d0d/a08108_source.html#l00033">GroupModel.java:33</a></div></div>
+<div class="ttc" id="aa31937_html"><div class="ttname"><a href="../../d6/d33/a31937.html">org.keycloak.models.GroupProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d69/a08111_source.html#l00032">GroupProvider.java:32</a></div></div>
+<div class="ttc" id="aa31937_html_a17f9965927ebc3dd775e3e988853d75e"><div class="ttname"><a href="../../d6/d33/a31937.html#a17f9965927ebc3dd775e3e988853d75e">org.keycloak.models.GroupProvider.getGroupsCountByNameContaining</a></div><div class="ttdeci">Long getGroupsCountByNameContaining(RealmModel realm, String search)</div></div>
+<div class="ttc" id="aa31937_html_a25dbb9344b80af8dbfbb2e6630378be6"><div class="ttname"><a href="../../d6/d33/a31937.html#a25dbb9344b80af8dbfbb2e6630378be6">org.keycloak.models.GroupProvider.moveGroup</a></div><div class="ttdeci">void moveGroup(RealmModel realm, GroupModel group, GroupModel toParent)</div></div>
+<div class="ttc" id="aa31937_html_a32c8ab09fcdf98aaabede93f2ce639bd"><div class="ttname"><a href="../../d6/d33/a31937.html#a32c8ab09fcdf98aaabede93f2ce639bd">org.keycloak.models.GroupProvider.createGroup</a></div><div class="ttdeci">default GroupModel createGroup(RealmModel realm, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d69/a08111_source.html#l00165">GroupProvider.java:165</a></div></div>
+<div class="ttc" id="aa31937_html_a52d75c86c8dc8e37d7f6d2368d737f1f"><div class="ttname"><a href="../../d6/d33/a31937.html#a52d75c86c8dc8e37d7f6d2368d737f1f">org.keycloak.models.GroupProvider.getGroupsByRoleStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getGroupsByRoleStream(RealmModel realm, RoleModel role, Integer firstResult, Integer maxResults)</div></div>
+<div class="ttc" id="aa31937_html_a6dc9e1ffd65deb6c09cb009af9234712"><div class="ttname"><a href="../../d6/d33/a31937.html#a6dc9e1ffd65deb6c09cb009af9234712">org.keycloak.models.GroupProvider.removeGroup</a></div><div class="ttdeci">boolean removeGroup(RealmModel realm, GroupModel group)</div></div>
+<div class="ttc" id="aa31937_html_a768589a44e75ce49431d5768fddc208f"><div class="ttname"><a href="../../d6/d33/a31937.html#a768589a44e75ce49431d5768fddc208f">org.keycloak.models.GroupProvider.getGroupsCount</a></div><div class="ttdeci">default Long getGroupsCount(RealmModel realm, Stream&lt; String &gt; ids, String search)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d69/a08111_source.html#l00090">GroupProvider.java:90</a></div></div>
+<div class="ttc" id="aa31937_html_a7fddc2e640f9c7cac85972e3e33bf2cf"><div class="ttname"><a href="../../d6/d33/a31937.html#a7fddc2e640f9c7cac85972e3e33bf2cf">org.keycloak.models.GroupProvider.getTopLevelGroupsStream</a></div><div class="ttdeci">default Stream&lt; GroupModel &gt; getTopLevelGroupsStream(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d69/a08111_source.html#l00129">GroupProvider.java:129</a></div></div>
+<div class="ttc" id="aa31937_html_a88c60c154f256407b0b1fe54c0a18d9f"><div class="ttname"><a href="../../d6/d33/a31937.html#a88c60c154f256407b0b1fe54c0a18d9f">org.keycloak.models.GroupProvider.preRemove</a></div><div class="ttdeci">void preRemove(RealmModel realm)</div></div>
+<div class="ttc" id="aa31937_html_aef872dc68bee6a80aae97491b0e0ee7c"><div class="ttname"><a href="../../d6/d33/a31937.html#aef872dc68bee6a80aae97491b0e0ee7c">org.keycloak.models.GroupProvider.addTopLevelGroup</a></div><div class="ttdeci">void addTopLevelGroup(RealmModel realm, GroupModel subGroup)</div></div>
+<div class="ttc" id="aa31937_html_afde135d6b9c7f61e419d9cf3c77ebe70"><div class="ttname"><a href="../../d6/d33/a31937.html#afde135d6b9c7f61e419d9cf3c77ebe70">org.keycloak.models.GroupProvider.getGroupsStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getGroupsStream(RealmModel realm)</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32197_html"><div class="ttname"><a href="../../d4/d13/a32197.html">org.keycloak.models.RoleModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00030">RoleModel.java:30</a></div></div>
+<div class="ttc" id="aa32493_html"><div class="ttname"><a href="../../d6/db9/a32493.html">org.keycloak.storage.group.GroupLookupProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/da9/a08411_source.html#l00025">GroupLookupProvider.java:25</a></div></div>
+<div class="ttc" id="aa32493_html_a078e1a8a4f15ea1e970080b31acc47c9"><div class="ttname"><a href="../../d6/db9/a32493.html#a078e1a8a4f15ea1e970080b31acc47c9">org.keycloak.storage.group.GroupLookupProvider.getGroupById</a></div><div class="ttdeci">GroupModel getGroupById(RealmModel realm, String id)</div></div>
+<div class="ttc" id="aa32493_html_a43078453d9a2219bf41fc935891537bc"><div class="ttname"><a href="../../d6/db9/a32493.html#a43078453d9a2219bf41fc935891537bc">org.keycloak.storage.group.GroupLookupProvider.searchGroupsByAttributes</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; searchGroupsByAttributes(RealmModel realm, Map&lt; String, String &gt; attributes, Integer firstResult, Integer maxResults)</div></div>
+<div class="ttc" id="aa32493_html_a72506d1b5eb2d0caf057f5d7bae48357"><div class="ttname"><a href="../../d6/db9/a32493.html#a72506d1b5eb2d0caf057f5d7bae48357">org.keycloak.storage.group.GroupLookupProvider.searchForGroupByNameStream</a></div><div class="ttdeci">default Stream&lt; GroupModel &gt; searchForGroupByNameStream(RealmModel realm, String search, Integer firstResult, Integer maxResults)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/da9/a08411_source.html#l00060">GroupLookupProvider.java:60</a></div></div>
+<div class="ttc" id="aa32493_html_af72f46fbe0ff668462812c54c352afa9"><div class="ttname"><a href="../../d6/db9/a32493.html#af72f46fbe0ff668462812c54c352afa9">org.keycloak.storage.group.GroupLookupProvider.getGroupByName</a></div><div class="ttdeci">default GroupModel getGroupByName(RealmModel realm, GroupModel parent, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/da9/a08411_source.html#l00044">GroupLookupProvider.java:44</a></div></div>
+<div class="ttc" id="aa32509_html"><div class="ttname"><a href="../../d5/de1/a32509.html">org.keycloak.storage.StorageId</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dc0/a08423_source.html#l00030">StorageId.java:30</a></div></div>
+<div class="ttc" id="aa32509_html_aa31d484c9b28858c967de45ced9d1cab"><div class="ttname"><a href="../../d5/de1/a32509.html#aa31d484c9b28858c967de45ced9d1cab">org.keycloak.storage.StorageId.getProviderId</a></div><div class="ttdeci">String getProviderId()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dc0/a08423_source.html#l00062">StorageId.java:62</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_dda2ca85bf381495172f7b344f1fb10e.html">storage-private</a></li><li class="navelem"><a class="el" href="../../dir_d3603e357865c4da315da910c2710548.html">src</a></li><li class="navelem"><a class="el" href="../../dir_1baed59147085e7e860c2509b860fbb2.html">main</a></li><li class="navelem"><a class="el" href="../../dir_a8d63605ad1b827609c00d576ae8be6a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e059a4ec296b32c52977ca0aa8f99c36.html">org</a></li><li class="navelem"><a class="el" href="../../dir_743f2ecb1a96dd110dd68b20f64e8cbb.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_59c3682384b630710fd71e077ed918e7.html">storage</a></li><li class="navelem"><a class="el" href="../../df/d5a/a05423.html">GroupStorageManager.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

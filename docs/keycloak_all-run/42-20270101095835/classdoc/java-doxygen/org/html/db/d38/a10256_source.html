@@ -1,0 +1,238 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/transaction/RequestContextHelper.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('db/d38/a10256_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RequestContextHelper.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../db/d38/a10256.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2024 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *  and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *  Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> *  you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> *  You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *  http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *  Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> *  distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *  See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> *  limitations under the License.</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">package </span>org.keycloak.transaction;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MultivaluedMap;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.OAuth2Constants;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.http.HttpRequest;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html">   36</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/d52/a35165.html">RequestContextHelper</a> {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#a7b5c26b1141c1e48aa0f79ae03a37cd7">   38</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../dc/d52/a35165.html#a7b5c26b1141c1e48aa0f79ae03a37cd7">SESSION_ATTRIBUTE</a> = <span class="stringliteral">&quot;REQ_CONTEXT_HELPER&quot;</span>;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#ac87802c53f51442ac5b8a1370c4d01fd">   40</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Set&lt;String&gt; <a class="code" href="../../dc/d52/a35165.html#ac87802c53f51442ac5b8a1370c4d01fd">ALLOWED_ATTRIBUTES</a> = Set.of(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a72b68f9e1cdf41b292a2c40df1ec32e9">GRANT_TYPE</a>, <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a340342556394d9e1c7aa7da42016e4aa">CIBA_GRANT_TYPE</a>, <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a36ed0eead4443dd7de7502708bc1edbc">SCOPE</a>, <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a7281ea0876c5cb6da2d9f67c28bc3127">TOKEN_EXCHANGE_GRANT_TYPE</a>, <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a414cbfe6538b484c34f02b0c6c0f3f54">ACCESS_TOKEN_TYPE</a>,</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                                                                 <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#ab576a6a9728e7a5666e532b27b537b31">DEVICE_CODE_GRANT_TYPE</a>, <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#ad2f66c0a3f9353d7f78d9866bbb74d2e">RESPONSE_TYPE</a>);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    <span class="comment">// Explicitly set information about context. This is useful when the request is executed outside of HTTP (for example during periodic cleaner tasks)</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#aad4304f95fe79b8360ad647a18ac1ea3">   46</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../dc/d52/a35165.html#aad4304f95fe79b8360ad647a18ac1ea3">contextMessage</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#a1b1d397f673eac2f8de272096fbeab4b">   48</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dc/d52/a35165.html#a1b1d397f673eac2f8de272096fbeab4b">RequestContextHelper</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        this.session = <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#a7344966da552703f161e566bf380159b">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d52/a35165.html#a7344966da552703f161e566bf380159b">setContextMessage</a>(String message) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        this.contextMessage = message;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#a950674d8cbbc8729e19c3de1a88b7c82">   56</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../dc/d52/a35165.html">RequestContextHelper</a> <a class="code" href="../../dc/d52/a35165.html#a950674d8cbbc8729e19c3de1a88b7c82">getContext</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <a class="code" href="../../dc/d52/a35165.html">RequestContextHelper</a> ctxHelper = (<a class="code" href="../../dc/d52/a35165.html#a1b1d397f673eac2f8de272096fbeab4b">RequestContextHelper</a>) <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>.<a class="code" href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">getAttribute</a>(<a class="code" href="../../dc/d52/a35165.html#a7b5c26b1141c1e48aa0f79ae03a37cd7">SESSION_ATTRIBUTE</a>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">if</span> (ctxHelper != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <span class="keywordflow">return</span> ctxHelper;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            ctxHelper = <span class="keyword">new</span> <a class="code" href="../../dc/d52/a35165.html#a1b1d397f673eac2f8de272096fbeab4b">RequestContextHelper</a>(<a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>.<a class="code" href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">setAttribute</a>(<a class="code" href="../../dc/d52/a35165.html#a7b5c26b1141c1e48aa0f79ae03a37cd7">SESSION_ATTRIBUTE</a>, ctxHelper);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordflow">return</span> ctxHelper;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#a2775df0c5be731dfc9f0f6ea74520a47">   72</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../dc/d52/a35165.html#a2775df0c5be731dfc9f0f6ea74520a47">getContextInfo</a>() {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/d52/a35165.html#aad4304f95fe79b8360ad647a18ac1ea3">contextMessage</a> != <span class="keyword">null</span>) <span class="keywordflow">return</span> <a class="code" href="../../dc/d52/a35165.html#aad4304f95fe79b8360ad647a18ac1ea3">contextMessage</a>;</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> httpRequest = <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a36d207f8e03d4acd66f9dcd38b9212ba">getHttpRequest</a>();</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <span class="keywordflow">if</span> (httpRequest != <span class="keyword">null</span> &amp;&amp; httpRequest.<a class="code" href="../../d0/d08/a31649.html#ac42ff935bc90f99e3af0fca27cd7b321">getUri</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">new</span> StringBuilder(<span class="stringliteral">&quot;HTTP &quot;</span>)</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                        .append(httpRequest.<a class="code" href="../../d0/d08/a31649.html#a0304ce4272dab46cd39ae8fa00e1609e">getHttpMethod</a>())</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                        .append(<span class="stringliteral">&quot; &quot;</span>)</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                        .append(httpRequest.<a class="code" href="../../d0/d08/a31649.html#ac42ff935bc90f99e3af0fca27cd7b321">getUri</a>().getPath())</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                        .toString();</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Unknown context&quot;</span>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;Non-HTTP context&quot;</span>;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../dc/d52/a35165.html#aff665f2cae7a9d5fcd0e21873e6949cf">   96</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../dc/d52/a35165.html#aff665f2cae7a9d5fcd0e21873e6949cf">getDetailedContextInfo</a>() {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            <a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> httpRequest = <a class="code" href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a36d207f8e03d4acd66f9dcd38b9212ba">getHttpRequest</a>();</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="keywordflow">if</span> (httpRequest != <span class="keyword">null</span> &amp;&amp; httpRequest.<a class="code" href="../../d0/d08/a31649.html#ac42ff935bc90f99e3af0fca27cd7b321">getUri</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                StringBuilder builder = <span class="keyword">new</span> StringBuilder(<span class="stringliteral">&quot;HTTP &quot;</span>)</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                        .append(httpRequest.<a class="code" href="../../d0/d08/a31649.html#a0304ce4272dab46cd39ae8fa00e1609e">getHttpMethod</a>())</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                        .append(<span class="stringliteral">&quot; &quot;</span>)</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                        .append(httpRequest.<a class="code" href="../../d0/d08/a31649.html#ac42ff935bc90f99e3af0fca27cd7b321">getUri</a>().getRequestUri());</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                MultivaluedMap&lt;String, String&gt; formParams = httpRequest.<a class="code" href="../../d0/d08/a31649.html#a3414a3f1f5c0cb8aaf29e7f14865237d">getDecodedFormParameters</a>();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                <span class="keywordflow">if</span> (formParams != <span class="keyword">null</span> &amp;&amp; !formParams.isEmpty()) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                    builder.append(<span class="stringliteral">&quot;, Form parameters [ &quot;</span>);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                    formParams.entrySet().forEach(entry -&gt; {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                        String key = entry.getKey();</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                        List&lt;String&gt; values = entry.getValue();</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                        values.forEach(value -&gt; {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160; </div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                            <span class="keywordflow">if</span> (!<a class="code" href="../../dc/d52/a35165.html#ac87802c53f51442ac5b8a1370c4d01fd">ALLOWED_ATTRIBUTES</a>.contains(key)) value = <span class="stringliteral">&quot;***&quot;</span>;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                            builder.append(key + <span class="stringliteral">&quot;=&quot;</span> + value + <span class="stringliteral">&quot;, &quot;</span>);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                        });</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                    });</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                    builder.append(<span class="stringliteral">&quot; ]&quot;</span>);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                <span class="keywordflow">return</span> builder.toString();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            <span class="comment">// Fallback to getContextInfo if this happens</span></div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d52/a35165.html#a2775df0c5be731dfc9f0f6ea74520a47">getContextInfo</a>();</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;    }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;}</div>
+<div class="ttc" id="aa20501_html"><div class="ttname"><a href="../../da/db7/a20501.html">org.keycloak.OAuth2Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00027">OAuth2Constants.java:27</a></div></div>
+<div class="ttc" id="aa20501_html_a340342556394d9e1c7aa7da42016e4aa"><div class="ttname"><a href="../../da/db7/a20501.html#a340342556394d9e1c7aa7da42016e4aa">org.keycloak.OAuth2Constants.CIBA_GRANT_TYPE</a></div><div class="ttdeci">String CIBA_GRANT_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00151">OAuth2Constants.java:151</a></div></div>
+<div class="ttc" id="aa20501_html_a36ed0eead4443dd7de7502708bc1edbc"><div class="ttname"><a href="../../da/db7/a20501.html#a36ed0eead4443dd7de7502708bc1edbc">org.keycloak.OAuth2Constants.SCOPE</a></div><div class="ttdeci">String SCOPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00049">OAuth2Constants.java:49</a></div></div>
+<div class="ttc" id="aa20501_html_a414cbfe6538b484c34f02b0c6c0f3f54"><div class="ttname"><a href="../../da/db7/a20501.html#a414cbfe6538b484c34f02b0c6c0f3f54">org.keycloak.OAuth2Constants.ACCESS_TOKEN_TYPE</a></div><div class="ttdeci">String ACCESS_TOKEN_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00139">OAuth2Constants.java:139</a></div></div>
+<div class="ttc" id="aa20501_html_a7281ea0876c5cb6da2d9f67c28bc3127"><div class="ttname"><a href="../../da/db7/a20501.html#a7281ea0876c5cb6da2d9f67c28bc3127">org.keycloak.OAuth2Constants.TOKEN_EXCHANGE_GRANT_TYPE</a></div><div class="ttdeci">String TOKEN_EXCHANGE_GRANT_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00127">OAuth2Constants.java:127</a></div></div>
+<div class="ttc" id="aa20501_html_a72b68f9e1cdf41b292a2c40df1ec32e9"><div class="ttname"><a href="../../da/db7/a20501.html#a72b68f9e1cdf41b292a2c40df1ec32e9">org.keycloak.OAuth2Constants.GRANT_TYPE</a></div><div class="ttdeci">String GRANT_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00053">OAuth2Constants.java:53</a></div></div>
+<div class="ttc" id="aa20501_html_ab576a6a9728e7a5666e532b27b537b31"><div class="ttname"><a href="../../da/db7/a20501.html#ab576a6a9728e7a5666e532b27b537b31">org.keycloak.OAuth2Constants.DEVICE_CODE_GRANT_TYPE</a></div><div class="ttdeci">String DEVICE_CODE_GRANT_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00148">OAuth2Constants.java:148</a></div></div>
+<div class="ttc" id="aa20501_html_ad2f66c0a3f9353d7f78d9866bbb74d2e"><div class="ttname"><a href="../../da/db7/a20501.html#ad2f66c0a3f9353d7f78d9866bbb74d2e">org.keycloak.OAuth2Constants.RESPONSE_TYPE</a></div><div class="ttdeci">String RESPONSE_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00055">OAuth2Constants.java:55</a></div></div>
+<div class="ttc" id="aa31649_html"><div class="ttname"><a href="../../d0/d08/a31649.html">org.keycloak.http.HttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d71/a07970_source.html#l00033">HttpRequest.java:33</a></div></div>
+<div class="ttc" id="aa31649_html_a0304ce4272dab46cd39ae8fa00e1609e"><div class="ttname"><a href="../../d0/d08/a31649.html#a0304ce4272dab46cd39ae8fa00e1609e">org.keycloak.http.HttpRequest.getHttpMethod</a></div><div class="ttdeci">String getHttpMethod()</div></div>
+<div class="ttc" id="aa31649_html_a3414a3f1f5c0cb8aaf29e7f14865237d"><div class="ttname"><a href="../../d0/d08/a31649.html#a3414a3f1f5c0cb8aaf29e7f14865237d">org.keycloak.http.HttpRequest.getDecodedFormParameters</a></div><div class="ttdeci">MultivaluedMap&lt; String, String &gt; getDecodedFormParameters()</div></div>
+<div class="ttc" id="aa31649_html_ac42ff935bc90f99e3af0fca27cd7b321"><div class="ttname"><a href="../../d0/d08/a31649.html#ac42ff935bc90f99e3af0fca27cd7b321">org.keycloak.http.HttpRequest.getUri</a></div><div class="ttdeci">UriInfo getUri()</div></div>
+<div class="ttc" id="aa31985_html_a36d207f8e03d4acd66f9dcd38b9212ba"><div class="ttname"><a href="../../dc/d54/a31985.html#a36d207f8e03d4acd66f9dcd38b9212ba">org.keycloak.models.KeycloakContext.getHttpRequest</a></div><div class="ttdeci">HttpRequest getHttpRequest()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a10bb4b24814035ddcf3b2692cfc6bcfa"><div class="ttname"><a href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">org.keycloak.models.KeycloakSession.setAttribute</a></div><div class="ttdeci">void setAttribute(String name, Object value)</div></div>
+<div class="ttc" id="aa31989_html_a8874573770b248e309a9cce1c1779791"><div class="ttname"><a href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">org.keycloak.models.KeycloakSession.getAttribute</a></div><div class="ttdeci">Object getAttribute(String attribute)</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa35165_html"><div class="ttname"><a href="../../dc/d52/a35165.html">org.keycloak.transaction.RequestContextHelper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00036">RequestContextHelper.java:36</a></div></div>
+<div class="ttc" id="aa35165_html_a1b1d397f673eac2f8de272096fbeab4b"><div class="ttname"><a href="../../dc/d52/a35165.html#a1b1d397f673eac2f8de272096fbeab4b">org.keycloak.transaction.RequestContextHelper.RequestContextHelper</a></div><div class="ttdeci">RequestContextHelper(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00048">RequestContextHelper.java:48</a></div></div>
+<div class="ttc" id="aa35165_html_a2775df0c5be731dfc9f0f6ea74520a47"><div class="ttname"><a href="../../dc/d52/a35165.html#a2775df0c5be731dfc9f0f6ea74520a47">org.keycloak.transaction.RequestContextHelper.getContextInfo</a></div><div class="ttdeci">String getContextInfo()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00072">RequestContextHelper.java:72</a></div></div>
+<div class="ttc" id="aa35165_html_a28d53fdca04a9d2dd57124a622e8df1c"><div class="ttname"><a href="../../dc/d52/a35165.html#a28d53fdca04a9d2dd57124a622e8df1c">org.keycloak.transaction.RequestContextHelper.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00043">RequestContextHelper.java:43</a></div></div>
+<div class="ttc" id="aa35165_html_a7344966da552703f161e566bf380159b"><div class="ttname"><a href="../../dc/d52/a35165.html#a7344966da552703f161e566bf380159b">org.keycloak.transaction.RequestContextHelper.setContextMessage</a></div><div class="ttdeci">void setContextMessage(String message)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00052">RequestContextHelper.java:52</a></div></div>
+<div class="ttc" id="aa35165_html_a7b5c26b1141c1e48aa0f79ae03a37cd7"><div class="ttname"><a href="../../dc/d52/a35165.html#a7b5c26b1141c1e48aa0f79ae03a37cd7">org.keycloak.transaction.RequestContextHelper.SESSION_ATTRIBUTE</a></div><div class="ttdeci">static final String SESSION_ATTRIBUTE</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00038">RequestContextHelper.java:38</a></div></div>
+<div class="ttc" id="aa35165_html_a950674d8cbbc8729e19c3de1a88b7c82"><div class="ttname"><a href="../../dc/d52/a35165.html#a950674d8cbbc8729e19c3de1a88b7c82">org.keycloak.transaction.RequestContextHelper.getContext</a></div><div class="ttdeci">static RequestContextHelper getContext(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00056">RequestContextHelper.java:56</a></div></div>
+<div class="ttc" id="aa35165_html_aad4304f95fe79b8360ad647a18ac1ea3"><div class="ttname"><a href="../../dc/d52/a35165.html#aad4304f95fe79b8360ad647a18ac1ea3">org.keycloak.transaction.RequestContextHelper.contextMessage</a></div><div class="ttdeci">String contextMessage</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00046">RequestContextHelper.java:46</a></div></div>
+<div class="ttc" id="aa35165_html_ac87802c53f51442ac5b8a1370c4d01fd"><div class="ttname"><a href="../../dc/d52/a35165.html#ac87802c53f51442ac5b8a1370c4d01fd">org.keycloak.transaction.RequestContextHelper.ALLOWED_ATTRIBUTES</a></div><div class="ttdeci">static final Set&lt; String &gt; ALLOWED_ATTRIBUTES</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00040">RequestContextHelper.java:40</a></div></div>
+<div class="ttc" id="aa35165_html_aff665f2cae7a9d5fcd0e21873e6949cf"><div class="ttname"><a href="../../dc/d52/a35165.html#aff665f2cae7a9d5fcd0e21873e6949cf">org.keycloak.transaction.RequestContextHelper.getDetailedContextInfo</a></div><div class="ttdeci">String getDetailedContextInfo()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d38/a10256_source.html#l00096">RequestContextHelper.java:96</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9260c939818c4e653d72fb336a5c67d8.html">transaction</a></li><li class="navelem"><a class="el" href="../../db/d38/a10256.html">RequestContextHelper.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

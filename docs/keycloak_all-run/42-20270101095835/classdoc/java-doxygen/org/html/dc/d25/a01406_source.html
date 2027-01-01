@@ -1,0 +1,453 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: core/src/main/java/org/keycloak/representations/JsonWebToken.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/d25/a01406_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">JsonWebToken.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/d25/a01406.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.representations;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.io.Serializable;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.Token;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.TokenCategory;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Time;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.json.StringOrArrayDeserializer;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.json.StringOrArraySerializer;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonAnyGetter;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonAnySetter;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonIgnore;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonProperty;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.annotation.JsonDeserialize;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.annotation.JsonSerialize;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html">   46</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <span class="keyword">implements</span> Serializable, <a class="code" href="../../de/d2d/a21673.html">Token</a> {</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#aabb1978e8dab07e5a0a84ee39d313d6b">   47</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#aabb1978e8dab07e5a0a84ee39d313d6b">AZP</a> = <span class="stringliteral">&quot;azp&quot;</span>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a8ffb1887dd1a286d658a8d3e28593750">   48</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#a8ffb1887dd1a286d658a8d3e28593750">AUD</a> = <span class="stringliteral">&quot;aud&quot;</span>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a6a00d894cb10cab38b574c1bd73db1c9">   49</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#a6a00d894cb10cab38b574c1bd73db1c9">SUBJECT</a> = <span class="stringliteral">&quot;sub&quot;</span>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#acd7f6ecfe594f8c1fc9d2dddc1141965">   50</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#acd7f6ecfe594f8c1fc9d2dddc1141965">JTI</a> = <span class="stringliteral">&quot;jti&quot;</span>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a9e44c6a9897d42e0ea7ae14c0aa560fb">   51</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#a9e44c6a9897d42e0ea7ae14c0aa560fb">ISSUER</a> = <span class="stringliteral">&quot;iss&quot;</span>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a523a19bd69e941b151cbf20c38d3b063">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#a523a19bd69e941b151cbf20c38d3b063">TYPE</a> = <span class="stringliteral">&quot;typ&quot;</span>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#ac97b84f0a2b0eacc99ce146b5b58095b">   53</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#ac97b84f0a2b0eacc99ce146b5b58095b">ISSUED_AT</a> = <span class="stringliteral">&quot;iat&quot;</span>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a16d5df539bfae9787ae86f7153713580">   54</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#a16d5df539bfae9787ae86f7153713580">EXPIRED</a> = <span class="stringliteral">&quot;exp&quot;</span>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a3fb233ae07ae03189529da77470116b5">   55</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d0/d84/a21301.html#a3fb233ae07ae03189529da77470116b5">NOT_BEFORE</a> = <span class="stringliteral">&quot;nbf&quot;</span>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    @JsonProperty(<a class="code" href="../../d0/d84/a21301.html#acd7f6ecfe594f8c1fc9d2dddc1141965">JTI</a>)</div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a9fe631e30bb3de266feb06394c3b9954">   58</a></span>&#160;    protected String <span class="keywordtype">id</span>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">   60</a></span>&#160;    protected Long <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">   61</a></span>&#160;    protected Long <a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">   62</a></span>&#160;    protected Long <a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    @JsonProperty(<a class="code" href="../../d0/d84/a21301.html#a9e44c6a9897d42e0ea7ae14c0aa560fb">ISSUER</a>)</div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">   65</a></span>&#160;    protected String <a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    @JsonProperty(<a class="code" href="../../d0/d84/a21301.html#a8ffb1887dd1a286d658a8d3e28593750">AUD</a>)</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    @JsonSerialize(using = <a class="code" href="../../df/de4/a20485.html">StringOrArraySerializer</a>.class)</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    @JsonDeserialize(using = <a class="code" href="../../df/d91/a20481.html">StringOrArrayDeserializer</a>.class)</div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">   69</a></span>&#160;    protected String[] <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    @JsonProperty(<a class="code" href="../../d0/d84/a21301.html#a6a00d894cb10cab38b574c1bd73db1c9">SUBJECT</a>)</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">   71</a></span>&#160;    protected String <a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    @JsonProperty(<a class="code" href="../../d0/d84/a21301.html#a523a19bd69e941b151cbf20c38d3b063">TYPE</a>)</div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">   73</a></span>&#160;    protected String <a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>;</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    @JsonProperty(<a class="code" href="../../d0/d84/a21301.html#aabb1978e8dab07e5a0a84ee39d313d6b">AZP</a>)</div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">   75</a></span>&#160;    public String <a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>;</div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">   76</a></span>&#160;    protected Map&lt;String, Object&gt; <a class="code" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">otherClaims</a> = new HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a857dfb42fc5d7248f7fccf4f78209494">   78</a></span>&#160;    public String <a class="code" href="../../d0/d84/a21301.html#a857dfb42fc5d7248f7fccf4f78209494">getId</a>() {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a9fe631e30bb3de266feb06394c3b9954">id</a>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#abeb60fea0badc8107ebacd73d0789e7f">   82</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#abeb60fea0badc8107ebacd73d0789e7f">id</a>(String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        this.<span class="keywordtype">id</span> = <a class="code" href="../../d0/d84/a21301.html#a9fe631e30bb3de266feb06394c3b9954">id</a>;</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#aceee6669f17323933c923184aae1e61c">   87</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../d0/d84/a21301.html#aceee6669f17323933c923184aae1e61c">getExp</a>() {</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a4010a36fde2c9b3306d0f2cae2d0cd9b">   91</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a4010a36fde2c9b3306d0f2cae2d0cd9b">exp</a>(Long <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        this.exp = <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#ab6aa786581e6cb7101aaea72c2d5cbe0">   97</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#ab6aa786581e6cb7101aaea72c2d5cbe0">isExpired</a>() {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a> != <span class="keyword">null</span> &amp;&amp; <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a> != 0 &amp;&amp; <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>() &gt; <a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    }</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a1f5cb952e73614cd1d67ddbe9f8b1a34">  101</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../d0/d84/a21301.html#a1f5cb952e73614cd1d67ddbe9f8b1a34">getNbf</a>() {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>;</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a1cedbcb901bff9142d208ee9354ec671">  105</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a1cedbcb901bff9142d208ee9354ec671">nbf</a>(Long <a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>) {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        this.nbf = <a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>;</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#acbe01e3ff77e21deb131a49f02f5cf5d">  111</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#acbe01e3ff77e21deb131a49f02f5cf5d">isNotBefore</a>(<span class="keywordtype">long</span> allowedTimeSkew) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a> == <span class="keyword">null</span> || <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>() + allowedTimeSkew &gt;= <a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>;</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00130"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a7828be1c498ae3f3f76f9b50b4bcfe10">  130</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#a7828be1c498ae3f3f76f9b50b4bcfe10">isActive</a>() {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a7828be1c498ae3f3f76f9b50b4bcfe10">isActive</a>(10);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a5c18bda26c1eb3143bd137eda80a5f56">  135</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#a5c18bda26c1eb3143bd137eda80a5f56">isActive</a>(<span class="keywordtype">int</span> allowedTimeSkew) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <span class="keywordflow">return</span> !<a class="code" href="../../d0/d84/a21301.html#ab6aa786581e6cb7101aaea72c2d5cbe0">isExpired</a>() &amp;&amp; <a class="code" href="../../d0/d84/a21301.html#acbe01e3ff77e21deb131a49f02f5cf5d">isNotBefore</a>(allowedTimeSkew);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;    }</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160; </div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#afc1613fb21e545564fc7bf1cca506b68">  144</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#afc1613fb21e545564fc7bf1cca506b68">isIssuedBeforeSessionStart</a>(<span class="keywordtype">long</span> sessionStarted) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a51023f3780a78b7556a77f2a3582ea20">getIat</a>() + 1 &lt; sessionStarted;</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a51023f3780a78b7556a77f2a3582ea20">  148</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../d0/d84/a21301.html#a51023f3780a78b7556a77f2a3582ea20">getIat</a>() {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>;</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;    }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00156"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a9d568ea365f3086cbc7f5aac681521e4">  156</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a9d568ea365f3086cbc7f5aac681521e4">issuedNow</a>() {</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a> = (long) <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>();</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;    }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
+<div class="line"><a name="l00161"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a98a280f95c2ffbdf8e76eca6716b225f">  161</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a98a280f95c2ffbdf8e76eca6716b225f">iat</a>(Long <a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>) {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        this.iat = <a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>;</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    }</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160; </div>
+<div class="line"><a name="l00166"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a3288e8f419b04c53af5bf140733e4f09">  166</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d0/d84/a21301.html#a3288e8f419b04c53af5bf140733e4f09">getIssuer</a>() {</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>;</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;    }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#aac2bebf733ae3c7aad0e31e925a910a7">  170</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#aac2bebf733ae3c7aad0e31e925a910a7">issuer</a>(String <a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>) {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        this.issuer = <a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>;</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;    }</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160; </div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;    @JsonIgnore</div>
+<div class="line"><a name="l00176"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a0837d26797bef81c00d8728f57aea6f1">  176</a></span>&#160;    <span class="keyword">public</span> String[] <a class="code" href="../../d0/d84/a21301.html#a0837d26797bef81c00d8728f57aea6f1">getAudience</a>() {</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>;</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160; </div>
+<div class="line"><a name="l00180"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#afe0085d9391a9fca6ae737330d13c97b">  180</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#afe0085d9391a9fca6ae737330d13c97b">hasAudience</a>(String <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>) {</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        <span class="keywordflow">if</span> (this.audience == <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        <span class="keywordflow">for</span> (String a : this.audience) {</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;            <span class="keywordflow">if</span> (a.equals(<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>)) {</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;            }</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;        }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;    }</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160; </div>
+<div class="line"><a name="l00190"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a5631c849c1b8b0e466b75e9199691c9d">  190</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#a5631c849c1b8b0e466b75e9199691c9d">hasAnyAudience</a>(List&lt;String&gt; audiences) {</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        String[] auds = <a class="code" href="../../d0/d84/a21301.html#a0837d26797bef81c00d8728f57aea6f1">getAudience</a>();</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160; </div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;        <span class="keywordflow">if</span> (auds == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        }</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160; </div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <span class="keywordflow">for</span> (String aud : auds) {</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;            <span class="keywordflow">if</span> (audiences.contains(aud)) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            }</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;        }</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160; </div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;    }</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160; </div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a1c014dc7bbdf32ae600d1e90fbb8e271">  206</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a1c014dc7bbdf32ae600d1e90fbb8e271">audience</a>(String... <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>) {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        this.<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a> = <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>;</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;    }</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160; </div>
+<div class="line"><a name="l00211"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a5d3f725b41ff794d1da68cba0d497a63">  211</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a5d3f725b41ff794d1da68cba0d497a63">addAudience</a>(String <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>) {</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        <span class="keywordflow">if</span> (this.audience == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;            this.audience = <span class="keyword">new</span> String[] { <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a> };</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;            <span class="comment">// Check if audience is already there</span></div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;            <span class="keywordflow">for</span> (String aud : this.audience) {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>.equals(aud)) {</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;                }</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;            }</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;            String[] newAudience = Arrays.copyOf(this.audience, this.audience.length + 1);</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;            newAudience[this.audience.length] = <a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>;</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;            this.audience = newAudience;</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;    }</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160; </div>
+<div class="line"><a name="l00229"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a003778a112ef2ad06c4a217294aa4596">  229</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d0/d84/a21301.html#a003778a112ef2ad06c4a217294aa4596">getSubject</a>() {</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>;</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;    }</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160; </div>
+<div class="line"><a name="l00233"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#ab285b2075652ef6d8981565f0bf19179">  233</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#ab285b2075652ef6d8981565f0bf19179">subject</a>(String <a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>) {</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        this.subject = <a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>;</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;    }</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160; </div>
+<div class="line"><a name="l00238"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a704d1ffb8f6bb81680b3ae1cc660faac">  238</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d84/a21301.html#a704d1ffb8f6bb81680b3ae1cc660faac">setSubject</a>(String <a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>) {</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        this.subject = <a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>;</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    }</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160; </div>
+<div class="line"><a name="l00242"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a77a8ea87b19b070ad4ff24c6ed8569d4">  242</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d0/d84/a21301.html#a77a8ea87b19b070ad4ff24c6ed8569d4">getType</a>() {</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>;</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;    }</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160; </div>
+<div class="line"><a name="l00246"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a9ae4e7fc43d0f4b98801b591e9048dfa">  246</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#a9ae4e7fc43d0f4b98801b591e9048dfa">type</a>(String <a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>) {</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;        this.type = <a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>;</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;    }</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160; </div>
+<div class="line"><a name="l00256"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a3e4666681d3000649e5f8bcce7237460">  256</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d0/d84/a21301.html#a3e4666681d3000649e5f8bcce7237460">getIssuedFor</a>() {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>;</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;    }</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160; </div>
+<div class="line"><a name="l00260"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#ad29b34602323d83151f01e480de9e975">  260</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> <a class="code" href="../../d0/d84/a21301.html#ad29b34602323d83151f01e480de9e975">issuedFor</a>(String <a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>) {</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;        this.issuedFor = <a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>;</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;    }</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160; </div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;    @JsonAnyGetter</div>
+<div class="line"><a name="l00271"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a98efbe3ef9f807e4bc465212fe30029e">  271</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, Object&gt; <a class="code" href="../../d0/d84/a21301.html#a98efbe3ef9f807e4bc465212fe30029e">getOtherClaims</a>() {</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">otherClaims</a>;</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;    }</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160; </div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;    @JsonAnySetter</div>
+<div class="line"><a name="l00276"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a83cf2496dbaad76e003c3f22299db1ae">  276</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d84/a21301.html#a83cf2496dbaad76e003c3f22299db1ae">setOtherClaims</a>(String name, Object value) {</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        <a class="code" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">otherClaims</a>.put(name, value);</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;    }</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160; </div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;    @Override</div>
+<div class="line"><a name="l00281"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#af16f76fca39798f2c8a5463de950923c">  281</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d61/a21677.html">TokenCategory</a> <a class="code" href="../../d0/d84/a21301.html#af16f76fca39798f2c8a5463de950923c">getCategory</a>() {</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d61/a21677.html">TokenCategory</a>.<a class="code" href="../../d6/d61/a21677.html#a8f024a5d807537c4488170eceff35f0a">INTERNAL</a>;</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;    }</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160; </div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;    @Override</div>
+<div class="line"><a name="l00286"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a47d33d1c6e46466dc268fbf632e8305c">  286</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">final</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/d84/a21301.html#a47d33d1c6e46466dc268fbf632e8305c">equals</a>(Object o) {</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        <span class="keywordflow">if</span> (!(o instanceof <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a>)) {</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;        }</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160; </div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;        <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> that = (<a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a>) o;</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;        <span class="keywordflow">return</span> Objects.<a class="code" href="../../d0/d84/a21301.html#a47d33d1c6e46466dc268fbf632e8305c">equals</a>(<span class="keywordtype">id</span>, that.<a class="code" href="../../d0/d84/a21301.html#a9fe631e30bb3de266feb06394c3b9954">id</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>, that.<a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>, that.<a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>, that.<a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>, that.<a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;                Arrays.equals(<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>, that.<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>, that.<a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>, that.<a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>, that.<a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>) &amp;&amp; <span class="comment">//</span></div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;                Objects.equals(<a class="code" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">otherClaims</a>, that.<a class="code" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">otherClaims</a>);</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;    }</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160; </div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;    @Override</div>
+<div class="line"><a name="l00305"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#a07875cf2e38899037687f264b050f1de">  305</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d0/d84/a21301.html#a07875cf2e38899037687f264b050f1de">hashCode</a>() {</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;        <span class="keywordtype">int</span> result = Objects.hashCode(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>);</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>);</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>);</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>);</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;        result = 31 * result + Arrays.hashCode(<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>);</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">subject</a>);</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">type</a>);</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">issuedFor</a>);</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;        result = 31 * result + Objects.hashCode(<a class="code" href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">otherClaims</a>);</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;    }</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160; </div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;    @Override</div>
+<div class="line"><a name="l00320"></a><span class="lineno"><a class="line" href="../../d0/d84/a21301.html#ace45c3b413f0327bf0ccddf7a6a531f9">  320</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d0/d84/a21301.html#ace45c3b413f0327bf0ccddf7a6a531f9">toString</a>() {</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;        }</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;    }</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;}</div>
+<div class="ttc" id="aa20137_html"><div class="ttname"><a href="../../d4/d32/a20137.html">org.keycloak.common.util.Time</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00025">Time.java:25</a></div></div>
+<div class="ttc" id="aa20137_html_ae7dee7dc1c72036dbd5b60cfda8f9eb1"><div class="ttname"><a href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">org.keycloak.common.util.Time.currentTime</a></div><div class="ttdeci">static int currentTime()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00033">Time.java:33</a></div></div>
+<div class="ttc" id="aa20481_html"><div class="ttname"><a href="../../df/d91/a20481.html">org.keycloak.json.StringOrArrayDeserializer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d46/a00890_source.html#l00029">StringOrArrayDeserializer.java:29</a></div></div>
+<div class="ttc" id="aa20485_html"><div class="ttname"><a href="../../df/de4/a20485.html">org.keycloak.json.StringOrArraySerializer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2c/a00893_source.html#l00026">StringOrArraySerializer.java:26</a></div></div>
+<div class="ttc" id="aa21301_html"><div class="ttname"><a href="../../d0/d84/a21301.html">org.keycloak.representations.JsonWebToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00046">JsonWebToken.java:46</a></div></div>
+<div class="ttc" id="aa21301_html_a003778a112ef2ad06c4a217294aa4596"><div class="ttname"><a href="../../d0/d84/a21301.html#a003778a112ef2ad06c4a217294aa4596">org.keycloak.representations.JsonWebToken.getSubject</a></div><div class="ttdeci">String getSubject()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00229">JsonWebToken.java:229</a></div></div>
+<div class="ttc" id="aa21301_html_a07875cf2e38899037687f264b050f1de"><div class="ttname"><a href="../../d0/d84/a21301.html#a07875cf2e38899037687f264b050f1de">org.keycloak.representations.JsonWebToken.hashCode</a></div><div class="ttdeci">int hashCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00305">JsonWebToken.java:305</a></div></div>
+<div class="ttc" id="aa21301_html_a079b4794faade91312ce57414672eca1"><div class="ttname"><a href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">org.keycloak.representations.JsonWebToken.issuer</a></div><div class="ttdeci">String issuer</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00065">JsonWebToken.java:65</a></div></div>
+<div class="ttc" id="aa21301_html_a0837d26797bef81c00d8728f57aea6f1"><div class="ttname"><a href="../../d0/d84/a21301.html#a0837d26797bef81c00d8728f57aea6f1">org.keycloak.representations.JsonWebToken.getAudience</a></div><div class="ttdeci">String[] getAudience()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00176">JsonWebToken.java:176</a></div></div>
+<div class="ttc" id="aa21301_html_a16d5df539bfae9787ae86f7153713580"><div class="ttname"><a href="../../d0/d84/a21301.html#a16d5df539bfae9787ae86f7153713580">org.keycloak.representations.JsonWebToken.EXPIRED</a></div><div class="ttdeci">static final String EXPIRED</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00054">JsonWebToken.java:54</a></div></div>
+<div class="ttc" id="aa21301_html_a1c014dc7bbdf32ae600d1e90fbb8e271"><div class="ttname"><a href="../../d0/d84/a21301.html#a1c014dc7bbdf32ae600d1e90fbb8e271">org.keycloak.representations.JsonWebToken.audience</a></div><div class="ttdeci">JsonWebToken audience(String... audience)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00206">JsonWebToken.java:206</a></div></div>
+<div class="ttc" id="aa21301_html_a1cedbcb901bff9142d208ee9354ec671"><div class="ttname"><a href="../../d0/d84/a21301.html#a1cedbcb901bff9142d208ee9354ec671">org.keycloak.representations.JsonWebToken.nbf</a></div><div class="ttdeci">JsonWebToken nbf(Long nbf)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00105">JsonWebToken.java:105</a></div></div>
+<div class="ttc" id="aa21301_html_a1f5cb952e73614cd1d67ddbe9f8b1a34"><div class="ttname"><a href="../../d0/d84/a21301.html#a1f5cb952e73614cd1d67ddbe9f8b1a34">org.keycloak.representations.JsonWebToken.getNbf</a></div><div class="ttdeci">Long getNbf()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00101">JsonWebToken.java:101</a></div></div>
+<div class="ttc" id="aa21301_html_a3288e8f419b04c53af5bf140733e4f09"><div class="ttname"><a href="../../d0/d84/a21301.html#a3288e8f419b04c53af5bf140733e4f09">org.keycloak.representations.JsonWebToken.getIssuer</a></div><div class="ttdeci">String getIssuer()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00166">JsonWebToken.java:166</a></div></div>
+<div class="ttc" id="aa21301_html_a340811d07af2478e9d7d316d7a0a2980"><div class="ttname"><a href="../../d0/d84/a21301.html#a340811d07af2478e9d7d316d7a0a2980">org.keycloak.representations.JsonWebToken.type</a></div><div class="ttdeci">String type</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00073">JsonWebToken.java:73</a></div></div>
+<div class="ttc" id="aa21301_html_a3b6c05895c5f162d2f7d220357b29b43"><div class="ttname"><a href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">org.keycloak.representations.JsonWebToken.iat</a></div><div class="ttdeci">Long iat</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00062">JsonWebToken.java:62</a></div></div>
+<div class="ttc" id="aa21301_html_a3e4666681d3000649e5f8bcce7237460"><div class="ttname"><a href="../../d0/d84/a21301.html#a3e4666681d3000649e5f8bcce7237460">org.keycloak.representations.JsonWebToken.getIssuedFor</a></div><div class="ttdeci">String getIssuedFor()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00256">JsonWebToken.java:256</a></div></div>
+<div class="ttc" id="aa21301_html_a3fb233ae07ae03189529da77470116b5"><div class="ttname"><a href="../../d0/d84/a21301.html#a3fb233ae07ae03189529da77470116b5">org.keycloak.representations.JsonWebToken.NOT_BEFORE</a></div><div class="ttdeci">static final String NOT_BEFORE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00055">JsonWebToken.java:55</a></div></div>
+<div class="ttc" id="aa21301_html_a4010a36fde2c9b3306d0f2cae2d0cd9b"><div class="ttname"><a href="../../d0/d84/a21301.html#a4010a36fde2c9b3306d0f2cae2d0cd9b">org.keycloak.representations.JsonWebToken.exp</a></div><div class="ttdeci">JsonWebToken exp(Long exp)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00091">JsonWebToken.java:91</a></div></div>
+<div class="ttc" id="aa21301_html_a47d33d1c6e46466dc268fbf632e8305c"><div class="ttname"><a href="../../d0/d84/a21301.html#a47d33d1c6e46466dc268fbf632e8305c">org.keycloak.representations.JsonWebToken.equals</a></div><div class="ttdeci">final boolean equals(Object o)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00286">JsonWebToken.java:286</a></div></div>
+<div class="ttc" id="aa21301_html_a51023f3780a78b7556a77f2a3582ea20"><div class="ttname"><a href="../../d0/d84/a21301.html#a51023f3780a78b7556a77f2a3582ea20">org.keycloak.representations.JsonWebToken.getIat</a></div><div class="ttdeci">Long getIat()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00148">JsonWebToken.java:148</a></div></div>
+<div class="ttc" id="aa21301_html_a523a19bd69e941b151cbf20c38d3b063"><div class="ttname"><a href="../../d0/d84/a21301.html#a523a19bd69e941b151cbf20c38d3b063">org.keycloak.representations.JsonWebToken.TYPE</a></div><div class="ttdeci">static final String TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00052">JsonWebToken.java:52</a></div></div>
+<div class="ttc" id="aa21301_html_a5631c849c1b8b0e466b75e9199691c9d"><div class="ttname"><a href="../../d0/d84/a21301.html#a5631c849c1b8b0e466b75e9199691c9d">org.keycloak.representations.JsonWebToken.hasAnyAudience</a></div><div class="ttdeci">boolean hasAnyAudience(List&lt; String &gt; audiences)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00190">JsonWebToken.java:190</a></div></div>
+<div class="ttc" id="aa21301_html_a5c18bda26c1eb3143bd137eda80a5f56"><div class="ttname"><a href="../../d0/d84/a21301.html#a5c18bda26c1eb3143bd137eda80a5f56">org.keycloak.representations.JsonWebToken.isActive</a></div><div class="ttdeci">boolean isActive(int allowedTimeSkew)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00135">JsonWebToken.java:135</a></div></div>
+<div class="ttc" id="aa21301_html_a5d3f725b41ff794d1da68cba0d497a63"><div class="ttname"><a href="../../d0/d84/a21301.html#a5d3f725b41ff794d1da68cba0d497a63">org.keycloak.representations.JsonWebToken.addAudience</a></div><div class="ttdeci">JsonWebToken addAudience(String audience)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00211">JsonWebToken.java:211</a></div></div>
+<div class="ttc" id="aa21301_html_a6a00d894cb10cab38b574c1bd73db1c9"><div class="ttname"><a href="../../d0/d84/a21301.html#a6a00d894cb10cab38b574c1bd73db1c9">org.keycloak.representations.JsonWebToken.SUBJECT</a></div><div class="ttdeci">static final String SUBJECT</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00049">JsonWebToken.java:49</a></div></div>
+<div class="ttc" id="aa21301_html_a704d1ffb8f6bb81680b3ae1cc660faac"><div class="ttname"><a href="../../d0/d84/a21301.html#a704d1ffb8f6bb81680b3ae1cc660faac">org.keycloak.representations.JsonWebToken.setSubject</a></div><div class="ttdeci">void setSubject(String subject)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00238">JsonWebToken.java:238</a></div></div>
+<div class="ttc" id="aa21301_html_a77a8ea87b19b070ad4ff24c6ed8569d4"><div class="ttname"><a href="../../d0/d84/a21301.html#a77a8ea87b19b070ad4ff24c6ed8569d4">org.keycloak.representations.JsonWebToken.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00242">JsonWebToken.java:242</a></div></div>
+<div class="ttc" id="aa21301_html_a7828be1c498ae3f3f76f9b50b4bcfe10"><div class="ttname"><a href="../../d0/d84/a21301.html#a7828be1c498ae3f3f76f9b50b4bcfe10">org.keycloak.representations.JsonWebToken.isActive</a></div><div class="ttdeci">boolean isActive()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00130">JsonWebToken.java:130</a></div></div>
+<div class="ttc" id="aa21301_html_a7950c5b696c501b74f2d8bb601dfea8d"><div class="ttname"><a href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">org.keycloak.representations.JsonWebToken.audience</a></div><div class="ttdeci">String[] audience</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00069">JsonWebToken.java:69</a></div></div>
+<div class="ttc" id="aa21301_html_a7f8b63964e9a6763e940e6fcd893c8e8"><div class="ttname"><a href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">org.keycloak.representations.JsonWebToken.nbf</a></div><div class="ttdeci">Long nbf</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00061">JsonWebToken.java:61</a></div></div>
+<div class="ttc" id="aa21301_html_a83cf2496dbaad76e003c3f22299db1ae"><div class="ttname"><a href="../../d0/d84/a21301.html#a83cf2496dbaad76e003c3f22299db1ae">org.keycloak.representations.JsonWebToken.setOtherClaims</a></div><div class="ttdeci">void setOtherClaims(String name, Object value)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00276">JsonWebToken.java:276</a></div></div>
+<div class="ttc" id="aa21301_html_a857dfb42fc5d7248f7fccf4f78209494"><div class="ttname"><a href="../../d0/d84/a21301.html#a857dfb42fc5d7248f7fccf4f78209494">org.keycloak.representations.JsonWebToken.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00078">JsonWebToken.java:78</a></div></div>
+<div class="ttc" id="aa21301_html_a8f37ba38999f28a7ab7ff2f4214f0bd3"><div class="ttname"><a href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">org.keycloak.representations.JsonWebToken.exp</a></div><div class="ttdeci">Long exp</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00060">JsonWebToken.java:60</a></div></div>
+<div class="ttc" id="aa21301_html_a8ffb1887dd1a286d658a8d3e28593750"><div class="ttname"><a href="../../d0/d84/a21301.html#a8ffb1887dd1a286d658a8d3e28593750">org.keycloak.representations.JsonWebToken.AUD</a></div><div class="ttdeci">static final String AUD</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00048">JsonWebToken.java:48</a></div></div>
+<div class="ttc" id="aa21301_html_a98a280f95c2ffbdf8e76eca6716b225f"><div class="ttname"><a href="../../d0/d84/a21301.html#a98a280f95c2ffbdf8e76eca6716b225f">org.keycloak.representations.JsonWebToken.iat</a></div><div class="ttdeci">JsonWebToken iat(Long iat)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00161">JsonWebToken.java:161</a></div></div>
+<div class="ttc" id="aa21301_html_a98efbe3ef9f807e4bc465212fe30029e"><div class="ttname"><a href="../../d0/d84/a21301.html#a98efbe3ef9f807e4bc465212fe30029e">org.keycloak.representations.JsonWebToken.getOtherClaims</a></div><div class="ttdeci">Map&lt; String, Object &gt; getOtherClaims()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00271">JsonWebToken.java:271</a></div></div>
+<div class="ttc" id="aa21301_html_a9ae4e7fc43d0f4b98801b591e9048dfa"><div class="ttname"><a href="../../d0/d84/a21301.html#a9ae4e7fc43d0f4b98801b591e9048dfa">org.keycloak.representations.JsonWebToken.type</a></div><div class="ttdeci">JsonWebToken type(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00246">JsonWebToken.java:246</a></div></div>
+<div class="ttc" id="aa21301_html_a9d568ea365f3086cbc7f5aac681521e4"><div class="ttname"><a href="../../d0/d84/a21301.html#a9d568ea365f3086cbc7f5aac681521e4">org.keycloak.representations.JsonWebToken.issuedNow</a></div><div class="ttdeci">JsonWebToken issuedNow()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00156">JsonWebToken.java:156</a></div></div>
+<div class="ttc" id="aa21301_html_a9e44c6a9897d42e0ea7ae14c0aa560fb"><div class="ttname"><a href="../../d0/d84/a21301.html#a9e44c6a9897d42e0ea7ae14c0aa560fb">org.keycloak.representations.JsonWebToken.ISSUER</a></div><div class="ttdeci">static final String ISSUER</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00051">JsonWebToken.java:51</a></div></div>
+<div class="ttc" id="aa21301_html_a9fe631e30bb3de266feb06394c3b9954"><div class="ttname"><a href="../../d0/d84/a21301.html#a9fe631e30bb3de266feb06394c3b9954">org.keycloak.representations.JsonWebToken.id</a></div><div class="ttdeci">String id</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00058">JsonWebToken.java:58</a></div></div>
+<div class="ttc" id="aa21301_html_aa12d68e027e1b4008a0aa9e02912d41c"><div class="ttname"><a href="../../d0/d84/a21301.html#aa12d68e027e1b4008a0aa9e02912d41c">org.keycloak.representations.JsonWebToken.issuedFor</a></div><div class="ttdeci">String issuedFor</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00075">JsonWebToken.java:75</a></div></div>
+<div class="ttc" id="aa21301_html_aabb1978e8dab07e5a0a84ee39d313d6b"><div class="ttname"><a href="../../d0/d84/a21301.html#aabb1978e8dab07e5a0a84ee39d313d6b">org.keycloak.representations.JsonWebToken.AZP</a></div><div class="ttdeci">static final String AZP</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00047">JsonWebToken.java:47</a></div></div>
+<div class="ttc" id="aa21301_html_aac2bebf733ae3c7aad0e31e925a910a7"><div class="ttname"><a href="../../d0/d84/a21301.html#aac2bebf733ae3c7aad0e31e925a910a7">org.keycloak.representations.JsonWebToken.issuer</a></div><div class="ttdeci">JsonWebToken issuer(String issuer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00170">JsonWebToken.java:170</a></div></div>
+<div class="ttc" id="aa21301_html_ab285b2075652ef6d8981565f0bf19179"><div class="ttname"><a href="../../d0/d84/a21301.html#ab285b2075652ef6d8981565f0bf19179">org.keycloak.representations.JsonWebToken.subject</a></div><div class="ttdeci">JsonWebToken subject(String subject)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00233">JsonWebToken.java:233</a></div></div>
+<div class="ttc" id="aa21301_html_ab6aa786581e6cb7101aaea72c2d5cbe0"><div class="ttname"><a href="../../d0/d84/a21301.html#ab6aa786581e6cb7101aaea72c2d5cbe0">org.keycloak.representations.JsonWebToken.isExpired</a></div><div class="ttdeci">boolean isExpired()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00097">JsonWebToken.java:97</a></div></div>
+<div class="ttc" id="aa21301_html_ab98429c5fe952c9176d25f2e6728a2df"><div class="ttname"><a href="../../d0/d84/a21301.html#ab98429c5fe952c9176d25f2e6728a2df">org.keycloak.representations.JsonWebToken.subject</a></div><div class="ttdeci">String subject</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00071">JsonWebToken.java:71</a></div></div>
+<div class="ttc" id="aa21301_html_abeb60fea0badc8107ebacd73d0789e7f"><div class="ttname"><a href="../../d0/d84/a21301.html#abeb60fea0badc8107ebacd73d0789e7f">org.keycloak.representations.JsonWebToken.id</a></div><div class="ttdeci">JsonWebToken id(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00082">JsonWebToken.java:82</a></div></div>
+<div class="ttc" id="aa21301_html_ac97b84f0a2b0eacc99ce146b5b58095b"><div class="ttname"><a href="../../d0/d84/a21301.html#ac97b84f0a2b0eacc99ce146b5b58095b">org.keycloak.representations.JsonWebToken.ISSUED_AT</a></div><div class="ttdeci">static final String ISSUED_AT</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00053">JsonWebToken.java:53</a></div></div>
+<div class="ttc" id="aa21301_html_acbe01e3ff77e21deb131a49f02f5cf5d"><div class="ttname"><a href="../../d0/d84/a21301.html#acbe01e3ff77e21deb131a49f02f5cf5d">org.keycloak.representations.JsonWebToken.isNotBefore</a></div><div class="ttdeci">boolean isNotBefore(long allowedTimeSkew)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00111">JsonWebToken.java:111</a></div></div>
+<div class="ttc" id="aa21301_html_acd7f6ecfe594f8c1fc9d2dddc1141965"><div class="ttname"><a href="../../d0/d84/a21301.html#acd7f6ecfe594f8c1fc9d2dddc1141965">org.keycloak.representations.JsonWebToken.JTI</a></div><div class="ttdeci">static final String JTI</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00050">JsonWebToken.java:50</a></div></div>
+<div class="ttc" id="aa21301_html_ace45c3b413f0327bf0ccddf7a6a531f9"><div class="ttname"><a href="../../d0/d84/a21301.html#ace45c3b413f0327bf0ccddf7a6a531f9">org.keycloak.representations.JsonWebToken.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00320">JsonWebToken.java:320</a></div></div>
+<div class="ttc" id="aa21301_html_aceee6669f17323933c923184aae1e61c"><div class="ttname"><a href="../../d0/d84/a21301.html#aceee6669f17323933c923184aae1e61c">org.keycloak.representations.JsonWebToken.getExp</a></div><div class="ttdeci">Long getExp()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00087">JsonWebToken.java:87</a></div></div>
+<div class="ttc" id="aa21301_html_ad29b34602323d83151f01e480de9e975"><div class="ttname"><a href="../../d0/d84/a21301.html#ad29b34602323d83151f01e480de9e975">org.keycloak.representations.JsonWebToken.issuedFor</a></div><div class="ttdeci">JsonWebToken issuedFor(String issuedFor)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00260">JsonWebToken.java:260</a></div></div>
+<div class="ttc" id="aa21301_html_af16f76fca39798f2c8a5463de950923c"><div class="ttname"><a href="../../d0/d84/a21301.html#af16f76fca39798f2c8a5463de950923c">org.keycloak.representations.JsonWebToken.getCategory</a></div><div class="ttdeci">TokenCategory getCategory()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00281">JsonWebToken.java:281</a></div></div>
+<div class="ttc" id="aa21301_html_afafe3635f2b12169b2155a079e6e712b"><div class="ttname"><a href="../../d0/d84/a21301.html#afafe3635f2b12169b2155a079e6e712b">org.keycloak.representations.JsonWebToken.otherClaims</a></div><div class="ttdeci">Map&lt; String, Object &gt; otherClaims</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00076">JsonWebToken.java:76</a></div></div>
+<div class="ttc" id="aa21301_html_afc1613fb21e545564fc7bf1cca506b68"><div class="ttname"><a href="../../d0/d84/a21301.html#afc1613fb21e545564fc7bf1cca506b68">org.keycloak.representations.JsonWebToken.isIssuedBeforeSessionStart</a></div><div class="ttdeci">boolean isIssuedBeforeSessionStart(long sessionStarted)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00144">JsonWebToken.java:144</a></div></div>
+<div class="ttc" id="aa21301_html_afe0085d9391a9fca6ae737330d13c97b"><div class="ttname"><a href="../../d0/d84/a21301.html#afe0085d9391a9fca6ae737330d13c97b">org.keycloak.representations.JsonWebToken.hasAudience</a></div><div class="ttdeci">boolean hasAudience(String audience)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00180">JsonWebToken.java:180</a></div></div>
+<div class="ttc" id="aa21673_html"><div class="ttname"><a href="../../de/d2d/a21673.html">org.keycloak.Token</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/da5/a01598_source.html#l00021">Token.java:21</a></div></div>
+<div class="ttc" id="aa21677_html"><div class="ttname"><a href="../../d6/d61/a21677.html">org.keycloak.TokenCategory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d82/a01601_source.html#l00019">TokenCategory.java:19</a></div></div>
+<div class="ttc" id="aa21677_html_a8f024a5d807537c4488170eceff35f0a"><div class="ttname"><a href="../../d6/d61/a21677.html#a8f024a5d807537c4488170eceff35f0a">org.keycloak.TokenCategory.INTERNAL</a></div><div class="ttdeci">INTERNAL</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d82/a01601_source.html#l00020">TokenCategory.java:20</a></div></div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a2a20c093f32b2d1626a7e22487d389d6"><div class="ttname"><a href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">org.keycloak.util.JsonSerialization.writeValueAsString</a></div><div class="ttdeci">static String writeValueAsString(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00096">JsonSerialization.java:96</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4270bfced15e0e73154b13468c7c9ad9.html">core</a></li><li class="navelem"><a class="el" href="../../dir_90fd98a0ba30abf7a6068a44995d2d6b.html">src</a></li><li class="navelem"><a class="el" href="../../dir_3fdb55be625affb78b03858da3433959.html">main</a></li><li class="navelem"><a class="el" href="../../dir_6d0f1805523af42a675fba128cf43f17.html">java</a></li><li class="navelem"><a class="el" href="../../dir_711b1d9f4f2cedd2d49233fbe0249f3f.html">org</a></li><li class="navelem"><a class="el" href="../../dir_de1071d124167e44edfa174f314c2806.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_8043ce34ef7c13f0553a8431ae0d27f2.html">representations</a></li><li class="navelem"><a class="el" href="../../dc/d25/a01406.html">JsonWebToken.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

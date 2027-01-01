@@ -1,0 +1,26 @@
+var a27389 =
+[
+    [ "close", "d6/d1b/a27389.html#af54124805129b5c678758bea0671dce0", null ],
+    [ "createClientSession", "d6/d1b/a27389.html#a40f0019bd6c54c0b8e09bb0951a93b8d", null ],
+    [ "createUserSession", "d6/d1b/a27389.html#aea182827a75944011b0744b8ce393b90", null ],
+    [ "getUserSessionsCount", "d6/d1b/a27389.html#a36eb510eb8f7f893457afbfe4debd8a9", null ],
+    [ "getUserSessionsCount", "d6/d1b/a27389.html#af157db4ca73818f91b254760f592b2db", null ],
+    [ "getUserSessionsCountsByClients", "d6/d1b/a27389.html#a5f0623ea3fb102a64ac31880ab04a156", null ],
+    [ "loadClientSession", "d6/d1b/a27389.html#ad5fa940a81711b9e042633f6412af441", null ],
+    [ "loadUserSession", "d6/d1b/a27389.html#ad0af600d4f9b96ebfbd06f034d03fbe3", null ],
+    [ "loadUserSessionsStream", "d6/d1b/a27389.html#ad3cccc8192cd1e3de5f108fe9bf4aad1", null ],
+    [ "loadUserSessionsStream", "d6/d1b/a27389.html#abce4bfa2eae27d1d00dc28cc968f6b20", null ],
+    [ "loadUserSessionsStream", "d6/d1b/a27389.html#a7ecd38035100cef8dfbc649d56483e06", null ],
+    [ "loadUserSessionsStreamByBrokerSessionId", "d6/d1b/a27389.html#a58ee0b464c0d73c8e626942a40d2fb72", null ],
+    [ "onClientRemoved", "d6/d1b/a27389.html#a4c6214b8f8505a4227cb27909d2ef2fe", null ],
+    [ "onRealmRemoved", "d6/d1b/a27389.html#a284b467d62b306a797509017b666a002", null ],
+    [ "onUserRemoved", "d6/d1b/a27389.html#af08f194f55583543594ff515f4cd6aff", null ],
+    [ "readOnlyUserSessionStream", "d6/d1b/a27389.html#aee40d3f81b16d9d6ac59342fb3972272", null ],
+    [ "readOnlyUserSessionStream", "d6/d1b/a27389.html#ae05ff366fabb2df23e3d9b5748bc249d", null ],
+    [ "removeClientSession", "d6/d1b/a27389.html#a8666dab4567f25009510f5f434d52597", null ],
+    [ "removeExpired", "d6/d1b/a27389.html#ac6ca49f07fbc4ab4de74057d647e44e8", null ],
+    [ "removeUserSession", "d6/d1b/a27389.html#af4c8faa769dba13fbd75300939725648", null ],
+    [ "removeUserSessions", "d6/d1b/a27389.html#af91a5b0d18d52bcb02b331189af08f3a", null ],
+    [ "removeUserSessions", "d6/d1b/a27389.html#a10bf815dadddfaae9bf3055a763483a4", null ],
+    [ "updateLastSessionRefreshes", "d6/d1b/a27389.html#a9ce70cbd5294fb7a88bf11bc85301975", null ]
+];

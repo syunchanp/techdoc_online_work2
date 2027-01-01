@@ -1,0 +1,25 @@
+var a37825 =
+[
+    [ "canManageOrganizationGroup", "d7/d9a/a37825.html#a6e48b0254615eb02bc03cd30dd066f56", null ],
+    [ "checkEnabled", "d7/d9a/a37825.html#aded154e37c7d94ecd583243324fb827b", null ],
+    [ "getEmailDomain", "d7/d9a/a37825.html#ade2fe4676951d2cb6c1ab227e9bad9a8", null ],
+    [ "getEmailDomain", "d7/d9a/a37825.html#a9dad1dd6f8993632dfdfc4dfb3305964", null ],
+    [ "getProvider", "d7/d9a/a37825.html#ad5c1b1d772bddeca72f424a852a0786d", null ],
+    [ "isEnabled", "d7/d9a/a37825.html#a67de6c73f54643849d1520defa9281ce", null ],
+    [ "isEnabledAndOrganizationsPresent", "d7/d9a/a37825.html#aa8a390e75b46604f3eec099ba5fedddf", null ],
+    [ "isEnabledAndOrganizationsPresent", "d7/d9a/a37825.html#a39b137aa093d02d05c7379c551cc28d1", null ],
+    [ "isOrganizationGroup", "d7/d9a/a37825.html#a3351eb5c08749948d6f4f5bb3f94a0fb", null ],
+    [ "isReadOnlyOrganizationMember", "d7/d9a/a37825.html#aebd1fefe4d64f655809930144fd2d8d3", null ],
+    [ "isRegistrationAllowed", "d7/d9a/a37825.html#a96ae267bb9218c536bdcccc88873b9a9", null ],
+    [ "matchesOrganizationDomain", "d7/d9a/a37825.html#a244173343eea114fb4356250eeb3152c", null ],
+    [ "parseInvitationToken", "d7/d9a/a37825.html#a260f1ba4f58047c624c9a23ed0e41145", null ],
+    [ "removeGroup", "d7/d9a/a37825.html#a0b32bdfaa97416b194e0ebc2778adfb3", null ],
+    [ "resolveHomeBroker", "d7/d9a/a37825.html#aa13cd5bf6ad1bb0222b1a56f33fd92e6", null ],
+    [ "resolveOrganization", "d7/d9a/a37825.html#a01784d2e5255f1f3ea00c7f40099adc2", null ],
+    [ "resolveOrganization", "d7/d9a/a37825.html#adb467c642db92b3542d8a7c737998a9a", null ],
+    [ "resolveOrganization", "d7/d9a/a37825.html#add321e8c3ad165f05bc18099cb6f6bb7", null ],
+    [ "resolveOrganizationByDomain", "d7/d9a/a37825.html#a83709680b09615b60ee5a7fde57e7d36", null ],
+    [ "resolveUserOrganization", "d7/d9a/a37825.html#a81200b20024b3b29aa470c4922a4417e", null ],
+    [ "stripOrganizationId", "d7/d9a/a37825.html#a7467ca11ce1ec548109990849797ba6d", null ],
+    [ "useInvitationToken", "d7/d9a/a37825.html#ac412693241f98e86f10a507e931facc8", null ]
+];

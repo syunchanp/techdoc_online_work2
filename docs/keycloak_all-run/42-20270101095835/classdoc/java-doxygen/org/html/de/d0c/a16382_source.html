@@ -1,0 +1,533 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: testsuite/integration-arquillian/servers/auth-server/undertow/src/main/java/org/keycloak/testsuite/arquillian/undertow/lb/SimpleUndertowLoadBalancer.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d0c/a16382_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SimpleUndertowLoadBalancer.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d0c/a16382.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d9/da4/a18148.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.testsuite.arquillian.undertow.lb;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.lang.reflect.Field;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.security.GeneralSecurityException;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Iterator;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.LinkedHashMap;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.LinkedList;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.StringTokenizer;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.concurrent.TimeUnit;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.reflections.Reflections;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.cookie.CookieType;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.testsuite.utils.tls.TLSUtils;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> io.undertow.Undertow;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> io.undertow.server.HttpHandler;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> io.undertow.server.HttpServerExchange;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.ResponseCodeHandler;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.ExclusivityChecker;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.LoadBalancingProxyClient;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.ProxyCallback;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.ProxyClient;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.ProxyConnection;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.ProxyHandler;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.RouteIteratorFactory;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.RouteIteratorFactory.ParsingCompatibility;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> io.undertow.server.handlers.proxy.RouteParsingStrategy;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="keyword">import</span> io.undertow.util.AttachmentKey;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="keyword">import</span> io.undertow.util.Headers;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="keyword">import</span> org.xnio.OptionMap;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html">   62</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../db/dfa/a45045.html">SimpleUndertowLoadBalancer</a> {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">   64</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a> = Logger.getLogger(<a class="code" href="../../db/dfa/a45045.html">SimpleUndertowLoadBalancer</a>.class);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#aec8e7c686692e4edc3453e54e1e25f09">   66</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../db/dfa/a45045.html#aec8e7c686692e4edc3453e54e1e25f09">DEFAULT_NODES_HTTP</a> = <span class="stringliteral">&quot;node1=http://localhost:8181,node2=http://localhost:8182&quot;</span>;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">   68</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">   69</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">httpPort</a>;</div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">   70</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">httpsPort</a>;</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">   71</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, URI&gt; <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">   72</a></span>&#160;    <span class="keyword">private</span> Undertow <a class="code" href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">undertow</a>;</div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">   73</a></span>&#160;    <span class="keyword">private</span> LoadBalancingProxyClient <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>;</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a7c3fce7d90292b7aacf637c75ded5a1d">   76</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a7c3fce7d90292b7aacf637c75ded5a1d">main</a>(String[] args) <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        String nodes = System.getProperty(<span class="stringliteral">&quot;keycloak.nodes&quot;</span>, <a class="code" href="../../db/dfa/a45045.html#aec8e7c686692e4edc3453e54e1e25f09">DEFAULT_NODES_HTTP</a>);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <a class="code" href="../../db/dfa/a45045.html">SimpleUndertowLoadBalancer</a> <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a> = <span class="keyword">new</span> <a class="code" href="../../db/dfa/a45045.html#abc1ea64008eb1763150a868fa6aec6e4">SimpleUndertowLoadBalancer</a>(<span class="stringliteral">&quot;localhost&quot;</span>, 8180, 8543, nodes);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.start();</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        Runtime.getRuntime().addShutdownHook(<span class="keyword">new</span> Thread() {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            @Override</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            <span class="keyword">public</span> <span class="keywordtype">void</span> run() {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.stop();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        });</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#abc1ea64008eb1763150a868fa6aec6e4">   93</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../db/dfa/a45045.html#abc1ea64008eb1763150a868fa6aec6e4">SimpleUndertowLoadBalancer</a>(String <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>, <span class="keywordtype">int</span> <a class="code" href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">httpPort</a>, <span class="keywordtype">int</span> <a class="code" href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">httpsPort</a>, String nodesString) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        this.host = <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        this.httpPort = <a class="code" href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">httpPort</a>;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        this.httpsPort = <a class="code" href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">httpsPort</a>;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        this.backendNodes = <a class="code" href="../../db/dfa/a45045.html#abd6372d30c0cf22293e3a1d8021ddc27">parseNodes</a>(nodesString);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Keycloak nodes: %s&quot;</span>, <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    }</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a209a70091e11437513cae6f9a299dbdc">  102</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a209a70091e11437513cae6f9a299dbdc">start</a>() {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            HttpHandler proxyHandler = <a class="code" href="../../db/dfa/a45045.html#ab4b8e92ff7f34c240cf6f8b054e8901e">createHandler</a>();</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">undertow</a> = Undertow.builder()</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                    .addHttpListener(<a class="code" href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">httpPort</a>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>)</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                    .addHttpsListener(<a class="code" href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">httpsPort</a>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>, <a class="code" href="../../d7/d1e/a46657.html">TLSUtils</a>.<a class="code" href="../../d7/d1e/a46657.html#a59f2aee0bf848b066aa53c8fcc6f8861">initializeTLS</a>())</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                    .setHandler(proxyHandler)</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                    .build();</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">undertow</a>.start();</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>.forEach((route, uri) -&gt; {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.addHost(uri, route);</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.debugf(<span class="stringliteral">&quot;Added host: %s, route: %s&quot;</span>, uri.toString(), route);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            });</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;#### Loadbalancer started and ready to serve requests on http://%s:%d, https://%s:%d ####&quot;</span>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>, <a class="code" href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">httpPort</a>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>, <a class="code" href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">httpsPort</a>);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a8d992ed5e519d8eccb79222dc8bd312a">  125</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a8d992ed5e519d8eccb79222dc8bd312a">stop</a>() {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">undertow</a>.stop();</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;    }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a49cf23563164e8f020ba8142e331c688">  129</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a49cf23563164e8f020ba8142e331c688">enableAllBackendNodes</a>() {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>.forEach((route, uri) -&gt; {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.removeHost(uri);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.addHost(uri, route);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        });</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Load balancer: enable all nodes. All enabled nodes: %s&quot;</span>, <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.toString());</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
+<div class="line"><a name="l00137"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a11ac22f7cde856ef529ded06f55d4503">  137</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a11ac22f7cde856ef529ded06f55d4503">disableAllBackendNodes</a>() {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>.values().forEach(lb::removeHost);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Load balancer: disabling all nodes&quot;</span>);</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;    }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a5217ebd84295bbf7f4fc180d26dd48eb">  142</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a5217ebd84295bbf7f4fc180d26dd48eb">enableBackendNodeByName</a>(String nodeName) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        URI uri = <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>.get(nodeName);</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        <span class="keywordflow">if</span> (uri == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Invalid node: &quot;</span> + nodeName);</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.addHost(uri, nodeName);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Load balancer: enabled node &#39;%s&#39;, All enabled nodes: %s&quot;</span>, nodeName, <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.toString());</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;    }</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a8fe9d319ba7f83a1f6bce380ab701e22">  151</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfa/a45045.html#a8fe9d319ba7f83a1f6bce380ab701e22">disableBackendNodeByName</a>(String nodeName) {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        URI uri = <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>.get(nodeName);</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        <span class="keywordflow">if</span> (uri == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Invalid node: &quot;</span> + nodeName);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.removeHost(uri);</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Load balancer: disabled node &#39;%s&#39;, All enabled nodes: %s&quot;</span>, nodeName, <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.toString());</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;    }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#abd6372d30c0cf22293e3a1d8021ddc27">  160</a></span>&#160;    <span class="keyword">static</span> Map&lt;String, URI&gt; <a class="code" href="../../db/dfa/a45045.html#abd6372d30c0cf22293e3a1d8021ddc27">parseNodes</a>(String nodes) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        StringTokenizer st = <span class="keyword">new</span> StringTokenizer(nodes, <span class="stringliteral">&quot;,&quot;</span>);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        Map&lt;String, URI&gt; result = <span class="keyword">new</span> LinkedHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        <span class="keywordflow">while</span> (st.hasMoreElements()) {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            String nodeStr = st.nextToken();</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;            String[] node = nodeStr.trim().split(<span class="stringliteral">&quot;=&quot;</span>, 2);</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            result.put(node[0].trim(), URI.create(node[1].trim()));</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;    }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#ab4b8e92ff7f34c240cf6f8b054e8901e">  174</a></span>&#160;    <span class="keyword">private</span> HttpHandler <a class="code" href="../../db/dfa/a45045.html#ab4b8e92ff7f34c240cf6f8b054e8901e">createHandler</a>() throws Exception {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160; </div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        <span class="comment">// TODO: configurable options if needed</span></div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        String[] sessionIds = {<a class="code" href="../../d2/d26/a33477.html">CookieType</a>.<a class="code" href="../../d2/d26/a33477.html#a1598a0cd5a7e7d4c0e6f04fcf58c5654">AUTH_SESSION_ID</a>.<a class="code" href="../../d2/d26/a33477.html#aa5c14a38f3e2deac1223767f45b85da2">getName</a>()};</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        <span class="keywordtype">int</span> connectionsPerThread = 20;</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <span class="keywordtype">int</span> problemServerRetry = 5; <span class="comment">// In case of unavailable node, we will try to ping him every 5 seconds to check if it&#39;s back</span></div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        <span class="keywordtype">int</span> maxTime = 3600000; <span class="comment">// 1 hour for proxy request timeout, so we can debug the backend keycloak servers</span></div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        <span class="keywordtype">int</span> requestQueueSize = 10;</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        <span class="keywordtype">int</span> cachedConnectionsPerThread = 10;</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        <span class="keywordtype">int</span> connectionIdleTimeout = 60;</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <span class="keywordtype">int</span> maxRetryAttempts = <a class="code" href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">backendNodes</a>.size() - 1;</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160; </div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;        <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a> = <span class="keyword">new</span> <a class="code" href="../../d1/ddf/a45049.html">CustomLoadBalancingClient</a>(exchange -&gt; exchange.getRequestHeaders().contains(Headers.UPGRADE), maxRetryAttempts)</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;                .setConnectionsPerThread(connectionsPerThread)</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;                .setMaxQueueSize(requestQueueSize)</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;                .setSoftMaxConnectionsPerThread(cachedConnectionsPerThread)</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;                .setTtl(connectionIdleTimeout)</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;                .setProblemServerRetry(problemServerRetry);</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        <span class="keywordflow">for</span> (String <span class="keywordtype">id</span> : sessionIds) {</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>.addSessionCookieName(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        }</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160; </div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> ProxyHandler(<a class="code" href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">lb</a>, maxTime, ResponseCodeHandler.HANDLE_404);</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;    }</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160; </div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html">  200</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../d1/ddf/a45049.html">CustomLoadBalancingClient</a> <span class="keyword">extends</span> LoadBalancingProxyClient {</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#ae8953bc5ed50d74fc0c6a247e47e25c0">  202</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d1/ddf/a45049.html#ae8953bc5ed50d74fc0c6a247e47e25c0">maxRetryAttempts</a>;</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160; </div>
+<div class="line"><a name="l00204"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#afac4aa5fd09afdd8abe2b8ac38cddacb">  204</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d1/ddf/a45049.html#afac4aa5fd09afdd8abe2b8ac38cddacb">CustomLoadBalancingClient</a>(ExclusivityChecker checker, <span class="keywordtype">int</span> <a class="code" href="../../d1/ddf/a45049.html#ae8953bc5ed50d74fc0c6a247e47e25c0">maxRetryAttempts</a>) {</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;            super(checker);</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;            this.maxRetryAttempts = <a class="code" href="../../d1/ddf/a45049.html#ae8953bc5ed50d74fc0c6a247e47e25c0">maxRetryAttempts</a>;</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        }</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160; </div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160; </div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        @Override</div>
+<div class="line"><a name="l00211"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#a45f73ce791da2987cadcbc67e58a6322">  211</a></span>&#160;        <span class="keyword">protected</span> Host <a class="code" href="../../d1/ddf/a45049.html#a45f73ce791da2987cadcbc67e58a6322">selectHost</a>(HttpServerExchange exchange) {</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;            Host <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a> = super.selectHost(exchange);</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160; </div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.debugf(<span class="stringliteral">&quot;Selected host: %s, host available: %b&quot;</span>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>.getUri().toString(), <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>.isAvailable());</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.warn(<span class="stringliteral">&quot;No host available&quot;</span>);</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;            }</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160; </div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;            exchange.putAttachment(<a class="code" href="../../db/dfa/a45045.html#a3f9f44d1fe2c64dee3c8c3b2601a858a">SELECTED_HOST</a>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>);</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>;</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        }</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160; </div>
+<div class="line"><a name="l00224"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#a7644032b0aa07091e62f1866ce1461f8">  224</a></span>&#160;        <span class="keyword">private</span> Host <a class="code" href="../../d1/ddf/a45049.html#a7644032b0aa07091e62f1866ce1461f8">getRoute</a>(String routeId) {</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;            <span class="comment">// There&#39;s no way to get the route from the super class, we have to use reflection</span></div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;            Field f = <a class="code" href="../../d8/dd2/a20061.html">Reflections</a>.<a class="code" href="../../d8/dd2/a20061.html#ae197f7ae34c3a6a5b7e484727d48a2a3">findDeclaredField</a>(LoadBalancingProxyClient.class, <span class="stringliteral">&quot;routes&quot;</span>);</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;            f.setAccessible(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;            Map&lt;String, Host&gt; routes = <a class="code" href="../../d8/dd2/a20061.html">Reflections</a>.<a class="code" href="../../d8/dd2/a20061.html#aeea245e337919e1692abe76a1c2c0c36">getFieldValue</a>(f, <span class="keyword">this</span>, Map.class);</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;            <span class="keywordflow">return</span> routes == <span class="keyword">null</span> ? null : routes.get(routeId);</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;        }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;        @Override</div>
+<div class="line"><a name="l00233"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#aeeb9eb4f18a4fa21db54fa97376bc873">  233</a></span>&#160;        <span class="keyword">protected</span> Iterator&lt;CharSequence&gt; <a class="code" href="../../d1/ddf/a45049.html#aeeb9eb4f18a4fa21db54fa97376bc873">parseRoutes</a>(HttpServerExchange exchange) {</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;            Iterator&lt;CharSequence&gt; stickyHostsIt = super.parseRoutes(exchange);</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160; </div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;            <span class="keywordflow">if</span> (stickyHostsIt == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;            }</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160; </div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;            List&lt;CharSequence&gt; stickyHosts = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;            stickyHostsIt.forEachRemaining(stickyHosts::add);</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;            CharSequence stickyHostName = stickyHosts.isEmpty() ? null : stickyHosts.iterator().next();</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;            Host stickyHost = stickyHostName == <span class="keyword">null</span> ? <span class="keyword">null</span>: <a class="code" href="../../d1/ddf/a45049.html#a7644032b0aa07091e62f1866ce1461f8">getRoute</a>(stickyHostName.toString());</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;            <span class="keywordflow">if</span> (stickyHost != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160; </div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;                <span class="keywordflow">if</span> (!stickyHost.isAvailable()) {</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;                    <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.debugf(<span class="stringliteral">&quot;Sticky host %s not available. Trying different hosts&quot;</span>, stickyHost.getUri());</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">new</span> RouteIteratorFactory(RouteParsingStrategy.SINGLE, ParsingCompatibility.MOD_JK, <span class="keyword">null</span>).iterator(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;                    <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.debugf(<span class="stringliteral">&quot;Sticky host %s found and looks available&quot;</span>, stickyHost.getUri());</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;                }</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;            }</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160; </div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;            <span class="keywordflow">return</span> stickyHosts.iterator();</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;        }</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160; </div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160; </div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        <span class="comment">// For now, overriden just this &quot;addHost&quot; method to avoid adding duplicates</span></div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        @Override</div>
+<div class="line"><a name="l00260"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#a551317d3c7b6efe5b8f8f770ff124539">  260</a></span>&#160;        <span class="keyword">public</span> <span class="keyword">synchronized</span> LoadBalancingProxyClient <a class="code" href="../../d1/ddf/a45049.html#a551317d3c7b6efe5b8f8f770ff124539">addHost</a>(URI <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>, String jvmRoute) {</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;            List&lt;String&gt; current = <a class="code" href="../../d1/ddf/a45049.html#adcac14ff93481d804d22f3aedfc650fd">getCurrentHostRoutes</a>();</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;            <span class="keywordflow">if</span> (current.contains(jvmRoute)) {</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Route &#39;%s&#39; already present. Skip adding&quot;</span>, jvmRoute);</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;                <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;                    <span class="keywordflow">return</span> super.addHost(<a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>, jvmRoute, <a class="code" href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">undertow</a>.getXnio().getSslProvider(OptionMap.EMPTY));</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;                } <span class="keywordflow">catch</span> (GeneralSecurityException e) {</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;                }</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;            }</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;        }</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160; </div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160; </div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;        @Override</div>
+<div class="line"><a name="l00276"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#a4ed83d1bdec0281c8cf1a29ffc671f2c">  276</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/ddf/a45049.html#a4ed83d1bdec0281c8cf1a29ffc671f2c">getConnection</a>(ProxyTarget target, HttpServerExchange exchange, ProxyCallback&lt;ProxyConnection&gt; callback, <span class="keywordtype">long</span> timeout, TimeUnit timeUnit) {</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;            <span class="keywordtype">long</span> timeoutMs = timeUnit.toMillis(timeout);</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160; </div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;            <a class="code" href="../../d4/d6f/a45053.html">ProxyCallbackDelegate</a> callbackDelegate = <span class="keyword">new</span> <a class="code" href="../../d4/d6f/a45053.html">ProxyCallbackDelegate</a>(<span class="keyword">this</span>, callback, timeoutMs, <a class="code" href="../../d1/ddf/a45049.html#ae8953bc5ed50d74fc0c6a247e47e25c0">maxRetryAttempts</a>);</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;            super.getConnection(target, exchange, callbackDelegate, timeout, timeUnit);</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;        }</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160; </div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;        @Override</div>
+<div class="line"><a name="l00285"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#a496801429a9d7e0af27584b9a241af82">  285</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d1/ddf/a45049.html#a496801429a9d7e0af27584b9a241af82">toString</a>() {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d1/ddf/a45049.html#adcac14ff93481d804d22f3aedfc650fd">getCurrentHostRoutes</a>().toString();</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        }</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160; </div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160; </div>
+<div class="line"><a name="l00290"></a><span class="lineno"><a class="line" href="../../d1/ddf/a45049.html#adcac14ff93481d804d22f3aedfc650fd">  290</a></span>&#160;        <span class="keyword">private</span> List&lt;String&gt; <a class="code" href="../../d1/ddf/a45049.html#adcac14ff93481d804d22f3aedfc650fd">getCurrentHostRoutes</a>() {</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;            Field hostsField = <a class="code" href="../../d8/dd2/a20061.html">Reflections</a>.<a class="code" href="../../d8/dd2/a20061.html#ae197f7ae34c3a6a5b7e484727d48a2a3">findDeclaredField</a>(LoadBalancingProxyClient.class, <span class="stringliteral">&quot;hosts&quot;</span>);</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;            hostsField.setAccessible(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;            Host[] hosts = (Host[]) <a class="code" href="../../d8/dd2/a20061.html">Reflections</a>.<a class="code" href="../../d8/dd2/a20061.html#aeea245e337919e1692abe76a1c2c0c36">getFieldValue</a>(hostsField, <span class="keyword">this</span>);</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160; </div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;            <span class="keywordflow">if</span> (hosts == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;                <span class="keywordflow">return</span> Collections.emptyList();</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;            }</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160; </div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;            List&lt;String&gt; hostRoutes = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;            <span class="keywordflow">for</span> (Host <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a> : hosts) {</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;                Field hostField = <a class="code" href="../../d8/dd2/a20061.html">Reflections</a>.<a class="code" href="../../d8/dd2/a20061.html#ae197f7ae34c3a6a5b7e484727d48a2a3">findDeclaredField</a>(Host.class, <span class="stringliteral">&quot;jvmRoute&quot;</span>);</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;                hostField.setAccessible(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;                String route = <a class="code" href="../../d8/dd2/a20061.html">Reflections</a>.<a class="code" href="../../d8/dd2/a20061.html#aeea245e337919e1692abe76a1c2c0c36">getFieldValue</a>(hostField, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>).toString();</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;                hostRoutes.add(route);</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;            }</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;            <span class="keywordflow">return</span> hostRoutes;</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;        }</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;    }</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160; </div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160; </div>
+<div class="line"><a name="l00311"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#a3f9f44d1fe2c64dee3c8c3b2601a858a">  311</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> AttachmentKey&lt;LoadBalancingProxyClient.Host&gt; <a class="code" href="../../db/dfa/a45045.html#a3f9f44d1fe2c64dee3c8c3b2601a858a">SELECTED_HOST</a> = AttachmentKey.create(LoadBalancingProxyClient.Host.class);</div>
+<div class="line"><a name="l00312"></a><span class="lineno"><a class="line" href="../../db/dfa/a45045.html#aacdbd56effa27edd1d18b2fb8d94211d">  312</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> AttachmentKey&lt;Integer&gt; <a class="code" href="../../db/dfa/a45045.html#aacdbd56effa27edd1d18b2fb8d94211d">REMAINING_RETRY_ATTEMPTS</a> = AttachmentKey.create(Integer.class);</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160; </div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160; </div>
+<div class="line"><a name="l00315"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html">  315</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d4/d6f/a45053.html">ProxyCallbackDelegate</a> <span class="keyword">implements</span> ProxyCallback&lt;ProxyConnection&gt; {</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160; </div>
+<div class="line"><a name="l00317"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">  317</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> ProxyClient <a class="code" href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">proxyClient</a>;</div>
+<div class="line"><a name="l00318"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">  318</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> ProxyCallback&lt;ProxyConnection&gt; <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>;</div>
+<div class="line"><a name="l00319"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">  319</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">long</span> <a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a>;</div>
+<div class="line"><a name="l00320"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#a47114a0ab189dcfa6b0b7cab32d5a427">  320</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d4/d6f/a45053.html#a47114a0ab189dcfa6b0b7cab32d5a427">maxRetryAttempts</a>;</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160; </div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160; </div>
+<div class="line"><a name="l00323"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#a3a1725b2ad8886105500919c268d9e02">  323</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d4/d6f/a45053.html#a3a1725b2ad8886105500919c268d9e02">ProxyCallbackDelegate</a>(ProxyClient <a class="code" href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">proxyClient</a>, ProxyCallback&lt;ProxyConnection&gt; <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>, <span class="keywordtype">long</span> <a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a>, <span class="keywordtype">int</span> <a class="code" href="../../d4/d6f/a45053.html#a47114a0ab189dcfa6b0b7cab32d5a427">maxRetryAttempts</a>) {</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;            this.proxyClient = <a class="code" href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">proxyClient</a>;</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            this.delegate = <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>;</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;            this.timeoutMs = <a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a>;</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            this.maxRetryAttempts = <a class="code" href="../../d4/d6f/a45053.html#a47114a0ab189dcfa6b0b7cab32d5a427">maxRetryAttempts</a>;</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;        }</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160; </div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160; </div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;        @Override</div>
+<div class="line"><a name="l00332"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#a485b2373da2b9b565efac580440921c4">  332</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d6f/a45053.html#a485b2373da2b9b565efac580440921c4">completed</a>(HttpServerExchange exchange, ProxyConnection result) {</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;            LoadBalancingProxyClient.Host <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a> = exchange.getAttachment(<a class="code" href="../../db/dfa/a45045.html#a3f9f44d1fe2c64dee3c8c3b2601a858a">SELECTED_HOST</a>);</div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;                <span class="comment">// shouldn&#39;t happen</span></div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;                <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.error(<span class="stringliteral">&quot;Host is null!!!&quot;</span>);</div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160;                <span class="comment">// Host was restored</span></div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;                <span class="keywordflow">if</span> (!<a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>.isAvailable()) {</div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;                    <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Host %s available again after failover&quot;</span>, <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>.getUri());</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;                    <a class="code" href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">host</a>.clearError();</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;                }</div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;            }</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160; </div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;            <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>.completed(exchange, result);</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;        }</div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160; </div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160; </div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;        @Override</div>
+<div class="line"><a name="l00350"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#a5d48f6563fb58c4d52280b4b8741b443">  350</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d6f/a45053.html#a5d48f6563fb58c4d52280b4b8741b443">failed</a>(HttpServerExchange exchange) {</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160;            <span class="keyword">final</span> <span class="keywordtype">long</span> time = System.currentTimeMillis();</div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160; </div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160;            Integer remainingAttempts = exchange.getAttachment(<a class="code" href="../../db/dfa/a45045.html#aacdbd56effa27edd1d18b2fb8d94211d">REMAINING_RETRY_ATTEMPTS</a>);</div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;            <span class="keywordflow">if</span> (remainingAttempts == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;                remainingAttempts = <a class="code" href="../../d4/d6f/a45053.html#a47114a0ab189dcfa6b0b7cab32d5a427">maxRetryAttempts</a>;</div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;                remainingAttempts--;</div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;            }</div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160; </div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;            exchange.putAttachment(<a class="code" href="../../db/dfa/a45045.html#aacdbd56effa27edd1d18b2fb8d94211d">REMAINING_RETRY_ATTEMPTS</a>, remainingAttempts);</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160; </div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.infof(<span class="stringliteral">&quot;Failed request to selected host. Remaining attempts: %d&quot;</span>, remainingAttempts);</div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160;            <span class="keywordflow">if</span> (remainingAttempts &gt; 0) {</div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a> &gt; 0 &amp;&amp; time &gt; <a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a>) {</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160;                    <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>.failed(exchange);</div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00367"></a><span class="lineno">  367</span>&#160;                    ProxyClient.ProxyTarget target = <a class="code" href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">proxyClient</a>.findTarget(exchange);</div>
+<div class="line"><a name="l00368"></a><span class="lineno">  368</span>&#160;                    <span class="keywordflow">if</span> (target != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00369"></a><span class="lineno">  369</span>&#160;                        <span class="keyword">final</span> <span class="keywordtype">long</span> remaining = <a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a> &gt; 0 ? <a class="code" href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">timeoutMs</a> - time : -1;</div>
+<div class="line"><a name="l00370"></a><span class="lineno">  370</span>&#160;                        <a class="code" href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">proxyClient</a>.getConnection(target, exchange, <span class="keyword">this</span>, remaining, TimeUnit.MILLISECONDS);</div>
+<div class="line"><a name="l00371"></a><span class="lineno">  371</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00372"></a><span class="lineno">  372</span>&#160;                        <a class="code" href="../../d4/d6f/a45053.html#abcd79f7d7dc83e840f3d11ca0259d9b4">couldNotResolveBackend</a>(exchange); <span class="comment">// The context was registered when we started, so return 503</span></div>
+<div class="line"><a name="l00373"></a><span class="lineno">  373</span>&#160;                    }</div>
+<div class="line"><a name="l00374"></a><span class="lineno">  374</span>&#160;                }</div>
+<div class="line"><a name="l00375"></a><span class="lineno">  375</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00376"></a><span class="lineno">  376</span>&#160;                <a class="code" href="../../d4/d6f/a45053.html#abcd79f7d7dc83e840f3d11ca0259d9b4">couldNotResolveBackend</a>(exchange);</div>
+<div class="line"><a name="l00377"></a><span class="lineno">  377</span>&#160;            }</div>
+<div class="line"><a name="l00378"></a><span class="lineno">  378</span>&#160;        }</div>
+<div class="line"><a name="l00379"></a><span class="lineno">  379</span>&#160; </div>
+<div class="line"><a name="l00380"></a><span class="lineno">  380</span>&#160; </div>
+<div class="line"><a name="l00381"></a><span class="lineno">  381</span>&#160;        @Override</div>
+<div class="line"><a name="l00382"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#abcd79f7d7dc83e840f3d11ca0259d9b4">  382</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d6f/a45053.html#abcd79f7d7dc83e840f3d11ca0259d9b4">couldNotResolveBackend</a>(HttpServerExchange exchange) {</div>
+<div class="line"><a name="l00383"></a><span class="lineno">  383</span>&#160;            <a class="code" href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">log</a>.warnf(<span class="stringliteral">&quot;Could not resolve backend when request to: %s&quot;</span>, exchange.getRequestURI());</div>
+<div class="line"><a name="l00384"></a><span class="lineno">  384</span>&#160;            <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>.couldNotResolveBackend(exchange);</div>
+<div class="line"><a name="l00385"></a><span class="lineno">  385</span>&#160;        }</div>
+<div class="line"><a name="l00386"></a><span class="lineno">  386</span>&#160; </div>
+<div class="line"><a name="l00387"></a><span class="lineno">  387</span>&#160; </div>
+<div class="line"><a name="l00388"></a><span class="lineno">  388</span>&#160;        @Override</div>
+<div class="line"><a name="l00389"></a><span class="lineno"><a class="line" href="../../d4/d6f/a45053.html#a98a47c00b3ef1aeb7b5827f16d8f0bcc">  389</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d6f/a45053.html#a98a47c00b3ef1aeb7b5827f16d8f0bcc">queuedRequestFailed</a>(HttpServerExchange exchange) {</div>
+<div class="line"><a name="l00390"></a><span class="lineno">  390</span>&#160;            <a class="code" href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">delegate</a>.queuedRequestFailed(exchange);</div>
+<div class="line"><a name="l00391"></a><span class="lineno">  391</span>&#160;        }</div>
+<div class="line"><a name="l00392"></a><span class="lineno">  392</span>&#160; </div>
+<div class="line"><a name="l00393"></a><span class="lineno">  393</span>&#160;    }</div>
+<div class="line"><a name="l00394"></a><span class="lineno">  394</span>&#160;}</div>
+<div class="ttc" id="aa20061_html"><div class="ttname"><a href="../../d8/dd2/a20061.html">org.keycloak.common.util.reflections.Reflections</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/daa/a00638_source.html#l00044">Reflections.java:44</a></div></div>
+<div class="ttc" id="aa20061_html_ae197f7ae34c3a6a5b7e484727d48a2a3"><div class="ttname"><a href="../../d8/dd2/a20061.html#ae197f7ae34c3a6a5b7e484727d48a2a3">org.keycloak.common.util.reflections.Reflections.findDeclaredField</a></div><div class="ttdeci">static Field findDeclaredField(Class&lt;?&gt; clazz, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/daa/a00638_source.html#l00106">Reflections.java:106</a></div></div>
+<div class="ttc" id="aa20061_html_aeea245e337919e1692abe76a1c2c0c36"><div class="ttname"><a href="../../d8/dd2/a20061.html#aeea245e337919e1692abe76a1c2c0c36">org.keycloak.common.util.reflections.Reflections.getFieldValue</a></div><div class="ttdeci">static Object getFieldValue(Field field, Object instance)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/daa/a00638_source.html#l00434">Reflections.java:434</a></div></div>
+<div class="ttc" id="aa33477_html"><div class="ttname"><a href="../../d2/d26/a33477.html">org.keycloak.cookie.CookieType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d76/a09083_source.html#l00005">CookieType.java:5</a></div></div>
+<div class="ttc" id="aa33477_html_a1598a0cd5a7e7d4c0e6f04fcf58c5654"><div class="ttname"><a href="../../d2/d26/a33477.html#a1598a0cd5a7e7d4c0e6f04fcf58c5654">org.keycloak.cookie.CookieType.AUTH_SESSION_ID</a></div><div class="ttdeci">static final CookieType AUTH_SESSION_ID</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d76/a09083_source.html#l00027">CookieType.java:27</a></div></div>
+<div class="ttc" id="aa33477_html_aa5c14a38f3e2deac1223767f45b85da2"><div class="ttname"><a href="../../d2/d26/a33477.html#aa5c14a38f3e2deac1223767f45b85da2">org.keycloak.cookie.CookieType.getName</a></div><div class="ttdeci">String getName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d76/a09083_source.html#l00072">CookieType.java:72</a></div></div>
+<div class="ttc" id="aa45045_html"><div class="ttname"><a href="../../db/dfa/a45045.html">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00062">SimpleUndertowLoadBalancer.java:62</a></div></div>
+<div class="ttc" id="aa45045_html_a11ac22f7cde856ef529ded06f55d4503"><div class="ttname"><a href="../../db/dfa/a45045.html#a11ac22f7cde856ef529ded06f55d4503">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.disableAllBackendNodes</a></div><div class="ttdeci">void disableAllBackendNodes()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00137">SimpleUndertowLoadBalancer.java:137</a></div></div>
+<div class="ttc" id="aa45045_html_a1856285423acc4284548bb753d6dead2"><div class="ttname"><a href="../../db/dfa/a45045.html#a1856285423acc4284548bb753d6dead2">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.lb</a></div><div class="ttdeci">LoadBalancingProxyClient lb</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00073">SimpleUndertowLoadBalancer.java:73</a></div></div>
+<div class="ttc" id="aa45045_html_a209a70091e11437513cae6f9a299dbdc"><div class="ttname"><a href="../../db/dfa/a45045.html#a209a70091e11437513cae6f9a299dbdc">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.start</a></div><div class="ttdeci">void start()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00102">SimpleUndertowLoadBalancer.java:102</a></div></div>
+<div class="ttc" id="aa45045_html_a3f9f44d1fe2c64dee3c8c3b2601a858a"><div class="ttname"><a href="../../db/dfa/a45045.html#a3f9f44d1fe2c64dee3c8c3b2601a858a">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.SELECTED_HOST</a></div><div class="ttdeci">static final AttachmentKey&lt; LoadBalancingProxyClient.Host &gt; SELECTED_HOST</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00311">SimpleUndertowLoadBalancer.java:311</a></div></div>
+<div class="ttc" id="aa45045_html_a49cf23563164e8f020ba8142e331c688"><div class="ttname"><a href="../../db/dfa/a45045.html#a49cf23563164e8f020ba8142e331c688">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.enableAllBackendNodes</a></div><div class="ttdeci">void enableAllBackendNodes()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00129">SimpleUndertowLoadBalancer.java:129</a></div></div>
+<div class="ttc" id="aa45045_html_a5217ebd84295bbf7f4fc180d26dd48eb"><div class="ttname"><a href="../../db/dfa/a45045.html#a5217ebd84295bbf7f4fc180d26dd48eb">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.enableBackendNodeByName</a></div><div class="ttdeci">void enableBackendNodeByName(String nodeName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00142">SimpleUndertowLoadBalancer.java:142</a></div></div>
+<div class="ttc" id="aa45045_html_a77d966043cc5dc807050ec394b7ffcf8"><div class="ttname"><a href="../../db/dfa/a45045.html#a77d966043cc5dc807050ec394b7ffcf8">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.httpPort</a></div><div class="ttdeci">final int httpPort</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00069">SimpleUndertowLoadBalancer.java:69</a></div></div>
+<div class="ttc" id="aa45045_html_a7c3fce7d90292b7aacf637c75ded5a1d"><div class="ttname"><a href="../../db/dfa/a45045.html#a7c3fce7d90292b7aacf637c75ded5a1d">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.main</a></div><div class="ttdeci">static void main(String[] args)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00076">SimpleUndertowLoadBalancer.java:76</a></div></div>
+<div class="ttc" id="aa45045_html_a8d992ed5e519d8eccb79222dc8bd312a"><div class="ttname"><a href="../../db/dfa/a45045.html#a8d992ed5e519d8eccb79222dc8bd312a">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.stop</a></div><div class="ttdeci">void stop()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00125">SimpleUndertowLoadBalancer.java:125</a></div></div>
+<div class="ttc" id="aa45045_html_a8fe9d319ba7f83a1f6bce380ab701e22"><div class="ttname"><a href="../../db/dfa/a45045.html#a8fe9d319ba7f83a1f6bce380ab701e22">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.disableBackendNodeByName</a></div><div class="ttdeci">void disableBackendNodeByName(String nodeName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00151">SimpleUndertowLoadBalancer.java:151</a></div></div>
+<div class="ttc" id="aa45045_html_aacdbd56effa27edd1d18b2fb8d94211d"><div class="ttname"><a href="../../db/dfa/a45045.html#aacdbd56effa27edd1d18b2fb8d94211d">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.REMAINING_RETRY_ATTEMPTS</a></div><div class="ttdeci">static final AttachmentKey&lt; Integer &gt; REMAINING_RETRY_ATTEMPTS</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00312">SimpleUndertowLoadBalancer.java:312</a></div></div>
+<div class="ttc" id="aa45045_html_ab4b8e92ff7f34c240cf6f8b054e8901e"><div class="ttname"><a href="../../db/dfa/a45045.html#ab4b8e92ff7f34c240cf6f8b054e8901e">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.createHandler</a></div><div class="ttdeci">HttpHandler createHandler()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00174">SimpleUndertowLoadBalancer.java:174</a></div></div>
+<div class="ttc" id="aa45045_html_abc1ea64008eb1763150a868fa6aec6e4"><div class="ttname"><a href="../../db/dfa/a45045.html#abc1ea64008eb1763150a868fa6aec6e4">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.SimpleUndertowLoadBalancer</a></div><div class="ttdeci">SimpleUndertowLoadBalancer(String host, int httpPort, int httpsPort, String nodesString)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00093">SimpleUndertowLoadBalancer.java:93</a></div></div>
+<div class="ttc" id="aa45045_html_abd6372d30c0cf22293e3a1d8021ddc27"><div class="ttname"><a href="../../db/dfa/a45045.html#abd6372d30c0cf22293e3a1d8021ddc27">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.parseNodes</a></div><div class="ttdeci">static Map&lt; String, URI &gt; parseNodes(String nodes)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00160">SimpleUndertowLoadBalancer.java:160</a></div></div>
+<div class="ttc" id="aa45045_html_ac2d60619409751b7b1075e5c1b37d6ff"><div class="ttname"><a href="../../db/dfa/a45045.html#ac2d60619409751b7b1075e5c1b37d6ff">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.backendNodes</a></div><div class="ttdeci">final Map&lt; String, URI &gt; backendNodes</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00071">SimpleUndertowLoadBalancer.java:71</a></div></div>
+<div class="ttc" id="aa45045_html_ac5cd9fe17ecec24d849f12cfd9f9a927"><div class="ttname"><a href="../../db/dfa/a45045.html#ac5cd9fe17ecec24d849f12cfd9f9a927">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.httpsPort</a></div><div class="ttdeci">final int httpsPort</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00070">SimpleUndertowLoadBalancer.java:70</a></div></div>
+<div class="ttc" id="aa45045_html_ae2b5636bc6e3cdc2ac228e8221a63007"><div class="ttname"><a href="../../db/dfa/a45045.html#ae2b5636bc6e3cdc2ac228e8221a63007">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.host</a></div><div class="ttdeci">final String host</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00068">SimpleUndertowLoadBalancer.java:68</a></div></div>
+<div class="ttc" id="aa45045_html_aec8e7c686692e4edc3453e54e1e25f09"><div class="ttname"><a href="../../db/dfa/a45045.html#aec8e7c686692e4edc3453e54e1e25f09">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.DEFAULT_NODES_HTTP</a></div><div class="ttdeci">static final String DEFAULT_NODES_HTTP</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00066">SimpleUndertowLoadBalancer.java:66</a></div></div>
+<div class="ttc" id="aa45045_html_af666fd1f6d9cef33d1dd2c17b6c7a965"><div class="ttname"><a href="../../db/dfa/a45045.html#af666fd1f6d9cef33d1dd2c17b6c7a965">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.undertow</a></div><div class="ttdeci">Undertow undertow</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00072">SimpleUndertowLoadBalancer.java:72</a></div></div>
+<div class="ttc" id="aa45045_html_af91a27285b29e49cd6ce9e7c9f5b9e1f"><div class="ttname"><a href="../../db/dfa/a45045.html#af91a27285b29e49cd6ce9e7c9f5b9e1f">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.log</a></div><div class="ttdeci">static final Logger log</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00064">SimpleUndertowLoadBalancer.java:64</a></div></div>
+<div class="ttc" id="aa45049_html"><div class="ttname"><a href="../../d1/ddf/a45049.html">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00200">SimpleUndertowLoadBalancer.java:200</a></div></div>
+<div class="ttc" id="aa45049_html_a45f73ce791da2987cadcbc67e58a6322"><div class="ttname"><a href="../../d1/ddf/a45049.html#a45f73ce791da2987cadcbc67e58a6322">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.selectHost</a></div><div class="ttdeci">Host selectHost(HttpServerExchange exchange)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00211">SimpleUndertowLoadBalancer.java:211</a></div></div>
+<div class="ttc" id="aa45049_html_a496801429a9d7e0af27584b9a241af82"><div class="ttname"><a href="../../d1/ddf/a45049.html#a496801429a9d7e0af27584b9a241af82">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00285">SimpleUndertowLoadBalancer.java:285</a></div></div>
+<div class="ttc" id="aa45049_html_a4ed83d1bdec0281c8cf1a29ffc671f2c"><div class="ttname"><a href="../../d1/ddf/a45049.html#a4ed83d1bdec0281c8cf1a29ffc671f2c">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.getConnection</a></div><div class="ttdeci">void getConnection(ProxyTarget target, HttpServerExchange exchange, ProxyCallback&lt; ProxyConnection &gt; callback, long timeout, TimeUnit timeUnit)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00276">SimpleUndertowLoadBalancer.java:276</a></div></div>
+<div class="ttc" id="aa45049_html_a551317d3c7b6efe5b8f8f770ff124539"><div class="ttname"><a href="../../d1/ddf/a45049.html#a551317d3c7b6efe5b8f8f770ff124539">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.addHost</a></div><div class="ttdeci">synchronized LoadBalancingProxyClient addHost(URI host, String jvmRoute)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00260">SimpleUndertowLoadBalancer.java:260</a></div></div>
+<div class="ttc" id="aa45049_html_a7644032b0aa07091e62f1866ce1461f8"><div class="ttname"><a href="../../d1/ddf/a45049.html#a7644032b0aa07091e62f1866ce1461f8">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.getRoute</a></div><div class="ttdeci">Host getRoute(String routeId)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00224">SimpleUndertowLoadBalancer.java:224</a></div></div>
+<div class="ttc" id="aa45049_html_adcac14ff93481d804d22f3aedfc650fd"><div class="ttname"><a href="../../d1/ddf/a45049.html#adcac14ff93481d804d22f3aedfc650fd">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.getCurrentHostRoutes</a></div><div class="ttdeci">List&lt; String &gt; getCurrentHostRoutes()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00290">SimpleUndertowLoadBalancer.java:290</a></div></div>
+<div class="ttc" id="aa45049_html_ae8953bc5ed50d74fc0c6a247e47e25c0"><div class="ttname"><a href="../../d1/ddf/a45049.html#ae8953bc5ed50d74fc0c6a247e47e25c0">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.maxRetryAttempts</a></div><div class="ttdeci">final int maxRetryAttempts</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00202">SimpleUndertowLoadBalancer.java:202</a></div></div>
+<div class="ttc" id="aa45049_html_aeeb9eb4f18a4fa21db54fa97376bc873"><div class="ttname"><a href="../../d1/ddf/a45049.html#aeeb9eb4f18a4fa21db54fa97376bc873">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.parseRoutes</a></div><div class="ttdeci">Iterator&lt; CharSequence &gt; parseRoutes(HttpServerExchange exchange)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00233">SimpleUndertowLoadBalancer.java:233</a></div></div>
+<div class="ttc" id="aa45049_html_afac4aa5fd09afdd8abe2b8ac38cddacb"><div class="ttname"><a href="../../d1/ddf/a45049.html#afac4aa5fd09afdd8abe2b8ac38cddacb">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.CustomLoadBalancingClient.CustomLoadBalancingClient</a></div><div class="ttdeci">CustomLoadBalancingClient(ExclusivityChecker checker, int maxRetryAttempts)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00204">SimpleUndertowLoadBalancer.java:204</a></div></div>
+<div class="ttc" id="aa45053_html"><div class="ttname"><a href="../../d4/d6f/a45053.html">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00315">SimpleUndertowLoadBalancer.java:315</a></div></div>
+<div class="ttc" id="aa45053_html_a3a1725b2ad8886105500919c268d9e02"><div class="ttname"><a href="../../d4/d6f/a45053.html#a3a1725b2ad8886105500919c268d9e02">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.ProxyCallbackDelegate</a></div><div class="ttdeci">ProxyCallbackDelegate(ProxyClient proxyClient, ProxyCallback&lt; ProxyConnection &gt; delegate, long timeoutMs, int maxRetryAttempts)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00323">SimpleUndertowLoadBalancer.java:323</a></div></div>
+<div class="ttc" id="aa45053_html_a47114a0ab189dcfa6b0b7cab32d5a427"><div class="ttname"><a href="../../d4/d6f/a45053.html#a47114a0ab189dcfa6b0b7cab32d5a427">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.maxRetryAttempts</a></div><div class="ttdeci">final int maxRetryAttempts</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00320">SimpleUndertowLoadBalancer.java:320</a></div></div>
+<div class="ttc" id="aa45053_html_a485b2373da2b9b565efac580440921c4"><div class="ttname"><a href="../../d4/d6f/a45053.html#a485b2373da2b9b565efac580440921c4">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.completed</a></div><div class="ttdeci">void completed(HttpServerExchange exchange, ProxyConnection result)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00332">SimpleUndertowLoadBalancer.java:332</a></div></div>
+<div class="ttc" id="aa45053_html_a5d48f6563fb58c4d52280b4b8741b443"><div class="ttname"><a href="../../d4/d6f/a45053.html#a5d48f6563fb58c4d52280b4b8741b443">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.failed</a></div><div class="ttdeci">void failed(HttpServerExchange exchange)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00350">SimpleUndertowLoadBalancer.java:350</a></div></div>
+<div class="ttc" id="aa45053_html_a98a47c00b3ef1aeb7b5827f16d8f0bcc"><div class="ttname"><a href="../../d4/d6f/a45053.html#a98a47c00b3ef1aeb7b5827f16d8f0bcc">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.queuedRequestFailed</a></div><div class="ttdeci">void queuedRequestFailed(HttpServerExchange exchange)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00389">SimpleUndertowLoadBalancer.java:389</a></div></div>
+<div class="ttc" id="aa45053_html_ab9c2b9d41cc95cca18ae850f453422ff"><div class="ttname"><a href="../../d4/d6f/a45053.html#ab9c2b9d41cc95cca18ae850f453422ff">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.delegate</a></div><div class="ttdeci">final ProxyCallback&lt; ProxyConnection &gt; delegate</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00318">SimpleUndertowLoadBalancer.java:318</a></div></div>
+<div class="ttc" id="aa45053_html_abcd79f7d7dc83e840f3d11ca0259d9b4"><div class="ttname"><a href="../../d4/d6f/a45053.html#abcd79f7d7dc83e840f3d11ca0259d9b4">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.couldNotResolveBackend</a></div><div class="ttdeci">void couldNotResolveBackend(HttpServerExchange exchange)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00382">SimpleUndertowLoadBalancer.java:382</a></div></div>
+<div class="ttc" id="aa45053_html_ac7f873b3295c8de1e0f2a04a46b4b00c"><div class="ttname"><a href="../../d4/d6f/a45053.html#ac7f873b3295c8de1e0f2a04a46b4b00c">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.timeoutMs</a></div><div class="ttdeci">final long timeoutMs</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00319">SimpleUndertowLoadBalancer.java:319</a></div></div>
+<div class="ttc" id="aa45053_html_af0e290f0d79bb2811daffbb73d1f423e"><div class="ttname"><a href="../../d4/d6f/a45053.html#af0e290f0d79bb2811daffbb73d1f423e">org.keycloak.testsuite.arquillian.undertow.lb.SimpleUndertowLoadBalancer.ProxyCallbackDelegate.proxyClient</a></div><div class="ttdeci">final ProxyClient proxyClient</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d0c/a16382_source.html#l00317">SimpleUndertowLoadBalancer.java:317</a></div></div>
+<div class="ttc" id="aa46657_html"><div class="ttname"><a href="../../d7/d1e/a46657.html">org.keycloak.testsuite.utils.tls.TLSUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dba/a17264_source.html#l00014">TLSUtils.java:14</a></div></div>
+<div class="ttc" id="aa46657_html_a59f2aee0bf848b066aa53c8fcc6f8861"><div class="ttname"><a href="../../d7/d1e/a46657.html#a59f2aee0bf848b066aa53c8fcc6f8861">org.keycloak.testsuite.utils.tls.TLSUtils.initializeTLS</a></div><div class="ttdeci">static SSLContext initializeTLS()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dba/a17264_source.html#l00031">TLSUtils.java:31</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_9149c22d61f827031fb74d99d3cec555.html">testsuite</a></li><li class="navelem"><a class="el" href="../../dir_ae29c5f5b1c9a9cb40bf86cbcfbc187b.html">integration-arquillian</a></li><li class="navelem"><a class="el" href="../../dir_7184e0a91e6c795833dcca25f151e83d.html">servers</a></li><li class="navelem"><a class="el" href="../../dir_04449be49a06cb6c9fedac32c4ea0e13.html">auth-server</a></li><li class="navelem"><a class="el" href="../../dir_5c81f62ab1e54875c1661026f40bcb79.html">undertow</a></li><li class="navelem"><a class="el" href="../../dir_1ec4f62a001a04d5c0767d97c4276598.html">src</a></li><li class="navelem"><a class="el" href="../../dir_44829ebd5683e8a310423410601e675e.html">main</a></li><li class="navelem"><a class="el" href="../../dir_ef43f0cf59a8421f19046319256f8c71.html">java</a></li><li class="navelem"><a class="el" href="../../dir_09e97702087a28afb7dbd760a492589b.html">org</a></li><li class="navelem"><a class="el" href="../../dir_1139a4ccaf46334f59f5a7f76fe7d26d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_6cab39771275b8c03c43caa75d6ed0aa.html">testsuite</a></li><li class="navelem"><a class="el" href="../../dir_1344f0b131c84e62e11d5269bd12d732.html">arquillian</a></li><li class="navelem"><a class="el" href="../../dir_4b6b2d88e066aa8c3419e8a3e74b381b.html">undertow</a></li><li class="navelem"><a class="el" href="../../dir_2114e81f31ef71c1ba81fee9ca21a147.html">lb</a></li><li class="navelem"><a class="el" href="../../de/d0c/a16382.html">SimpleUndertowLoadBalancer.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

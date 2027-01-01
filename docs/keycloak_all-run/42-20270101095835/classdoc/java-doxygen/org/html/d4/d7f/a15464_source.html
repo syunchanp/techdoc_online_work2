@@ -1,0 +1,240 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: test-framework/test-containers/src/main/java/org/keycloak/testframework/database/AbstractContainerTestDatabase.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d4/d7f/a15464_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AbstractContainerTestDatabase.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d4/d7f/a15464.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.testframework.database;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.time.Duration;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160; </div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.testframework.config.Config;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.testframework.logging.JBossContainerLogConsumer;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.testcontainers.containers.Container;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.testcontainers.containers.JdbcDatabaseContainer;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html">   15</a></span>&#160;<span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../d6/df9/a43609.html">AbstractContainerTestDatabase</a> <span class="keyword">implements</span> <a class="code" href="../../d7/dbd/a42705.html">TestDatabase</a> {</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a687fc831cf65fefda18b8d2a2594f6e2">   17</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/df9/a43609.html#a687fc831cf65fefda18b8d2a2594f6e2">reuse</a>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">   19</a></span>&#160;    <span class="keyword">protected</span> JdbcDatabaseContainer&lt;?&gt; <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>;</div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">   20</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d0/d4a/a42673.html">DatabaseConfiguration</a> <a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a9cf0babe469bb3ed4c38a0b6900adb33">   22</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/df9/a43609.html#a9cf0babe469bb3ed4c38a0b6900adb33">start</a>(<a class="code" href="../../d0/d4a/a42673.html">DatabaseConfiguration</a> <a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>) {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        this.config = <a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        String reuseProp = <a class="code" href="../../d3/da3/a42625.html">Config</a>.<a class="code" href="../../d3/da3/a42625.html#a68e4e23fe914e0a094caa88a136242c8">getValueTypeFQN</a>(<a class="code" href="../../d7/dbd/a42705.html">TestDatabase</a>.class, <span class="stringliteral">&quot;reuse&quot;</span>);</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <span class="keywordtype">boolean</span> reuseConfigured = <a class="code" href="../../d3/da3/a42625.html">Config</a>.<a class="code" href="../../d3/da3/a42625.html#a8ffeed903690be3ef9af7f9784b3c8f6">get</a>(reuseProp, <span class="keyword">false</span>, Boolean.class);</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>.<a class="code" href="../../d0/d4a/a42673.html#a935e5575a636e0ea3967e230a687f137">isPreventReuse</a>() &amp;&amp; reuseConfigured) {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;            <a class="code" href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">getLogger</a>().warnf(<span class="stringliteral">&quot;Ignoring &#39;%s&#39; as test explicitly prevents it&quot;</span>, reuseProp);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            this.reuse = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            this.reuse = reuseConfigured;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a> = <a class="code" href="../../d6/df9/a43609.html#ae27c87058e61a817faec8997791e83c2">createContainer</a>();</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a> = <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.withStartupTimeout(Duration.ofMinutes(10))</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;                .withLogConsumer(<span class="keyword">new</span> <a class="code" href="../../df/d4c/a43613.html">JBossContainerLogConsumer</a>(Logger.getLogger(<span class="stringliteral">&quot;managed.db.&quot;</span> + <a class="code" href="../../d6/df9/a43609.html#a4bb75956c74f4fb53c2e544424802400">getDatabaseVendor</a>())))</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;                .withReuse(<a class="code" href="../../d6/df9/a43609.html#a687fc831cf65fefda18b8d2a2594f6e2">reuse</a>)</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;                .withInitScript(<a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>.<a class="code" href="../../d0/d4a/a42673.html#a39cee4d7391a4ce5db9f810b04bc6990">getInitScript</a>());</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a2330b2f24e7ec69ccd309bf7f13f5259">withDatabaseAndUser</a>(<a class="code" href="../../d6/df9/a43609.html#a37e5a7c1740a80ee90d7ad6358aac767">getDatabase</a>(), <a class="code" href="../../d6/df9/a43609.html#a2e5161baecd3847a47fe374f2555f692">getUsername</a>(), <a class="code" href="../../d6/df9/a43609.html#a8c94065f5bd3192695499645886d1565">getPassword</a>());</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.start();</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            List&lt;String&gt; postStartCommand = <a class="code" href="../../d6/df9/a43609.html#a79c8bb50ef319dd2871e4bdd8b08f1ee">getPostStartCommand</a>();</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordflow">if</span> (postStartCommand != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;                <a class="code" href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">getLogger</a>().tracev(<span class="stringliteral">&quot;Running post start command: {0}&quot;</span>, String.join(<span class="stringliteral">&quot; &quot;</span>, postStartCommand));</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                Container.ExecResult execResult = <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.execInContainer(postStartCommand.toArray(<span class="keyword">new</span> String[0]));</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;                String stdout = execResult.getStdout();</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;                String stderr = execResult.getStderr();</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                <a class="code" href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">getLogger</a>().tracev(stdout);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;                <a class="code" href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">getLogger</a>().tracev(stderr);</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                <span class="keywordflow">if</span> (execResult.getExitCode() != 0) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Post start command failed with exit code: &quot;</span> + execResult.getExitCode() + <span class="stringliteral">&quot;. stdout: &quot;</span> + stdout + <span class="stringliteral">&quot;. stderr: &quot;</span> + stderr);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;                }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        } <span class="keywordflow">catch</span> (IOException | InterruptedException e) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a2330b2f24e7ec69ccd309bf7f13f5259">   60</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/df9/a43609.html#a2330b2f24e7ec69ccd309bf7f13f5259">withDatabaseAndUser</a>(String database, String username, String password) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.withDatabaseName(database);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.withUsername(username);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.withPassword(password);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a65b44f63d0ddc048097e4770a8e1c272">   66</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/df9/a43609.html#a65b44f63d0ddc048097e4770a8e1c272">stop</a>() {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d6/df9/a43609.html#a687fc831cf65fefda18b8d2a2594f6e2">reuse</a>) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.stop();</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    @Override</div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a09ae1631d48f155032cc8f1d63e11ce7">   73</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, String&gt; <a class="code" href="../../d6/df9/a43609.html#a09ae1631d48f155032cc8f1d63e11ce7">serverConfig</a>() {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/df9/a43609.html#a09ae1631d48f155032cc8f1d63e11ce7">serverConfig</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a9a10921898c5fd69170ef41f98a01a4c">   77</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, String&gt; <a class="code" href="../../d6/df9/a43609.html#a9a10921898c5fd69170ef41f98a01a4c">serverConfig</a>(<span class="keywordtype">boolean</span> <span class="keyword">internal</span>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="keywordflow">return</span> Map.of(</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                <span class="stringliteral">&quot;db&quot;</span>, <a class="code" href="../../d6/df9/a43609.html#a4bb75956c74f4fb53c2e544424802400">getDatabaseVendor</a>(),</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                <span class="stringliteral">&quot;db-url&quot;</span>, <a class="code" href="../../d6/df9/a43609.html#ac64da70688bf5eeeecb1d280843f8bfb">getJdbcUrl</a>(<span class="keyword">internal</span>),</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                <span class="stringliteral">&quot;db-username&quot;</span>, <a class="code" href="../../d6/df9/a43609.html#a2e5161baecd3847a47fe374f2555f692">getUsername</a>(),</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                <span class="stringliteral">&quot;db-password&quot;</span>, <a class="code" href="../../d6/df9/a43609.html#a8c94065f5bd3192695499645886d1565">getPassword</a>()</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        );</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#ae27c87058e61a817faec8997791e83c2">   86</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">abstract</span> JdbcDatabaseContainer&lt;?&gt; <a class="code" href="../../d6/df9/a43609.html#ae27c87058e61a817faec8997791e83c2">createContainer</a>();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a79c8bb50ef319dd2871e4bdd8b08f1ee">   88</a></span>&#160;    <span class="keyword">public</span> List&lt;String&gt; <a class="code" href="../../d6/df9/a43609.html#a79c8bb50ef319dd2871e4bdd8b08f1ee">getPostStartCommand</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a37e5a7c1740a80ee90d7ad6358aac767">   92</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d6/df9/a43609.html#a37e5a7c1740a80ee90d7ad6358aac767">getDatabase</a>() {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>.<a class="code" href="../../d0/d4a/a42673.html#aa43fdfb53d46bff3b756ab5891a2e559">getDatabase</a>() == <span class="keyword">null</span> ? <span class="stringliteral">&quot;keycloak&quot;</span> : <a class="code" href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">config</a>.<a class="code" href="../../d0/d4a/a42673.html#aa43fdfb53d46bff3b756ab5891a2e559">getDatabase</a>();</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a2e5161baecd3847a47fe374f2555f692">   96</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d6/df9/a43609.html#a2e5161baecd3847a47fe374f2555f692">getUsername</a>() {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;keycloak&quot;</span>;</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a8c94065f5bd3192695499645886d1565">  100</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d6/df9/a43609.html#a8c94065f5bd3192695499645886d1565">getPassword</a>() {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;keycloak&quot;</span>;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#ac64da70688bf5eeeecb1d280843f8bfb">  104</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d6/df9/a43609.html#ac64da70688bf5eeeecb1d280843f8bfb">getJdbcUrl</a>(<span class="keywordtype">boolean</span> <span class="keyword">internal</span>) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        var url = <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.getJdbcUrl();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">internal</span>) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            var ip = <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.getContainerInfo().getNetworkSettings().getNetworks().values().iterator().next().getIpAddress();</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="keywordflow">return</span> url.replace(<a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.getHost() + <span class="stringliteral">&quot;:&quot;</span> + <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.getFirstMappedPort(), ip + <span class="stringliteral">&quot;:&quot;</span> + <a class="code" href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">container</a>.getExposedPorts().get(0));</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">return</span> url;</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a4bb75956c74f4fb53c2e544424802400">  113</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">abstract</span> String <a class="code" href="../../d6/df9/a43609.html#a4bb75956c74f4fb53c2e544424802400">getDatabaseVendor</a>();</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno"><a class="line" href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">  115</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">abstract</span> Logger <a class="code" href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">getLogger</a>();</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;}</div>
+<div class="ttc" id="aa42625_html"><div class="ttname"><a href="../../d3/da3/a42625.html">org.keycloak.testframework.config.Config</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dba/a68675_source.html#l00025">Config.java:25</a></div></div>
+<div class="ttc" id="aa42625_html_a68e4e23fe914e0a094caa88a136242c8"><div class="ttname"><a href="../../d3/da3/a42625.html#a68e4e23fe914e0a094caa88a136242c8">org.keycloak.testframework.config.Config.getValueTypeFQN</a></div><div class="ttdeci">static String getValueTypeFQN(Class&lt;?&gt; valueType, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dba/a68675_source.html#l00058">Config.java:58</a></div></div>
+<div class="ttc" id="aa42625_html_a8ffeed903690be3ef9af7f9784b3c8f6"><div class="ttname"><a href="../../d3/da3/a42625.html#a8ffeed903690be3ef9af7f9784b3c8f6">org.keycloak.testframework.config.Config.get</a></div><div class="ttdeci">static&lt; T &gt; T get(String name, T defaultValue, Class&lt; T &gt; clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dba/a68675_source.html#l00062">Config.java:62</a></div></div>
+<div class="ttc" id="aa42673_html"><div class="ttname"><a href="../../d0/d4a/a42673.html">org.keycloak.testframework.database.DatabaseConfiguration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/da2/a14873_source.html#l00003">DatabaseConfiguration.java:3</a></div></div>
+<div class="ttc" id="aa42673_html_a39cee4d7391a4ce5db9f810b04bc6990"><div class="ttname"><a href="../../d0/d4a/a42673.html#a39cee4d7391a4ce5db9f810b04bc6990">org.keycloak.testframework.database.DatabaseConfiguration.getInitScript</a></div><div class="ttdeci">String getInitScript()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/da2/a14873_source.html#l00008">DatabaseConfiguration.java:8</a></div></div>
+<div class="ttc" id="aa42673_html_a935e5575a636e0ea3967e230a687f137"><div class="ttname"><a href="../../d0/d4a/a42673.html#a935e5575a636e0ea3967e230a687f137">org.keycloak.testframework.database.DatabaseConfiguration.isPreventReuse</a></div><div class="ttdeci">boolean isPreventReuse()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/da2/a14873_source.html#l00024">DatabaseConfiguration.java:24</a></div></div>
+<div class="ttc" id="aa42673_html_aa43fdfb53d46bff3b756ab5891a2e559"><div class="ttname"><a href="../../d0/d4a/a42673.html#aa43fdfb53d46bff3b756ab5891a2e559">org.keycloak.testframework.database.DatabaseConfiguration.getDatabase</a></div><div class="ttdeci">String getDatabase()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/da2/a14873_source.html#l00016">DatabaseConfiguration.java:16</a></div></div>
+<div class="ttc" id="aa42705_html"><div class="ttname"><a href="../../d7/dbd/a42705.html">org.keycloak.testframework.database.TestDatabase</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dc7/a14891_source.html#l00005">TestDatabase.java:5</a></div></div>
+<div class="ttc" id="aa43609_html"><div class="ttname"><a href="../../d6/df9/a43609.html">org.keycloak.testframework.database.AbstractContainerTestDatabase</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00015">AbstractContainerTestDatabase.java:15</a></div></div>
+<div class="ttc" id="aa43609_html_a09ae1631d48f155032cc8f1d63e11ce7"><div class="ttname"><a href="../../d6/df9/a43609.html#a09ae1631d48f155032cc8f1d63e11ce7">org.keycloak.testframework.database.AbstractContainerTestDatabase.serverConfig</a></div><div class="ttdeci">Map&lt; String, String &gt; serverConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00073">AbstractContainerTestDatabase.java:73</a></div></div>
+<div class="ttc" id="aa43609_html_a2330b2f24e7ec69ccd309bf7f13f5259"><div class="ttname"><a href="../../d6/df9/a43609.html#a2330b2f24e7ec69ccd309bf7f13f5259">org.keycloak.testframework.database.AbstractContainerTestDatabase.withDatabaseAndUser</a></div><div class="ttdeci">void withDatabaseAndUser(String database, String username, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00060">AbstractContainerTestDatabase.java:60</a></div></div>
+<div class="ttc" id="aa43609_html_a2e5161baecd3847a47fe374f2555f692"><div class="ttname"><a href="../../d6/df9/a43609.html#a2e5161baecd3847a47fe374f2555f692">org.keycloak.testframework.database.AbstractContainerTestDatabase.getUsername</a></div><div class="ttdeci">String getUsername()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00096">AbstractContainerTestDatabase.java:96</a></div></div>
+<div class="ttc" id="aa43609_html_a37e5a7c1740a80ee90d7ad6358aac767"><div class="ttname"><a href="../../d6/df9/a43609.html#a37e5a7c1740a80ee90d7ad6358aac767">org.keycloak.testframework.database.AbstractContainerTestDatabase.getDatabase</a></div><div class="ttdeci">String getDatabase()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00092">AbstractContainerTestDatabase.java:92</a></div></div>
+<div class="ttc" id="aa43609_html_a4bb75956c74f4fb53c2e544424802400"><div class="ttname"><a href="../../d6/df9/a43609.html#a4bb75956c74f4fb53c2e544424802400">org.keycloak.testframework.database.AbstractContainerTestDatabase.getDatabaseVendor</a></div><div class="ttdeci">abstract String getDatabaseVendor()</div></div>
+<div class="ttc" id="aa43609_html_a525f6ec8a729db963372086d48fd3ee9"><div class="ttname"><a href="../../d6/df9/a43609.html#a525f6ec8a729db963372086d48fd3ee9">org.keycloak.testframework.database.AbstractContainerTestDatabase.container</a></div><div class="ttdeci">JdbcDatabaseContainer&lt;?&gt; container</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00019">AbstractContainerTestDatabase.java:19</a></div></div>
+<div class="ttc" id="aa43609_html_a65b44f63d0ddc048097e4770a8e1c272"><div class="ttname"><a href="../../d6/df9/a43609.html#a65b44f63d0ddc048097e4770a8e1c272">org.keycloak.testframework.database.AbstractContainerTestDatabase.stop</a></div><div class="ttdeci">void stop()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00066">AbstractContainerTestDatabase.java:66</a></div></div>
+<div class="ttc" id="aa43609_html_a687fc831cf65fefda18b8d2a2594f6e2"><div class="ttname"><a href="../../d6/df9/a43609.html#a687fc831cf65fefda18b8d2a2594f6e2">org.keycloak.testframework.database.AbstractContainerTestDatabase.reuse</a></div><div class="ttdeci">boolean reuse</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00017">AbstractContainerTestDatabase.java:17</a></div></div>
+<div class="ttc" id="aa43609_html_a79c8bb50ef319dd2871e4bdd8b08f1ee"><div class="ttname"><a href="../../d6/df9/a43609.html#a79c8bb50ef319dd2871e4bdd8b08f1ee">org.keycloak.testframework.database.AbstractContainerTestDatabase.getPostStartCommand</a></div><div class="ttdeci">List&lt; String &gt; getPostStartCommand()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00088">AbstractContainerTestDatabase.java:88</a></div></div>
+<div class="ttc" id="aa43609_html_a8c94065f5bd3192695499645886d1565"><div class="ttname"><a href="../../d6/df9/a43609.html#a8c94065f5bd3192695499645886d1565">org.keycloak.testframework.database.AbstractContainerTestDatabase.getPassword</a></div><div class="ttdeci">String getPassword()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00100">AbstractContainerTestDatabase.java:100</a></div></div>
+<div class="ttc" id="aa43609_html_a96a7ca9df74865bd35e2c92305b07709"><div class="ttname"><a href="../../d6/df9/a43609.html#a96a7ca9df74865bd35e2c92305b07709">org.keycloak.testframework.database.AbstractContainerTestDatabase.getLogger</a></div><div class="ttdeci">abstract Logger getLogger()</div></div>
+<div class="ttc" id="aa43609_html_a9a10921898c5fd69170ef41f98a01a4c"><div class="ttname"><a href="../../d6/df9/a43609.html#a9a10921898c5fd69170ef41f98a01a4c">org.keycloak.testframework.database.AbstractContainerTestDatabase.serverConfig</a></div><div class="ttdeci">Map&lt; String, String &gt; serverConfig(boolean internal)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00077">AbstractContainerTestDatabase.java:77</a></div></div>
+<div class="ttc" id="aa43609_html_a9cf0babe469bb3ed4c38a0b6900adb33"><div class="ttname"><a href="../../d6/df9/a43609.html#a9cf0babe469bb3ed4c38a0b6900adb33">org.keycloak.testframework.database.AbstractContainerTestDatabase.start</a></div><div class="ttdeci">void start(DatabaseConfiguration config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00022">AbstractContainerTestDatabase.java:22</a></div></div>
+<div class="ttc" id="aa43609_html_ac64da70688bf5eeeecb1d280843f8bfb"><div class="ttname"><a href="../../d6/df9/a43609.html#ac64da70688bf5eeeecb1d280843f8bfb">org.keycloak.testframework.database.AbstractContainerTestDatabase.getJdbcUrl</a></div><div class="ttdeci">String getJdbcUrl(boolean internal)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00104">AbstractContainerTestDatabase.java:104</a></div></div>
+<div class="ttc" id="aa43609_html_ae27c87058e61a817faec8997791e83c2"><div class="ttname"><a href="../../d6/df9/a43609.html#ae27c87058e61a817faec8997791e83c2">org.keycloak.testframework.database.AbstractContainerTestDatabase.createContainer</a></div><div class="ttdeci">abstract JdbcDatabaseContainer&lt;?&gt; createContainer()</div></div>
+<div class="ttc" id="aa43609_html_aec27b032814ce604b31ed1d2fbd939a2"><div class="ttname"><a href="../../d6/df9/a43609.html#aec27b032814ce604b31ed1d2fbd939a2">org.keycloak.testframework.database.AbstractContainerTestDatabase.config</a></div><div class="ttdeci">DatabaseConfiguration config</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a15464_source.html#l00020">AbstractContainerTestDatabase.java:20</a></div></div>
+<div class="ttc" id="aa43613_html"><div class="ttname"><a href="../../df/d4c/a43613.html">org.keycloak.testframework.logging.JBossContainerLogConsumer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d0f/a15467_source.html#l00008">JBossContainerLogConsumer.java:8</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_f53d48e2165fe1fc89ce03bbdc23102c.html">test-framework</a></li><li class="navelem"><a class="el" href="../../dir_6529463f6a5efc2757bc1a186332f220.html">test-containers</a></li><li class="navelem"><a class="el" href="../../dir_1bfab886aa941799c77bc1e75b839996.html">src</a></li><li class="navelem"><a class="el" href="../../dir_234c7728882beb106e41ed675300103e.html">main</a></li><li class="navelem"><a class="el" href="../../dir_163c7901cb49cb3c3f6d7226eb91a6b0.html">java</a></li><li class="navelem"><a class="el" href="../../dir_07fe5994299420e716219e0720e5357b.html">org</a></li><li class="navelem"><a class="el" href="../../dir_54b13f7149e572ce4cf36d2d4a6f96c4.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_febf223d7cff5b8fa1a8f5418681e40d.html">testframework</a></li><li class="navelem"><a class="el" href="../../dir_c5d11b359ed5d363ca763c6e2bb9a259.html">database</a></li><li class="navelem"><a class="el" href="../../d4/d7f/a15464.html">AbstractContainerTestDatabase.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

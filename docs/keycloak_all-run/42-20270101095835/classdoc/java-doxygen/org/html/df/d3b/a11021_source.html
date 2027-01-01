@@ -1,0 +1,294 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/broker/oauth/OAuth2IdentityProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d3b/a11021_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">OAuth2IdentityProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d3b/a11021.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2025 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d0/d9b/a17906.html">   17</a></span>&#160;<span class="keyword">package </span>org.keycloak.broker.oauth;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.HttpHeaders;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MediaType;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.broker.oidc.OAuth2IdentityProviderConfig;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.broker.provider.BrokeredIdentityContext;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.broker.provider.IdentityBrokerException;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttp;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttpRequest;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttpResponse;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.TokenExchangeContext;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.JsonNode;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html">   38</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d9/d3d/a36473.html">OAuth2IdentityProvider</a> <span class="keyword">extends</span> <a class="code" href="../../da/de6/a36481.html">AbstractOAuth2IdentityProvider</a>&lt;OAuth2IdentityProviderConfig&gt; {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html#a7d2330e2139bda83e62e15f465d8db5d">   40</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/d3d/a36473.html#a7d2330e2139bda83e62e15f465d8db5d">OAuth2IdentityProvider</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>, <a class="code" href="../../d0/da8/a36553.html">OAuth2IdentityProviderConfig</a> <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        super(<a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>, <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    }</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    @Override</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html#a9c3de635de175bff250262c466fc1828">   45</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../d9/d3d/a36473.html#a9c3de635de175bff250262c466fc1828">getDefaultScopes</a>() {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;&quot;</span>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    @Override</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html#ae2d274b615732ece8a1b62ef3f2a087d">   50</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> <a class="code" href="../../d9/d3d/a36473.html#ae2d274b615732ece8a1b62ef3f2a087d">doGetFederatedIdentity</a>(String accessToken) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> identity = <span class="keyword">new</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a>(<a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>());</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">if</span> (accessToken != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            JsonNode userInfo = <a class="code" href="../../d9/d3d/a36473.html#a1fd1c0ccd1831ccd47de99e0476383f5">fetchUserProfile</a>(accessToken);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <a class="code" href="../../dc/dac/a36521.html">AbstractJsonUserAttributeMapper</a>.<a class="code" href="../../dc/dac/a36521.html#a08d3c260ef7f57ae9c6d0adb6a5b2d31">storeUserProfileForMapper</a>(identity, userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getAlias());</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            String <span class="keywordtype">id</span> = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getUserIDClaim());</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            identity.<a class="code" href="../../dc/d09/a33173.html#ad68375a9f07d6ce28cf7edbccafbc641">setId</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            String givenName = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getGivenNameClaim());</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordflow">if</span> (givenName != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                identity.<a class="code" href="../../dc/d09/a33173.html#a202112df2cdd7346d4ad56ca384bebd6">setFirstName</a>(givenName);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            String familyName = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getFamilyNameClaim());</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keywordflow">if</span> (familyName != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                identity.<a class="code" href="../../dc/d09/a33173.html#abff9102d164f9bffb0d312546e213201">setLastName</a>(familyName);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="keywordflow">if</span> (givenName == <span class="keyword">null</span> &amp;&amp; familyName == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                String name = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getFullNameClaim());</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                identity.<a class="code" href="../../dc/d09/a33173.html#a59feae0d045bfe28af9fd42ced944bdc">setName</a>(name);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            String email = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getEmailClaim());</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            identity.<a class="code" href="../../dc/d09/a33173.html#a24763ae9b128be70e14b19f6e68f2885">setEmail</a>(email);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            identity.<a class="code" href="../../dc/d09/a33173.html#aa7d2691de2436aa85844b3bd1ebf3a29">setBrokerUserId</a>(<a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getAlias() + <span class="stringliteral">&quot;.&quot;</span> + <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            String preferredUsername = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(userInfo, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getUserNameClaim());</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            <span class="keywordflow">if</span> (preferredUsername == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                preferredUsername = email;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            <span class="keywordflow">if</span> (preferredUsername == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                preferredUsername = id;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            identity.<a class="code" href="../../dc/d09/a33173.html#af987ff993310c0facf9361d3d0d0fb55">setUsername</a>(preferredUsername);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <span class="keywordflow">return</span> identity;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;    }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    @Override</div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html#abbc3ed2d1b2b8f8947f0407612757196">  100</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> <a class="code" href="../../d9/d3d/a36473.html#abbc3ed2d1b2b8f8947f0407612757196">exchangeExternalTokenV2Impl</a>(<a class="code" href="../../de/d18/a34733.html">TokenExchangeContext</a> tokenExchangeContext) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="comment">// Supporting only introspection-endpoint validation for now</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <a class="code" href="../../da/de6/a36481.html#ab04b6438ad1ce0db0daf0985a5fc3b34">validateExternalTokenWithIntrospectionEndpoint</a>(tokenExchangeContext);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/de6/a36481.html#ab98db4dfee982409adffbcf9d3bcf72e">exchangeExternalUserInfoValidationOnly</a>(tokenExchangeContext.<a class="code" href="../../de/d18/a34733.html#a176119a439e87e123e0a504ad939b15c">getEvent</a>(), tokenExchangeContext.<a class="code" href="../../de/d18/a34733.html#ae9812fe23602682769740c833367c43d">getFormParams</a>());</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html#a1fd1c0ccd1831ccd47de99e0476383f5">  107</a></span>&#160;    <span class="keyword">private</span> JsonNode <a class="code" href="../../d9/d3d/a36473.html#a1fd1c0ccd1831ccd47de99e0476383f5">fetchUserProfile</a>(String accessToken) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        String userInfoUrl = <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getUserInfoUrl();</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../dd/dc2/a33853.html">SimpleHttpResponse</a> response = <a class="code" href="../../d9/d3d/a36473.html#ad33d4dad6c8d5888692762d11cc603a7">executeRequest</a>(userInfoUrl, <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a>.<a class="code" href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">create</a>(<a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>).<a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(userInfoUrl)</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.AUTHORIZATION, <span class="stringliteral">&quot;Bearer &quot;</span> + accessToken)</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON))) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            String contentType = response.getFirstHeader(HttpHeaders.CONTENT_TYPE);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            MediaType contentMediaType;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                contentMediaType = MediaType.valueOf(contentType);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            } <span class="keywordflow">catch</span> (IllegalArgumentException ex) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                contentMediaType = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            }</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keywordflow">if</span> (contentMediaType == <span class="keyword">null</span> || contentMediaType.isWildcardSubtype() || contentMediaType.isWildcardType()) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Unsupported content-type [&quot;</span> + contentType + <span class="stringliteral">&quot;] in response from [&quot;</span> + userInfoUrl + <span class="stringliteral">&quot;].&quot;</span>);</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            <span class="keywordflow">if</span> (!MediaType.APPLICATION_JSON_TYPE.isCompatible(contentMediaType)) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Unsupported content-type [&quot;</span> + contentType + <span class="stringliteral">&quot;] in response from [&quot;</span> + userInfoUrl + <span class="stringliteral">&quot;].&quot;</span>);</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <span class="keywordflow">return</span> response.asJson();</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../db/dc7/a33205.html">IdentityBrokerException</a>(<span class="stringliteral">&quot;Error while fetching user profile&quot;</span>, e);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../d9/d3d/a36473.html#ad33d4dad6c8d5888692762d11cc603a7">  136</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/dc2/a33853.html">SimpleHttpResponse</a> <a class="code" href="../../d9/d3d/a36473.html#ad33d4dad6c8d5888692762d11cc603a7">executeRequest</a>(String url, <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> request) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <a class="code" href="../../dd/dc2/a33853.html">SimpleHttpResponse</a> response = request.asResponse();</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            <span class="keywordtype">int</span> status = response.<a class="code" href="../../dd/dc2/a33853.html#a93929640f8820d62d008b8f7643c0042">getStatus</a>();</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            <span class="keywordflow">if</span> (Response.Status.fromStatusCode(status).getFamily() != Response.Status.Family.SUCCESSFUL) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                <a class="code" href="../../da/de6/a36481.html#a33c4592387cf37be2d0634d14ed95833">logger</a>.warnf(<span class="stringliteral">&quot;User profile endpoint (%s) returned an error (%d): %s&quot;</span>, url, status, response.<a class="code" href="../../dd/dc2/a33853.html#ab37708777d1c9bb4bd81bb27995bade7">asString</a>());</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Unexpected response from user profile endpoint&quot;</span>);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;            <span class="keywordflow">return</span> response;</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            <span class="comment">// On exception, the caller never receives the response and can&#39;t close it, so we must close it here.</span></div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            <span class="comment">// Catching Exception (not IOException) is intentional — compiles via Java 7+ improved rethrow (JLS §11.2.2).</span></div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                response.<a class="code" href="../../dd/dc2/a33853.html#abbc8fcc966a0d0ee4249c7ac4b3e797a">close</a>();</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            } <span class="keywordflow">catch</span> (Exception closeException) {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                e.addSuppressed(closeException);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;            <span class="keywordflow">throw</span> e;</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        }</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;    }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;}</div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa33157_html_a066075a4759e183469c2e90c7eb72b77"><div class="ttname"><a href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">org.keycloak.broker.provider.AbstractIdentityProvider.config</a></div><div class="ttdeci">final C config</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d22/a08855_source.html#l00064">AbstractIdentityProvider.java:64</a></div></div>
+<div class="ttc" id="aa33157_html_acd4843fc9e35b628902f7ba6f87a8c34"><div class="ttname"><a href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">org.keycloak.broker.provider.AbstractIdentityProvider.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d22/a08855_source.html#l00063">AbstractIdentityProvider.java:63</a></div></div>
+<div class="ttc" id="aa33173_html"><div class="ttname"><a href="../../dc/d09/a33173.html">org.keycloak.broker.provider.BrokeredIdentityContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00040">BrokeredIdentityContext.java:40</a></div></div>
+<div class="ttc" id="aa33173_html_a202112df2cdd7346d4ad56ca384bebd6"><div class="ttname"><a href="../../dc/d09/a33173.html#a202112df2cdd7346d4ad56ca384bebd6">org.keycloak.broker.provider.BrokeredIdentityContext.setFirstName</a></div><div class="ttdeci">void setFirstName(String firstName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00257">BrokeredIdentityContext.java:257</a></div></div>
+<div class="ttc" id="aa33173_html_a24763ae9b128be70e14b19f6e68f2885"><div class="ttname"><a href="../../dc/d09/a33173.html#a24763ae9b128be70e14b19f6e68f2885">org.keycloak.broker.provider.BrokeredIdentityContext.setEmail</a></div><div class="ttdeci">void setEmail(String email)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00134">BrokeredIdentityContext.java:134</a></div></div>
+<div class="ttc" id="aa33173_html_a59feae0d045bfe28af9fd42ced944bdc"><div class="ttname"><a href="../../dc/d09/a33173.html#a59feae0d045bfe28af9fd42ced944bdc">org.keycloak.broker.provider.BrokeredIdentityContext.setName</a></div><div class="ttdeci">void setName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00349">BrokeredIdentityContext.java:349</a></div></div>
+<div class="ttc" id="aa33173_html_aa7d2691de2436aa85844b3bd1ebf3a29"><div class="ttname"><a href="../../dc/d09/a33173.html#aa7d2691de2436aa85844b3bd1ebf3a29">org.keycloak.broker.provider.BrokeredIdentityContext.setBrokerUserId</a></div><div class="ttdeci">void setBrokerUserId(String brokerUserId)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00155">BrokeredIdentityContext.java:155</a></div></div>
+<div class="ttc" id="aa33173_html_abff9102d164f9bffb0d312546e213201"><div class="ttname"><a href="../../dc/d09/a33173.html#abff9102d164f9bffb0d312546e213201">org.keycloak.broker.provider.BrokeredIdentityContext.setLastName</a></div><div class="ttdeci">void setLastName(String lastName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00265">BrokeredIdentityContext.java:265</a></div></div>
+<div class="ttc" id="aa33173_html_ad68375a9f07d6ce28cf7edbccafbc641"><div class="ttname"><a href="../../dc/d09/a33173.html#ad68375a9f07d6ce28cf7edbccafbc641">org.keycloak.broker.provider.BrokeredIdentityContext.setId</a></div><div class="ttdeci">void setId(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00083">BrokeredIdentityContext.java:83</a></div></div>
+<div class="ttc" id="aa33173_html_af987ff993310c0facf9361d3d0d0fb55"><div class="ttname"><a href="../../dc/d09/a33173.html#af987ff993310c0facf9361d3d0d0fb55">org.keycloak.broker.provider.BrokeredIdentityContext.setUsername</a></div><div class="ttdeci">void setUsername(String username)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00113">BrokeredIdentityContext.java:113</a></div></div>
+<div class="ttc" id="aa33205_html"><div class="ttname"><a href="../../db/dc7/a33205.html">org.keycloak.broker.provider.IdentityBrokerException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/df5/a08888_source.html#l00022">IdentityBrokerException.java:22</a></div></div>
+<div class="ttc" id="aa33841_html"><div class="ttname"><a href="../../d6/d03/a33841.html">org.keycloak.http.simple.SimpleHttp</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00011">SimpleHttp.java:11</a></div></div>
+<div class="ttc" id="aa33841_html_a6842e9756523a12d569ad55c9d449632"><div class="ttname"><a href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">org.keycloak.http.simple.SimpleHttp.create</a></div><div class="ttdeci">static SimpleHttp create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00026">SimpleHttp.java:26</a></div></div>
+<div class="ttc" id="aa33841_html_a9fa02682e912f39f8638c84c7f6c76fc"><div class="ttname"><a href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">org.keycloak.http.simple.SimpleHttp.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00054">SimpleHttp.java:54</a></div></div>
+<div class="ttc" id="aa33849_html"><div class="ttname"><a href="../../d4/dd1/a33849.html">org.keycloak.http.simple.SimpleHttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00059">SimpleHttpRequest.java:59</a></div></div>
+<div class="ttc" id="aa33849_html_a60734736ab02059f77f1bc0260b4693a"><div class="ttname"><a href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">org.keycloak.http.simple.SimpleHttpRequest.header</a></div><div class="ttdeci">SimpleHttpRequest header(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00083">SimpleHttpRequest.java:83</a></div></div>
+<div class="ttc" id="aa33853_html"><div class="ttname"><a href="../../dd/dc2/a33853.html">org.keycloak.http.simple.SimpleHttpResponse</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00024">SimpleHttpResponse.java:24</a></div></div>
+<div class="ttc" id="aa33853_html_a93929640f8820d62d008b8f7643c0042"><div class="ttname"><a href="../../dd/dc2/a33853.html#a93929640f8820d62d008b8f7643c0042">org.keycloak.http.simple.SimpleHttpResponse.getStatus</a></div><div class="ttdeci">int getStatus()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00064">SimpleHttpResponse.java:64</a></div></div>
+<div class="ttc" id="aa33853_html_ab37708777d1c9bb4bd81bb27995bade7"><div class="ttname"><a href="../../dd/dc2/a33853.html#ab37708777d1c9bb4bd81bb27995bade7">org.keycloak.http.simple.SimpleHttpResponse.asString</a></div><div class="ttdeci">String asString()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00081">SimpleHttpResponse.java:81</a></div></div>
+<div class="ttc" id="aa33853_html_abbc8fcc966a0d0ee4249c7ac4b3e797a"><div class="ttname"><a href="../../dd/dc2/a33853.html#abbc8fcc966a0d0ee4249c7ac4b3e797a">org.keycloak.http.simple.SimpleHttpResponse.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00129">SimpleHttpResponse.java:129</a></div></div>
+<div class="ttc" id="aa34733_html"><div class="ttname"><a href="../../de/d18/a34733.html">org.keycloak.protocol.oidc.TokenExchangeContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00040">TokenExchangeContext.java:40</a></div></div>
+<div class="ttc" id="aa34733_html_a176119a439e87e123e0a504ad939b15c"><div class="ttname"><a href="../../de/d18/a34733.html#a176119a439e87e123e0a504ad939b15c">org.keycloak.protocol.oidc.TokenExchangeContext.getEvent</a></div><div class="ttdeci">EventBuilder getEvent()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00104">TokenExchangeContext.java:104</a></div></div>
+<div class="ttc" id="aa34733_html_ae9812fe23602682769740c833367c43d"><div class="ttname"><a href="../../de/d18/a34733.html#ae9812fe23602682769740c833367c43d">org.keycloak.protocol.oidc.TokenExchangeContext.getFormParams</a></div><div class="ttdeci">MultivaluedMap&lt; String, String &gt; getFormParams()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00088">TokenExchangeContext.java:88</a></div></div>
+<div class="ttc" id="aa36473_html"><div class="ttname"><a href="../../d9/d3d/a36473.html">org.keycloak.broker.oauth.OAuth2IdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00038">OAuth2IdentityProvider.java:38</a></div></div>
+<div class="ttc" id="aa36473_html_a1fd1c0ccd1831ccd47de99e0476383f5"><div class="ttname"><a href="../../d9/d3d/a36473.html#a1fd1c0ccd1831ccd47de99e0476383f5">org.keycloak.broker.oauth.OAuth2IdentityProvider.fetchUserProfile</a></div><div class="ttdeci">JsonNode fetchUserProfile(String accessToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00107">OAuth2IdentityProvider.java:107</a></div></div>
+<div class="ttc" id="aa36473_html_a7d2330e2139bda83e62e15f465d8db5d"><div class="ttname"><a href="../../d9/d3d/a36473.html#a7d2330e2139bda83e62e15f465d8db5d">org.keycloak.broker.oauth.OAuth2IdentityProvider.OAuth2IdentityProvider</a></div><div class="ttdeci">OAuth2IdentityProvider(KeycloakSession session, OAuth2IdentityProviderConfig config)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00040">OAuth2IdentityProvider.java:40</a></div></div>
+<div class="ttc" id="aa36473_html_a9c3de635de175bff250262c466fc1828"><div class="ttname"><a href="../../d9/d3d/a36473.html#a9c3de635de175bff250262c466fc1828">org.keycloak.broker.oauth.OAuth2IdentityProvider.getDefaultScopes</a></div><div class="ttdeci">String getDefaultScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00045">OAuth2IdentityProvider.java:45</a></div></div>
+<div class="ttc" id="aa36473_html_abbc3ed2d1b2b8f8947f0407612757196"><div class="ttname"><a href="../../d9/d3d/a36473.html#abbc3ed2d1b2b8f8947f0407612757196">org.keycloak.broker.oauth.OAuth2IdentityProvider.exchangeExternalTokenV2Impl</a></div><div class="ttdeci">BrokeredIdentityContext exchangeExternalTokenV2Impl(TokenExchangeContext tokenExchangeContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00100">OAuth2IdentityProvider.java:100</a></div></div>
+<div class="ttc" id="aa36473_html_ad33d4dad6c8d5888692762d11cc603a7"><div class="ttname"><a href="../../d9/d3d/a36473.html#ad33d4dad6c8d5888692762d11cc603a7">org.keycloak.broker.oauth.OAuth2IdentityProvider.executeRequest</a></div><div class="ttdeci">SimpleHttpResponse executeRequest(String url, SimpleHttpRequest request)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00136">OAuth2IdentityProvider.java:136</a></div></div>
+<div class="ttc" id="aa36473_html_ae2d274b615732ece8a1b62ef3f2a087d"><div class="ttname"><a href="../../d9/d3d/a36473.html#ae2d274b615732ece8a1b62ef3f2a087d">org.keycloak.broker.oauth.OAuth2IdentityProvider.doGetFederatedIdentity</a></div><div class="ttdeci">BrokeredIdentityContext doGetFederatedIdentity(String accessToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3b/a11021_source.html#l00050">OAuth2IdentityProvider.java:50</a></div></div>
+<div class="ttc" id="aa36481_html"><div class="ttname"><a href="../../da/de6/a36481.html">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00120">AbstractOAuth2IdentityProvider.java:120</a></div></div>
+<div class="ttc" id="aa36481_html_a010b720290b63331f6f13698cf83076a"><div class="ttname"><a href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.getJsonProperty</a></div><div class="ttdeci">String getJsonProperty(JsonNode jsonNode, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00610">AbstractOAuth2IdentityProvider.java:610</a></div></div>
+<div class="ttc" id="aa36481_html_a33c4592387cf37be2d0634d14ed95833"><div class="ttname"><a href="../../da/de6/a36481.html#a33c4592387cf37be2d0634d14ed95833">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00121">AbstractOAuth2IdentityProvider.java:121</a></div></div>
+<div class="ttc" id="aa36481_html_aa414da865ca52f01721b78b87993b536"><div class="ttname"><a href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.getConfig</a></div><div class="ttdeci">C getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00345">AbstractOAuth2IdentityProvider.java:345</a></div></div>
+<div class="ttc" id="aa36481_html_ab04b6438ad1ce0db0daf0985a5fc3b34"><div class="ttname"><a href="../../da/de6/a36481.html#ab04b6438ad1ce0db0daf0985a5fc3b34">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.validateExternalTokenWithIntrospectionEndpoint</a></div><div class="ttdeci">void validateExternalTokenWithIntrospectionEndpoint(TokenExchangeContext tokenExchangeContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00977">AbstractOAuth2IdentityProvider.java:977</a></div></div>
+<div class="ttc" id="aa36481_html_ab98db4dfee982409adffbcf9d3bcf72e"><div class="ttname"><a href="../../da/de6/a36481.html#ab98db4dfee982409adffbcf9d3bcf72e">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.exchangeExternalUserInfoValidationOnly</a></div><div class="ttdeci">BrokeredIdentityContext exchangeExternalUserInfoValidationOnly(EventBuilder event, MultivaluedMap&lt; String, String &gt; params)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l01074">AbstractOAuth2IdentityProvider.java:1074</a></div></div>
+<div class="ttc" id="aa36521_html"><div class="ttname"><a href="../../dc/dac/a36521.html">org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d7b/a11048_source.html#l00048">AbstractJsonUserAttributeMapper.java:48</a></div></div>
+<div class="ttc" id="aa36521_html_a08d3c260ef7f57ae9c6d0adb6a5b2d31"><div class="ttname"><a href="../../dc/dac/a36521.html#a08d3c260ef7f57ae9c6d0adb6a5b2d31">org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper.storeUserProfileForMapper</a></div><div class="ttdeci">static void storeUserProfileForMapper(BrokeredIdentityContext user, JsonNode profile, String provider)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d7b/a11048_source.html#l00101">AbstractJsonUserAttributeMapper.java:101</a></div></div>
+<div class="ttc" id="aa36553_html"><div class="ttname"><a href="../../d0/da8/a36553.html">org.keycloak.broker.oidc.OAuth2IdentityProviderConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d93/a11072_source.html#l00035">OAuth2IdentityProviderConfig.java:35</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_546d78ddf758a698a28286b910acf084.html">broker</a></li><li class="navelem"><a class="el" href="../../dir_6503af1b4a1f35756ec4ecd761d1ee96.html">oauth</a></li><li class="navelem"><a class="el" href="../../df/d3b/a11021.html">OAuth2IdentityProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

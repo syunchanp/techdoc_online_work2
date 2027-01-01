@@ -1,0 +1,25 @@
+var a33029 =
+[
+    [ "ResourcePermission", "d8/df1/a33029.html#a845a90aee2a395fcb7ce109cafa93b31", null ],
+    [ "ResourcePermission", "d8/df1/a33029.html#ae09695e184d87c6d79f9f0d2b006d5ab", null ],
+    [ "ResourcePermission", "d8/df1/a33029.html#a6f278b17f71d53a44dcf6edb04afecd3", null ],
+    [ "ResourcePermission", "d8/df1/a33029.html#a6b15d3723a16df1628b654b74ee91f23", null ],
+    [ "ResourcePermission", "d8/df1/a33029.html#a097063bc5c35cbdb44cdae2cdaad6b3f", null ],
+    [ "addClaim", "d8/df1/a33029.html#ad02f881db5dc3137f698f09e7e97cc1b", null ],
+    [ "addClaims", "d8/df1/a33029.html#ae890919032a5f20c60a6b4c9e58623f5", null ],
+    [ "addScope", "d8/df1/a33029.html#abf2d3757120fed5f1da018d8b3d67fcc", null ],
+    [ "getClaims", "d8/df1/a33029.html#ad0fb6d83dae67629048b6e9f88a4d8f7", null ],
+    [ "getResource", "d8/df1/a33029.html#a8fc5d2ae1e174ce76251ca0699b1c844", null ],
+    [ "getResourceServer", "d8/df1/a33029.html#af3cf9605d168a3ac7ce9574d0e0ff92b", null ],
+    [ "getResourceType", "d8/df1/a33029.html#a1b9720ffc4aae7fb8cac620cb4a0b406", null ],
+    [ "getScopes", "d8/df1/a33029.html#a059ab45d7935ffd0cdbc8389bea6d17d", null ],
+    [ "isGranted", "d8/df1/a33029.html#a678674de17d0fd9ad0b46ed7f110d39c", null ],
+    [ "removeClaim", "d8/df1/a33029.html#a6cdb48fc661a514549c76cb971695e56", null ],
+    [ "setGranted", "d8/df1/a33029.html#a3bfb4165a6585502ff52aa10871d01f5", null ],
+    [ "claims", "d8/df1/a33029.html#a1837ceec496ad586966a159b251e4eaf", null ],
+    [ "granted", "d8/df1/a33029.html#a1c53a1d3c97b5108dee1bf502af1c220", null ],
+    [ "resource", "d8/df1/a33029.html#a6fe21f47227f37908b4c58ecb037f359", null ],
+    [ "resourceServer", "d8/df1/a33029.html#a9eaee837ce8b43b06355497e6c51e128", null ],
+    [ "resourceType", "d8/df1/a33029.html#ad66632f3d90345fe6fe3be2c12d80810", null ],
+    [ "scopes", "d8/df1/a33029.html#ab72902476f7d197fe2188fd70977e11e", null ]
+];

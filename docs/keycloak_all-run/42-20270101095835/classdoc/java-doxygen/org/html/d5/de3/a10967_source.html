@@ -1,0 +1,276 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authorization/protection/introspect/RPTIntrospectionProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/de3/a10967_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RPTIntrospectionProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/de3/a10967.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> *  Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *  and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *  Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> *  you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> *  You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *  http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *  Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> *  distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> *  See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *  limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d5/d44/a17898.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.authorization.protection.introspect;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MediaType;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.events.Details;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.events.Errors;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventBuilder;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.AccessTokenIntrospectionProvider;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AccessToken;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AccessToken.Authorization;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.Permission;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonProperty;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.node.ObjectNode;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../da/da4/a36393.html">   47</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../da/da4/a36393.html">RPTIntrospectionProvider</a> <span class="keyword">extends</span> <a class="code" href="../../d3/d3c/a38657.html">AccessTokenIntrospectionProvider</a>&lt;AccessToken&gt; {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../da/da4/a36393.html#a86855492f35e5bcb3b36a3f550552951">   49</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../da/da4/a36393.html#a86855492f35e5bcb3b36a3f550552951">LOGGER</a> = Logger.getLogger(<a class="code" href="../../da/da4/a36393.html">RPTIntrospectionProvider</a>.class);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../da/da4/a36393.html#a9fa19aa108684c07a8b7a481861c00ea">   51</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/da4/a36393.html#a9fa19aa108684c07a8b7a481861c00ea">RPTIntrospectionProvider</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d3/d3c/a38657.html#af4006b957a5eebd52d9a03f53b2581eb">session</a>) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        super(<a class="code" href="../../d3/d3c/a38657.html#af4006b957a5eebd52d9a03f53b2581eb">session</a>);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    @Override</div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../da/da4/a36393.html#a999d5997548e514f27ccb8c5fbe763d6">   56</a></span>&#160;    <span class="keyword">public</span> Response <a class="code" href="../../da/da4/a36393.html#a999d5997548e514f27ccb8c5fbe763d6">introspect</a>(String tokenStr, <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> <a class="code" href="../../d3/d3c/a38657.html#a954ae2b486db899b1b1d49f94752366f">eventBuilder</a>) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        this.eventBuilder = <a class="code" href="../../d3/d3c/a38657.html#a954ae2b486db899b1b1d49f94752366f">eventBuilder</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <a class="code" href="../../da/da4/a36393.html#a86855492f35e5bcb3b36a3f550552951">LOGGER</a>.debug(<span class="stringliteral">&quot;Introspecting requesting party token&quot;</span>);</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            ObjectNode tokenMetadata;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d3/d3c/a38657.html#af7446e8937848c426bd953bd1ecef178">introspectionChecks</a>(tokenStr)) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> accessToken = this.<a class="code" href="../../d3/d3c/a38657.html#a91d74455daea0c1312f131dc08f8d01c">token</a>;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> metadata = <span class="keyword">new</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>();</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                metadata.<a class="code" href="../../d9/d10/a20545.html#ad9ebbdd5fc4ac062e51ba83158d60e04">id</a>(accessToken.<a class="code" href="../../d0/d84/a21301.html#a857dfb42fc5d7248f7fccf4f78209494">getId</a>());</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                metadata.<a class="code" href="../../d2/dc4/a21249.html#a1f8e7c3261d67ae389e99d709daec440">setAcr</a>(accessToken.<a class="code" href="../../d2/dc4/a21249.html#a5bb76477587091099a6546a08ebe5b6e">getAcr</a>());</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                metadata.<a class="code" href="../../d9/d10/a20545.html#a04d0987c9e50b0f67a7b9fe4cdac698e">type</a>(accessToken.<a class="code" href="../../d0/d84/a21301.html#a77a8ea87b19b070ad4ff24c6ed8569d4">getType</a>());</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                metadata.<a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>(accessToken.<a class="code" href="../../d0/d84/a21301.html#aceee6669f17323933c923184aae1e61c">getExp</a>());</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                metadata.<a class="code" href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">iat</a>(accessToken.<a class="code" href="../../d0/d84/a21301.html#a51023f3780a78b7556a77f2a3582ea20">getIat</a>());</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                metadata.<a class="code" href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">audience</a>(accessToken.<a class="code" href="../../d0/d84/a21301.html#a0837d26797bef81c00d8728f57aea6f1">getAudience</a>());</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                metadata.<a class="code" href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">nbf</a>(accessToken.<a class="code" href="../../d0/d84/a21301.html#a1f5cb952e73614cd1d67ddbe9f8b1a34">getNbf</a>());</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                metadata.<a class="code" href="../../d9/d10/a20545.html#ad3525d3d7ad90beea102169a402c37ae">setRealmAccess</a>(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                metadata.<a class="code" href="../../d9/d10/a20545.html#a0caeb379562f87174b02753bde5949c6">setResourceAccess</a>(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                tokenMetadata = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a6aa49239ed740943ffa365a0ae0beea0">createObjectNode</a>(metadata);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                <a class="code" href="../../d8/d96/a20553.html">Authorization</a> authorization = accessToken.<a class="code" href="../../d9/d10/a20545.html#a296e1e0f6b23b65d481fe9a0702652bd">getAuthorization</a>();</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                <span class="keywordflow">if</span> (authorization != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                    Collection permissions;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    <span class="keywordflow">if</span> (authorization.<a class="code" href="../../d8/d96/a20553.html#a768e036866d11532c7782b58d2e76828">getPermissions</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                        permissions = authorization.<a class="code" href="../../d8/d96/a20553.html#a768e036866d11532c7782b58d2e76828">getPermissions</a>().stream().map(UmaPermissionRepresentation::new).collect(Collectors.toSet());</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                        permissions = Collections.emptyList();</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                    tokenMetadata.putPOJO(<span class="stringliteral">&quot;permissions&quot;</span>, permissions);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                tokenMetadata.put(<span class="stringliteral">&quot;active&quot;</span>, <span class="keyword">true</span>);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                <a class="code" href="../../d3/d3c/a38657.html#a954ae2b486db899b1b1d49f94752366f">eventBuilder</a>.<a class="code" href="../../d4/dcb/a33693.html#a3fb1db399b268b8c4089d6baf256dd90">success</a>();</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                tokenMetadata = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a6aa49239ed740943ffa365a0ae0beea0">createObjectNode</a>();</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                tokenMetadata.put(<span class="stringliteral">&quot;active&quot;</span>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            <span class="keywordflow">return</span> Response.ok(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">writeValueAsBytes</a>(tokenMetadata)).type(MediaType.APPLICATION_JSON_TYPE).build();</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            <a class="code" href="../../d3/d3c/a38657.html#a954ae2b486db899b1b1d49f94752366f">eventBuilder</a>.<a class="code" href="../../d4/dcb/a33693.html#a99eb07da3537bbf91bb9620798c006dc">detail</a>(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, e.getMessage());</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <a class="code" href="../../d3/d3c/a38657.html#a954ae2b486db899b1b1d49f94752366f">eventBuilder</a>.<a class="code" href="../../d4/dcb/a33693.html#acbcb6379154048e9614ab1f60276b55b">error</a>(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#ad0999fba328bfcbb1f446b1c10005f99">TOKEN_INTROSPECTION_FAILED</a>);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Error creating token introspection response.&quot;</span>, e);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    @Override</div>
+<div class="line"><a name="l00105"></a><span class="lineno"><a class="line" href="../../da/da4/a36393.html#a26b67b747fac025ddbe185c664f8ec7a">  105</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/da4/a36393.html#a26b67b747fac025ddbe185c664f8ec7a">close</a>() {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    }</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    <span class="comment">//todo: we need to avoid creating this class when processing responses. The only reason for that is that</span></div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    <span class="comment">// UMA defines &quot;resource_id&quot; and &quot;resource_scopes&quot; claims but we use &quot;rsid&quot; and &quot;scopes&quot;.</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    <span class="comment">// To avoid breaking backward compatibility we are just responding with all these claims.</span></div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../dc/de5/a36397.html">  112</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../dc/de5/a36397.html">UmaPermissionRepresentation</a> <span class="keyword">extends</span> <a class="code" href="../../d6/d52/a20829.html">Permission</a> {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160; </div>
+<div class="line"><a name="l00114"></a><span class="lineno"><a class="line" href="../../dc/de5/a36397.html#a6ae50dc9deb5b768eaa4f0861de83e38">  114</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../dc/de5/a36397.html#a6ae50dc9deb5b768eaa4f0861de83e38">UmaPermissionRepresentation</a>(<a class="code" href="../../d6/d52/a20829.html">Permission</a> permission) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <a class="code" href="../../d6/d52/a20829.html#a6875612eda833534298c3c63ff92f446">setResourceId</a>(permission.<a class="code" href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">getResourceId</a>());</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            <a class="code" href="../../d6/d52/a20829.html#a6a4a44d29c6f24e740552bb4ba4ba825">setResourceName</a>(permission.<a class="code" href="../../d6/d52/a20829.html#a5b47418a90ecdf9492adddf39a4335ea">getResourceName</a>());</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            <a class="code" href="../../d6/d52/a20829.html#ab10bb94da7bb7d6fe059ac5348f1163e">setScopes</a>(permission.<a class="code" href="../../d6/d52/a20829.html#a897e166ef29f298dc1900983631901ec">getScopes</a>());</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        @JsonProperty(<span class="stringliteral">&quot;resource_id&quot;</span>)</div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../dc/de5/a36397.html#adb17d3646513e93c20d25feb60cdb0ab">  121</a></span>&#160;        public String <a class="code" href="../../dc/de5/a36397.html#adb17d3646513e93c20d25feb60cdb0ab">getUmaResourceId</a>() {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">getResourceId</a>();</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        @JsonProperty(<span class="stringliteral">&quot;resource_scopes&quot;</span>)</div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../dc/de5/a36397.html#adfb6af27ed0c8181ba4b47e86c2abc80">  126</a></span>&#160;        public Set&lt;String&gt; <a class="code" href="../../dc/de5/a36397.html#adfb6af27ed0c8181ba4b47e86c2abc80">getUmaResourceScopes</a>() {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d6/d52/a20829.html#a897e166ef29f298dc1900983631901ec">getScopes</a>();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;}</div>
+<div class="ttc" id="aa20545_html"><div class="ttname"><a href="../../d9/d10/a20545.html">org.keycloak.representations.AccessToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00040">AccessToken.java:40</a></div></div>
+<div class="ttc" id="aa20545_html_a04d0987c9e50b0f67a7b9fe4cdac698e"><div class="ttname"><a href="../../d9/d10/a20545.html#a04d0987c9e50b0f67a7b9fe4cdac698e">org.keycloak.representations.AccessToken.type</a></div><div class="ttdeci">AccessToken type(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00231">AccessToken.java:231</a></div></div>
+<div class="ttc" id="aa20545_html_a0caeb379562f87174b02753bde5949c6"><div class="ttname"><a href="../../d9/d10/a20545.html#a0caeb379562f87174b02753bde5949c6">org.keycloak.representations.AccessToken.setResourceAccess</a></div><div class="ttdeci">void setResourceAccess(Map&lt; String, Access &gt; resourceAccess)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00166">AccessToken.java:166</a></div></div>
+<div class="ttc" id="aa20545_html_a296e1e0f6b23b65d481fe9a0702652bd"><div class="ttname"><a href="../../d9/d10/a20545.html#a296e1e0f6b23b65d481fe9a0702652bd">org.keycloak.representations.AccessToken.getAuthorization</a></div><div class="ttdeci">Authorization getAuthorization()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00264">AccessToken.java:264</a></div></div>
+<div class="ttc" id="aa20545_html_ad3525d3d7ad90beea102169a402c37ae"><div class="ttname"><a href="../../d9/d10/a20545.html#ad3525d3d7ad90beea102169a402c37ae">org.keycloak.representations.AccessToken.setRealmAccess</a></div><div class="ttdeci">void setRealmAccess(Access realmAccess)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00247">AccessToken.java:247</a></div></div>
+<div class="ttc" id="aa20545_html_ad9ebbdd5fc4ac062e51ba83158d60e04"><div class="ttname"><a href="../../d9/d10/a20545.html#ad9ebbdd5fc4ac062e51ba83158d60e04">org.keycloak.representations.AccessToken.id</a></div><div class="ttdeci">AccessToken id(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00216">AccessToken.java:216</a></div></div>
+<div class="ttc" id="aa20553_html"><div class="ttname"><a href="../../d8/d96/a20553.html">org.keycloak.representations.AccessToken.Authorization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00097">AccessToken.java:97</a></div></div>
+<div class="ttc" id="aa20553_html_a768e036866d11532c7782b58d2e76828"><div class="ttname"><a href="../../d8/d96/a20553.html#a768e036866d11532c7782b58d2e76828">org.keycloak.representations.AccessToken.Authorization.getPermissions</a></div><div class="ttdeci">Collection&lt; Permission &gt; getPermissions()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00102">AccessToken.java:102</a></div></div>
+<div class="ttc" id="aa20829_html"><div class="ttname"><a href="../../d6/d52/a20829.html">org.keycloak.representations.idm.authorization.Permission</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00032">Permission.java:32</a></div></div>
+<div class="ttc" id="aa20829_html_a5b47418a90ecdf9492adddf39a4335ea"><div class="ttname"><a href="../../d6/d52/a20829.html#a5b47418a90ecdf9492adddf39a4335ea">org.keycloak.representations.idm.authorization.Permission.getResourceName</a></div><div class="ttdeci">String getResourceName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00076">Permission.java:76</a></div></div>
+<div class="ttc" id="aa20829_html_a6875612eda833534298c3c63ff92f446"><div class="ttname"><a href="../../d6/d52/a20829.html#a6875612eda833534298c3c63ff92f446">org.keycloak.representations.idm.authorization.Permission.setResourceId</a></div><div class="ttdeci">void setResourceId(String resourceId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00061">Permission.java:61</a></div></div>
+<div class="ttc" id="aa20829_html_a6a4a44d29c6f24e740552bb4ba4ba825"><div class="ttname"><a href="../../d6/d52/a20829.html#a6a4a44d29c6f24e740552bb4ba4ba825">org.keycloak.representations.idm.authorization.Permission.setResourceName</a></div><div class="ttdeci">void setResourceName(String resourceName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00072">Permission.java:72</a></div></div>
+<div class="ttc" id="aa20829_html_a897e166ef29f298dc1900983631901ec"><div class="ttname"><a href="../../d6/d52/a20829.html#a897e166ef29f298dc1900983631901ec">org.keycloak.representations.idm.authorization.Permission.getScopes</a></div><div class="ttdeci">Set&lt; String &gt; getScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00080">Permission.java:80</a></div></div>
+<div class="ttc" id="aa20829_html_a8e27bfacb0222fbae704a733778f2013"><div class="ttname"><a href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">org.keycloak.representations.idm.authorization.Permission.getResourceId</a></div><div class="ttdeci">String getResourceId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00065">Permission.java:65</a></div></div>
+<div class="ttc" id="aa20829_html_ab10bb94da7bb7d6fe059ac5348f1163e"><div class="ttname"><a href="../../d6/d52/a20829.html#ab10bb94da7bb7d6fe059ac5348f1163e">org.keycloak.representations.idm.authorization.Permission.setScopes</a></div><div class="ttdeci">void setScopes(Set&lt; String &gt; scopes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00135">Permission.java:135</a></div></div>
+<div class="ttc" id="aa21249_html_a1f8e7c3261d67ae389e99d709daec440"><div class="ttname"><a href="../../d2/dc4/a21249.html#a1f8e7c3261d67ae389e99d709daec440">org.keycloak.representations.IDToken.setAcr</a></div><div class="ttdeci">void setAcr(String acr)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d86/a01367_source.html#l00377">IDToken.java:377</a></div></div>
+<div class="ttc" id="aa21249_html_a5bb76477587091099a6546a08ebe5b6e"><div class="ttname"><a href="../../d2/dc4/a21249.html#a5bb76477587091099a6546a08ebe5b6e">org.keycloak.representations.IDToken.getAcr</a></div><div class="ttdeci">String getAcr()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d86/a01367_source.html#l00373">IDToken.java:373</a></div></div>
+<div class="ttc" id="aa21301_html_a0837d26797bef81c00d8728f57aea6f1"><div class="ttname"><a href="../../d0/d84/a21301.html#a0837d26797bef81c00d8728f57aea6f1">org.keycloak.representations.JsonWebToken.getAudience</a></div><div class="ttdeci">String[] getAudience()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00176">JsonWebToken.java:176</a></div></div>
+<div class="ttc" id="aa21301_html_a1f5cb952e73614cd1d67ddbe9f8b1a34"><div class="ttname"><a href="../../d0/d84/a21301.html#a1f5cb952e73614cd1d67ddbe9f8b1a34">org.keycloak.representations.JsonWebToken.getNbf</a></div><div class="ttdeci">Long getNbf()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00101">JsonWebToken.java:101</a></div></div>
+<div class="ttc" id="aa21301_html_a3b6c05895c5f162d2f7d220357b29b43"><div class="ttname"><a href="../../d0/d84/a21301.html#a3b6c05895c5f162d2f7d220357b29b43">org.keycloak.representations.JsonWebToken.iat</a></div><div class="ttdeci">Long iat</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00062">JsonWebToken.java:62</a></div></div>
+<div class="ttc" id="aa21301_html_a51023f3780a78b7556a77f2a3582ea20"><div class="ttname"><a href="../../d0/d84/a21301.html#a51023f3780a78b7556a77f2a3582ea20">org.keycloak.representations.JsonWebToken.getIat</a></div><div class="ttdeci">Long getIat()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00148">JsonWebToken.java:148</a></div></div>
+<div class="ttc" id="aa21301_html_a77a8ea87b19b070ad4ff24c6ed8569d4"><div class="ttname"><a href="../../d0/d84/a21301.html#a77a8ea87b19b070ad4ff24c6ed8569d4">org.keycloak.representations.JsonWebToken.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00242">JsonWebToken.java:242</a></div></div>
+<div class="ttc" id="aa21301_html_a7950c5b696c501b74f2d8bb601dfea8d"><div class="ttname"><a href="../../d0/d84/a21301.html#a7950c5b696c501b74f2d8bb601dfea8d">org.keycloak.representations.JsonWebToken.audience</a></div><div class="ttdeci">String[] audience</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00069">JsonWebToken.java:69</a></div></div>
+<div class="ttc" id="aa21301_html_a7f8b63964e9a6763e940e6fcd893c8e8"><div class="ttname"><a href="../../d0/d84/a21301.html#a7f8b63964e9a6763e940e6fcd893c8e8">org.keycloak.representations.JsonWebToken.nbf</a></div><div class="ttdeci">Long nbf</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00061">JsonWebToken.java:61</a></div></div>
+<div class="ttc" id="aa21301_html_a857dfb42fc5d7248f7fccf4f78209494"><div class="ttname"><a href="../../d0/d84/a21301.html#a857dfb42fc5d7248f7fccf4f78209494">org.keycloak.representations.JsonWebToken.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00078">JsonWebToken.java:78</a></div></div>
+<div class="ttc" id="aa21301_html_a8f37ba38999f28a7ab7ff2f4214f0bd3"><div class="ttname"><a href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">org.keycloak.representations.JsonWebToken.exp</a></div><div class="ttdeci">Long exp</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00060">JsonWebToken.java:60</a></div></div>
+<div class="ttc" id="aa21301_html_aceee6669f17323933c923184aae1e61c"><div class="ttname"><a href="../../d0/d84/a21301.html#aceee6669f17323933c923184aae1e61c">org.keycloak.representations.JsonWebToken.getExp</a></div><div class="ttdeci">Long getExp()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00087">JsonWebToken.java:87</a></div></div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a6aa49239ed740943ffa365a0ae0beea0"><div class="ttname"><a href="../../db/da5/a21741.html#a6aa49239ed740943ffa365a0ae0beea0">org.keycloak.util.JsonSerialization.createObjectNode</a></div><div class="ttdeci">static ObjectNode createObjectNode(Object pojo)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00139">JsonSerialization.java:139</a></div></div>
+<div class="ttc" id="aa21741_html_ab06b2eb3c7b7e612114259bb1cb957db"><div class="ttname"><a href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">org.keycloak.util.JsonSerialization.writeValueAsBytes</a></div><div class="ttdeci">static byte[] writeValueAsBytes(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00100">JsonSerialization.java:100</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa33681_html"><div class="ttname"><a href="../../df/dc1/a33681.html">org.keycloak.events.Details</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d33/a09227_source.html#l00023">Details.java:23</a></div></div>
+<div class="ttc" id="aa33681_html_addfa3d1583c6c06331e72086246ec97d"><div class="ttname"><a href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">org.keycloak.events.Details.REASON</a></div><div class="ttdeci">String REASON</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d33/a09227_source.html#l00068">Details.java:68</a></div></div>
+<div class="ttc" id="aa33685_html"><div class="ttname"><a href="../../d4/db3/a33685.html">org.keycloak.events.Errors</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00023">Errors.java:23</a></div></div>
+<div class="ttc" id="aa33685_html_ad0999fba328bfcbb1f446b1c10005f99"><div class="ttname"><a href="../../d4/db3/a33685.html#ad0999fba328bfcbb1f446b1c10005f99">org.keycloak.events.Errors.TOKEN_INTROSPECTION_FAILED</a></div><div class="ttdeci">String TOKEN_INTROSPECTION_FAILED</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00079">Errors.java:79</a></div></div>
+<div class="ttc" id="aa33693_html"><div class="ttname"><a href="../../d4/dcb/a33693.html">org.keycloak.events.EventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00049">EventBuilder.java:49</a></div></div>
+<div class="ttc" id="aa33693_html_a3fb1db399b268b8c4089d6baf256dd90"><div class="ttname"><a href="../../d4/dcb/a33693.html#a3fb1db399b268b8c4089d6baf256dd90">org.keycloak.events.EventBuilder.success</a></div><div class="ttdeci">void success()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00223">EventBuilder.java:223</a></div></div>
+<div class="ttc" id="aa33693_html_a99eb07da3537bbf91bb9620798c006dc"><div class="ttname"><a href="../../d4/dcb/a33693.html#a99eb07da3537bbf91bb9620798c006dc">org.keycloak.events.EventBuilder.detail</a></div><div class="ttdeci">EventBuilder detail(String key, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00158">EventBuilder.java:158</a></div></div>
+<div class="ttc" id="aa33693_html_acbcb6379154048e9614ab1f60276b55b"><div class="ttname"><a href="../../d4/dcb/a33693.html#acbcb6379154048e9614ab1f60276b55b">org.keycloak.events.EventBuilder.error</a></div><div class="ttdeci">void error(String error)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00228">EventBuilder.java:228</a></div></div>
+<div class="ttc" id="aa36393_html"><div class="ttname"><a href="../../da/da4/a36393.html">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00047">RPTIntrospectionProvider.java:47</a></div></div>
+<div class="ttc" id="aa36393_html_a26b67b747fac025ddbe185c664f8ec7a"><div class="ttname"><a href="../../da/da4/a36393.html#a26b67b747fac025ddbe185c664f8ec7a">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00105">RPTIntrospectionProvider.java:105</a></div></div>
+<div class="ttc" id="aa36393_html_a86855492f35e5bcb3b36a3f550552951"><div class="ttname"><a href="../../da/da4/a36393.html#a86855492f35e5bcb3b36a3f550552951">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.LOGGER</a></div><div class="ttdeci">static final Logger LOGGER</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00049">RPTIntrospectionProvider.java:49</a></div></div>
+<div class="ttc" id="aa36393_html_a999d5997548e514f27ccb8c5fbe763d6"><div class="ttname"><a href="../../da/da4/a36393.html#a999d5997548e514f27ccb8c5fbe763d6">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.introspect</a></div><div class="ttdeci">Response introspect(String tokenStr, EventBuilder eventBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00056">RPTIntrospectionProvider.java:56</a></div></div>
+<div class="ttc" id="aa36393_html_a9fa19aa108684c07a8b7a481861c00ea"><div class="ttname"><a href="../../da/da4/a36393.html#a9fa19aa108684c07a8b7a481861c00ea">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.RPTIntrospectionProvider</a></div><div class="ttdeci">RPTIntrospectionProvider(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00051">RPTIntrospectionProvider.java:51</a></div></div>
+<div class="ttc" id="aa36397_html"><div class="ttname"><a href="../../dc/de5/a36397.html">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.UmaPermissionRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00112">RPTIntrospectionProvider.java:112</a></div></div>
+<div class="ttc" id="aa36397_html_a6ae50dc9deb5b768eaa4f0861de83e38"><div class="ttname"><a href="../../dc/de5/a36397.html#a6ae50dc9deb5b768eaa4f0861de83e38">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.UmaPermissionRepresentation.UmaPermissionRepresentation</a></div><div class="ttdeci">UmaPermissionRepresentation(Permission permission)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00114">RPTIntrospectionProvider.java:114</a></div></div>
+<div class="ttc" id="aa36397_html_adb17d3646513e93c20d25feb60cdb0ab"><div class="ttname"><a href="../../dc/de5/a36397.html#adb17d3646513e93c20d25feb60cdb0ab">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.UmaPermissionRepresentation.getUmaResourceId</a></div><div class="ttdeci">String getUmaResourceId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00121">RPTIntrospectionProvider.java:121</a></div></div>
+<div class="ttc" id="aa36397_html_adfb6af27ed0c8181ba4b47e86c2abc80"><div class="ttname"><a href="../../dc/de5/a36397.html#adfb6af27ed0c8181ba4b47e86c2abc80">org.keycloak.authorization.protection.introspect.RPTIntrospectionProvider.UmaPermissionRepresentation.getUmaResourceScopes</a></div><div class="ttdeci">Set&lt; String &gt; getUmaResourceScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/de3/a10967_source.html#l00126">RPTIntrospectionProvider.java:126</a></div></div>
+<div class="ttc" id="aa38657_html"><div class="ttname"><a href="../../d3/d3c/a38657.html">org.keycloak.protocol.oidc.AccessTokenIntrospectionProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc8/a12467_source.html#l00058">AccessTokenIntrospectionProvider.java:58</a></div></div>
+<div class="ttc" id="aa38657_html_a91d74455daea0c1312f131dc08f8d01c"><div class="ttname"><a href="../../d3/d3c/a38657.html#a91d74455daea0c1312f131dc08f8d01c">org.keycloak.protocol.oidc.AccessTokenIntrospectionProvider.token</a></div><div class="ttdeci">T token</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc8/a12467_source.html#l00067">AccessTokenIntrospectionProvider.java:67</a></div></div>
+<div class="ttc" id="aa38657_html_a954ae2b486db899b1b1d49f94752366f"><div class="ttname"><a href="../../d3/d3c/a38657.html#a954ae2b486db899b1b1d49f94752366f">org.keycloak.protocol.oidc.AccessTokenIntrospectionProvider.eventBuilder</a></div><div class="ttdeci">EventBuilder eventBuilder</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc8/a12467_source.html#l00064">AccessTokenIntrospectionProvider.java:64</a></div></div>
+<div class="ttc" id="aa38657_html_af4006b957a5eebd52d9a03f53b2581eb"><div class="ttname"><a href="../../d3/d3c/a38657.html#af4006b957a5eebd52d9a03f53b2581eb">org.keycloak.protocol.oidc.AccessTokenIntrospectionProvider.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc8/a12467_source.html#l00060">AccessTokenIntrospectionProvider.java:60</a></div></div>
+<div class="ttc" id="aa38657_html_af7446e8937848c426bd953bd1ecef178"><div class="ttname"><a href="../../d3/d3c/a38657.html#af7446e8937848c426bd953bd1ecef178">org.keycloak.protocol.oidc.AccessTokenIntrospectionProvider.introspectionChecks</a></div><div class="ttdeci">boolean introspectionChecks(String tokenStr)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc8/a12467_source.html#l00183">AccessTokenIntrospectionProvider.java:183</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_28ed6de34dedcf2f9931522946c3dae5.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_64f6e4eeecb447865aecbe285938078a.html">protection</a></li><li class="navelem"><a class="el" href="../../dir_4a5ac307cd9fcab563b007c997068f81.html">introspect</a></li><li class="navelem"><a class="el" href="../../d5/de3/a10967.html">RPTIntrospectionProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

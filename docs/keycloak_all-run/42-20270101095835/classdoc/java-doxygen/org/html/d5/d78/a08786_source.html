@@ -1,0 +1,296 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/authorization/policy/evaluation/PermissionTicketAwareDecisionResultCollector.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/d78/a08786_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PermissionTicketAwareDecisionResultCollector.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/d78/a08786.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.policy.evaluation;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.EnumMap;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Iterator;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.AuthorizationProvider;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.identity.Identity;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.PermissionTicket;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Resource;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Scope;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.ResourceStore;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.ScopeStore;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.StoreFactory;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.AuthorizationRequest;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.Permission;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.PermissionTicketToken;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html">   42</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d3/d71/a33061.html">PermissionTicketAwareDecisionResultCollector</a> <span class="keyword">extends</span> <a class="code" href="../../d8/dd9/a33037.html">DecisionPermissionCollector</a> {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d8/dbb/a20773.html">AuthorizationRequest</a> <a class="code" href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">request</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">   45</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/da5/a20845.html">PermissionTicketToken</a> <a class="code" href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">ticket</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d6/de9/a32953.html">Identity</a> <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">   47</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> <a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#a9b815b275229e24c07867ef5e271614e">   50</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d71/a33061.html#a9b815b275229e24c07867ef5e271614e">PermissionTicketAwareDecisionResultCollector</a>(<a class="code" href="../../d8/dbb/a20773.html">AuthorizationRequest</a> <a class="code" href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">request</a>, <a class="code" href="../../dd/da5/a20845.html">PermissionTicketToken</a> <a class="code" href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">ticket</a>, <a class="code" href="../../d6/de9/a32953.html">Identity</a> <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>, <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> <a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        super(<a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>, <a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, <a class="code" href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">request</a>);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        this.request = <a class="code" href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">request</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        this.ticket = <a class="code" href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">ticket</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        this.identity = <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        this.resourceServer = <a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        this.authorization = <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    @Override</div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#a4d9a2a38f1450c763b6c5d0c0bc7f975">   60</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d71/a33061.html#a4d9a2a38f1450c763b6c5d0c0bc7f975">onGrant</a>(<a class="code" href="../../d6/d52/a20829.html">Permission</a> grantedPermission) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="comment">// Removes permissions (represented by {@code ticket}) granted by any user-managed policy so we don&#39;t create unnecessary permission tickets.</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        List&lt;Permission&gt; <a class="code" href="../../d8/dd9/a33037.html#a2e4992d530cb71a092bf82c286026be3">permissions</a> = <a class="code" href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">ticket</a>.<a class="code" href="../../dd/da5/a20845.html#a42372ed8bdbb165253b204e70d546383">getPermissions</a>();</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        Iterator&lt;Permission&gt; itPermissions = <a class="code" href="../../d8/dd9/a33037.html#a2e4992d530cb71a092bf82c286026be3">permissions</a>.iterator();</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">while</span> (itPermissions.hasNext()) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <a class="code" href="../../d6/d52/a20829.html">Permission</a> permission = itPermissions.next();</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <span class="keywordflow">if</span> (permission.<a class="code" href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">getResourceId</a>() == <span class="keyword">null</span> || permission.<a class="code" href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">getResourceId</a>().equals(grantedPermission.<a class="code" href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">getResourceId</a>())) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                Set&lt;String&gt; scopes = permission.<a class="code" href="../../d6/d52/a20829.html#a897e166ef29f298dc1900983631901ec">getScopes</a>();</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                Iterator&lt;String&gt; itScopes = scopes.iterator();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                <span class="keywordflow">while</span> (itScopes.hasNext()) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                    <span class="keywordflow">if</span> (grantedPermission.<a class="code" href="../../d6/d52/a20829.html#a897e166ef29f298dc1900983631901ec">getScopes</a>().contains(itScopes.next())) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                        itScopes.remove();</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                    }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                <span class="keywordflow">if</span> (scopes.isEmpty()) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                    itPermissions.remove();</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    @Override</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../d3/d71/a33061.html#a5c7dfe92e36bec78abc8d153b62f94e1">   86</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d71/a33061.html#a5c7dfe92e36bec78abc8d153b62f94e1">onComplete</a>() {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        super.onComplete();</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">request</a>.<a class="code" href="../../d8/dbb/a20773.html#a0c804ca8b6b6e27f5c70805ea24a58f6">isSubmitRequest</a>()) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <a class="code" href="../../d8/d71/a33121.html">StoreFactory</a> storeFactory = <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>();</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <a class="code" href="../../de/dfe/a33113.html">ResourceStore</a> resourceStore = storeFactory.<a class="code" href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">getResourceStore</a>();</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;            List&lt;Permission&gt; <a class="code" href="../../d8/dd9/a33037.html#a2e4992d530cb71a092bf82c286026be3">permissions</a> = <a class="code" href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">ticket</a>.<a class="code" href="../../dd/da5/a20845.html#a42372ed8bdbb165253b204e70d546383">getPermissions</a>();</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd9/a33037.html#a2e4992d530cb71a092bf82c286026be3">permissions</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                <span class="keywordflow">for</span> (<a class="code" href="../../d6/d52/a20829.html">Permission</a> permission : <a class="code" href="../../d8/dd9/a33037.html#a2e4992d530cb71a092bf82c286026be3">permissions</a>) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                    <a class="code" href="../../df/d24/a32985.html">Resource</a> resource = resourceStore.<a class="code" href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">findById</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, permission.getResourceId());</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    <span class="keywordflow">if</span> (resource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                        resource = resourceStore.<a class="code" href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">findByName</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, permission.getResourceId(), <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>.<a class="code" href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">getId</a>());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                    }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                    <span class="keywordflow">if</span> (resource == <span class="keyword">null</span> || !resource.<a class="code" href="../../df/d24/a32985.html#a5a3cda590be22ff6116d0e9c3edd251b">isOwnerManagedAccess</a>() || resource.<a class="code" href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">getOwner</a>().equals(<a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>.<a class="code" href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">getId</a>()) || resource.<a class="code" href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">getOwner</a>().equals(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>.<a class="code" href="../../d1/d51/a32993.html#a4fc8247674f9e103826627ec7a5cf833">getClientId</a>())) {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                        <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                    Set&lt;String&gt; scopes = permission.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>();</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                    <span class="keywordflow">if</span> (scopes.isEmpty()) {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                        scopes = resource.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>().stream().map(<a class="code" href="../../d2/d08/a33001.html#a5f721803ed609d91caf010b9ce40c6f9">Scope::getName</a>).collect(Collectors.toSet());</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                    <span class="keywordflow">if</span> (scopes.isEmpty()) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                        Map&lt;<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>, String&gt; filters = <span class="keyword">new</span> EnumMap&lt;&gt;(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.class);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                        filters.put(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.<a class="code" href="../../d4/df7/a32973.html#a723341a64a30abe22bfad55f71729d0e">RESOURCE_ID</a>, resource.<a class="code" href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">getId</a>());</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                        filters.put(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.<a class="code" href="../../d4/df7/a32973.html#a96f7eb87ba929a4a253d17ee15147150">REQUESTER</a>, <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>.<a class="code" href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">getId</a>());</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                        filters.put(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.<a class="code" href="../../d4/df7/a32973.html#a584f4916385345463cf09e8b4622e5cd">SCOPE_IS_NULL</a>, Boolean.TRUE.toString());</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                        List&lt;PermissionTicket&gt; tickets = <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a4aea492f57d532640d0b136377ed264f">getPermissionTicketStore</a>().<a class="code" href="../../d7/d74/a33101.html#a6aea5fc01491c01c25d84982e1f1ef25">find</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, filters, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                        <span class="keywordflow">if</span> (tickets.isEmpty()) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                            <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a4aea492f57d532640d0b136377ed264f">getPermissionTicketStore</a>().<a class="code" href="../../d7/d74/a33101.html#a8dd7b8a8b2585843a33657212ed2989b">create</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, resource, <span class="keyword">null</span>, <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>.<a class="code" href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">getId</a>());</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                        }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                        <a class="code" href="../../dc/d9d/a33117.html">ScopeStore</a> scopeStore = <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#aeaf0953ef6090a1c5213fea415344cd5">getScopeStore</a>();</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                        <span class="keywordflow">for</span> (String scopeId : scopes) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                            <a class="code" href="../../d2/d08/a33001.html">Scope</a> scope = scopeStore.<a class="code" href="../../dc/d9d/a33117.html#af23468e5a3ed7114cdfd18de28844fa1">findByName</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, scopeId);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                            <span class="keywordflow">if</span> (scope == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                                scope = scopeStore.<a class="code" href="../../dc/d9d/a33117.html#a864c12bd56cd6d8e0b90e6118e824b1f">findById</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, scopeId);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                            }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                            Map&lt;<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>, String&gt; filters = <span class="keyword">new</span> EnumMap&lt;&gt;(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.class);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                            filters.put(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.<a class="code" href="../../d4/df7/a32973.html#a723341a64a30abe22bfad55f71729d0e">RESOURCE_ID</a>, resource.<a class="code" href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">getId</a>());</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                            filters.put(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.<a class="code" href="../../d4/df7/a32973.html#a96f7eb87ba929a4a253d17ee15147150">REQUESTER</a>, <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>.<a class="code" href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">getId</a>());</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                            filters.put(<a class="code" href="../../d3/d0b/a32969.html">PermissionTicket</a>.<a class="code" href="../../d4/df7/a32973.html">FilterOption</a>.<a class="code" href="../../d4/df7/a32973.html#af8a60eaceb1cdadef16360bc9e970bd2">SCOPE_ID</a>, scope.<a class="code" href="../../d2/d08/a33001.html#ae003931ae258c0bacafb619f834fb890">getId</a>());</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                            List&lt;PermissionTicket&gt; tickets = <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a4aea492f57d532640d0b136377ed264f">getPermissionTicketStore</a>().<a class="code" href="../../d7/d74/a33101.html#a6aea5fc01491c01c25d84982e1f1ef25">find</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, filters, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                            <span class="keywordflow">if</span> (tickets.isEmpty()) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                                <a class="code" href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a4aea492f57d532640d0b136377ed264f">getPermissionTicketStore</a>().<a class="code" href="../../d7/d74/a33101.html#a8dd7b8a8b2585843a33657212ed2989b">create</a>(<a class="code" href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">resourceServer</a>, resource, scope, <a class="code" href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">identity</a>.<a class="code" href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">getId</a>());</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                            }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;                        }</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;                    }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            }</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        }</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;    }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;}</div>
+<div class="ttc" id="aa20773_html"><div class="ttname"><a href="../../d8/dbb/a20773.html">org.keycloak.representations.idm.authorization.AuthorizationRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00031">AuthorizationRequest.java:31</a></div></div>
+<div class="ttc" id="aa20773_html_a0c804ca8b6b6e27f5c70805ea24a58f6"><div class="ttname"><a href="../../d8/dbb/a20773.html#a0c804ca8b6b6e27f5c70805ea24a58f6">org.keycloak.representations.idm.authorization.AuthorizationRequest.isSubmitRequest</a></div><div class="ttdeci">boolean isSubmitRequest()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00181">AuthorizationRequest.java:181</a></div></div>
+<div class="ttc" id="aa20829_html"><div class="ttname"><a href="../../d6/d52/a20829.html">org.keycloak.representations.idm.authorization.Permission</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00032">Permission.java:32</a></div></div>
+<div class="ttc" id="aa20829_html_a897e166ef29f298dc1900983631901ec"><div class="ttname"><a href="../../d6/d52/a20829.html#a897e166ef29f298dc1900983631901ec">org.keycloak.representations.idm.authorization.Permission.getScopes</a></div><div class="ttdeci">Set&lt; String &gt; getScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00080">Permission.java:80</a></div></div>
+<div class="ttc" id="aa20829_html_a8e27bfacb0222fbae704a733778f2013"><div class="ttname"><a href="../../d6/d52/a20829.html#a8e27bfacb0222fbae704a733778f2013">org.keycloak.representations.idm.authorization.Permission.getResourceId</a></div><div class="ttdeci">String getResourceId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00065">Permission.java:65</a></div></div>
+<div class="ttc" id="aa20845_html"><div class="ttname"><a href="../../dd/da5/a20845.html">org.keycloak.representations.idm.authorization.PermissionTicketToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d39/a01112_source.html#l00033">PermissionTicketToken.java:33</a></div></div>
+<div class="ttc" id="aa20845_html_a42372ed8bdbb165253b204e70d546383"><div class="ttname"><a href="../../dd/da5/a20845.html#a42372ed8bdbb165253b204e70d546383">org.keycloak.representations.idm.authorization.PermissionTicketToken.getPermissions</a></div><div class="ttdeci">List&lt; Permission &gt; getPermissions()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d39/a01112_source.html#l00063">PermissionTicketToken.java:63</a></div></div>
+<div class="ttc" id="aa32889_html"><div class="ttname"><a href="../../d0/dfc/a32889.html">org.keycloak.authorization.AuthorizationProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00078">AuthorizationProvider.java:78</a></div></div>
+<div class="ttc" id="aa32889_html_aa88be8d9f8eca8f4d120e4c4af11c638"><div class="ttname"><a href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">org.keycloak.authorization.AuthorizationProvider.getStoreFactory</a></div><div class="ttdeci">StoreFactory getStoreFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00109">AuthorizationProvider.java:109</a></div></div>
+<div class="ttc" id="aa32953_html"><div class="ttname"><a href="../../d6/de9/a32953.html">org.keycloak.authorization.identity.Identity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d44/a08720_source.html#l00031">Identity.java:31</a></div></div>
+<div class="ttc" id="aa32953_html_a2568937b85e428f10e959d9ba8c0768a"><div class="ttname"><a href="../../d6/de9/a32953.html#a2568937b85e428f10e959d9ba8c0768a">org.keycloak.authorization.identity.Identity.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32969_html"><div class="ttname"><a href="../../d3/d0b/a32969.html">org.keycloak.authorization.model.PermissionTicket</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0b/a08732_source.html#l00022">PermissionTicket.java:22</a></div></div>
+<div class="ttc" id="aa32973_html"><div class="ttname"><a href="../../d4/df7/a32973.html">org.keycloak.authorization.model.PermissionTicket.FilterOption</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0b/a08732_source.html#l00024">PermissionTicket.java:24</a></div></div>
+<div class="ttc" id="aa32973_html_a584f4916385345463cf09e8b4622e5cd"><div class="ttname"><a href="../../d4/df7/a32973.html#a584f4916385345463cf09e8b4622e5cd">org.keycloak.authorization.model.PermissionTicket.FilterOption.SCOPE_IS_NULL</a></div><div class="ttdeci">SCOPE_IS_NULL</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0b/a08732_source.html#l00029">PermissionTicket.java:29</a></div></div>
+<div class="ttc" id="aa32973_html_a723341a64a30abe22bfad55f71729d0e"><div class="ttname"><a href="../../d4/df7/a32973.html#a723341a64a30abe22bfad55f71729d0e">org.keycloak.authorization.model.PermissionTicket.FilterOption.RESOURCE_ID</a></div><div class="ttdeci">RESOURCE_ID</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0b/a08732_source.html#l00026">PermissionTicket.java:26</a></div></div>
+<div class="ttc" id="aa32973_html_a96f7eb87ba929a4a253d17ee15147150"><div class="ttname"><a href="../../d4/df7/a32973.html#a96f7eb87ba929a4a253d17ee15147150">org.keycloak.authorization.model.PermissionTicket.FilterOption.REQUESTER</a></div><div class="ttdeci">REQUESTER</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0b/a08732_source.html#l00032">PermissionTicket.java:32</a></div></div>
+<div class="ttc" id="aa32973_html_af8a60eaceb1cdadef16360bc9e970bd2"><div class="ttname"><a href="../../d4/df7/a32973.html#af8a60eaceb1cdadef16360bc9e970bd2">org.keycloak.authorization.model.PermissionTicket.FilterOption.SCOPE_ID</a></div><div class="ttdeci">SCOPE_ID</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0b/a08732_source.html#l00028">PermissionTicket.java:28</a></div></div>
+<div class="ttc" id="aa32985_html"><div class="ttname"><a href="../../df/d24/a32985.html">org.keycloak.authorization.model.Resource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00030">Resource.java:30</a></div></div>
+<div class="ttc" id="aa32985_html_a4075dc3ef7cf7059ee60f80a614d897f"><div class="ttname"><a href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">org.keycloak.authorization.model.Resource.getOwner</a></div><div class="ttdeci">String getOwner()</div></div>
+<div class="ttc" id="aa32985_html_a5a3cda590be22ff6116d0e9c3edd251b"><div class="ttname"><a href="../../df/d24/a32985.html#a5a3cda590be22ff6116d0e9c3edd251b">org.keycloak.authorization.model.Resource.isOwnerManagedAccess</a></div><div class="ttdeci">boolean isOwnerManagedAccess()</div></div>
+<div class="ttc" id="aa32985_html_ac76afaa5e31384eb24e84a3dc3d0091f"><div class="ttname"><a href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">org.keycloak.authorization.model.Resource.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32985_html_ad3489e66f97dd8822a97d95b1546644d"><div class="ttname"><a href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">org.keycloak.authorization.model.Resource.getScopes</a></div><div class="ttdeci">List&lt; Scope &gt; getScopes()</div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32993_html_a4fc8247674f9e103826627ec7a5cf833"><div class="ttname"><a href="../../d1/d51/a32993.html#a4fc8247674f9e103826627ec7a5cf833">org.keycloak.authorization.model.ResourceServer.getClientId</a></div><div class="ttdeci">String getClientId()</div></div>
+<div class="ttc" id="aa33001_html"><div class="ttname"><a href="../../d2/d08/a33001.html">org.keycloak.authorization.model.Scope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d45/a08747_source.html#l00027">Scope.java:27</a></div></div>
+<div class="ttc" id="aa33001_html_a5f721803ed609d91caf010b9ce40c6f9"><div class="ttname"><a href="../../d2/d08/a33001.html#a5f721803ed609d91caf010b9ce40c6f9">org.keycloak.authorization.model.Scope.getName</a></div><div class="ttdeci">String getName()</div></div>
+<div class="ttc" id="aa33001_html_ae003931ae258c0bacafb619f834fb890"><div class="ttname"><a href="../../d2/d08/a33001.html#ae003931ae258c0bacafb619f834fb890">org.keycloak.authorization.model.Scope.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa33037_html"><div class="ttname"><a href="../../d8/dd9/a33037.html">org.keycloak.authorization.policy.evaluation.DecisionPermissionCollector</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d0d/a08768_source.html#l00043">DecisionPermissionCollector.java:43</a></div></div>
+<div class="ttc" id="aa33037_html_a2e4992d530cb71a092bf82c286026be3"><div class="ttname"><a href="../../d8/dd9/a33037.html#a2e4992d530cb71a092bf82c286026be3">org.keycloak.authorization.policy.evaluation.DecisionPermissionCollector.permissions</a></div><div class="ttdeci">final Set&lt; Permission &gt; permissions</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d0d/a08768_source.html#l00048">DecisionPermissionCollector.java:48</a></div></div>
+<div class="ttc" id="aa33061_html"><div class="ttname"><a href="../../d3/d71/a33061.html">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00042">PermissionTicketAwareDecisionResultCollector.java:42</a></div></div>
+<div class="ttc" id="aa33061_html_a051550f2369a3de44b81c6baac87cdbf"><div class="ttname"><a href="../../d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.identity</a></div><div class="ttdeci">final Identity identity</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00046">PermissionTicketAwareDecisionResultCollector.java:46</a></div></div>
+<div class="ttc" id="aa33061_html_a0824267dcff05402eaa2a97467ff34fd"><div class="ttname"><a href="../../d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.resourceServer</a></div><div class="ttdeci">ResourceServer resourceServer</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00047">PermissionTicketAwareDecisionResultCollector.java:47</a></div></div>
+<div class="ttc" id="aa33061_html_a4d9a2a38f1450c763b6c5d0c0bc7f975"><div class="ttname"><a href="../../d3/d71/a33061.html#a4d9a2a38f1450c763b6c5d0c0bc7f975">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.onGrant</a></div><div class="ttdeci">void onGrant(Permission grantedPermission)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00060">PermissionTicketAwareDecisionResultCollector.java:60</a></div></div>
+<div class="ttc" id="aa33061_html_a5493d891c7a2c1abb0898ccca525e298"><div class="ttname"><a href="../../d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.request</a></div><div class="ttdeci">final AuthorizationRequest request</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00044">PermissionTicketAwareDecisionResultCollector.java:44</a></div></div>
+<div class="ttc" id="aa33061_html_a5c7dfe92e36bec78abc8d153b62f94e1"><div class="ttname"><a href="../../d3/d71/a33061.html#a5c7dfe92e36bec78abc8d153b62f94e1">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.onComplete</a></div><div class="ttdeci">void onComplete()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00086">PermissionTicketAwareDecisionResultCollector.java:86</a></div></div>
+<div class="ttc" id="aa33061_html_a9b815b275229e24c07867ef5e271614e"><div class="ttname"><a href="../../d3/d71/a33061.html#a9b815b275229e24c07867ef5e271614e">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.PermissionTicketAwareDecisionResultCollector</a></div><div class="ttdeci">PermissionTicketAwareDecisionResultCollector(AuthorizationRequest request, PermissionTicketToken ticket, Identity identity, ResourceServer resourceServer, AuthorizationProvider authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00050">PermissionTicketAwareDecisionResultCollector.java:50</a></div></div>
+<div class="ttc" id="aa33061_html_aa6c29b86cfec866d1ee1baa67ab96c71"><div class="ttname"><a href="../../d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.ticket</a></div><div class="ttdeci">PermissionTicketToken ticket</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00045">PermissionTicketAwareDecisionResultCollector.java:45</a></div></div>
+<div class="ttc" id="aa33061_html_ad0021f0f1d5f70abb5530a78b44c0ed5"><div class="ttname"><a href="../../d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5">org.keycloak.authorization.policy.evaluation.PermissionTicketAwareDecisionResultCollector.authorization</a></div><div class="ttdeci">final AuthorizationProvider authorization</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d78/a08786_source.html#l00048">PermissionTicketAwareDecisionResultCollector.java:48</a></div></div>
+<div class="ttc" id="aa33101_html_a6aea5fc01491c01c25d84982e1f1ef25"><div class="ttname"><a href="../../d7/d74/a33101.html#a6aea5fc01491c01c25d84982e1f1ef25">org.keycloak.authorization.store.PermissionTicketStore.find</a></div><div class="ttdeci">List&lt; PermissionTicket &gt; find(ResourceServer resourceServer, Map&lt; PermissionTicket.FilterOption, String &gt; attributes, Integer firstResult, Integer maxResults)</div></div>
+<div class="ttc" id="aa33101_html_a8dd7b8a8b2585843a33657212ed2989b"><div class="ttname"><a href="../../d7/d74/a33101.html#a8dd7b8a8b2585843a33657212ed2989b">org.keycloak.authorization.store.PermissionTicketStore.create</a></div><div class="ttdeci">PermissionTicket create(ResourceServer resourceServer, Resource resource, Scope scope, String requester)</div></div>
+<div class="ttc" id="aa33113_html"><div class="ttname"><a href="../../de/dfe/a33113.html">org.keycloak.authorization.store.ResourceStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00035">ResourceStore.java:35</a></div></div>
+<div class="ttc" id="aa33113_html_a1dd77a77e4827e8a1426ca14fdd04b87"><div class="ttname"><a href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">org.keycloak.authorization.store.ResourceStore.findByName</a></div><div class="ttdeci">default Resource findByName(ResourceServer resourceServer, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00142">ResourceStore.java:142</a></div></div>
+<div class="ttc" id="aa33113_html_a6116344b436e12fadf3aeaf9e01fe748"><div class="ttname"><a href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">org.keycloak.authorization.store.ResourceStore.findById</a></div><div class="ttdeci">Resource findById(ResourceServer resourceServer, String id)</div></div>
+<div class="ttc" id="aa33117_html"><div class="ttname"><a href="../../dc/d9d/a33117.html">org.keycloak.authorization.store.ScopeStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/df0/a08825_source.html#l00031">ScopeStore.java:31</a></div></div>
+<div class="ttc" id="aa33117_html_a864c12bd56cd6d8e0b90e6118e824b1f"><div class="ttname"><a href="../../dc/d9d/a33117.html#a864c12bd56cd6d8e0b90e6118e824b1f">org.keycloak.authorization.store.ScopeStore.findById</a></div><div class="ttdeci">Scope findById(ResourceServer resourceServer, String id)</div></div>
+<div class="ttc" id="aa33117_html_af23468e5a3ed7114cdfd18de28844fa1"><div class="ttname"><a href="../../dc/d9d/a33117.html#af23468e5a3ed7114cdfd18de28844fa1">org.keycloak.authorization.store.ScopeStore.findByName</a></div><div class="ttdeci">Scope findByName(ResourceServer resourceServer, String name)</div></div>
+<div class="ttc" id="aa33121_html"><div class="ttname"><a href="../../d8/d71/a33121.html">org.keycloak.authorization.store.StoreFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6e/a08828_source.html#l00031">StoreFactory.java:31</a></div></div>
+<div class="ttc" id="aa33121_html_a4aea492f57d532640d0b136377ed264f"><div class="ttname"><a href="../../d8/d71/a33121.html#a4aea492f57d532640d0b136377ed264f">org.keycloak.authorization.store.StoreFactory.getPermissionTicketStore</a></div><div class="ttdeci">PermissionTicketStore getPermissionTicketStore()</div></div>
+<div class="ttc" id="aa33121_html_a4f75b686e05a04ccf90192e0416f94ab"><div class="ttname"><a href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">org.keycloak.authorization.store.StoreFactory.getResourceStore</a></div><div class="ttdeci">ResourceStore getResourceStore()</div></div>
+<div class="ttc" id="aa33121_html_aeaf0953ef6090a1c5213fea415344cd5"><div class="ttname"><a href="../../d8/d71/a33121.html#aeaf0953ef6090a1c5213fea415344cd5">org.keycloak.authorization.store.StoreFactory.getScopeStore</a></div><div class="ttdeci">ScopeStore getScopeStore()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_a4199b08a4b88f5840a57e7c36ecdd13.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_ba6a108dad0f264efcdf4b78291741a1.html">policy</a></li><li class="navelem"><a class="el" href="../../dir_553108c3337797a8ee88a93311bf4e7e.html">evaluation</a></li><li class="navelem"><a class="el" href="../../d5/d78/a08786.html">PermissionTicketAwareDecisionResultCollector.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

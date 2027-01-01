@@ -1,0 +1,273 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/services/resources/admin/fgap/FineGrainedAdminPermissionEvaluator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/dfa/a14054_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">FineGrainedAdminPermissionEvaluator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/dfa/a14054.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2025 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.services.resources.admin.fgap;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.function.Function;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.function.Supplier;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.fgap.AdminPermissionsSchema;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Policy;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Resource;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceWrapper;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Scope;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.permission.ResourcePermission;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.policy.evaluation.DecisionPermissionCollector;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.policy.evaluation.EvaluationContext;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.PolicyStore;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.ResourceStore;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelIllegalStateException;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.Permission;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html">   42</a></span>&#160;<span class="keyword">class </span><a class="code" href="../../d5/db7/a41313.html">FineGrainedAdminPermissionEvaluator</a> {</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a25ba29b3f8e90eeca9a71efacb1688aa">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d5/db7/a41313.html#a25ba29b3f8e90eeca9a71efacb1688aa">session</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d2/d8d/a41345.html">MgmtPermissions</a> <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a6e0d49902f7238cbf71e27ea2568f1d3">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../de/dfe/a33113.html">ResourceStore</a> <a class="code" href="../../d5/db7/a41313.html#a6e0d49902f7238cbf71e27ea2568f1d3">resourceStore</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a25812a1108bcda84aa59f5dc1fa6da64">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> <a class="code" href="../../d5/db7/a41313.html#a25812a1108bcda84aa59f5dc1fa6da64">policyStore</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a987f2064bc2cd84455fad53a39954e4b">   48</a></span>&#160;    <a class="code" href="../../d5/db7/a41313.html#a987f2064bc2cd84455fad53a39954e4b">FineGrainedAdminPermissionEvaluator</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d5/db7/a41313.html#a25ba29b3f8e90eeca9a71efacb1688aa">session</a>, <a class="code" href="../../d2/d8d/a41345.html">MgmtPermissions</a> <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>, <a class="code" href="../../de/dfe/a33113.html">ResourceStore</a> <a class="code" href="../../d5/db7/a41313.html#a6e0d49902f7238cbf71e27ea2568f1d3">resourceStore</a>, <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> <a class="code" href="../../d5/db7/a41313.html#a25812a1108bcda84aa59f5dc1fa6da64">policyStore</a>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        this.session = <a class="code" href="../../d5/db7/a41313.html#a25ba29b3f8e90eeca9a71efacb1688aa">session</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        this.root = <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        this.resourceStore = <a class="code" href="../../d5/db7/a41313.html#a6e0d49902f7238cbf71e27ea2568f1d3">resourceStore</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        this.policyStore = <a class="code" href="../../d5/db7/a41313.html#a25812a1108bcda84aa59f5dc1fa6da64">policyStore</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">   55</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">hasPermission</a>(<a class="code" href="../../d2/db8/a41353.html">ModelRecord</a> model, <a class="code" href="../../d9/d3d/a33057.html">EvaluationContext</a> context, String scope) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">hasPermission</a>(model.<a class="code" href="../../d2/db8/a41353.html#a6a3c530e907a13378afc8aa997f8159e">getId</a>(), model.<a class="code" href="../../d2/db8/a41353.html#a88b50c6f4056e25a2e3820f33be5ab3c">getResourceType</a>(), context, scope);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#ac93eb944e8d4b88b2ef68d2ed7cd2af3">   70</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d5/db7/a41313.html#ac93eb944e8d4b88b2ef68d2ed7cd2af3">hasPermission</a>(<a class="code" href="../../d2/db8/a41353.html">ModelRecord</a> model, <a class="code" href="../../d9/d3d/a33057.html">EvaluationContext</a> context, String scope, Supplier&lt;Boolean&gt; defaultValue) {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">hasPermission</a>(model.<a class="code" href="../../d2/db8/a41353.html#a6a3c530e907a13378afc8aa997f8159e">getId</a>(), model.<a class="code" href="../../d2/db8/a41353.html#a88b50c6f4056e25a2e3820f33be5ab3c">getResourceType</a>(), context, scope, defaultValue);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#afb37321a2d5f8aa456d42d6146498fbc">   74</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d5/db7/a41313.html#afb37321a2d5f8aa456d42d6146498fbc">hasPermission</a>(String modelId, String resourceType, <a class="code" href="../../d9/d3d/a33057.html">EvaluationContext</a> context, String scope) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">hasPermission</a>(modelId, resourceType, context, scope, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a96a44aac257bc504ef8db270cb966740">   89</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d5/db7/a41313.html#a96a44aac257bc504ef8db270cb966740">hasPermission</a>(String modelId, String resourceType, <a class="code" href="../../d9/d3d/a33057.html">EvaluationContext</a> context, String scopeName, Supplier&lt;Boolean&gt; defaultValue) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#a23d85b8c191a628e02b658dde46c4935">isAdminSameRealm</a>()) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#aca3706409cd2c38a3b8824112ae77d5a">isAdminPermissionsEnabled</a>(<a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#a4f80fb19a5d6d08966935a855d052350">realm</a>)) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> server = <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#ad64771b91d299740a2e8809021396d41">realmResourceServer</a>();</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordflow">if</span> (server == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <a class="code" href="../../df/d24/a32985.html">Resource</a> resourceTypeResource = <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a411750d884f39101ee877e277b751a2d">getResourceTypeResource</a>(<a class="code" href="../../d5/db7/a41313.html#a25ba29b3f8e90eeca9a71efacb1688aa">session</a>, server, resourceType);</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <a class="code" href="../../df/d24/a32985.html">Resource</a> resource = modelId == <span class="keyword">null</span> ? resourceTypeResource : <a class="code" href="../../d5/db7/a41313.html#a6e0d49902f7238cbf71e27ea2568f1d3">resourceStore</a>.<a class="code" href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">findByName</a>(server, modelId);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        <a class="code" href="../../d2/d08/a33001.html">Scope</a> scope = resourceTypeResource.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>()</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                .stream()</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                .filter(s -&gt; s.getName().equals(scopeName)).findAny()</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                .orElseThrow(() -&gt; <span class="keyword">new</span> <a class="code" href="../../de/d08/a32053.html">ModelIllegalStateException</a>(<span class="stringliteral">&quot;Scope &#39;%s&#39; is not defined for resource type &#39;%s&#39;&quot;</span>.formatted(scopeName, resourceType)));</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <span class="keywordflow">if</span> (modelId != <span class="keyword">null</span> &amp;&amp; resource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            resource = <span class="keyword">new</span> <a class="code" href="../../de/d4f/a32997.html">ResourceWrapper</a>(modelId, modelId, Set.of(scope), server);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <a class="code" href="../../d8/dd9/a33037.html">DecisionPermissionCollector</a> decision = (context == <span class="keyword">null</span>) ?</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#a483e443ad3136e0fb0eaf649ad7f99c8">getDecision</a>(<span class="keyword">new</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a>(resourceType, resource, resource.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>(), server), server) :</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#a483e443ad3136e0fb0eaf649ad7f99c8">getDecision</a>(<span class="keyword">new</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a>(resourceType, resource, resource.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>(), server), server, context);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        Collection&lt;Permission&gt; permissions = decision.<a class="code" href="../../d8/dd9/a33037.html#aac0af5ca6db9b1f3f17fababe48840a6">results</a>();</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d6/d52/a20829.html">Permission</a> permission : permissions) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            <span class="keywordflow">if</span> (permission.getResourceId().equals(resource.<a class="code" href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">getId</a>())) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                <span class="keywordflow">if</span> (permission.getScopes().contains(scopeName)) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;            }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="keywordflow">if</span> (defaultValue != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            <span class="keywordflow">if</span> (!decision.<a class="code" href="../../db/d65/a33033.html#a28fe9ebdf1e67030af23265605bac8f6">isEvaluated</a>(scopeName)) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                <span class="keywordflow">return</span> defaultValue.get();</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
+<div class="line"><a name="l00137"></a><span class="lineno"><a class="line" href="../../d5/db7/a41313.html#a797eba009f62e498e37347c0ce88a00c">  137</a></span>&#160;    Set&lt;String&gt; <a class="code" href="../../d5/db7/a41313.html#a797eba009f62e498e37347c0ce88a00c">getIdsByScope</a>(String resourceType, String scope) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#a23d85b8c191a628e02b658dde46c4935">isAdminSameRealm</a>()) {</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            <span class="keywordflow">return</span> Collections.emptySet();</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> server = <a class="code" href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">root</a>.<a class="code" href="../../d2/d8d/a41345.html#ad64771b91d299740a2e8809021396d41">realmResourceServer</a>();</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        <span class="keywordflow">if</span> (server == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            <span class="keywordflow">return</span> Collections.emptySet();</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/db7/a41313.html#a25812a1108bcda84aa59f5dc1fa6da64">policyStore</a>.<a class="code" href="../../d5/d69/a33105.html#a84839a820d9ba4bb69897760c007ffc8">findByResourceType</a>(server, resourceType).stream()</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                .flatMap((Function&lt;<a class="code" href="../../d3/d83/a32977.html">Policy</a>, Stream&lt;Resource&gt;&gt;) policy -&gt; policy.getResources().stream())</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;                .filter(resource -&gt; <a class="code" href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">hasPermission</a>(resource.getName(), resourceType, <span class="keyword">null</span>, scope))</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                .map(<a class="code" href="../../df/d24/a32985.html#ab741b55150eea55e25998f213f746bf7">Resource::getName</a>)</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;                .collect(Collectors.toSet());</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;    }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;}</div>
+<div class="ttc" id="aa20829_html"><div class="ttname"><a href="../../d6/d52/a20829.html">org.keycloak.representations.idm.authorization.Permission</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dbd/a01100_source.html#l00032">Permission.java:32</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32053_html"><div class="ttname"><a href="../../de/d08/a32053.html">org.keycloak.models.ModelIllegalStateException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/ddf/a08180_source.html#l00031">ModelIllegalStateException.java:31</a></div></div>
+<div class="ttc" id="aa32909_html"><div class="ttname"><a href="../../da/da3/a32909.html">org.keycloak.authorization.fgap.AdminPermissionsSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00075">AdminPermissionsSchema.java:75</a></div></div>
+<div class="ttc" id="aa32909_html_a411750d884f39101ee877e277b751a2d"><div class="ttname"><a href="../../da/da3/a32909.html#a411750d884f39101ee877e277b751a2d">org.keycloak.authorization.fgap.AdminPermissionsSchema.getResourceTypeResource</a></div><div class="ttdeci">Resource getResourceTypeResource(KeycloakSession session, ResourceServer resourceServer, String resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00182">AdminPermissionsSchema.java:182</a></div></div>
+<div class="ttc" id="aa32909_html_aca3706409cd2c38a3b8824112ae77d5a"><div class="ttname"><a href="../../da/da3/a32909.html#aca3706409cd2c38a3b8824112ae77d5a">org.keycloak.authorization.fgap.AdminPermissionsSchema.isAdminPermissionsEnabled</a></div><div class="ttdeci">boolean isAdminPermissionsEnabled(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00337">AdminPermissionsSchema.java:337</a></div></div>
+<div class="ttc" id="aa32909_html_af66033b16386e0bf9335999515c52aeb"><div class="ttname"><a href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">org.keycloak.authorization.fgap.AdminPermissionsSchema.SCHEMA</a></div><div class="ttdeci">static final AdminPermissionsSchema SCHEMA</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00117">AdminPermissionsSchema.java:117</a></div></div>
+<div class="ttc" id="aa32977_html"><div class="ttname"><a href="../../d3/d83/a32977.html">org.keycloak.authorization.model.Policy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6f/a08735_source.html#l00034">Policy.java:34</a></div></div>
+<div class="ttc" id="aa32985_html"><div class="ttname"><a href="../../df/d24/a32985.html">org.keycloak.authorization.model.Resource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00030">Resource.java:30</a></div></div>
+<div class="ttc" id="aa32985_html_ab741b55150eea55e25998f213f746bf7"><div class="ttname"><a href="../../df/d24/a32985.html#ab741b55150eea55e25998f213f746bf7">org.keycloak.authorization.model.Resource.getName</a></div><div class="ttdeci">String getName()</div></div>
+<div class="ttc" id="aa32985_html_ac76afaa5e31384eb24e84a3dc3d0091f"><div class="ttname"><a href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">org.keycloak.authorization.model.Resource.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32985_html_ad3489e66f97dd8822a97d95b1546644d"><div class="ttname"><a href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">org.keycloak.authorization.model.Resource.getScopes</a></div><div class="ttdeci">List&lt; Scope &gt; getScopes()</div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32997_html"><div class="ttname"><a href="../../de/d4f/a32997.html">org.keycloak.authorization.model.ResourceWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d74/a08744_source.html#l00025">ResourceWrapper.java:25</a></div></div>
+<div class="ttc" id="aa33001_html"><div class="ttname"><a href="../../d2/d08/a33001.html">org.keycloak.authorization.model.Scope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d45/a08747_source.html#l00027">Scope.java:27</a></div></div>
+<div class="ttc" id="aa33029_html"><div class="ttname"><a href="../../d8/df1/a33029.html">org.keycloak.authorization.permission.ResourcePermission</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d61/a08762_source.html#l00039">ResourcePermission.java:39</a></div></div>
+<div class="ttc" id="aa33033_html_a28fe9ebdf1e67030af23265605bac8f6"><div class="ttname"><a href="../../db/d65/a33033.html#a28fe9ebdf1e67030af23265605bac8f6">org.keycloak.authorization.policy.evaluation.AbstractDecisionCollector.isEvaluated</a></div><div class="ttdeci">boolean isEvaluated(String scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/de9/a08765_source.html#l00135">AbstractDecisionCollector.java:135</a></div></div>
+<div class="ttc" id="aa33037_html"><div class="ttname"><a href="../../d8/dd9/a33037.html">org.keycloak.authorization.policy.evaluation.DecisionPermissionCollector</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d0d/a08768_source.html#l00043">DecisionPermissionCollector.java:43</a></div></div>
+<div class="ttc" id="aa33037_html_aac0af5ca6db9b1f3f17fababe48840a6"><div class="ttname"><a href="../../d8/dd9/a33037.html#aac0af5ca6db9b1f3f17fababe48840a6">org.keycloak.authorization.policy.evaluation.DecisionPermissionCollector.results</a></div><div class="ttdeci">Collection&lt; Permission &gt; results()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d0d/a08768_source.html#l00186">DecisionPermissionCollector.java:186</a></div></div>
+<div class="ttc" id="aa33057_html"><div class="ttname"><a href="../../d9/d3d/a33057.html">org.keycloak.authorization.policy.evaluation.EvaluationContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/db3/a08783_source.html#l00030">EvaluationContext.java:30</a></div></div>
+<div class="ttc" id="aa33105_html"><div class="ttname"><a href="../../d5/d69/a33105.html">org.keycloak.authorization.store.PolicyStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1d/a08816_source.html#l00037">PolicyStore.java:37</a></div></div>
+<div class="ttc" id="aa33105_html_a84839a820d9ba4bb69897760c007ffc8"><div class="ttname"><a href="../../d5/d69/a33105.html#a84839a820d9ba4bb69897760c007ffc8">org.keycloak.authorization.store.PolicyStore.findByResourceType</a></div><div class="ttdeci">default List&lt; Policy &gt; findByResourceType(ResourceServer resourceServer, String resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1d/a08816_source.html#l00125">PolicyStore.java:125</a></div></div>
+<div class="ttc" id="aa33113_html"><div class="ttname"><a href="../../de/dfe/a33113.html">org.keycloak.authorization.store.ResourceStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00035">ResourceStore.java:35</a></div></div>
+<div class="ttc" id="aa33113_html_a1dd77a77e4827e8a1426ca14fdd04b87"><div class="ttname"><a href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">org.keycloak.authorization.store.ResourceStore.findByName</a></div><div class="ttdeci">default Resource findByName(ResourceServer resourceServer, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00142">ResourceStore.java:142</a></div></div>
+<div class="ttc" id="aa41313_html"><div class="ttname"><a href="../../d5/db7/a41313.html">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00042">FineGrainedAdminPermissionEvaluator.java:42</a></div></div>
+<div class="ttc" id="aa41313_html_a19de0a991dc1104469ca3bb858cc5168"><div class="ttname"><a href="../../d5/db7/a41313.html#a19de0a991dc1104469ca3bb858cc5168">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.hasPermission</a></div><div class="ttdeci">boolean hasPermission(ModelRecord model, EvaluationContext context, String scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00055">FineGrainedAdminPermissionEvaluator.java:55</a></div></div>
+<div class="ttc" id="aa41313_html_a25812a1108bcda84aa59f5dc1fa6da64"><div class="ttname"><a href="../../d5/db7/a41313.html#a25812a1108bcda84aa59f5dc1fa6da64">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.policyStore</a></div><div class="ttdeci">final PolicyStore policyStore</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00046">FineGrainedAdminPermissionEvaluator.java:46</a></div></div>
+<div class="ttc" id="aa41313_html_a25ba29b3f8e90eeca9a71efacb1688aa"><div class="ttname"><a href="../../d5/db7/a41313.html#a25ba29b3f8e90eeca9a71efacb1688aa">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00043">FineGrainedAdminPermissionEvaluator.java:43</a></div></div>
+<div class="ttc" id="aa41313_html_a2dbed85415b9717077e985472403262b"><div class="ttname"><a href="../../d5/db7/a41313.html#a2dbed85415b9717077e985472403262b">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.root</a></div><div class="ttdeci">final MgmtPermissions root</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00044">FineGrainedAdminPermissionEvaluator.java:44</a></div></div>
+<div class="ttc" id="aa41313_html_a6e0d49902f7238cbf71e27ea2568f1d3"><div class="ttname"><a href="../../d5/db7/a41313.html#a6e0d49902f7238cbf71e27ea2568f1d3">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.resourceStore</a></div><div class="ttdeci">final ResourceStore resourceStore</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00045">FineGrainedAdminPermissionEvaluator.java:45</a></div></div>
+<div class="ttc" id="aa41313_html_a797eba009f62e498e37347c0ce88a00c"><div class="ttname"><a href="../../d5/db7/a41313.html#a797eba009f62e498e37347c0ce88a00c">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.getIdsByScope</a></div><div class="ttdeci">Set&lt; String &gt; getIdsByScope(String resourceType, String scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00137">FineGrainedAdminPermissionEvaluator.java:137</a></div></div>
+<div class="ttc" id="aa41313_html_a96a44aac257bc504ef8db270cb966740"><div class="ttname"><a href="../../d5/db7/a41313.html#a96a44aac257bc504ef8db270cb966740">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.hasPermission</a></div><div class="ttdeci">boolean hasPermission(String modelId, String resourceType, EvaluationContext context, String scopeName, Supplier&lt; Boolean &gt; defaultValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00089">FineGrainedAdminPermissionEvaluator.java:89</a></div></div>
+<div class="ttc" id="aa41313_html_a987f2064bc2cd84455fad53a39954e4b"><div class="ttname"><a href="../../d5/db7/a41313.html#a987f2064bc2cd84455fad53a39954e4b">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.FineGrainedAdminPermissionEvaluator</a></div><div class="ttdeci">FineGrainedAdminPermissionEvaluator(KeycloakSession session, MgmtPermissions root, ResourceStore resourceStore, PolicyStore policyStore)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00048">FineGrainedAdminPermissionEvaluator.java:48</a></div></div>
+<div class="ttc" id="aa41313_html_ac93eb944e8d4b88b2ef68d2ed7cd2af3"><div class="ttname"><a href="../../d5/db7/a41313.html#ac93eb944e8d4b88b2ef68d2ed7cd2af3">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.hasPermission</a></div><div class="ttdeci">boolean hasPermission(ModelRecord model, EvaluationContext context, String scope, Supplier&lt; Boolean &gt; defaultValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00070">FineGrainedAdminPermissionEvaluator.java:70</a></div></div>
+<div class="ttc" id="aa41313_html_afb37321a2d5f8aa456d42d6146498fbc"><div class="ttname"><a href="../../d5/db7/a41313.html#afb37321a2d5f8aa456d42d6146498fbc">org.keycloak.services.resources.admin.fgap.FineGrainedAdminPermissionEvaluator.hasPermission</a></div><div class="ttdeci">boolean hasPermission(String modelId, String resourceType, EvaluationContext context, String scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dfa/a14054_source.html#l00074">FineGrainedAdminPermissionEvaluator.java:74</a></div></div>
+<div class="ttc" id="aa41345_html"><div class="ttname"><a href="../../d2/d8d/a41345.html">org.keycloak.services.resources.admin.fgap.MgmtPermissions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/de9/a14078_source.html#l00059">MgmtPermissions.java:59</a></div></div>
+<div class="ttc" id="aa41345_html_a23d85b8c191a628e02b658dde46c4935"><div class="ttname"><a href="../../d2/d8d/a41345.html#a23d85b8c191a628e02b658dde46c4935">org.keycloak.services.resources.admin.fgap.MgmtPermissions.isAdminSameRealm</a></div><div class="ttdeci">boolean isAdminSameRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/de9/a14078_source.html#l00203">MgmtPermissions.java:203</a></div></div>
+<div class="ttc" id="aa41345_html_a483e443ad3136e0fb0eaf649ad7f99c8"><div class="ttname"><a href="../../d2/d8d/a41345.html#a483e443ad3136e0fb0eaf649ad7f99c8">org.keycloak.services.resources.admin.fgap.MgmtPermissions.getDecision</a></div><div class="ttdeci">DecisionPermissionCollector getDecision(ResourcePermission permission, ResourceServer resourceServer)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/de9/a14078_source.html#l00360">MgmtPermissions.java:360</a></div></div>
+<div class="ttc" id="aa41345_html_a4f80fb19a5d6d08966935a855d052350"><div class="ttname"><a href="../../d2/d8d/a41345.html#a4f80fb19a5d6d08966935a855d052350">org.keycloak.services.resources.admin.fgap.MgmtPermissions.realm</a></div><div class="ttdeci">RealmModel realm</div><div class="ttdef"><b>Definition:</b> <a href="../../db/de9/a14078_source.html#l00060">MgmtPermissions.java:60</a></div></div>
+<div class="ttc" id="aa41345_html_ad64771b91d299740a2e8809021396d41"><div class="ttname"><a href="../../d2/d8d/a41345.html#ad64771b91d299740a2e8809021396d41">org.keycloak.services.resources.admin.fgap.MgmtPermissions.realmResourceServer</a></div><div class="ttdeci">ResourceServer realmResourceServer</div><div class="ttdef"><b>Definition:</b> <a href="../../db/de9/a14078_source.html#l00067">MgmtPermissions.java:67</a></div></div>
+<div class="ttc" id="aa41353_html"><div class="ttname"><a href="../../d2/db8/a41353.html">org.keycloak.services.resources.admin.fgap.ModelRecord</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d3e/a14084_source.html#l00025">ModelRecord.java:25</a></div></div>
+<div class="ttc" id="aa41353_html_a6a3c530e907a13378afc8aa997f8159e"><div class="ttname"><a href="../../d2/db8/a41353.html#a6a3c530e907a13378afc8aa997f8159e">org.keycloak.services.resources.admin.fgap.ModelRecord.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa41353_html_a88b50c6f4056e25a2e3820f33be5ab3c"><div class="ttname"><a href="../../d2/db8/a41353.html#a88b50c6f4056e25a2e3820f33be5ab3c">org.keycloak.services.resources.admin.fgap.ModelRecord.getResourceType</a></div><div class="ttdeci">String getResourceType()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_3ae91fb3fe24eb64b0b1816f51653f43.html">services</a></li><li class="navelem"><a class="el" href="../../dir_b75ff6056e07df2301ee9493e1d1de8d.html">resources</a></li><li class="navelem"><a class="el" href="../../dir_1179902cd4180001521f7173686915a0.html">admin</a></li><li class="navelem"><a class="el" href="../../dir_d4e1775c61c3066b2e8acc9d7aabc1f9.html">fgap</a></li><li class="navelem"><a class="el" href="../../d5/dfa/a14054.html">FineGrainedAdminPermissionEvaluator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: authz/client/src/main/java/org/keycloak/authorization/client/resource/ProtectedResource.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d8/d8e/a00344_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ProtectedResource.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d8/d8e/a00344.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * JBoss, Home of Professional Open Source</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * Copyright 2015 Red Hat, Inc. and/or its affiliates.</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *     http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.client.resource;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.concurrent.Callable;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.Configuration;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.representation.ServerConfiguration;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.util.Http;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.util.HttpMethod;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.util.Throwables;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.util.TokenCallable;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.ResourceRepresentation;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.core.type.TypeReference;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.common.util.Encode.encodePathAsIs;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html">   41</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../de/db1/a19573.html">ProtectedResource</a> {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d3/ddd/a19605.html">Http</a> <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">   44</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../df/d60/a19553.html">ServerConfiguration</a> <a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a1ae015ab54eedb1bdaa5a23ee0be6cc5">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/dc9/a19549.html">Configuration</a> <a class="code" href="../../de/db1/a19573.html#a1ae015ab54eedb1bdaa5a23ee0be6cc5">configuration</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#aed263ca1f37130aa37fcc4eac9db1bdf">   48</a></span>&#160;    <a class="code" href="../../de/db1/a19573.html#aed263ca1f37130aa37fcc4eac9db1bdf">ProtectedResource</a>(<a class="code" href="../../d3/ddd/a19605.html">Http</a> <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>, <a class="code" href="../../df/d60/a19553.html">ServerConfiguration</a> <a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>, <a class="code" href="../../d4/dc9/a19549.html">Configuration</a> <a class="code" href="../../de/db1/a19573.html#a1ae015ab54eedb1bdaa5a23ee0be6cc5">configuration</a>, <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        this.http = <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        this.serverConfiguration = <a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        this.configuration = <a class="code" href="../../de/db1/a19573.html#a1ae015ab54eedb1bdaa5a23ee0be6cc5">configuration</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        this.pat = <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a2fa341e0a2d496545fb17170cf6ab03b">   61</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> <a class="code" href="../../de/db1/a19573.html#a2fa341e0a2d496545fb17170cf6ab03b">create</a>(<span class="keyword">final</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> resource) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        Callable&lt;ResourceRepresentation&gt; callable = <span class="keyword">new</span> Callable&lt;ResourceRepresentation&gt;() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            @Override</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keyword">public</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> call() <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>.&lt;<a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a>&gt;post(<a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>.<a class="code" href="../../df/d60/a19553.html#adf997d20a36c498449ae0caa37f70d2a">getResourceRegistrationEndpoint</a>())</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                        .authorizationBearer(<a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>.<a class="code" href="../../d9/da8/a19633.html#a1e1eaa9a3d20ce4c55a9b3ab4ee687fd">call</a>())</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                        .json(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">writeValueAsBytes</a>(resource))</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                        .response().json(<a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a>.class).execute();</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        };</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            <span class="keywordflow">return</span> callable.call();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">retryAndWrapExceptionIfNecessary</a>(callable, <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>, <span class="stringliteral">&quot;Could not create resource&quot;</span>, cause);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a5769d4cd122b2726d935dc0a68862b2b">   84</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/db1/a19573.html#a5769d4cd122b2726d935dc0a68862b2b">update</a>(<span class="keyword">final</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> resource) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">if</span> (resource.<a class="code" href="../../d2/d5a/a20893.html#aa3603fffabdc511c8c11dfc815b227a8">getId</a>() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;You must provide the resource id&quot;</span>);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        Callable callable = <span class="keyword">new</span> Callable() {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <span class="keyword">public</span> Object call() <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>.&lt;<a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a>&gt;put(<a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>.<a class="code" href="../../df/d60/a19553.html#adf997d20a36c498449ae0caa37f70d2a">getResourceRegistrationEndpoint</a>() + <span class="stringliteral">&quot;/&quot;</span> + encodePathAsIs(resource.<a class="code" href="../../d2/d5a/a20893.html#aa3603fffabdc511c8c11dfc815b227a8">getId</a>()))</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                        .authorizationBearer(<a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>.<a class="code" href="../../d9/da8/a19633.html#a1e1eaa9a3d20ce4c55a9b3ab4ee687fd">call</a>())</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                        .json(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">writeValueAsBytes</a>(resource)).execute();</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        };</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            callable.call();</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">retryAndWrapExceptionIfNecessary</a>(callable, <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>, <span class="stringliteral">&quot;Could not update resource&quot;</span>, cause);</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a27c7bce6e70e5698e49710a7725292e9">  111</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> <a class="code" href="../../de/db1/a19573.html#a27c7bce6e70e5698e49710a7725292e9">findById</a>(<span class="keyword">final</span> String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        Callable&lt;ResourceRepresentation&gt; callable = <span class="keyword">new</span> Callable&lt;ResourceRepresentation&gt;() {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            @Override</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keyword">public</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> call() <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>.&lt;<a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a>&gt;<span class="keyword">get</span>(<a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>.<a class="code" href="../../df/d60/a19553.html#adf997d20a36c498449ae0caa37f70d2a">getResourceRegistrationEndpoint</a>() + <span class="stringliteral">&quot;/&quot;</span> + encodePathAsIs(<span class="keywordtype">id</span>))</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                        .authorizationBearer(<a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>.<a class="code" href="../../d9/da8/a19633.html#a1e1eaa9a3d20ce4c55a9b3ab4ee687fd">call</a>())</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                        .response().json(<a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a>.class).execute();</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        };</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            <span class="keywordflow">return</span> callable.call();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">retryAndWrapExceptionIfNecessary</a>(callable, <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>, <span class="stringliteral">&quot;Could not find resource&quot;</span>, cause);</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;    }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a89e36829ac6630e2865786fe45c02c05">  133</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> <a class="code" href="../../de/db1/a19573.html#a89e36829ac6630e2865786fe45c02c05">findByName</a>(String name) {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        List&lt;ResourceRepresentation&gt; representations = <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keyword">null</span>, name, <span class="keyword">null</span>, <a class="code" href="../../de/db1/a19573.html#a1ae015ab54eedb1bdaa5a23ee0be6cc5">configuration</a>.<a class="code" href="../../d1/dd8/a20637.html#a0bc14f00d918b69a06bc81f822b22eb0">getResource</a>(), <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">false</span>, <span class="keyword">true</span>, <span class="keyword">true</span>, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <span class="keywordflow">if</span> (representations.isEmpty()) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordflow">return</span> representations.get(0);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;    }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#abfda7dfb2e826dd276c94442e3f340fe">  150</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> <a class="code" href="../../de/db1/a19573.html#abfda7dfb2e826dd276c94442e3f340fe">findByName</a>(String name, String ownerId) {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        List&lt;ResourceRepresentation&gt; representations = <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keyword">null</span>, name, <span class="keyword">null</span>, ownerId, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">false</span>, <span class="keyword">true</span>, <span class="keyword">true</span>, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160; </div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        <span class="keywordflow">if</span> (representations.isEmpty()) {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <span class="keywordflow">return</span> representations.get(0);</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;    }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">  174</a></span>&#160;    <span class="keyword">public</span> String[] <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keyword">final</span> String <span class="keywordtype">id</span>, <span class="keyword">final</span> String name, <span class="keyword">final</span> String uri, <span class="keyword">final</span> String owner, <span class="keyword">final</span> String type, <span class="keyword">final</span> String scope, <span class="keyword">final</span> <span class="keywordtype">boolean</span> matchingUri, <span class="keyword">final</span> Integer firstResult, <span class="keyword">final</span> Integer maxResult) {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;        Callable&lt;String[]&gt; callable = <span class="keyword">new</span> Callable&lt;String[]&gt;() {</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            @Override</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            <span class="keyword">public</span> String[] call() <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;                <span class="keywordflow">return</span> (String[]) <a class="code" href="../../de/db1/a19573.html#a6c6d5dc2957e2c6656403adb92b17303">createFindRequest</a>(<span class="keywordtype">id</span>, name, uri, owner, type, scope, matchingUri, <span class="keyword">false</span>, <span class="keyword">false</span>, firstResult, maxResult).<a class="code" href="../../d9/dba/a19609.html#a5b82a605b491c8f995fa72ff4e1eba8c">response</a>().json(String[].<span class="keyword">class</span>).execute();</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;            }</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        };</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;            <span class="keywordflow">return</span> callable.call();</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">retryAndWrapExceptionIfNecessary</a>(callable, <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>, <span class="stringliteral">&quot;Could not find resource&quot;</span>, cause);</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;        }</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;    }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00203"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#afc2c7cc8ce973b826d9e9647172d0af5">  203</a></span>&#160;    public &lt;R&gt; R <a class="code" href="../../de/db1/a19573.html#afc2c7cc8ce973b826d9e9647172d0af5">find</a>(<span class="keyword">final</span> String <span class="keywordtype">id</span>, <span class="keyword">final</span> String name, <span class="keyword">final</span> String uri, <span class="keyword">final</span> String owner, <span class="keyword">final</span> String type, <span class="keyword">final</span> String scope, <span class="keyword">final</span> <span class="keywordtype">boolean</span> matchingUri, <span class="keyword">final</span> <span class="keywordtype">boolean</span> deep, <span class="keyword">final</span> Integer firstResult, <span class="keyword">final</span> Integer maxResult) {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keywordtype">id</span>, name, uri, owner, type, scope, matchingUri, <span class="keyword">false</span>, deep, firstResult, maxResult);</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;    }</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;    </div>
+<div class="line"><a name="l00223"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#ac71ef582c5a08f43ff41050b07baec98">  223</a></span>&#160;    public &lt;R&gt; R <a class="code" href="../../de/db1/a19573.html#ac71ef582c5a08f43ff41050b07baec98">find</a>(<span class="keyword">final</span> String <span class="keywordtype">id</span>, <span class="keyword">final</span> String name, <span class="keyword">final</span> String uri, <span class="keyword">final</span> String owner, <span class="keyword">final</span> String type, <span class="keyword">final</span> String scope, <span class="keyword">final</span> <span class="keywordtype">boolean</span> matchingUri, <span class="keyword">final</span> <span class="keywordtype">boolean</span> exactName, <span class="keyword">final</span> <span class="keywordtype">boolean</span> deep, <span class="keyword">final</span> Integer firstResult, <span class="keyword">final</span> Integer maxResult) {</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;        <span class="keywordflow">if</span> (deep) {</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;            Callable&lt;List&lt;ResourceRepresentation&gt;&gt; callable = <span class="keyword">new</span> Callable&lt;List&lt;ResourceRepresentation&gt;&gt;() {</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;                @Override</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;                <span class="keyword">public</span> List&lt;ResourceRepresentation&gt; call() {</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;                    <span class="keywordflow">return</span> (List&lt;ResourceRepresentation&gt;) <a class="code" href="../../de/db1/a19573.html#a6c6d5dc2957e2c6656403adb92b17303">createFindRequest</a>(<span class="keywordtype">id</span>, name, uri, owner, type, scope, matchingUri, exactName, deep, firstResult, maxResult).<a class="code" href="../../d9/dba/a19609.html#a5b82a605b491c8f995fa72ff4e1eba8c">response</a>().json(<span class="keyword">new</span> TypeReference&lt;List&lt;ResourceRepresentation&gt;&gt;() {</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;                    }).execute();</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;                }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;            };</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;                <span class="keywordflow">return</span> (R) callable.call();</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;            } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;                <span class="keywordflow">return</span> (R) <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">retryAndWrapExceptionIfNecessary</a>(callable, <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>, <span class="stringliteral">&quot;Could not find resource&quot;</span>, cause);</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;            }</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        }</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160; </div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        <span class="keywordflow">return</span> (R) <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keywordtype">id</span>, name, uri, owner, type, scope, matchingUri, firstResult, maxResult);</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    }</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a2d78bcd116642b38b7df7bfaab8a8b0a">  247</a></span>&#160;    <span class="keyword">public</span> String[] <a class="code" href="../../de/db1/a19573.html#a2d78bcd116642b38b7df7bfaab8a8b0a">findAll</a>() {</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keyword">null</span>,<span class="keyword">null</span> , <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">false</span>, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;        } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;            <span class="keywordflow">throw</span> <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a3e091ecccc511200b7d29aa6dd8ffbc9">handleWrapException</a>(<span class="stringliteral">&quot;Could not find resource&quot;</span>, cause);</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;        }</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;    }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160; </div>
+<div class="line"><a name="l00260"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#af811a976fab256bd14996b086b1764d2">  260</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <span class="keyword">delete</span>(<span class="keyword">final</span> String id) {</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;        Callable callable = <span class="keyword">new</span> Callable() {</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;            @Override</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;            <span class="keyword">public</span> Object call() <span class="keywordflow">throws</span> Exception {</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;                <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>.<a class="code" href="../../d3/ddd/a19605.html#a3738189e493c30365e574017468d643d">delete</a>(<a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>.<a class="code" href="../../df/d60/a19553.html#adf997d20a36c498449ae0caa37f70d2a">getResourceRegistrationEndpoint</a>() + <span class="stringliteral">&quot;/&quot;</span> + encodePathAsIs(<span class="keywordtype">id</span>))</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;                        .authorizationBearer(<a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>.<a class="code" href="../../d9/da8/a19633.html#a1e1eaa9a3d20ce4c55a9b3ab4ee687fd">call</a>())</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;                        .execute();</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;            }</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        };</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;            callable.call();</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;        } <span class="keywordflow">catch</span> (Exception cause) {</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;            <a class="code" href="../../df/d67/a19629.html">Throwables</a>.<a class="code" href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">retryAndWrapExceptionIfNecessary</a>(callable, <a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>, <span class="stringliteral">&quot;&quot;</span>, cause);</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        }</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;    }</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160; </div>
+<div class="line"><a name="l00282"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a86f50eb1f3d976baa8b47ea03eec3aab">  282</a></span>&#160;    <span class="keyword">public</span> List&lt;ResourceRepresentation&gt; <a class="code" href="../../de/db1/a19573.html#a86f50eb1f3d976baa8b47ea03eec3aab">findByUri</a>(String uri) {</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keyword">null</span>, <span class="keyword">null</span>, uri, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">false</span>, <span class="keyword">false</span>, <span class="keyword">true</span>, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;    }</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160; </div>
+<div class="line"><a name="l00293"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a3d26c71565f4e7b61dc30c4d5a3296e9">  293</a></span>&#160;    <span class="keyword">public</span> List&lt;ResourceRepresentation&gt; <a class="code" href="../../de/db1/a19573.html#a3d26c71565f4e7b61dc30c4d5a3296e9">findByMatchingUri</a>(String uri) {</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">find</a>(<span class="keyword">null</span>, <span class="keyword">null</span>, uri, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="keyword">true</span>, <span class="keyword">false</span>, <span class="keyword">true</span>,<span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;    }</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160; </div>
+<div class="line"><a name="l00297"></a><span class="lineno"><a class="line" href="../../de/db1/a19573.html#a6c6d5dc2957e2c6656403adb92b17303">  297</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/dba/a19609.html">HttpMethod</a> <a class="code" href="../../de/db1/a19573.html#a6c6d5dc2957e2c6656403adb92b17303">createFindRequest</a>(String <span class="keywordtype">id</span>, String name, String uri, String owner, String type, String scope, <span class="keywordtype">boolean</span> matchingUri, <span class="keywordtype">boolean</span> exactName, <span class="keywordtype">boolean</span> deep, Integer firstResult, Integer maxResult) {</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">http</a>.<a class="code" href="../../d3/ddd/a19605.html#af1be727f580a19661860d9ab0cf44814">get</a>(<a class="code" href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">serverConfiguration</a>.<a class="code" href="../../df/d60/a19553.html#adf997d20a36c498449ae0caa37f70d2a">getResourceRegistrationEndpoint</a>())</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;                .authorizationBearer(<a class="code" href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">pat</a>.<a class="code" href="../../d9/da8/a19633.html#a1e1eaa9a3d20ce4c55a9b3ab4ee687fd">call</a>())</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;                .param(<span class="stringliteral">&quot;_id&quot;</span>, <span class="keywordtype">id</span>)</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;                .param(<span class="stringliteral">&quot;name&quot;</span>, name)</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;                .param(<span class="stringliteral">&quot;uri&quot;</span>, uri)</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;                .param(<span class="stringliteral">&quot;owner&quot;</span>, owner)</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;                .param(<span class="stringliteral">&quot;type&quot;</span>, type)</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;                .param(<span class="stringliteral">&quot;scope&quot;</span>, scope)</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;                .param(<span class="stringliteral">&quot;matchingUri&quot;</span>, Boolean.valueOf(matchingUri).toString())</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;                .param(<span class="stringliteral">&quot;exactName&quot;</span>, Boolean.valueOf(exactName).toString())</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;                .param(<span class="stringliteral">&quot;deep&quot;</span>, Boolean.toString(deep))</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;                .param(<span class="stringliteral">&quot;first&quot;</span>, firstResult != <span class="keyword">null</span> ? firstResult.toString() : <span class="keyword">null</span>)</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;                .param(<span class="stringliteral">&quot;max&quot;</span>, maxResult != <span class="keyword">null</span> ? maxResult.toString() : Integer.toString(-1));</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;    }</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;}</div>
+<div class="ttc" id="aa19549_html"><div class="ttname"><a href="../../d4/dc9/a19549.html">org.keycloak.authorization.client.Configuration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d98/a68591_source.html#l00033">Configuration.java:33</a></div></div>
+<div class="ttc" id="aa19553_html"><div class="ttname"><a href="../../df/d60/a19553.html">org.keycloak.authorization.client.representation.ServerConfiguration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4e/a00329_source.html#l00028">ServerConfiguration.java:28</a></div></div>
+<div class="ttc" id="aa19553_html_adf997d20a36c498449ae0caa37f70d2a"><div class="ttname"><a href="../../df/d60/a19553.html#adf997d20a36c498449ae0caa37f70d2a">org.keycloak.authorization.client.representation.ServerConfiguration.getResourceRegistrationEndpoint</a></div><div class="ttdeci">String getResourceRegistrationEndpoint()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4e/a00329_source.html#l00207">ServerConfiguration.java:207</a></div></div>
+<div class="ttc" id="aa19573_html"><div class="ttname"><a href="../../de/db1/a19573.html">org.keycloak.authorization.client.resource.ProtectedResource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00041">ProtectedResource.java:41</a></div></div>
+<div class="ttc" id="aa19573_html_a0adb726c3cb803496774049ac0597a9f"><div class="ttname"><a href="../../de/db1/a19573.html#a0adb726c3cb803496774049ac0597a9f">org.keycloak.authorization.client.resource.ProtectedResource.find</a></div><div class="ttdeci">String[] find(final String id, final String name, final String uri, final String owner, final String type, final String scope, final boolean matchingUri, final Integer firstResult, final Integer maxResult)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00174">ProtectedResource.java:174</a></div></div>
+<div class="ttc" id="aa19573_html_a1ae015ab54eedb1bdaa5a23ee0be6cc5"><div class="ttname"><a href="../../de/db1/a19573.html#a1ae015ab54eedb1bdaa5a23ee0be6cc5">org.keycloak.authorization.client.resource.ProtectedResource.configuration</a></div><div class="ttdeci">final Configuration configuration</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00045">ProtectedResource.java:45</a></div></div>
+<div class="ttc" id="aa19573_html_a27c7bce6e70e5698e49710a7725292e9"><div class="ttname"><a href="../../de/db1/a19573.html#a27c7bce6e70e5698e49710a7725292e9">org.keycloak.authorization.client.resource.ProtectedResource.findById</a></div><div class="ttdeci">ResourceRepresentation findById(final String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00111">ProtectedResource.java:111</a></div></div>
+<div class="ttc" id="aa19573_html_a2d78bcd116642b38b7df7bfaab8a8b0a"><div class="ttname"><a href="../../de/db1/a19573.html#a2d78bcd116642b38b7df7bfaab8a8b0a">org.keycloak.authorization.client.resource.ProtectedResource.findAll</a></div><div class="ttdeci">String[] findAll()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00247">ProtectedResource.java:247</a></div></div>
+<div class="ttc" id="aa19573_html_a2fa341e0a2d496545fb17170cf6ab03b"><div class="ttname"><a href="../../de/db1/a19573.html#a2fa341e0a2d496545fb17170cf6ab03b">org.keycloak.authorization.client.resource.ProtectedResource.create</a></div><div class="ttdeci">ResourceRepresentation create(final ResourceRepresentation resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00061">ProtectedResource.java:61</a></div></div>
+<div class="ttc" id="aa19573_html_a3d26c71565f4e7b61dc30c4d5a3296e9"><div class="ttname"><a href="../../de/db1/a19573.html#a3d26c71565f4e7b61dc30c4d5a3296e9">org.keycloak.authorization.client.resource.ProtectedResource.findByMatchingUri</a></div><div class="ttdeci">List&lt; ResourceRepresentation &gt; findByMatchingUri(String uri)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00293">ProtectedResource.java:293</a></div></div>
+<div class="ttc" id="aa19573_html_a5769d4cd122b2726d935dc0a68862b2b"><div class="ttname"><a href="../../de/db1/a19573.html#a5769d4cd122b2726d935dc0a68862b2b">org.keycloak.authorization.client.resource.ProtectedResource.update</a></div><div class="ttdeci">void update(final ResourceRepresentation resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00084">ProtectedResource.java:84</a></div></div>
+<div class="ttc" id="aa19573_html_a6c6d5dc2957e2c6656403adb92b17303"><div class="ttname"><a href="../../de/db1/a19573.html#a6c6d5dc2957e2c6656403adb92b17303">org.keycloak.authorization.client.resource.ProtectedResource.createFindRequest</a></div><div class="ttdeci">HttpMethod createFindRequest(String id, String name, String uri, String owner, String type, String scope, boolean matchingUri, boolean exactName, boolean deep, Integer firstResult, Integer maxResult)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00297">ProtectedResource.java:297</a></div></div>
+<div class="ttc" id="aa19573_html_a86f50eb1f3d976baa8b47ea03eec3aab"><div class="ttname"><a href="../../de/db1/a19573.html#a86f50eb1f3d976baa8b47ea03eec3aab">org.keycloak.authorization.client.resource.ProtectedResource.findByUri</a></div><div class="ttdeci">List&lt; ResourceRepresentation &gt; findByUri(String uri)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00282">ProtectedResource.java:282</a></div></div>
+<div class="ttc" id="aa19573_html_a89e36829ac6630e2865786fe45c02c05"><div class="ttname"><a href="../../de/db1/a19573.html#a89e36829ac6630e2865786fe45c02c05">org.keycloak.authorization.client.resource.ProtectedResource.findByName</a></div><div class="ttdeci">ResourceRepresentation findByName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00133">ProtectedResource.java:133</a></div></div>
+<div class="ttc" id="aa19573_html_aa819da594f863bdea53a1a8ae8801d60"><div class="ttname"><a href="../../de/db1/a19573.html#aa819da594f863bdea53a1a8ae8801d60">org.keycloak.authorization.client.resource.ProtectedResource.http</a></div><div class="ttdeci">final Http http</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00043">ProtectedResource.java:43</a></div></div>
+<div class="ttc" id="aa19573_html_abfda7dfb2e826dd276c94442e3f340fe"><div class="ttname"><a href="../../de/db1/a19573.html#abfda7dfb2e826dd276c94442e3f340fe">org.keycloak.authorization.client.resource.ProtectedResource.findByName</a></div><div class="ttdeci">ResourceRepresentation findByName(String name, String ownerId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00150">ProtectedResource.java:150</a></div></div>
+<div class="ttc" id="aa19573_html_ac27ea6965a78ec6669febf4b213245e9"><div class="ttname"><a href="../../de/db1/a19573.html#ac27ea6965a78ec6669febf4b213245e9">org.keycloak.authorization.client.resource.ProtectedResource.pat</a></div><div class="ttdeci">final TokenCallable pat</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00046">ProtectedResource.java:46</a></div></div>
+<div class="ttc" id="aa19573_html_ac71ef582c5a08f43ff41050b07baec98"><div class="ttname"><a href="../../de/db1/a19573.html#ac71ef582c5a08f43ff41050b07baec98">org.keycloak.authorization.client.resource.ProtectedResource.find</a></div><div class="ttdeci">public&lt; R &gt; R find(final String id, final String name, final String uri, final String owner, final String type, final String scope, final boolean matchingUri, final boolean exactName, final boolean deep, final Integer firstResult, final Integer maxResult)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00223">ProtectedResource.java:223</a></div></div>
+<div class="ttc" id="aa19573_html_ad3d765e7dcbb5a254f04e5dff869b307"><div class="ttname"><a href="../../de/db1/a19573.html#ad3d765e7dcbb5a254f04e5dff869b307">org.keycloak.authorization.client.resource.ProtectedResource.serverConfiguration</a></div><div class="ttdeci">ServerConfiguration serverConfiguration</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00044">ProtectedResource.java:44</a></div></div>
+<div class="ttc" id="aa19573_html_aed263ca1f37130aa37fcc4eac9db1bdf"><div class="ttname"><a href="../../de/db1/a19573.html#aed263ca1f37130aa37fcc4eac9db1bdf">org.keycloak.authorization.client.resource.ProtectedResource.ProtectedResource</a></div><div class="ttdeci">ProtectedResource(Http http, ServerConfiguration serverConfiguration, Configuration configuration, TokenCallable pat)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00048">ProtectedResource.java:48</a></div></div>
+<div class="ttc" id="aa19573_html_afc2c7cc8ce973b826d9e9647172d0af5"><div class="ttname"><a href="../../de/db1/a19573.html#afc2c7cc8ce973b826d9e9647172d0af5">org.keycloak.authorization.client.resource.ProtectedResource.find</a></div><div class="ttdeci">public&lt; R &gt; R find(final String id, final String name, final String uri, final String owner, final String type, final String scope, final boolean matchingUri, final boolean deep, final Integer firstResult, final Integer maxResult)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d8e/a00344_source.html#l00203">ProtectedResource.java:203</a></div></div>
+<div class="ttc" id="aa19605_html"><div class="ttname"><a href="../../d3/ddd/a19605.html">org.keycloak.authorization.client.util.Http</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db5/a00365_source.html#l00028">Http.java:28</a></div></div>
+<div class="ttc" id="aa19605_html_a3738189e493c30365e574017468d643d"><div class="ttname"><a href="../../d3/ddd/a19605.html#a3738189e493c30365e574017468d643d">org.keycloak.authorization.client.util.Http.delete</a></div><div class="ttdeci">public&lt; R &gt; HttpMethod&lt; R &gt; delete(String path)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db5/a00365_source.html#l00050">Http.java:50</a></div></div>
+<div class="ttc" id="aa19605_html_af1be727f580a19661860d9ab0cf44814"><div class="ttname"><a href="../../d3/ddd/a19605.html#af1be727f580a19661860d9ab0cf44814">org.keycloak.authorization.client.util.Http.get</a></div><div class="ttdeci">public&lt; R &gt; HttpMethod&lt; R &gt; get(String path)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db5/a00365_source.html#l00038">Http.java:38</a></div></div>
+<div class="ttc" id="aa19609_html"><div class="ttname"><a href="../../d9/dba/a19609.html">org.keycloak.authorization.client.util.HttpMethod</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d21/a00368_source.html#l00045">HttpMethod.java:45</a></div></div>
+<div class="ttc" id="aa19609_html_a5b82a605b491c8f995fa72ff4e1eba8c"><div class="ttname"><a href="../../d9/dba/a19609.html#a5b82a605b491c8f995fa72ff4e1eba8c">org.keycloak.authorization.client.util.HttpMethod.response</a></div><div class="ttdeci">HttpMethodResponse&lt; R &gt; response</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d21/a00368_source.html#l00055">HttpMethod.java:55</a></div></div>
+<div class="ttc" id="aa19629_html"><div class="ttname"><a href="../../df/d67/a19629.html">org.keycloak.authorization.client.util.Throwables</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d0d/a68636_source.html#l00028">Throwables.java:28</a></div></div>
+<div class="ttc" id="aa19629_html_a3e091ecccc511200b7d29aa6dd8ffbc9"><div class="ttname"><a href="../../df/d67/a19629.html#a3e091ecccc511200b7d29aa6dd8ffbc9">org.keycloak.authorization.client.util.Throwables.handleWrapException</a></div><div class="ttdeci">static RuntimeException handleWrapException(String message, Throwable cause)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d0d/a68636_source.html#l00041">Throwables.java:41</a></div></div>
+<div class="ttc" id="aa19629_html_a61c0524342da79899ed1f6fbf0154646"><div class="ttname"><a href="../../df/d67/a19629.html#a61c0524342da79899ed1f6fbf0154646">org.keycloak.authorization.client.util.Throwables.retryAndWrapExceptionIfNecessary</a></div><div class="ttdeci">static&lt; V &gt; V retryAndWrapExceptionIfNecessary(Callable&lt; V &gt; callable, TokenCallable token, String message, Throwable cause)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d0d/a68636_source.html#l00064">Throwables.java:64</a></div></div>
+<div class="ttc" id="aa19633_html"><div class="ttname"><a href="../../d9/da8/a19633.html">org.keycloak.authorization.client.util.TokenCallable</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df5/a00386_source.html#l00032">TokenCallable.java:32</a></div></div>
+<div class="ttc" id="aa19633_html_a1e1eaa9a3d20ce4c55a9b3ab4ee687fd"><div class="ttname"><a href="../../d9/da8/a19633.html#a1e1eaa9a3d20ce4c55a9b3ab4ee687fd">org.keycloak.authorization.client.util.TokenCallable.call</a></div><div class="ttdeci">String call()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df5/a00386_source.html#l00063">TokenCallable.java:63</a></div></div>
+<div class="ttc" id="aa20637_html_a0bc14f00d918b69a06bc81f822b22eb0"><div class="ttname"><a href="../../d1/dd8/a20637.html#a0bc14f00d918b69a06bc81f822b22eb0">org.keycloak.representations.adapters.config.BaseAdapterConfig.getResource</a></div><div class="ttdeci">String getResource()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d76/a00992_source.html#l00075">BaseAdapterConfig.java:75</a></div></div>
+<div class="ttc" id="aa20893_html"><div class="ttname"><a href="../../d2/d5a/a20893.html">org.keycloak.representations.idm.authorization.ResourceRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d3e/a01139_source.html#l00042">ResourceRepresentation.java:42</a></div></div>
+<div class="ttc" id="aa20893_html_aa3603fffabdc511c8c11dfc815b227a8"><div class="ttname"><a href="../../d2/d5a/a20893.html#aa3603fffabdc511c8c11dfc815b227a8">org.keycloak.representations.idm.authorization.ResourceRepresentation.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d3e/a01139_source.html#l00139">ResourceRepresentation.java:139</a></div></div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_ab06b2eb3c7b7e612114259bb1cb957db"><div class="ttname"><a href="../../db/da5/a21741.html#ab06b2eb3c7b7e612114259bb1cb957db">org.keycloak.util.JsonSerialization.writeValueAsBytes</a></div><div class="ttdeci">static byte[] writeValueAsBytes(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00100">JsonSerialization.java:100</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_96d87c586ddedc07b9815b1b2841fd9e.html">authz</a></li><li class="navelem"><a class="el" href="../../dir_46fd72e91e4880aee90e3870c0272d51.html">client</a></li><li class="navelem"><a class="el" href="../../dir_a0215f37618fec2d6960b419e99bd0bb.html">src</a></li><li class="navelem"><a class="el" href="../../dir_df2991d8140d5993c05bd280f9f03823.html">main</a></li><li class="navelem"><a class="el" href="../../dir_cb9e6ddcdfb71d298333df2046c5217b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_7601c97b86e9b72bff17b5307bbbd85b.html">org</a></li><li class="navelem"><a class="el" href="../../dir_bc1dab6e288e1a0b696811d5ddd534b3.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_16e62857e1597848cd7853e3d9bc5150.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_6f0e634bbbf59df2ca0dedf4b74239f0.html">client</a></li><li class="navelem"><a class="el" href="../../dir_7e5a25c4350d06d40e706d806de92aea.html">resource</a></li><li class="navelem"><a class="el" href="../../d8/d8e/a00344.html">ProtectedResource.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

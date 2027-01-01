@@ -1,0 +1,26 @@
+var a44773 =
+[
+    [ "HardcodedRoleAdapter", "da/db0/a44773.html#ab49a919e5de630891bb3ba65e618b1a7", null ],
+    [ "addCompositeRole", "da/db0/a44773.html#a792d7de314fb72cce13ad9fa3a20e3e1", null ],
+    [ "getAttributes", "da/db0/a44773.html#a747294ba159497ca2fec20b8ff55a8f1", null ],
+    [ "getAttributeStream", "da/db0/a44773.html#aa91f205e50f90c6203552c7598d51db3", null ],
+    [ "getCompositesStream", "da/db0/a44773.html#adddac2bcaa4258f844296610f4b5d1aa", null ],
+    [ "getCompositesStream", "da/db0/a44773.html#a2e9941daaa7bcb6ba5c0e89ad7849f7c", null ],
+    [ "getContainer", "da/db0/a44773.html#a7255c3951be34e6f3643eba0dcbef128", null ],
+    [ "getContainerId", "da/db0/a44773.html#aae231c3d1dd131d07f6dd8a3954009f6", null ],
+    [ "getDescription", "da/db0/a44773.html#aed91bac4bff33c7c50a540b39af06335", null ],
+    [ "getFirstAttribute", "da/db0/a44773.html#a8ebb4d57b6e292a08c0bc3c84e4785f2", null ],
+    [ "getId", "da/db0/a44773.html#ade1c8a42d3b2f24d9d9190e9c57d73c1", null ],
+    [ "getName", "da/db0/a44773.html#a364c499b1f8568cc1dd8c85051fe594d", null ],
+    [ "hasRole", "da/db0/a44773.html#a337ede4e579ca124fe9c66b68c9b4667", null ],
+    [ "isClientRole", "da/db0/a44773.html#a9a5cfdda5e90745b2428f5ac48ddf013", null ],
+    [ "isComposite", "da/db0/a44773.html#a7d9a82a7aafc1996f3687b1b647fca2c", null ],
+    [ "removeAttribute", "da/db0/a44773.html#a791a709a80a7cc0cfe7c88c86cfa2557", null ],
+    [ "removeCompositeRole", "da/db0/a44773.html#a2422bd241d5d44e5921073618823ad0f", null ],
+    [ "setAttribute", "da/db0/a44773.html#a779c14daf1420fba4521520011355d1e", null ],
+    [ "setDescription", "da/db0/a44773.html#a53691822765e6fe24b5645c2d80effe9", null ],
+    [ "setName", "da/db0/a44773.html#acaaab2e66ecd508cc52ac4fc47896601", null ],
+    [ "setSingleAttribute", "da/db0/a44773.html#a8b709772b43ebfcb34ae682901bfe4ce", null ],
+    [ "realm", "da/db0/a44773.html#a034d5a3e49fce6a6faceff30aa2b5dce", null ],
+    [ "storageId", "da/db0/a44773.html#aaa9935e27a53f2452a1f7266a1aab7be", null ]
+];

@@ -1,0 +1,211 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oid4vc/issuance/keybinding/AttestationProofValidator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d8/d50/a12152_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AttestationProofValidator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d8/d50/a12152.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2025 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oid4vc.issuance.keybinding;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwk.JWK;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.issuance.VCIssuanceContext;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.issuance.VCIssuerException;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.ErrorType;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.KeyAttestationJwtBody;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.ProofType;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.Proofs;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.SupportedCredentialConfiguration;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d4/dee/a38189.html">   40</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d4/dee/a38189.html">AttestationProofValidator</a> <span class="keyword">extends</span> <a class="code" href="../../d2/dfd/a38181.html">AbstractProofValidator</a> {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d4/dee/a38189.html#a40422366dd557dd73d285188b50cf7e4">   42</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d7c/a38185.html">AttestationKeyResolver</a> <a class="code" href="../../d4/dee/a38189.html#a40422366dd557dd73d285188b50cf7e4">keyResolver</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d4/dee/a38189.html#a9c9f56ae62e16fb7e7d953e7aa904ec1">   44</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dee/a38189.html#a9c9f56ae62e16fb7e7d953e7aa904ec1">AttestationProofValidator</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../df/d7c/a38185.html">AttestationKeyResolver</a> <a class="code" href="../../d4/dee/a38189.html#a40422366dd557dd73d285188b50cf7e4">keyResolver</a>) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        super(session);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        this.keyResolver = <a class="code" href="../../d4/dee/a38189.html#a40422366dd557dd73d285188b50cf7e4">keyResolver</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    @Override</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d4/dee/a38189.html#a9816f2437294d29c92850cdb5d33e55a">   50</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d4/dee/a38189.html#a9816f2437294d29c92850cdb5d33e55a">getProofType</a>() {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d4f/a38581.html">ProofType</a>.<a class="code" href="../../d6/d4f/a38581.html#a13adaa2d50becc1844a00aade679508d">ATTESTATION</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    @Override</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d4/dee/a38189.html#a25fa84637b3134396ac9b8fe12107504">   55</a></span>&#160;    <span class="keyword">public</span> List&lt;JWK&gt; <a class="code" href="../../d4/dee/a38189.html#a25fa84637b3134396ac9b8fe12107504">validateProof</a>(<a class="code" href="../../d0/de1/a38397.html">VCIssuanceContext</a> vcIssuanceContext) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a> {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            String jwt = <a class="code" href="../../d4/dee/a38189.html#a1951ce2ada2ff06797eb47bef9bd2c13">extractAttestationProof</a>(vcIssuanceContext);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <a class="code" href="../../d3/d9d/a38549.html">KeyAttestationJwtBody</a> attestationBody = <a class="code" href="../../da/d8d/a38197.html">AttestationValidatorUtil</a>.<a class="code" href="../../da/d8d/a38197.html#a0b68dccf3215280e71c04c5039c6a20a">validateAttestationJwt</a>(</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                    jwt, <a class="code" href="../../d2/dfd/a38181.html#a37b486c775c197701ebcc56742e25d8f">keycloakSession</a>, vcIssuanceContext, <a class="code" href="../../d4/dee/a38189.html#a40422366dd557dd73d285188b50cf7e4">keyResolver</a>);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="keywordflow">if</span> (attestationBody.<a class="code" href="../../d3/d9d/a38549.html#a89a802512380a161f0fed54080f7d61e">getAttestedKeys</a>() == <span class="keyword">null</span> || attestationBody.<a class="code" href="../../d3/d9d/a38549.html#a89a802512380a161f0fed54080f7d61e">getAttestedKeys</a>().isEmpty()) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a>(<a class="code" href="../../d9/d84/a38525.html">ErrorType</a>.<a class="code" href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">INVALID_PROOF</a>, <span class="stringliteral">&quot;No valid attested keys found in attestation proof&quot;</span>);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">return</span> attestationBody.<a class="code" href="../../d3/d9d/a38549.html#a89a802512380a161f0fed54080f7d61e">getAttestedKeys</a>();</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a> e) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <span class="keywordflow">throw</span> e; <span class="comment">// Re-throw specific exceptions</span></div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a>(<a class="code" href="../../d9/d84/a38525.html">ErrorType</a>.<a class="code" href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">INVALID_PROOF</a>, <span class="stringliteral">&quot;Failed to validate attestation proof: &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../d4/dee/a38189.html#a1951ce2ada2ff06797eb47bef9bd2c13">   74</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d4/dee/a38189.html#a1951ce2ada2ff06797eb47bef9bd2c13">extractAttestationProof</a>(<a class="code" href="../../d0/de1/a38397.html">VCIssuanceContext</a> vcIssuanceContext)</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <span class="keywordflow">throws</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a> {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <a class="code" href="../../de/d6c/a38605.html">SupportedCredentialConfiguration</a> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a> = Optional.ofNullable(vcIssuanceContext.getCredentialConfig())</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                .orElseThrow(() -&gt; <span class="keyword">new</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a>(<a class="code" href="../../d9/d84/a38525.html">ErrorType</a>.<a class="code" href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">INVALID_PROOF</a>, <span class="stringliteral">&quot;Credential configuration is missing&quot;</span>));</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.getProofTypesSupported() == <span class="keyword">null</span> || <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.getProofTypesSupported().getSupportedProofTypes().get(<span class="stringliteral">&quot;attestation&quot;</span>) == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a>(<a class="code" href="../../d9/d84/a38525.html">ErrorType</a>.<a class="code" href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">INVALID_PROOF</a>, <span class="stringliteral">&quot;Attestation proof type not supported&quot;</span>);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <a class="code" href="../../d1/dae/a38577.html">Proofs</a> proofs = vcIssuanceContext.getCredentialRequest().getProofs();</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">if</span> (proofs == <span class="keyword">null</span> || proofs.<a class="code" href="../../d1/dae/a38577.html#a7c237a76013760f455d38bef63e69897">getAttestation</a>() == <span class="keyword">null</span> || proofs.<a class="code" href="../../d1/dae/a38577.html#a7c237a76013760f455d38bef63e69897">getAttestation</a>().isEmpty()) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a>(<a class="code" href="../../d9/d84/a38525.html">ErrorType</a>.<a class="code" href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">INVALID_PROOF</a>, <span class="stringliteral">&quot;Expected a proof of type attestation: &quot;</span> + <a class="code" href="../../d6/d4f/a38581.html">ProofType</a>.<a class="code" href="../../d6/d4f/a38581.html#ab6f29581fa83b7a9c4588a567ff40e76">JWT</a>);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">if</span> (proofs.<a class="code" href="../../d1/dae/a38577.html#a7c237a76013760f455d38bef63e69897">getAttestation</a>().size() &gt; 1) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d03/a38401.html">VCIssuerException</a>(<a class="code" href="../../d9/d84/a38525.html">ErrorType</a>.<a class="code" href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">INVALID_PROOF</a>, <span class="stringliteral">&quot;Multiple attestation proofs found; only one is allowed&quot;</span>);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> proofs.<a class="code" href="../../d1/dae/a38577.html#a7c237a76013760f455d38bef63e69897">getAttestation</a>().get(0);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa38181_html"><div class="ttname"><a href="../../d2/dfd/a38181.html">org.keycloak.protocol.oid4vc.issuance.keybinding.AbstractProofValidator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d9d/a12146_source.html#l00030">AbstractProofValidator.java:30</a></div></div>
+<div class="ttc" id="aa38181_html_a37b486c775c197701ebcc56742e25d8f"><div class="ttname"><a href="../../d2/dfd/a38181.html#a37b486c775c197701ebcc56742e25d8f">org.keycloak.protocol.oid4vc.issuance.keybinding.AbstractProofValidator.keycloakSession</a></div><div class="ttdeci">final KeycloakSession keycloakSession</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d9d/a12146_source.html#l00032">AbstractProofValidator.java:32</a></div></div>
+<div class="ttc" id="aa38185_html"><div class="ttname"><a href="../../df/d7c/a38185.html">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationKeyResolver</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d9b/a12149_source.html#l00030">AttestationKeyResolver.java:30</a></div></div>
+<div class="ttc" id="aa38189_html"><div class="ttname"><a href="../../d4/dee/a38189.html">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationProofValidator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a12152_source.html#l00040">AttestationProofValidator.java:40</a></div></div>
+<div class="ttc" id="aa38189_html_a1951ce2ada2ff06797eb47bef9bd2c13"><div class="ttname"><a href="../../d4/dee/a38189.html#a1951ce2ada2ff06797eb47bef9bd2c13">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationProofValidator.extractAttestationProof</a></div><div class="ttdeci">String extractAttestationProof(VCIssuanceContext vcIssuanceContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a12152_source.html#l00074">AttestationProofValidator.java:74</a></div></div>
+<div class="ttc" id="aa38189_html_a25fa84637b3134396ac9b8fe12107504"><div class="ttname"><a href="../../d4/dee/a38189.html#a25fa84637b3134396ac9b8fe12107504">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationProofValidator.validateProof</a></div><div class="ttdeci">List&lt; JWK &gt; validateProof(VCIssuanceContext vcIssuanceContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a12152_source.html#l00055">AttestationProofValidator.java:55</a></div></div>
+<div class="ttc" id="aa38189_html_a40422366dd557dd73d285188b50cf7e4"><div class="ttname"><a href="../../d4/dee/a38189.html#a40422366dd557dd73d285188b50cf7e4">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationProofValidator.keyResolver</a></div><div class="ttdeci">final AttestationKeyResolver keyResolver</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a12152_source.html#l00042">AttestationProofValidator.java:42</a></div></div>
+<div class="ttc" id="aa38189_html_a9816f2437294d29c92850cdb5d33e55a"><div class="ttname"><a href="../../d4/dee/a38189.html#a9816f2437294d29c92850cdb5d33e55a">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationProofValidator.getProofType</a></div><div class="ttdeci">String getProofType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a12152_source.html#l00050">AttestationProofValidator.java:50</a></div></div>
+<div class="ttc" id="aa38189_html_a9c9f56ae62e16fb7e7d953e7aa904ec1"><div class="ttname"><a href="../../d4/dee/a38189.html#a9c9f56ae62e16fb7e7d953e7aa904ec1">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationProofValidator.AttestationProofValidator</a></div><div class="ttdeci">AttestationProofValidator(KeycloakSession session, AttestationKeyResolver keyResolver)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a12152_source.html#l00044">AttestationProofValidator.java:44</a></div></div>
+<div class="ttc" id="aa38197_html"><div class="ttname"><a href="../../da/d8d/a38197.html">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationValidatorUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d62/a12158_source.html#l00080">AttestationValidatorUtil.java:80</a></div></div>
+<div class="ttc" id="aa38197_html_a0b68dccf3215280e71c04c5039c6a20a"><div class="ttname"><a href="../../da/d8d/a38197.html#a0b68dccf3215280e71c04c5039c6a20a">org.keycloak.protocol.oid4vc.issuance.keybinding.AttestationValidatorUtil.validateAttestationJwt</a></div><div class="ttdeci">static KeyAttestationJwtBody validateAttestationJwt(String attestationJwt, KeycloakSession keycloakSession, VCIssuanceContext vcIssuanceContext, AttestationKeyResolver keyResolver)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d62/a12158_source.html#l00092">AttestationValidatorUtil.java:92</a></div></div>
+<div class="ttc" id="aa38397_html"><div class="ttname"><a href="../../d0/de1/a38397.html">org.keycloak.protocol.oid4vc.issuance.VCIssuanceContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/de1/a12296_source.html#l00036">VCIssuanceContext.java:36</a></div></div>
+<div class="ttc" id="aa38401_html"><div class="ttname"><a href="../../d9/d03/a38401.html">org.keycloak.protocol.oid4vc.issuance.VCIssuerException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4c/a12299_source.html#l00027">VCIssuerException.java:27</a></div></div>
+<div class="ttc" id="aa38525_html"><div class="ttname"><a href="../../d9/d84/a38525.html">org.keycloak.protocol.oid4vc.model.ErrorType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/da5/a12371_source.html#l00028">ErrorType.java:28</a></div></div>
+<div class="ttc" id="aa38525_html_a7a149e4a0a624e43292fad8a3878efa9"><div class="ttname"><a href="../../d9/d84/a38525.html#a7a149e4a0a624e43292fad8a3878efa9">org.keycloak.protocol.oid4vc.model.ErrorType.INVALID_PROOF</a></div><div class="ttdeci">INVALID_PROOF</div><div class="ttdef"><b>Definition:</b> <a href="../../df/da5/a12371_source.html#l00038">ErrorType.java:38</a></div></div>
+<div class="ttc" id="aa38549_html"><div class="ttname"><a href="../../d3/d9d/a38549.html">org.keycloak.protocol.oid4vc.model.KeyAttestationJwtBody</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d58/a12389_source.html#l00036">KeyAttestationJwtBody.java:36</a></div></div>
+<div class="ttc" id="aa38549_html_a89a802512380a161f0fed54080f7d61e"><div class="ttname"><a href="../../d3/d9d/a38549.html#a89a802512380a161f0fed54080f7d61e">org.keycloak.protocol.oid4vc.model.KeyAttestationJwtBody.getAttestedKeys</a></div><div class="ttdeci">List&lt; JWK &gt; getAttestedKeys()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d58/a12389_source.html#l00078">KeyAttestationJwtBody.java:78</a></div></div>
+<div class="ttc" id="aa38577_html"><div class="ttname"><a href="../../d1/dae/a38577.html">org.keycloak.protocol.oid4vc.model.Proofs</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dec/a12410_source.html#l00034">Proofs.java:34</a></div></div>
+<div class="ttc" id="aa38577_html_a7c237a76013760f455d38bef63e69897"><div class="ttname"><a href="../../d1/dae/a38577.html#a7c237a76013760f455d38bef63e69897">org.keycloak.protocol.oid4vc.model.Proofs.getAttestation</a></div><div class="ttdeci">List&lt; String &gt; getAttestation()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dec/a12410_source.html#l00063">Proofs.java:63</a></div></div>
+<div class="ttc" id="aa38581_html"><div class="ttname"><a href="../../d6/d4f/a38581.html">org.keycloak.protocol.oid4vc.model.ProofType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d83/a12413_source.html#l00026">ProofType.java:26</a></div></div>
+<div class="ttc" id="aa38581_html_a13adaa2d50becc1844a00aade679508d"><div class="ttname"><a href="../../d6/d4f/a38581.html#a13adaa2d50becc1844a00aade679508d">org.keycloak.protocol.oid4vc.model.ProofType.ATTESTATION</a></div><div class="ttdeci">static final String ATTESTATION</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d83/a12413_source.html#l00030">ProofType.java:30</a></div></div>
+<div class="ttc" id="aa38581_html_ab6f29581fa83b7a9c4588a567ff40e76"><div class="ttname"><a href="../../d6/d4f/a38581.html#ab6f29581fa83b7a9c4588a567ff40e76">org.keycloak.protocol.oid4vc.model.ProofType.JWT</a></div><div class="ttdeci">static final String JWT</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d83/a12413_source.html#l00028">ProofType.java:28</a></div></div>
+<div class="ttc" id="aa38605_html"><div class="ttname"><a href="../../de/d6c/a38605.html">org.keycloak.protocol.oid4vc.model.SupportedCredentialConfiguration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d4f/a12431_source.html#l00040">SupportedCredentialConfiguration.java:40</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_238f754b72260a7e549ba2f6c6538694.html">oid4vc</a></li><li class="navelem"><a class="el" href="../../dir_b2792df9380bc3582d7acebcbd59f81c.html">issuance</a></li><li class="navelem"><a class="el" href="../../dir_a0b2c7f7452f2cc29254a27d723f06a9.html">keybinding</a></li><li class="navelem"><a class="el" href="../../d8/d50/a12152.html">AttestationProofValidator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

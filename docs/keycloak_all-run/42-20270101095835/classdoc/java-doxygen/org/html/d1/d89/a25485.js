@@ -1,0 +1,28 @@
+var a25485 =
+[
+    [ "backOffBaseTimeMillis", "d1/d89/a25485.html#a3ef2c8cc916bd66342886409fac7904e", null ],
+    [ "blockingManager", "d1/d89/a25485.html#ad27ef8d3bd87f362830ed2589e8da12a", null ],
+    [ "cache", "d1/d89/a25485.html#a34b4d98b2d1afe2ff826996c58fad278", null ],
+    [ "close", "d1/d89/a25485.html#afa02ec50a0f745d10b79034fdbdf1cda", null ],
+    [ "create", "d1/d89/a25485.html#aad1b1531705070bed6acf266d0eb08ed", null ],
+    [ "create", "d1/d89/a25485.html#aa09925cc5fc04d8ce61ca828cfad1968", null ],
+    [ "createAndEnlistTransaction", "d1/d89/a25485.html#a729f2c64a6ecf0a09b80aa85fda860ec", null ],
+    [ "deleted", "d1/d89/a25485.html#aeb824f87d3cad86ccd0756d6e5bf141c", null ],
+    [ "dependsOn", "d1/d89/a25485.html#a7aea003a1b4b01e5760b5abc567c732c", null ],
+    [ "getConfigMetadata", "d1/d89/a25485.html#ada523670dd3dd7fd3cbfa7c8dd6c7907", null ],
+    [ "getId", "d1/d89/a25485.html#a21c5cc19629e1bf0b6dd215dafa27fae", null ],
+    [ "getOperationalInfo", "d1/d89/a25485.html#a256fdcac8447c837041d6007b027e479", null ],
+    [ "init", "d1/d89/a25485.html#a2582ed08f4ae3faa90a59d1cd7b3b919", null ],
+    [ "isSupported", "d1/d89/a25485.html#a9864bddd5259c92ddc6c32586799f1b7", null ],
+    [ "maxRetries", "d1/d89/a25485.html#a160c8de4009931493c9dfd8d70fbb54a", null ],
+    [ "order", "d1/d89/a25485.html#abba2c3282b2696eba5f8daa625618a64", null ],
+    [ "postInit", "d1/d89/a25485.html#a357138e547e0e3e4ad3eab6fc0256eda", null ],
+    [ "setMaxRetries", "d1/d89/a25485.html#afbbe80b2d9d70f8f102a9a07abc1b4f2", null ],
+    [ "wrapFromCache", "d1/d89/a25485.html#a41719ce4cbbfb44d30485a583ff6ad0e", null ],
+    [ "backOffBaseTimeMillis", "d1/d89/a25485.html#add7e8ec62b26ae65188082b6f060a40c", null ],
+    [ "blockingManager", "d1/d89/a25485.html#a1c428abfc2915f1045432c6b41135188", null ],
+    [ "cache", "d1/d89/a25485.html#a37449f568f6ddb9762597902534b3cfe", null ],
+    [ "log", "d1/d89/a25485.html#a6855fa87c3613af0e44d7fb37d2ef221", null ],
+    [ "maxRetries", "d1/d89/a25485.html#aa2645aa9552a334b646ad69b998764d5", null ],
+    [ "PROTO_ENTITY", "d1/d89/a25485.html#a7fd4f0aca8e569750b62f7fc62dad54e", null ]
+];

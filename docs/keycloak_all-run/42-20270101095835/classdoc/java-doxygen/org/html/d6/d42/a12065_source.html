@@ -1,0 +1,255 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oid4vc/issuance/credentialbuilder/JwtCredentialBuilder.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d6/d42/a12065_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">JwtCredentialBuilder.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d6/d42/a12065.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2024 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oid4vc.issuance.credentialbuilder;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.time.Instant;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.function.UnaryOperator;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.VCFormat;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.JWSBuilder;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.models.oid4vci.CredentialScopeModel;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.issuance.TimeClaimNormalizer;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.issuance.TimeProvider;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.CredentialBuildConfig;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.CredentialDefinition;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.CredentialSubject;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.SupportedCredentialConfiguration;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.VerifiableCredential;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.representations.JsonWebToken;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OID4VCConstants.CLAIM_NAME_SUBJECT_ID;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html">   40</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d8/d59/a38073.html">JwtCredentialBuilder</a> <span class="keyword">implements</span> <a class="code" href="../../d3/d63/a38049.html">CredentialBuilder</a> {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#a270ad58880a3f6c64a5b590926fa9ccb">   42</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d8/d59/a38073.html#a270ad58880a3f6c64a5b590926fa9ccb">VC_CLAIM_KEY</a> = <span class="stringliteral">&quot;vc&quot;</span>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d6/dcd/a38393.html">TimeProvider</a> <a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#ab914d1b7e1b0941442961382446a6331">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> UnaryOperator&lt;Instant&gt; <a class="code" href="../../d8/d59/a38073.html#ab914d1b7e1b0941442961382446a6331">issuanceTimeNormalizer</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#ac93c0a949ba2fca45a3792d87ed0c131">   47</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d8/d59/a38073.html#ac93c0a949ba2fca45a3792d87ed0c131">JwtCredentialBuilder</a>(<a class="code" href="../../d6/dcd/a38393.html">TimeProvider</a> <a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keyword">this</span>(<a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>, instant -&gt; {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalStateException(<span class="stringliteral">&quot;KeycloakSession must not be null when defaulting issuance time&quot;</span>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        });</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    }</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#a5b053ad0d1421162b6cc76c3147f2874">   53</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d8/d59/a38073.html#a5b053ad0d1421162b6cc76c3147f2874">JwtCredentialBuilder</a>(<a class="code" href="../../d6/dcd/a38393.html">TimeProvider</a> <a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>, <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keyword">this</span>(<a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>, <span class="keyword">new</span> <a class="code" href="../../da/d10/a38381.html">TimeClaimNormalizer</a>(</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                Objects.requireNonNull(session, <span class="stringliteral">&quot;KeycloakSession must not be null when defaulting issuance time&quot;</span>)</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        )::normalize);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#aad63d097db92f65282925bef3f80349d">   59</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d8/d59/a38073.html#aad63d097db92f65282925bef3f80349d">JwtCredentialBuilder</a>(<a class="code" href="../../d6/dcd/a38393.html">TimeProvider</a> <a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>, UnaryOperator&lt;Instant&gt; <a class="code" href="../../d8/d59/a38073.html#ab914d1b7e1b0941442961382446a6331">issuanceTimeNormalizer</a>) {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        this.timeProvider = Objects.requireNonNull(<a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>, <span class="stringliteral">&quot;TimeProvider must not be null&quot;</span>);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        this.issuanceTimeNormalizer = Objects.requireNonNull(<a class="code" href="../../d8/d59/a38073.html#ab914d1b7e1b0941442961382446a6331">issuanceTimeNormalizer</a>, <span class="stringliteral">&quot;Issuance time normalizer must not be null&quot;</span>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    @Override</div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#ab7b7b071e9f0a863bd71dd55626bd765">   65</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d8/d59/a38073.html#ab7b7b071e9f0a863bd71dd55626bd765">getSupportedFormat</a>() {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d8a/a21761.html">VCFormat</a>.<a class="code" href="../../de/d8a/a21761.html#ac13f189d3c973a1ffd91a01325a5d2e4">JWT_VC</a>;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    @Override</div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#af6fbd9808fb87d429fb251124617734f">   70</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d5/d10/a38069.html">JwtCredentialBody</a> <a class="code" href="../../d8/d59/a38073.html#af6fbd9808fb87d429fb251124617734f">buildCredentialBody</a>(</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            <a class="code" href="../../da/dc9/a38621.html">VerifiableCredential</a> verifiableCredential,</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            <a class="code" href="../../dd/dff/a38429.html">CredentialBuildConfig</a> credentialBuildConfig</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    ) <span class="keywordflow">throws</span> <a class="code" href="../../d5/dbc/a38053.html">CredentialBuilderException</a> {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <span class="comment">// Populate the issuer field of the VC</span></div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        verifiableCredential.setIssuer(credentialBuildConfig.getCredentialIssuer());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="comment">// Get the issuance date from the credential. Since nbf is mandatory, we set it to the current time if not</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="comment">// provided. Only normalize if we&#39;re using the default time, as VC issuanceDate is already normalized.</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        Instant issuanceInstant = Optional.ofNullable(verifiableCredential.getIssuanceDate())</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                .orElseGet(() -&gt; {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    Instant defaultTime = Instant.ofEpochSecond(<a class="code" href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">timeProvider</a>.<a class="code" href="../../d6/dcd/a38393.html#aad6296fe9124fbc6528abd02db95a4ac">currentTimeSeconds</a>());</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                    <span class="keywordflow">return</span> <a class="code" href="../../d8/d59/a38073.html#ab914d1b7e1b0941442961382446a6331">issuanceTimeNormalizer</a>.apply(defaultTime);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                });</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordtype">long</span> iat = issuanceInstant.getEpochSecond();</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="comment">// set mandatory fields</span></div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a> jsonWebToken = <span class="keyword">new</span> <a class="code" href="../../d0/d84/a21301.html">JsonWebToken</a>()</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                .<a class="code" href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">issuer</a>(verifiableCredential.getIssuer().toString())</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                .nbf(iat)</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                .id(<a class="code" href="../../d8/d4b/a38065.html">CredentialBuilderUtils</a>.<a class="code" href="../../d8/d4b/a38065.html#a35548a8eb33e90765127c80c62abe730">createCredentialId</a>(verifiableCredential));</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        jsonWebToken.<a class="code" href="../../d0/d84/a21301.html#a83cf2496dbaad76e003c3f22299db1ae">setOtherClaims</a>(<a class="code" href="../../d8/d59/a38073.html#a270ad58880a3f6c64a5b590926fa9ccb">VC_CLAIM_KEY</a>, verifiableCredential);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="comment">// expiry is optional</span></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        Optional.ofNullable(verifiableCredential.getExpirationDate())</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                .ifPresent(d -&gt; jsonWebToken.<a class="code" href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">exp</a>(d.getEpochSecond()));</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="comment">// sub should only be set if the credential subject has an id.</span></div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <a class="code" href="../../d2/dc6/a38497.html">CredentialSubject</a> subject = verifiableCredential.getCredentialSubject();</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        Optional.ofNullable(subject.<a class="code" href="../../d2/dc6/a38497.html#a37d24d828191841a3a4fab0d2e3d13f7">getClaims</a>().get(CLAIM_NAME_SUBJECT_ID))</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                .map(Object::toString)</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                .ifPresent(jsonWebToken::subject);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <a class="code" href="../../df/d01/a20457.html">JWSBuilder</a>.<a class="code" href="../../de/d92/a20461.html">EncodingBuilder</a> jwsBuilder = <span class="keyword">new</span> <a class="code" href="../../df/d01/a20457.html">JWSBuilder</a>()</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                .<a class="code" href="../../df/d01/a20457.html#a008d5363aead64e7fb60240a04516930">type</a>(credentialBuildConfig.getTokenJwsType())</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                .jsonContent(jsonWebToken);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d10/a38069.html">JwtCredentialBody</a>(jwsBuilder);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    @Override</div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../d8/d59/a38073.html#a80202b4a992fa51df47606a84c0464ea">  112</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/d59/a38073.html#a80202b4a992fa51df47606a84c0464ea">contributeToMetadata</a>(<a class="code" href="../../de/d6c/a38605.html">SupportedCredentialConfiguration</a> credentialConfig, <a class="code" href="../../d6/dec/a34089.html">CredentialScopeModel</a> credentialScope) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <a class="code" href="../../dc/d7c/a38437.html">CredentialDefinition</a> credentialDefinition = <a class="code" href="../../dc/d7c/a38437.html">CredentialDefinition</a>.<a class="code" href="../../dc/d7c/a38437.html#af3642c42f8691fd577b69402a499e62d">parse</a>(credentialScope);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="comment">// @context must not be included for jwt_vc_json format per OID4VCI spec;</span></div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="comment">// it is only valid for ldp_vc format.</span></div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        credentialDefinition.<a class="code" href="../../dc/d7c/a38437.html#a22ef400cdda59c9bf843c7efd15e867f">setContext</a>(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        credentialConfig.<a class="code" href="../../de/d6c/a38605.html#ab302343336b6b1844d3bf0dfe5331075">setCredentialDefinition</a>(credentialDefinition);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;}</div>
+<div class="ttc" id="aa20457_html"><div class="ttname"><a href="../../df/d01/a20457.html">org.keycloak.jose.jws.JWSBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d93/a00875_source.html#l00043">JWSBuilder.java:43</a></div></div>
+<div class="ttc" id="aa20457_html_a008d5363aead64e7fb60240a04516930"><div class="ttname"><a href="../../df/d01/a20457.html#a008d5363aead64e7fb60240a04516930">org.keycloak.jose.jws.JWSBuilder.type</a></div><div class="ttdeci">String type</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d93/a00875_source.html#l00044">JWSBuilder.java:44</a></div></div>
+<div class="ttc" id="aa20461_html"><div class="ttname"><a href="../../de/d92/a20461.html">org.keycloak.jose.jws.JWSBuilder.EncodingBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d93/a00875_source.html#l00172">JWSBuilder.java:172</a></div></div>
+<div class="ttc" id="aa21301_html"><div class="ttname"><a href="../../d0/d84/a21301.html">org.keycloak.representations.JsonWebToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00046">JsonWebToken.java:46</a></div></div>
+<div class="ttc" id="aa21301_html_a079b4794faade91312ce57414672eca1"><div class="ttname"><a href="../../d0/d84/a21301.html#a079b4794faade91312ce57414672eca1">org.keycloak.representations.JsonWebToken.issuer</a></div><div class="ttdeci">String issuer</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00065">JsonWebToken.java:65</a></div></div>
+<div class="ttc" id="aa21301_html_a83cf2496dbaad76e003c3f22299db1ae"><div class="ttname"><a href="../../d0/d84/a21301.html#a83cf2496dbaad76e003c3f22299db1ae">org.keycloak.representations.JsonWebToken.setOtherClaims</a></div><div class="ttdeci">void setOtherClaims(String name, Object value)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00276">JsonWebToken.java:276</a></div></div>
+<div class="ttc" id="aa21301_html_a8f37ba38999f28a7ab7ff2f4214f0bd3"><div class="ttname"><a href="../../d0/d84/a21301.html#a8f37ba38999f28a7ab7ff2f4214f0bd3">org.keycloak.representations.JsonWebToken.exp</a></div><div class="ttdeci">Long exp</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00060">JsonWebToken.java:60</a></div></div>
+<div class="ttc" id="aa21761_html"><div class="ttname"><a href="../../de/d8a/a21761.html">org.keycloak.VCFormat</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dee/a01646_source.html#l00026">VCFormat.java:26</a></div></div>
+<div class="ttc" id="aa21761_html_ac13f189d3c973a1ffd91a01325a5d2e4"><div class="ttname"><a href="../../de/d8a/a21761.html#ac13f189d3c973a1ffd91a01325a5d2e4">org.keycloak.VCFormat.JWT_VC</a></div><div class="ttdeci">String JWT_VC</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dee/a01646_source.html#l00035">VCFormat.java:35</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa34089_html"><div class="ttname"><a href="../../d6/dec/a34089.html">org.keycloak.models.oid4vci.CredentialScopeModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d11/a09512_source.html#l00042">CredentialScopeModel.java:42</a></div></div>
+<div class="ttc" id="aa38049_html"><div class="ttname"><a href="../../d3/d63/a38049.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.CredentialBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dee/a69737_source.html#l00026">CredentialBuilder.java:26</a></div></div>
+<div class="ttc" id="aa38053_html"><div class="ttname"><a href="../../d5/dbc/a38053.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.CredentialBuilderException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d69/a12050_source.html#l00025">CredentialBuilderException.java:25</a></div></div>
+<div class="ttc" id="aa38065_html"><div class="ttname"><a href="../../d8/d4b/a38065.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.CredentialBuilderUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d27/a12059_source.html#l00026">CredentialBuilderUtils.java:26</a></div></div>
+<div class="ttc" id="aa38065_html_a35548a8eb33e90765127c80c62abe730"><div class="ttname"><a href="../../d8/d4b/a38065.html#a35548a8eb33e90765127c80c62abe730">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.CredentialBuilderUtils.createCredentialId</a></div><div class="ttdeci">static String createCredentialId(VerifiableCredential verifiableCredential)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d27/a12059_source.html#l00031">CredentialBuilderUtils.java:31</a></div></div>
+<div class="ttc" id="aa38069_html"><div class="ttname"><a href="../../d5/d10/a38069.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBody</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d24/a12062_source.html#l00029">JwtCredentialBody.java:29</a></div></div>
+<div class="ttc" id="aa38073_html"><div class="ttname"><a href="../../d8/d59/a38073.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00040">JwtCredentialBuilder.java:40</a></div></div>
+<div class="ttc" id="aa38073_html_a270ad58880a3f6c64a5b590926fa9ccb"><div class="ttname"><a href="../../d8/d59/a38073.html#a270ad58880a3f6c64a5b590926fa9ccb">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.VC_CLAIM_KEY</a></div><div class="ttdeci">static final String VC_CLAIM_KEY</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00042">JwtCredentialBuilder.java:42</a></div></div>
+<div class="ttc" id="aa38073_html_a5b053ad0d1421162b6cc76c3147f2874"><div class="ttname"><a href="../../d8/d59/a38073.html#a5b053ad0d1421162b6cc76c3147f2874">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.JwtCredentialBuilder</a></div><div class="ttdeci">JwtCredentialBuilder(TimeProvider timeProvider, KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00053">JwtCredentialBuilder.java:53</a></div></div>
+<div class="ttc" id="aa38073_html_a80202b4a992fa51df47606a84c0464ea"><div class="ttname"><a href="../../d8/d59/a38073.html#a80202b4a992fa51df47606a84c0464ea">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.contributeToMetadata</a></div><div class="ttdeci">void contributeToMetadata(SupportedCredentialConfiguration credentialConfig, CredentialScopeModel credentialScope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00112">JwtCredentialBuilder.java:112</a></div></div>
+<div class="ttc" id="aa38073_html_aab39d1b3c6291bce2b32b34a7880ed8b"><div class="ttname"><a href="../../d8/d59/a38073.html#aab39d1b3c6291bce2b32b34a7880ed8b">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.timeProvider</a></div><div class="ttdeci">final TimeProvider timeProvider</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00044">JwtCredentialBuilder.java:44</a></div></div>
+<div class="ttc" id="aa38073_html_aad63d097db92f65282925bef3f80349d"><div class="ttname"><a href="../../d8/d59/a38073.html#aad63d097db92f65282925bef3f80349d">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.JwtCredentialBuilder</a></div><div class="ttdeci">JwtCredentialBuilder(TimeProvider timeProvider, UnaryOperator&lt; Instant &gt; issuanceTimeNormalizer)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00059">JwtCredentialBuilder.java:59</a></div></div>
+<div class="ttc" id="aa38073_html_ab7b7b071e9f0a863bd71dd55626bd765"><div class="ttname"><a href="../../d8/d59/a38073.html#ab7b7b071e9f0a863bd71dd55626bd765">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.getSupportedFormat</a></div><div class="ttdeci">String getSupportedFormat()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00065">JwtCredentialBuilder.java:65</a></div></div>
+<div class="ttc" id="aa38073_html_ab914d1b7e1b0941442961382446a6331"><div class="ttname"><a href="../../d8/d59/a38073.html#ab914d1b7e1b0941442961382446a6331">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.issuanceTimeNormalizer</a></div><div class="ttdeci">final UnaryOperator&lt; Instant &gt; issuanceTimeNormalizer</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00045">JwtCredentialBuilder.java:45</a></div></div>
+<div class="ttc" id="aa38073_html_ac93c0a949ba2fca45a3792d87ed0c131"><div class="ttname"><a href="../../d8/d59/a38073.html#ac93c0a949ba2fca45a3792d87ed0c131">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.JwtCredentialBuilder</a></div><div class="ttdeci">JwtCredentialBuilder(TimeProvider timeProvider)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00047">JwtCredentialBuilder.java:47</a></div></div>
+<div class="ttc" id="aa38073_html_af6fbd9808fb87d429fb251124617734f"><div class="ttname"><a href="../../d8/d59/a38073.html#af6fbd9808fb87d429fb251124617734f">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.JwtCredentialBuilder.buildCredentialBody</a></div><div class="ttdeci">JwtCredentialBody buildCredentialBody(VerifiableCredential verifiableCredential, CredentialBuildConfig credentialBuildConfig)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d42/a12065_source.html#l00070">JwtCredentialBuilder.java:70</a></div></div>
+<div class="ttc" id="aa38381_html"><div class="ttname"><a href="../../da/d10/a38381.html">org.keycloak.protocol.oid4vc.issuance.TimeClaimNormalizer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d7f/a12290_source.html#l00045">TimeClaimNormalizer.java:45</a></div></div>
+<div class="ttc" id="aa38393_html"><div class="ttname"><a href="../../d6/dcd/a38393.html">org.keycloak.protocol.oid4vc.issuance.TimeProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/da9/a12293_source.html#l00023">TimeProvider.java:23</a></div></div>
+<div class="ttc" id="aa38393_html_aad6296fe9124fbc6528abd02db95a4ac"><div class="ttname"><a href="../../d6/dcd/a38393.html#aad6296fe9124fbc6528abd02db95a4ac">org.keycloak.protocol.oid4vc.issuance.TimeProvider.currentTimeSeconds</a></div><div class="ttdeci">int currentTimeSeconds()</div></div>
+<div class="ttc" id="aa38429_html"><div class="ttname"><a href="../../dd/dff/a38429.html">org.keycloak.protocol.oid4vc.model.CredentialBuildConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/da2/a12320_source.html#l00036">CredentialBuildConfig.java:36</a></div></div>
+<div class="ttc" id="aa38437_html"><div class="ttname"><a href="../../dc/d7c/a38437.html">org.keycloak.protocol.oid4vc.model.CredentialDefinition</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/def/a12326_source.html#l00034">CredentialDefinition.java:34</a></div></div>
+<div class="ttc" id="aa38437_html_a22ef400cdda59c9bf843c7efd15e867f"><div class="ttname"><a href="../../dc/d7c/a38437.html#a22ef400cdda59c9bf843c7efd15e867f">org.keycloak.protocol.oid4vc.model.CredentialDefinition.setContext</a></div><div class="ttdeci">CredentialDefinition setContext(List&lt; String &gt; context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/def/a12326_source.html#l00056">CredentialDefinition.java:56</a></div></div>
+<div class="ttc" id="aa38437_html_af3642c42f8691fd577b69402a499e62d"><div class="ttname"><a href="../../dc/d7c/a38437.html#af3642c42f8691fd577b69402a499e62d">org.keycloak.protocol.oid4vc.model.CredentialDefinition.parse</a></div><div class="ttdeci">static CredentialDefinition parse(CredentialScopeModel credentialModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/def/a12326_source.html#l00040">CredentialDefinition.java:40</a></div></div>
+<div class="ttc" id="aa38497_html"><div class="ttname"><a href="../../d2/dc6/a38497.html">org.keycloak.protocol.oid4vc.model.CredentialSubject</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6b/a12362_source.html#l00034">CredentialSubject.java:34</a></div></div>
+<div class="ttc" id="aa38497_html_a37d24d828191841a3a4fab0d2e3d13f7"><div class="ttname"><a href="../../d2/dc6/a38497.html#a37d24d828191841a3a4fab0d2e3d13f7">org.keycloak.protocol.oid4vc.model.CredentialSubject.getClaims</a></div><div class="ttdeci">Map&lt; String, Object &gt; getClaims()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6b/a12362_source.html#l00040">CredentialSubject.java:40</a></div></div>
+<div class="ttc" id="aa38605_html"><div class="ttname"><a href="../../de/d6c/a38605.html">org.keycloak.protocol.oid4vc.model.SupportedCredentialConfiguration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d4f/a12431_source.html#l00040">SupportedCredentialConfiguration.java:40</a></div></div>
+<div class="ttc" id="aa38605_html_ab302343336b6b1844d3bf0dfe5331075"><div class="ttname"><a href="../../de/d6c/a38605.html#ab302343336b6b1844d3bf0dfe5331075">org.keycloak.protocol.oid4vc.model.SupportedCredentialConfiguration.setCredentialDefinition</a></div><div class="ttdeci">SupportedCredentialConfiguration setCredentialDefinition(CredentialDefinition credentialDefinition)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d4f/a12431_source.html#l00276">SupportedCredentialConfiguration.java:276</a></div></div>
+<div class="ttc" id="aa38621_html"><div class="ttname"><a href="../../da/dc9/a38621.html">org.keycloak.protocol.oid4vc.model.VerifiableCredential</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/db6/a12443_source.html#l00052">VerifiableCredential.java:52</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_238f754b72260a7e549ba2f6c6538694.html">oid4vc</a></li><li class="navelem"><a class="el" href="../../dir_b2792df9380bc3582d7acebcbd59f81c.html">issuance</a></li><li class="navelem"><a class="el" href="../../dir_11a6eaac5948b4663b418120a27b7110.html">credentialbuilder</a></li><li class="navelem"><a class="el" href="../../d6/d42/a12065.html">JwtCredentialBuilder.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

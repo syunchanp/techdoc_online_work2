@@ -1,0 +1,273 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/credential/hash/Pbkdf2PasswordHashProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('da/d80/a09101_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">Pbkdf2PasswordHashProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../da/d80/a09101.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.credential.hash;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.security.NoSuchAlgorithmException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.security.NoSuchProviderException;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.security.SecureRandom;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.security.spec.InvalidKeySpecException;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.security.spec.KeySpec;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> javax.crypto.SecretKeyFactory;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> javax.crypto.spec.PBEKeySpec;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoIntegration;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.PaddingUtils;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.PasswordPolicy;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.PasswordCredentialModel;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html">   39</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d3/d1d/a33505.html">Pbkdf2PasswordHashProvider</a> <span class="keyword">implements</span> <a class="code" href="../../d2/d8b/a31637.html">PasswordHashProvider</a> {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">   41</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#af645b318268e0894c35232ef12aecb1f">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#af645b318268e0894c35232ef12aecb1f">maxPaddingLength</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a5abfaae7a224f52499bced5d86fa9eb1">   48</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a5abfaae7a224f52499bced5d86fa9eb1">DEFAULT_DERIVED_KEY_SIZE</a> = 512;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a8eea4e9c090ba3756447145cd00db459">   50</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d1d/a33505.html#a8eea4e9c090ba3756447145cd00db459">Pbkdf2PasswordHashProvider</a>(String <a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>, String <a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>, <span class="keywordtype">int</span> minPbkdf2PasswordLengthForPadding) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keyword">this</span>(<a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>, <a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>, <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>, minPbkdf2PasswordLengthForPadding, <a class="code" href="../../d3/d1d/a33505.html#a5abfaae7a224f52499bced5d86fa9eb1">DEFAULT_DERIVED_KEY_SIZE</a>);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    }</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a1f8d37eb7155c417a5f6867146b718d6">   53</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d1d/a33505.html#a1f8d37eb7155c417a5f6867146b718d6">Pbkdf2PasswordHashProvider</a>(String <a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>, String <a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#af645b318268e0894c35232ef12aecb1f">maxPaddingLength</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        this.providerId = <a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        this.pbkdf2Algorithm = <a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        this.defaultIterations = <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        this.maxPaddingLength = <a class="code" href="../../d3/d1d/a33505.html#af645b318268e0894c35232ef12aecb1f">maxPaddingLength</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.derivedKeySize = <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    @Override</div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#af4f55b1741f70b3d20953830f030c289">   62</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/d1d/a33505.html#af4f55b1741f70b3d20953830f030c289">policyCheck</a>(<a class="code" href="../../d3/d1e/a32117.html">PasswordPolicy</a> policy, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordtype">int</span> policyHashIterations = policy != <span class="keyword">null</span> ? policy.<a class="code" href="../../d3/d1e/a32117.html#aaeac9716dc31ff6372707d5b36e9509d">getHashIterations</a>() : -1;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">if</span> (policyHashIterations == -1) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            policyHashIterations = <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>().<a class="code" href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">getHashIterations</a>() == policyHashIterations</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                &amp;&amp; <a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>.equals(credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>().<a class="code" href="../../df/d04/a31821.html#aa13e209870e5de88f01ae48a6e0fb703">getAlgorithm</a>())</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                &amp;&amp; <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a> == <a class="code" href="../../d3/d1d/a33505.html#a3e53833741529a6b5bc1cae2552af0c5">keySize</a>(credential);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    @Override</div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#abc1ef218ab6ca5432bd2ef21d05714a3">   74</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d3/d1d/a33505.html#abc1ef218ab6ca5432bd2ef21d05714a3">encodedCredential</a>(String rawPassword, <span class="keywordtype">int</span> iterations) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">if</span> (iterations == -1) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            iterations = <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>;</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordtype">byte</span>[] salt = <a class="code" href="../../d3/d1d/a33505.html#a01072e323b338a07b5bead5ff79ee880">getSalt</a>();</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        String encodedPassword = <a class="code" href="../../d3/d1d/a33505.html#abc1ef218ab6ca5432bd2ef21d05714a3">encodedCredential</a>(rawPassword, iterations, salt, <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a>.<a class="code" href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">createFromValues</a>(<a class="code" href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">providerId</a>, salt, iterations, encodedPassword);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    @Override</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a1723b3ddf5c7ea849d7efd47ef973221">   86</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d3/d1d/a33505.html#a1723b3ddf5c7ea849d7efd47ef973221">encode</a>(String rawPassword, <span class="keywordtype">int</span> iterations) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keywordflow">if</span> (iterations == -1) {</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            iterations = <a class="code" href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">defaultIterations</a>;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        <span class="keywordtype">byte</span>[] salt = <a class="code" href="../../d3/d1d/a33505.html#a01072e323b338a07b5bead5ff79ee880">getSalt</a>();</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d1d/a33505.html#abc1ef218ab6ca5432bd2ef21d05714a3">encodedCredential</a>(rawPassword, iterations, salt, <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    @Override</div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a7ae204e63f0b1eac341f72d71e5e175b">   96</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/d1d/a33505.html#a7ae204e63f0b1eac341f72d71e5e175b">verify</a>(String rawPassword, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d1d/a33505.html#abc1ef218ab6ca5432bd2ef21d05714a3">encodedCredential</a>(rawPassword, credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>().<a class="code" href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">getHashIterations</a>(), credential.<a class="code" href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">getPasswordSecretData</a>().<a class="code" href="../../da/d15/a31825.html#aa30f7de1db479cbf0ccd024fa72575f9">getSalt</a>(), <a class="code" href="../../d3/d1d/a33505.html#a3e53833741529a6b5bc1cae2552af0c5">keySize</a>(credential)).equals(credential.<a class="code" href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">getPasswordSecretData</a>().<a class="code" href="../../da/d15/a31825.html#af723158a3a686fe1d5de585c1e41b146">getValue</a>());</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a3e53833741529a6b5bc1cae2552af0c5">  100</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a3e53833741529a6b5bc1cae2552af0c5">keySize</a>(<a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <span class="keywordtype">byte</span>[] bytes = Base64.getMimeDecoder().decode(credential.<a class="code" href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">getPasswordSecretData</a>().<a class="code" href="../../da/d15/a31825.html#af723158a3a686fe1d5de585c1e41b146">getValue</a>());</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="keywordflow">return</span> bytes.length * 8;</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        } <span class="keywordflow">catch</span> (IllegalArgumentException e) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Credential could not be decoded&quot;</span>, e);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    }</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a623141a0f93c223e7c7469b6f3de07ca">  109</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d1d/a33505.html#a623141a0f93c223e7c7469b6f3de07ca">close</a>() {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#af9e9d3d6fd8465570573a72e69a1cfe0">  112</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d3/d1d/a33505.html#af9e9d3d6fd8465570573a72e69a1cfe0">encodedCredential</a>(String rawPassword, <span class="keywordtype">int</span> iterations, <span class="keywordtype">byte</span>[] salt, <span class="keywordtype">int</span> <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        String rawPasswordWithPadding = <a class="code" href="../../de/dd3/a20041.html">PaddingUtils</a>.<a class="code" href="../../de/dd3/a20041.html#acf1f4137a9c51d119538c6566ea3be9c">padding</a>(rawPassword, <a class="code" href="../../d3/d1d/a33505.html#af645b318268e0894c35232ef12aecb1f">maxPaddingLength</a>);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        KeySpec spec = <span class="keyword">new</span> PBEKeySpec(rawPasswordWithPadding.toCharArray(), salt, iterations, <a class="code" href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">derivedKeySize</a>);</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            <span class="keywordtype">byte</span>[] key = <a class="code" href="../../d3/d1d/a33505.html#a0b6701c204edb35c8926346e1385ae2a">getSecretKeyFactory</a>().generateSecret(spec).getEncoded();</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            <span class="keywordflow">return</span> Base64.getEncoder().encodeToString(key);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        } <span class="keywordflow">catch</span> (InvalidKeySpecException e) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Credential could not be encoded&quot;</span>, e);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a01072e323b338a07b5bead5ff79ee880">  126</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../d3/d1d/a33505.html#a01072e323b338a07b5bead5ff79ee880">getSalt</a>() {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordtype">byte</span>[] buffer = <span class="keyword">new</span> <span class="keywordtype">byte</span>[16];</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        SecureRandom secureRandom = <span class="keyword">new</span> SecureRandom();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        secureRandom.nextBytes(buffer);</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <span class="keywordflow">return</span> buffer;</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;    }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a0b6701c204edb35c8926346e1385ae2a">  133</a></span>&#160;    <span class="keyword">private</span> SecretKeyFactory <a class="code" href="../../d3/d1d/a33505.html#a0b6701c204edb35c8926346e1385ae2a">getSecretKeyFactory</a>() {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">getProvider</a>().<a class="code" href="../../de/d35/a19781.html#a757bb339dee775ffb7d554c8dc4b7dfd">getSecretKeyFact</a>(<a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            </div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        } <span class="keywordflow">catch</span> (NoSuchAlgorithmException | NoSuchProviderException e) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;PBKDF2 algorithm not found&quot;</span>, e);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        }</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;    }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="../../d3/d1d/a33505.html#a0c9877325a69897ea12e316338e75154">  142</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d3/d1d/a33505.html#a0c9877325a69897ea12e316338e75154">getPbkdf2Algorithm</a>() {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">pbkdf2Algorithm</a>;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;}</div>
+<div class="ttc" id="aa19777_html"><div class="ttname"><a href="../../df/d8c/a19777.html">org.keycloak.common.crypto.CryptoIntegration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00022">CryptoIntegration.java:22</a></div></div>
+<div class="ttc" id="aa19777_html_a05ed7b4ce0d1999a9e45616fd9ae58c1"><div class="ttname"><a href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">org.keycloak.common.crypto.CryptoIntegration.getProvider</a></div><div class="ttdeci">static CryptoProvider getProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00050">CryptoIntegration.java:50</a></div></div>
+<div class="ttc" id="aa19781_html_a757bb339dee775ffb7d554c8dc4b7dfd"><div class="ttname"><a href="../../de/d35/a19781.html#a757bb339dee775ffb7d554c8dc4b7dfd">org.keycloak.common.crypto.CryptoProvider.getSecretKeyFact</a></div><div class="ttdeci">SecretKeyFactory getSecretKeyFact(String keyAlgorithm)</div></div>
+<div class="ttc" id="aa20041_html"><div class="ttname"><a href="../../de/dd3/a20041.html">org.keycloak.common.util.PaddingUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dfa/a00626_source.html#l00025">PaddingUtils.java:25</a></div></div>
+<div class="ttc" id="aa20041_html_acf1f4137a9c51d119538c6566ea3be9c"><div class="ttname"><a href="../../de/dd3/a20041.html#acf1f4137a9c51d119538c6566ea3be9c">org.keycloak.common.util.PaddingUtils.padding</a></div><div class="ttdeci">static String padding(String rawString, int maxPaddingLength)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dfa/a00626_source.html#l00037">PaddingUtils.java:37</a></div></div>
+<div class="ttc" id="aa31637_html"><div class="ttname"><a href="../../d2/d8b/a31637.html">org.keycloak.credential.hash.PasswordHashProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00028">PasswordHashProvider.java:28</a></div></div>
+<div class="ttc" id="aa31821_html_aa13e209870e5de88f01ae48a6e0fb703"><div class="ttname"><a href="../../df/d04/a31821.html#aa13e209870e5de88f01ae48a6e0fb703">org.keycloak.models.credential.dto.PasswordCredentialData.getAlgorithm</a></div><div class="ttdeci">String getAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00045">PasswordCredentialData.java:45</a></div></div>
+<div class="ttc" id="aa31821_html_ac3d6823afcc2ee967f8441d4cb64c62b"><div class="ttname"><a href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">org.keycloak.models.credential.dto.PasswordCredentialData.getHashIterations</a></div><div class="ttdeci">int getHashIterations()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00041">PasswordCredentialData.java:41</a></div></div>
+<div class="ttc" id="aa31825_html_aa30f7de1db479cbf0ccd024fa72575f9"><div class="ttname"><a href="../../da/d15/a31825.html#aa30f7de1db479cbf0ccd024fa72575f9">org.keycloak.models.credential.dto.PasswordSecretData.getSalt</a></div><div class="ttdeci">byte[] getSalt()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dad/a08063_source.html#l00059">PasswordSecretData.java:59</a></div></div>
+<div class="ttc" id="aa31825_html_af723158a3a686fe1d5de585c1e41b146"><div class="ttname"><a href="../../da/d15/a31825.html#af723158a3a686fe1d5de585c1e41b146">org.keycloak.models.credential.dto.PasswordSecretData.getValue</a></div><div class="ttdeci">String getValue()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dad/a08063_source.html#l00055">PasswordSecretData.java:55</a></div></div>
+<div class="ttc" id="aa31861_html"><div class="ttname"><a href="../../d6/de2/a31861.html">org.keycloak.models.credential.PasswordCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00014">PasswordCredentialModel.java:14</a></div></div>
+<div class="ttc" id="aa31861_html_a752452df91165f982fcacea53bde930a"><div class="ttname"><a href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">org.keycloak.models.credential.PasswordCredentialModel.getPasswordSecretData</a></div><div class="ttdeci">PasswordSecretData getPasswordSecretData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00075">PasswordCredentialModel.java:75</a></div></div>
+<div class="ttc" id="aa31861_html_a9ee77a4625e3b3d397a8866424d733c5"><div class="ttname"><a href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">org.keycloak.models.credential.PasswordCredentialModel.createFromValues</a></div><div class="ttdeci">static PasswordCredentialModel createFromValues(PasswordCredentialData credentialData, PasswordSecretData secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00027">PasswordCredentialModel.java:27</a></div></div>
+<div class="ttc" id="aa31861_html_af2537f2dd69f763fb6c2e6363fab2e53"><div class="ttname"><a href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">org.keycloak.models.credential.PasswordCredentialModel.getPasswordCredentialData</a></div><div class="ttdeci">PasswordCredentialData getPasswordCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00071">PasswordCredentialModel.java:71</a></div></div>
+<div class="ttc" id="aa32117_html"><div class="ttname"><a href="../../d3/d1e/a32117.html">org.keycloak.models.PasswordPolicy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dbb/a08207_source.html#l00034">PasswordPolicy.java:34</a></div></div>
+<div class="ttc" id="aa32117_html_aaeac9716dc31ff6372707d5b36e9509d"><div class="ttname"><a href="../../d3/d1e/a32117.html#aaeac9716dc31ff6372707d5b36e9509d">org.keycloak.models.PasswordPolicy.getHashIterations</a></div><div class="ttdeci">int getHashIterations()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dbb/a08207_source.html#l00092">PasswordPolicy.java:92</a></div></div>
+<div class="ttc" id="aa33505_html"><div class="ttname"><a href="../../d3/d1d/a33505.html">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00039">Pbkdf2PasswordHashProvider.java:39</a></div></div>
+<div class="ttc" id="aa33505_html_a01072e323b338a07b5bead5ff79ee880"><div class="ttname"><a href="../../d3/d1d/a33505.html#a01072e323b338a07b5bead5ff79ee880">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.getSalt</a></div><div class="ttdeci">byte[] getSalt()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00126">Pbkdf2PasswordHashProvider.java:126</a></div></div>
+<div class="ttc" id="aa33505_html_a0b6701c204edb35c8926346e1385ae2a"><div class="ttname"><a href="../../d3/d1d/a33505.html#a0b6701c204edb35c8926346e1385ae2a">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.getSecretKeyFactory</a></div><div class="ttdeci">SecretKeyFactory getSecretKeyFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00133">Pbkdf2PasswordHashProvider.java:133</a></div></div>
+<div class="ttc" id="aa33505_html_a0c9877325a69897ea12e316338e75154"><div class="ttname"><a href="../../d3/d1d/a33505.html#a0c9877325a69897ea12e316338e75154">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.getPbkdf2Algorithm</a></div><div class="ttdeci">String getPbkdf2Algorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00142">Pbkdf2PasswordHashProvider.java:142</a></div></div>
+<div class="ttc" id="aa33505_html_a1723b3ddf5c7ea849d7efd47ef973221"><div class="ttname"><a href="../../d3/d1d/a33505.html#a1723b3ddf5c7ea849d7efd47ef973221">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.encode</a></div><div class="ttdeci">String encode(String rawPassword, int iterations)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00086">Pbkdf2PasswordHashProvider.java:86</a></div></div>
+<div class="ttc" id="aa33505_html_a1f8d37eb7155c417a5f6867146b718d6"><div class="ttname"><a href="../../d3/d1d/a33505.html#a1f8d37eb7155c417a5f6867146b718d6">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.Pbkdf2PasswordHashProvider</a></div><div class="ttdeci">Pbkdf2PasswordHashProvider(String providerId, String pbkdf2Algorithm, int defaultIterations, int maxPaddingLength, int derivedKeySize)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00053">Pbkdf2PasswordHashProvider.java:53</a></div></div>
+<div class="ttc" id="aa33505_html_a3642b151628dd18a56676a6b5859fecd"><div class="ttname"><a href="../../d3/d1d/a33505.html#a3642b151628dd18a56676a6b5859fecd">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.derivedKeySize</a></div><div class="ttdeci">final int derivedKeySize</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00047">Pbkdf2PasswordHashProvider.java:47</a></div></div>
+<div class="ttc" id="aa33505_html_a3e53833741529a6b5bc1cae2552af0c5"><div class="ttname"><a href="../../d3/d1d/a33505.html#a3e53833741529a6b5bc1cae2552af0c5">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.keySize</a></div><div class="ttdeci">int keySize(PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00100">Pbkdf2PasswordHashProvider.java:100</a></div></div>
+<div class="ttc" id="aa33505_html_a46463b5036c33c5a27538bb6a183e4cf"><div class="ttname"><a href="../../d3/d1d/a33505.html#a46463b5036c33c5a27538bb6a183e4cf">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.defaultIterations</a></div><div class="ttdeci">final int defaultIterations</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00044">Pbkdf2PasswordHashProvider.java:44</a></div></div>
+<div class="ttc" id="aa33505_html_a4ace5a4f1446bc42710013111d353678"><div class="ttname"><a href="../../d3/d1d/a33505.html#a4ace5a4f1446bc42710013111d353678">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.providerId</a></div><div class="ttdeci">final String providerId</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00041">Pbkdf2PasswordHashProvider.java:41</a></div></div>
+<div class="ttc" id="aa33505_html_a5abfaae7a224f52499bced5d86fa9eb1"><div class="ttname"><a href="../../d3/d1d/a33505.html#a5abfaae7a224f52499bced5d86fa9eb1">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.DEFAULT_DERIVED_KEY_SIZE</a></div><div class="ttdeci">static final int DEFAULT_DERIVED_KEY_SIZE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00048">Pbkdf2PasswordHashProvider.java:48</a></div></div>
+<div class="ttc" id="aa33505_html_a623141a0f93c223e7c7469b6f3de07ca"><div class="ttname"><a href="../../d3/d1d/a33505.html#a623141a0f93c223e7c7469b6f3de07ca">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00109">Pbkdf2PasswordHashProvider.java:109</a></div></div>
+<div class="ttc" id="aa33505_html_a7ae204e63f0b1eac341f72d71e5e175b"><div class="ttname"><a href="../../d3/d1d/a33505.html#a7ae204e63f0b1eac341f72d71e5e175b">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.verify</a></div><div class="ttdeci">boolean verify(String rawPassword, PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00096">Pbkdf2PasswordHashProvider.java:96</a></div></div>
+<div class="ttc" id="aa33505_html_a8eea4e9c090ba3756447145cd00db459"><div class="ttname"><a href="../../d3/d1d/a33505.html#a8eea4e9c090ba3756447145cd00db459">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.Pbkdf2PasswordHashProvider</a></div><div class="ttdeci">Pbkdf2PasswordHashProvider(String providerId, String pbkdf2Algorithm, int defaultIterations, int minPbkdf2PasswordLengthForPadding)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00050">Pbkdf2PasswordHashProvider.java:50</a></div></div>
+<div class="ttc" id="aa33505_html_aad37afeb597c6ec98658f88c309a117c"><div class="ttname"><a href="../../d3/d1d/a33505.html#aad37afeb597c6ec98658f88c309a117c">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.pbkdf2Algorithm</a></div><div class="ttdeci">final String pbkdf2Algorithm</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00043">Pbkdf2PasswordHashProvider.java:43</a></div></div>
+<div class="ttc" id="aa33505_html_abc1ef218ab6ca5432bd2ef21d05714a3"><div class="ttname"><a href="../../d3/d1d/a33505.html#abc1ef218ab6ca5432bd2ef21d05714a3">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.encodedCredential</a></div><div class="ttdeci">PasswordCredentialModel encodedCredential(String rawPassword, int iterations)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00074">Pbkdf2PasswordHashProvider.java:74</a></div></div>
+<div class="ttc" id="aa33505_html_af4f55b1741f70b3d20953830f030c289"><div class="ttname"><a href="../../d3/d1d/a33505.html#af4f55b1741f70b3d20953830f030c289">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.policyCheck</a></div><div class="ttdeci">boolean policyCheck(PasswordPolicy policy, PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00062">Pbkdf2PasswordHashProvider.java:62</a></div></div>
+<div class="ttc" id="aa33505_html_af645b318268e0894c35232ef12aecb1f"><div class="ttname"><a href="../../d3/d1d/a33505.html#af645b318268e0894c35232ef12aecb1f">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.maxPaddingLength</a></div><div class="ttdeci">final int maxPaddingLength</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00046">Pbkdf2PasswordHashProvider.java:46</a></div></div>
+<div class="ttc" id="aa33505_html_af9e9d3d6fd8465570573a72e69a1cfe0"><div class="ttname"><a href="../../d3/d1d/a33505.html#af9e9d3d6fd8465570573a72e69a1cfe0">org.keycloak.credential.hash.Pbkdf2PasswordHashProvider.encodedCredential</a></div><div class="ttdeci">String encodedCredential(String rawPassword, int iterations, byte[] salt, int derivedKeySize)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d80/a09101_source.html#l00112">Pbkdf2PasswordHashProvider.java:112</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_fa3e02dab652e2933c8b53e2f2815e31.html">credential</a></li><li class="navelem"><a class="el" href="../../dir_963a52f26a0a037f78852f56e04ec4c5.html">hash</a></li><li class="navelem"><a class="el" href="../../da/d80/a09101.html">Pbkdf2PasswordHashProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

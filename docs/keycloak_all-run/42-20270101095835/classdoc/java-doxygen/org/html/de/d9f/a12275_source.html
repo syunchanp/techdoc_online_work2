@@ -1,0 +1,202 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oid4vc/issuance/signing/SdJwtCredentialSigner.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d9f/a12275_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SdJwtCredentialSigner.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d9f/a12275.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2024 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oid4vc.issuance.signing;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.security.cert.CertificateEncodingException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.security.cert.X509Certificate;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.SignatureSignerContext;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.issuance.credentialbuilder.CredentialBody;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.issuance.credentialbuilder.SdJwtCredentialBody;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.CredentialBuildConfig;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d0/d63/a38361.html">   41</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d0/d63/a38361.html">SdJwtCredentialSigner</a> <span class="keyword">extends</span> <a class="code" href="../../d7/d00/a38325.html">AbstractCredentialSigner</a>&lt;String&gt; {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d0/d63/a38361.html#ac72b446861606c5ca9ad8522d648054f">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d0/d63/a38361.html#ac72b446861606c5ca9ad8522d648054f">LOGGER</a> = Logger.getLogger(<a class="code" href="../../d0/d63/a38361.html">SdJwtCredentialSigner</a>.class);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d0/d63/a38361.html#a71d84b013d5326e4cf99e43a7a606679">   45</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/d63/a38361.html#a71d84b013d5326e4cf99e43a7a606679">SdJwtCredentialSigner</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d7/d00/a38325.html#a1fc2aac2a9751fbe5938eac9c022cf6b">keycloakSession</a>) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        super(<a class="code" href="../../d7/d00/a38325.html#a1fc2aac2a9751fbe5938eac9c022cf6b">keycloakSession</a>);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    @Override</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d0/d63/a38361.html#a15bbb983a450ed127c971c211cc0caae">   50</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d0/d63/a38361.html#a15bbb983a450ed127c971c211cc0caae">signCredential</a>(<a class="code" href="../../d1/df2/a38045.html">CredentialBody</a> credentialBody, <a class="code" href="../../dd/dff/a38429.html">CredentialBuildConfig</a> credentialBuildConfig)</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <span class="keywordflow">throws</span> <a class="code" href="../../d9/d28/a38333.html">CredentialSignerException</a> {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">if</span> (!(credentialBody instanceof <a class="code" href="../../df/d60/a38093.html">SdJwtCredentialBody</a> sdJwtCredentialBody)) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d28/a38333.html">CredentialSignerException</a>(<span class="stringliteral">&quot;Credential body unexpectedly not of type SdJwtCredentialBody&quot;</span>);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <a class="code" href="../../d0/d63/a38361.html#ac72b446861606c5ca9ad8522d648054f">LOGGER</a>.debugf(<span class="stringliteral">&quot;Sign credentials to sd-jwt format.&quot;</span>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="comment">// Get the signer first to ensure we use the exact same key that will sign the credential</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <a class="code" href="../../d7/d1f/a20265.html">SignatureSignerContext</a> signer = <a class="code" href="../../d7/d00/a38325.html#a76761feeaf0d57c72afc655250774795">getSigner</a>(credentialBuildConfig);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="comment">// Add x5c certificate chain to the header if available (required by HAIP-6.1.1)</span></div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="comment">// See: https://openid.github.io/OpenID4VC-HAIP/openid4vc-high-assurance-interoperability-profile-wg-draft.html#section-6.1.1</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <a class="code" href="../../d0/d63/a38361.html#a5af2fa00c00465f2a4271d90dc31dcb7">addX5cHeader</a>(sdJwtCredentialBody, signer);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> sdJwtCredentialBody.sign(signer);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d0/d63/a38361.html#a5af2fa00c00465f2a4271d90dc31dcb7">   81</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/d63/a38361.html#a5af2fa00c00465f2a4271d90dc31dcb7">addX5cHeader</a>(<a class="code" href="../../df/d60/a38093.html">SdJwtCredentialBody</a> sdJwtCredentialBody, <a class="code" href="../../d7/d1f/a20265.html">SignatureSignerContext</a> signer) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        List&lt;X509Certificate&gt; certificateChain = signer.<a class="code" href="../../d7/d1f/a20265.html#a218264469f967ef0c7dc467495f6f50c">getCertificateChain</a>();</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">if</span> (certificateChain != <span class="keyword">null</span> &amp;&amp; !certificateChain.isEmpty()) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            List&lt;String&gt; x5cList = certificateChain.stream()</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                    .filter(Objects::nonNull)</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                    .map(cert -&gt; {</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                            <span class="keywordflow">return</span> Base64.getEncoder().encodeToString(cert.getEncoded());</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                        } <span class="keywordflow">catch</span> (CertificateEncodingException e) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                        }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                    })</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                    .collect(Collectors.toList());</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            <span class="keywordflow">if</span> (!x5cList.isEmpty()) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                sdJwtCredentialBody.<a class="code" href="../../df/d60/a38093.html#a10b9b6f3ef4a367e077b568141e4f4c8">getIssuerSignedJWT</a>().<a class="code" href="../../d6/de8/a21577.html#a977bd0b4b44e4d0371f3b2a22f9b6ae7">getJwsHeader</a>().<a class="code" href="../../d7/d42/a20465.html#a7a5236a5c68491f255bad992ff89fb23">setX5c</a>(x5cList);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                <a class="code" href="../../d0/d63/a38361.html#ac72b446861606c5ca9ad8522d648054f">LOGGER</a>.debugf(<span class="stringliteral">&quot;No valid certificates found in certificate chain for x5c header in SD-JWT credential.&quot;</span>);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <a class="code" href="../../d0/d63/a38361.html#ac72b446861606c5ca9ad8522d648054f">LOGGER</a>.debugf(<span class="stringliteral">&quot;No certificate or certificate chain available for x5c header in SD-JWT credential.&quot;</span>);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;}</div>
+<div class="ttc" id="aa20265_html"><div class="ttname"><a href="../../d7/d1f/a20265.html">org.keycloak.crypto.SignatureSignerContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d5c/a00752_source.html#l00022">SignatureSignerContext.java:22</a></div></div>
+<div class="ttc" id="aa20265_html_a218264469f967ef0c7dc467495f6f50c"><div class="ttname"><a href="../../d7/d1f/a20265.html#a218264469f967ef0c7dc467495f6f50c">org.keycloak.crypto.SignatureSignerContext.getCertificateChain</a></div><div class="ttdeci">default List&lt; X509Certificate &gt; getCertificateChain()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d5c/a00752_source.html#l00039">SignatureSignerContext.java:39</a></div></div>
+<div class="ttc" id="aa20465_html_a7a5236a5c68491f255bad992ff89fb23"><div class="ttname"><a href="../../d7/d42/a20465.html#a7a5236a5c68491f255bad992ff89fb23">org.keycloak.jose.jws.JWSHeader.setX5c</a></div><div class="ttdeci">void setX5c(List&lt; String &gt; x5c)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d69/a00878_source.html#l00131">JWSHeader.java:131</a></div></div>
+<div class="ttc" id="aa21577_html_a977bd0b4b44e4d0371f3b2a22f9b6ae7"><div class="ttname"><a href="../../d6/de8/a21577.html#a977bd0b4b44e4d0371f3b2a22f9b6ae7">org.keycloak.sdjwt.JwsToken.getJwsHeader</a></div><div class="ttdeci">JWSHeader getJwsHeader()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/daf/a01550_source.html#l00120">JwsToken.java:120</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa38045_html"><div class="ttname"><a href="../../d1/df2/a38045.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.CredentialBody</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d57/a12044_source.html#l00027">CredentialBody.java:27</a></div></div>
+<div class="ttc" id="aa38093_html"><div class="ttname"><a href="../../df/d60/a38093.html">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.SdJwtCredentialBody</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a12080_source.html#l00034">SdJwtCredentialBody.java:34</a></div></div>
+<div class="ttc" id="aa38093_html_a10b9b6f3ef4a367e077b568141e4f4c8"><div class="ttname"><a href="../../df/d60/a38093.html#a10b9b6f3ef4a367e077b568141e4f4c8">org.keycloak.protocol.oid4vc.issuance.credentialbuilder.SdJwtCredentialBody.getIssuerSignedJWT</a></div><div class="ttdeci">IssuerSignedJWT getIssuerSignedJWT()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a12080_source.html#l00051">SdJwtCredentialBody.java:51</a></div></div>
+<div class="ttc" id="aa38325_html"><div class="ttname"><a href="../../d7/d00/a38325.html">org.keycloak.protocol.oid4vc.issuance.signing.AbstractCredentialSigner</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/de7/a12248_source.html#l00030">AbstractCredentialSigner.java:30</a></div></div>
+<div class="ttc" id="aa38325_html_a1fc2aac2a9751fbe5938eac9c022cf6b"><div class="ttname"><a href="../../d7/d00/a38325.html#a1fc2aac2a9751fbe5938eac9c022cf6b">org.keycloak.protocol.oid4vc.issuance.signing.AbstractCredentialSigner&lt; String &gt;::keycloakSession</a></div><div class="ttdeci">final KeycloakSession keycloakSession</div><div class="ttdef"><b>Definition:</b> <a href="../../da/de7/a12248_source.html#l00032">AbstractCredentialSigner.java:32</a></div></div>
+<div class="ttc" id="aa38325_html_a76761feeaf0d57c72afc655250774795"><div class="ttname"><a href="../../d7/d00/a38325.html#a76761feeaf0d57c72afc655250774795">org.keycloak.protocol.oid4vc.issuance.signing.AbstractCredentialSigner&lt; String &gt;::getSigner</a></div><div class="ttdeci">SignatureSignerContext getSigner(CredentialBuildConfig credentialBuildConfig)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/de7/a12248_source.html#l00041">AbstractCredentialSigner.java:41</a></div></div>
+<div class="ttc" id="aa38333_html"><div class="ttname"><a href="../../d9/d28/a38333.html">org.keycloak.protocol.oid4vc.issuance.signing.CredentialSignerException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d45/a12254_source.html#l00025">CredentialSignerException.java:25</a></div></div>
+<div class="ttc" id="aa38361_html"><div class="ttname"><a href="../../d0/d63/a38361.html">org.keycloak.protocol.oid4vc.issuance.signing.SdJwtCredentialSigner</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9f/a12275_source.html#l00041">SdJwtCredentialSigner.java:41</a></div></div>
+<div class="ttc" id="aa38361_html_a15bbb983a450ed127c971c211cc0caae"><div class="ttname"><a href="../../d0/d63/a38361.html#a15bbb983a450ed127c971c211cc0caae">org.keycloak.protocol.oid4vc.issuance.signing.SdJwtCredentialSigner.signCredential</a></div><div class="ttdeci">String signCredential(CredentialBody credentialBody, CredentialBuildConfig credentialBuildConfig)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9f/a12275_source.html#l00050">SdJwtCredentialSigner.java:50</a></div></div>
+<div class="ttc" id="aa38361_html_a5af2fa00c00465f2a4271d90dc31dcb7"><div class="ttname"><a href="../../d0/d63/a38361.html#a5af2fa00c00465f2a4271d90dc31dcb7">org.keycloak.protocol.oid4vc.issuance.signing.SdJwtCredentialSigner.addX5cHeader</a></div><div class="ttdeci">void addX5cHeader(SdJwtCredentialBody sdJwtCredentialBody, SignatureSignerContext signer)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9f/a12275_source.html#l00081">SdJwtCredentialSigner.java:81</a></div></div>
+<div class="ttc" id="aa38361_html_a71d84b013d5326e4cf99e43a7a606679"><div class="ttname"><a href="../../d0/d63/a38361.html#a71d84b013d5326e4cf99e43a7a606679">org.keycloak.protocol.oid4vc.issuance.signing.SdJwtCredentialSigner.SdJwtCredentialSigner</a></div><div class="ttdeci">SdJwtCredentialSigner(KeycloakSession keycloakSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9f/a12275_source.html#l00045">SdJwtCredentialSigner.java:45</a></div></div>
+<div class="ttc" id="aa38361_html_ac72b446861606c5ca9ad8522d648054f"><div class="ttname"><a href="../../d0/d63/a38361.html#ac72b446861606c5ca9ad8522d648054f">org.keycloak.protocol.oid4vc.issuance.signing.SdJwtCredentialSigner.LOGGER</a></div><div class="ttdeci">static final Logger LOGGER</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9f/a12275_source.html#l00043">SdJwtCredentialSigner.java:43</a></div></div>
+<div class="ttc" id="aa38429_html"><div class="ttname"><a href="../../dd/dff/a38429.html">org.keycloak.protocol.oid4vc.model.CredentialBuildConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/da2/a12320_source.html#l00036">CredentialBuildConfig.java:36</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_238f754b72260a7e549ba2f6c6538694.html">oid4vc</a></li><li class="navelem"><a class="el" href="../../dir_b2792df9380bc3582d7acebcbd59f81c.html">issuance</a></li><li class="navelem"><a class="el" href="../../dir_8696b758859baf5d4ff4436779201b7b.html">signing</a></li><li class="navelem"><a class="el" href="../../de/d9f/a12275.html">SdJwtCredentialSigner.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

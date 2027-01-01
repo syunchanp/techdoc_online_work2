@@ -1,0 +1,218 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: common/src/main/java/org/keycloak/common/util/StringSerialization.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d5c/a00668_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">StringSerialization.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d5c/a00668.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.common.util;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.LinkedHashMap;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.regex.Matcher;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html">   14</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d1/da9/a20117.html">StringSerialization</a> {</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;    <span class="comment">// Since there is still need to support JDK 7, we have to work without functional interfaces</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d8/d3b/a20121.html">   17</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">enum</span> <a class="code" href="../../d8/d3b/a20121.html">DeSerializerFunction</a> {</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;        OBJECT {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;            @Override <span class="keyword">public</span> String <a class="code" href="../../d1/da9/a20117.html#a54fd1138255cd0ae9c6d4c4681714a2b">serialize</a>(Object o)   { <span class="keywordflow">return</span> o.toString(); }</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;            @Override <span class="keyword">public</span> Object <a class="code" href="../../d1/da9/a20117.html#a71c817b18e066b7e22eb9b1150c88b9e">deserialize</a>(String s) { <span class="keywordflow">return</span> s; }</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        },</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        URI {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;            @Override <span class="keyword">public</span> String <a class="code" href="../../d1/da9/a20117.html#a54fd1138255cd0ae9c6d4c4681714a2b">serialize</a>(Object o)   { <span class="keywordflow">return</span> o.toString(); }</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;            @Override <span class="keyword">public</span> Object <a class="code" href="../../d1/da9/a20117.html#a71c817b18e066b7e22eb9b1150c88b9e">deserialize</a>(String s) { <span class="keywordflow">return</span> java.net.URI.create(s); }</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        },</div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d8/d3b/a20121.html#a3cff0238d33575eae8d92c497c146d2d">   26</a></span>&#160;        ;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d8/d3b/a20121.html#a171fe0ad43b7077da7b48e6cd32600ee">   29</a></span>&#160;        <span class="keyword">public</span> <span class="keyword">abstract</span> String <a class="code" href="../../d8/d3b/a20121.html#a171fe0ad43b7077da7b48e6cd32600ee">serialize</a>(Object o);</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d8/d3b/a20121.html#a52bde781d31ff75da653c3d126f20f41">   30</a></span>&#160;        <span class="keyword">public</span> <span class="keyword">abstract</span> Object <a class="code" href="../../d8/d3b/a20121.html#a52bde781d31ff75da653c3d126f20f41">deserialize</a>(String s);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;    }</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">   33</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Map&lt;Class&lt;?&gt;, <a class="code" href="../../d8/d3b/a20121.html">DeSerializerFunction</a>&gt; <a class="code" href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">WELL_KNOWN_DESERIALIZERS</a> = <span class="keyword">new</span> LinkedHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">   34</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> = <span class="stringliteral">&quot;;&quot;</span>;</div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#aec06bd358e5f4bcedaa339807c938e9e">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../d1/da9/a20117.html#aec06bd358e5f4bcedaa339807c938e9e">ESCAPE_PATTERN</a> = Pattern.compile(<a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a>);</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#a3c0915a960e404ba6a3cd90e99f5a9d2">   36</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../d1/da9/a20117.html#a3c0915a960e404ba6a3cd90e99f5a9d2">UNESCAPE_PATTERN</a> = Pattern.compile(<a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a>);</div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#afc3c7f51ee91eab0e76a795e019b2d0f">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../d1/da9/a20117.html#abdbd6267c0a3ea7ba2440e06ff960cb3">VALUE_PATTERN</a> = Pattern.compile(<span class="stringliteral">&quot;([NV])&quot;</span> +</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;      <span class="stringliteral">&quot;(&quot;</span> +</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="stringliteral">&quot;(?:[^&quot;</span> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <span class="stringliteral">&quot;]|&quot;</span> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <span class="stringliteral">&quot;)*?&quot;</span> +</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;      <span class="stringliteral">&quot;)($|&quot;</span> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <span class="stringliteral">&quot;(?!&quot;</span> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <span class="stringliteral">&quot;))&quot;</span>,</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;      Pattern.DOTALL</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    );</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    <span class="keyword">static</span> {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <a class="code" href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">WELL_KNOWN_DESERIALIZERS</a>.put(URI.class, <a class="code" href="../../d8/d3b/a20121.html">DeSerializerFunction</a>.URI);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <a class="code" href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">WELL_KNOWN_DESERIALIZERS</a>.put(String.class, <a class="code" href="../../d8/d3b/a20121.html">DeSerializerFunction</a>.OBJECT);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#a54fd1138255cd0ae9c6d4c4681714a2b">   54</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d1/da9/a20117.html#a54fd1138255cd0ae9c6d4c4681714a2b">serialize</a>(Object... toSerialize) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        StringBuilder sb = <span class="keyword">new</span> StringBuilder();</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; toSerialize.length; i ++) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            Object o = toSerialize[i];</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            String stringO = <a class="code" href="../../d1/da9/a20117.html#a7c789fc7de3810e2c2c3bbd18f480ccc">getStringFrom</a>(o);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            String escapedStringO = <a class="code" href="../../d1/da9/a20117.html#aec06bd358e5f4bcedaa339807c938e9e">ESCAPE_PATTERN</a>.matcher(stringO).replaceAll(<a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a> + <a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a>);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            sb.append(escapedStringO);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordflow">if</span> (i &lt; toSerialize.length - 1) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                sb.append(<a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a>);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> sb.toString();</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#a71c817b18e066b7e22eb9b1150c88b9e">   71</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/d7a/a20125.html">Deserializer</a> <a class="code" href="../../d1/da9/a20117.html#a71c817b18e066b7e22eb9b1150c88b9e">deserialize</a>(String what) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d6/d7a/a20125.html">Deserializer</a>(what);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#a7c789fc7de3810e2c2c3bbd18f480ccc">   75</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> String <a class="code" href="../../d1/da9/a20117.html#a7c789fc7de3810e2c2c3bbd18f480ccc">getStringFrom</a>(Object o) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">if</span> (o == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;N&quot;</span>;</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        Class&lt;?&gt; c = o.getClass();</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <a class="code" href="../../d8/d3b/a20121.html">DeSerializerFunction</a> f = <a class="code" href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">WELL_KNOWN_DESERIALIZERS</a>.get(c);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;V&quot;</span> + (f == <span class="keyword">null</span> ? o : f.<a class="code" href="../../d8/d3b/a20121.html#a3cff0238d33575eae8d92c497c146d2d">serialize</a>(o));</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="../../d1/da9/a20117.html#aea156c31d71c625e15137e463fc98418">   85</a></span>&#160;    <span class="keyword">private</span> static &lt;T&gt; T <a class="code" href="../../d1/da9/a20117.html#aea156c31d71c625e15137e463fc98418">getObjectFrom</a>(String escapedString, Class&lt;T&gt; clazz) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <a class="code" href="../../d8/d3b/a20121.html">DeSerializerFunction</a> f = <a class="code" href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">WELL_KNOWN_DESERIALIZERS</a>.get(clazz);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        Object res = f == <span class="keyword">null</span> ? escapedString : f.<a class="code" href="../../d8/d3b/a20121.html#a52bde781d31ff75da653c3d126f20f41">deserialize</a>(escapedString);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> clazz.cast(res);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../d6/d7a/a20125.html">   91</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d6/d7a/a20125.html">Deserializer</a> {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../d6/d7a/a20125.html#a2681ba36577c96d202bf3fd065503a7e">   93</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Matcher <a class="code" href="../../d6/d7a/a20125.html#a2681ba36577c96d202bf3fd065503a7e">valueMatcher</a>;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno"><a class="line" href="../../d6/d7a/a20125.html#a8e23a9ff4031d444e8c20d6b3c4f0d05">   95</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d6/d7a/a20125.html#a8e23a9ff4031d444e8c20d6b3c4f0d05">Deserializer</a>(String what) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            this.valueMatcher = <a class="code" href="../../d1/da9/a20117.html#abdbd6267c0a3ea7ba2440e06ff960cb3">VALUE_PATTERN</a>.matcher(what);</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../d6/d7a/a20125.html#abab15f79028e5e78d5b321c8aabe99de">   99</a></span>&#160;        public &lt;T&gt; T <a class="code" href="../../d6/d7a/a20125.html#abab15f79028e5e78d5b321c8aabe99de">next</a>(Class&lt;T&gt; clazz) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <span class="keywordflow">if</span> (! this.valueMatcher.find()) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            String valueOrNull = this.valueMatcher.group(1);</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="keywordflow">if</span> (valueOrNull == <span class="keyword">null</span> || Objects.equals(valueOrNull, <span class="stringliteral">&quot;N&quot;</span>)) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            String escapedStringO = this.valueMatcher.group(2);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            String unescapedStringO = <a class="code" href="../../d1/da9/a20117.html#a3c0915a960e404ba6a3cd90e99f5a9d2">UNESCAPE_PATTERN</a>.matcher(escapedStringO).replaceAll(<a class="code" href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">SEPARATOR</a>);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d1/da9/a20117.html#aea156c31d71c625e15137e463fc98418">getObjectFrom</a>(unescapedStringO, clazz);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;}</div>
+<div class="ttc" id="aa20117_html"><div class="ttname"><a href="../../d1/da9/a20117.html">org.keycloak.common.util.StringSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00014">StringSerialization.java:14</a></div></div>
+<div class="ttc" id="aa20117_html_a085d80372317b4749a65d8f664cb3176"><div class="ttname"><a href="../../d1/da9/a20117.html#a085d80372317b4749a65d8f664cb3176">org.keycloak.common.util.StringSerialization.WELL_KNOWN_DESERIALIZERS</a></div><div class="ttdeci">static final Map&lt; Class&lt;?&gt;, DeSerializerFunction &gt; WELL_KNOWN_DESERIALIZERS</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00033">StringSerialization.java:33</a></div></div>
+<div class="ttc" id="aa20117_html_a3c0915a960e404ba6a3cd90e99f5a9d2"><div class="ttname"><a href="../../d1/da9/a20117.html#a3c0915a960e404ba6a3cd90e99f5a9d2">org.keycloak.common.util.StringSerialization.UNESCAPE_PATTERN</a></div><div class="ttdeci">static final Pattern UNESCAPE_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00036">StringSerialization.java:36</a></div></div>
+<div class="ttc" id="aa20117_html_a54fd1138255cd0ae9c6d4c4681714a2b"><div class="ttname"><a href="../../d1/da9/a20117.html#a54fd1138255cd0ae9c6d4c4681714a2b">org.keycloak.common.util.StringSerialization.serialize</a></div><div class="ttdeci">static String serialize(Object... toSerialize)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00054">StringSerialization.java:54</a></div></div>
+<div class="ttc" id="aa20117_html_a71c817b18e066b7e22eb9b1150c88b9e"><div class="ttname"><a href="../../d1/da9/a20117.html#a71c817b18e066b7e22eb9b1150c88b9e">org.keycloak.common.util.StringSerialization.deserialize</a></div><div class="ttdeci">static Deserializer deserialize(String what)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00071">StringSerialization.java:71</a></div></div>
+<div class="ttc" id="aa20117_html_a7c789fc7de3810e2c2c3bbd18f480ccc"><div class="ttname"><a href="../../d1/da9/a20117.html#a7c789fc7de3810e2c2c3bbd18f480ccc">org.keycloak.common.util.StringSerialization.getStringFrom</a></div><div class="ttdeci">static String getStringFrom(Object o)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00075">StringSerialization.java:75</a></div></div>
+<div class="ttc" id="aa20117_html_aa49494c6bdbe642b1c4b9f4b7b4e8ded"><div class="ttname"><a href="../../d1/da9/a20117.html#aa49494c6bdbe642b1c4b9f4b7b4e8ded">org.keycloak.common.util.StringSerialization.SEPARATOR</a></div><div class="ttdeci">static final String SEPARATOR</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00034">StringSerialization.java:34</a></div></div>
+<div class="ttc" id="aa20117_html_abdbd6267c0a3ea7ba2440e06ff960cb3"><div class="ttname"><a href="../../d1/da9/a20117.html#abdbd6267c0a3ea7ba2440e06ff960cb3">org.keycloak.common.util.StringSerialization.VALUE_PATTERN</a></div><div class="ttdeci">static final Pattern VALUE_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00037">StringSerialization.java:37</a></div></div>
+<div class="ttc" id="aa20117_html_aea156c31d71c625e15137e463fc98418"><div class="ttname"><a href="../../d1/da9/a20117.html#aea156c31d71c625e15137e463fc98418">org.keycloak.common.util.StringSerialization.getObjectFrom</a></div><div class="ttdeci">static&lt; T &gt; T getObjectFrom(String escapedString, Class&lt; T &gt; clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00085">StringSerialization.java:85</a></div></div>
+<div class="ttc" id="aa20117_html_aec06bd358e5f4bcedaa339807c938e9e"><div class="ttname"><a href="../../d1/da9/a20117.html#aec06bd358e5f4bcedaa339807c938e9e">org.keycloak.common.util.StringSerialization.ESCAPE_PATTERN</a></div><div class="ttdeci">static final Pattern ESCAPE_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00035">StringSerialization.java:35</a></div></div>
+<div class="ttc" id="aa20121_html"><div class="ttname"><a href="../../d8/d3b/a20121.html">org.keycloak.common.util.StringSerialization.DeSerializerFunction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00017">StringSerialization.java:17</a></div></div>
+<div class="ttc" id="aa20121_html_a171fe0ad43b7077da7b48e6cd32600ee"><div class="ttname"><a href="../../d8/d3b/a20121.html#a171fe0ad43b7077da7b48e6cd32600ee">org.keycloak.common.util.StringSerialization.DeSerializerFunction.serialize</a></div><div class="ttdeci">abstract String serialize(Object o)</div></div>
+<div class="ttc" id="aa20121_html_a3cff0238d33575eae8d92c497c146d2d"><div class="ttname"><a href="../../d8/d3b/a20121.html#a3cff0238d33575eae8d92c497c146d2d">org.keycloak.common.util.StringSerialization.DeSerializerFunction.serialize</a></div><div class="ttdeci">serialize</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00026">StringSerialization.java:19</a></div></div>
+<div class="ttc" id="aa20121_html_a52bde781d31ff75da653c3d126f20f41"><div class="ttname"><a href="../../d8/d3b/a20121.html#a52bde781d31ff75da653c3d126f20f41">org.keycloak.common.util.StringSerialization.DeSerializerFunction.deserialize</a></div><div class="ttdeci">abstract Object deserialize(String s)</div></div>
+<div class="ttc" id="aa20125_html"><div class="ttname"><a href="../../d6/d7a/a20125.html">org.keycloak.common.util.StringSerialization.Deserializer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00091">StringSerialization.java:91</a></div></div>
+<div class="ttc" id="aa20125_html_a2681ba36577c96d202bf3fd065503a7e"><div class="ttname"><a href="../../d6/d7a/a20125.html#a2681ba36577c96d202bf3fd065503a7e">org.keycloak.common.util.StringSerialization.Deserializer.valueMatcher</a></div><div class="ttdeci">final Matcher valueMatcher</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00093">StringSerialization.java:93</a></div></div>
+<div class="ttc" id="aa20125_html_a8e23a9ff4031d444e8c20d6b3c4f0d05"><div class="ttname"><a href="../../d6/d7a/a20125.html#a8e23a9ff4031d444e8c20d6b3c4f0d05">org.keycloak.common.util.StringSerialization.Deserializer.Deserializer</a></div><div class="ttdeci">Deserializer(String what)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00095">StringSerialization.java:95</a></div></div>
+<div class="ttc" id="aa20125_html_abab15f79028e5e78d5b321c8aabe99de"><div class="ttname"><a href="../../d6/d7a/a20125.html#abab15f79028e5e78d5b321c8aabe99de">org.keycloak.common.util.StringSerialization.Deserializer.next</a></div><div class="ttdeci">public&lt; T &gt; T next(Class&lt; T &gt; clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5c/a00668_source.html#l00099">StringSerialization.java:99</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_bdd9a5d540de89e9fe90efdfc6973a4f.html">common</a></li><li class="navelem"><a class="el" href="../../dir_4e4d22e38ca4e2e8207825ee2d00bc54.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a9f1b5bfd1d23962ca37c3152df8d100.html">main</a></li><li class="navelem"><a class="el" href="../../dir_10f0f5dd8d2cd00530569f057daf28c7.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e7b86cb0d495a5211d43b38faf2c2f82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ec645f57e075ca119e4e8abc852014df.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_16a90a679eccb39ae6d176c57d4df90a.html">common</a></li><li class="navelem"><a class="el" href="../../dir_4a0e5a52a5e4b338c7a61a5b08923c67.html">util</a></li><li class="navelem"><a class="el" href="../../d0/d5c/a00668.html">StringSerialization.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

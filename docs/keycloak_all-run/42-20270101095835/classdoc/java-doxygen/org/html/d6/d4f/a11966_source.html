@@ -1,0 +1,170 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/docker/DockerV2LoginProtocolService.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d6/d4f/a11966_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">DockerV2LoginProtocolService.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d6/d4f/a11966.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.docker;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Path;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.UriBuilder;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.UriInfo;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.common.Profile;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventBuilder;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventType;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.RealmsResource;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.utils.ProfileHelper;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html">   14</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d9/dca/a37913.html">DockerV2LoginProtocolService</a> {</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#ae540aeed23a7cc0e14d318f9162d3bb5">   16</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> <a class="code" href="../../d9/dca/a37913.html#ae540aeed23a7cc0e14d318f9162d3bb5">event</a>;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#ab42c767628425cc22a7f2b7bbcb73551">   18</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d9/dca/a37913.html#ab42c767628425cc22a7f2b7bbcb73551">session</a>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#afd520b077c50255567f353f508ca819f">   20</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/dca/a37913.html#afd520b077c50255567f353f508ca819f">DockerV2LoginProtocolService</a>(<span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d9/dca/a37913.html#ab42c767628425cc22a7f2b7bbcb73551">session</a>, <span class="keyword">final</span> <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> <a class="code" href="../../d9/dca/a37913.html#ae540aeed23a7cc0e14d318f9162d3bb5">event</a>) {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        this.session = <a class="code" href="../../d9/dca/a37913.html#ab42c767628425cc22a7f2b7bbcb73551">session</a>;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        this.<span class="keyword">event</span> = <a class="code" href="../../d9/dca/a37913.html#ae540aeed23a7cc0e14d318f9162d3bb5">event</a>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    }</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#a369bad54c238155c3a2849e23df1ab2a">   25</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> UriBuilder <a class="code" href="../../d9/dca/a37913.html#a369bad54c238155c3a2849e23df1ab2a">authProtocolBaseUrl</a>(<span class="keyword">final</span> UriInfo uriInfo) {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <span class="keyword">final</span> UriBuilder baseUriBuilder = uriInfo.getBaseUriBuilder();</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/dca/a37913.html#a369bad54c238155c3a2849e23df1ab2a">authProtocolBaseUrl</a>(baseUriBuilder);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;    }</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#ae71cdbcdefaa3f14c5686645b8f6dbb2">   30</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> UriBuilder <a class="code" href="../../d9/dca/a37913.html#ae71cdbcdefaa3f14c5686645b8f6dbb2">authProtocolBaseUrl</a>(<span class="keyword">final</span> UriBuilder baseUriBuilder) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <span class="keywordflow">return</span> baseUriBuilder.path(<a class="code" href="../../dd/dee/a41557.html">RealmsResource</a>.class).path(<span class="stringliteral">&quot;{realm}/protocol/&quot;</span> + <a class="code" href="../../d6/da2/a37893.html">DockerAuthV2Protocol</a>.<a class="code" href="../../d6/da2/a37893.html#aa14c2de7346657f071ad14d49e27fb28">LOGIN_PROTOCOL</a>);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;    }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#a810bf89bbac5d42cf15929406c5fd8ca">   34</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> UriBuilder <a class="code" href="../../d9/dca/a37913.html#a810bf89bbac5d42cf15929406c5fd8ca">authUrl</a>(<span class="keyword">final</span> UriInfo uriInfo) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="keyword">final</span> UriBuilder baseUriBuilder = uriInfo.getBaseUriBuilder();</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/dca/a37913.html#a810bf89bbac5d42cf15929406c5fd8ca">authUrl</a>(baseUriBuilder);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#a4de60d83eef95045aba217d52dacb437">   39</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> UriBuilder <a class="code" href="../../d9/dca/a37913.html#a4de60d83eef95045aba217d52dacb437">authUrl</a>(<span class="keyword">final</span> UriBuilder baseUriBuilder) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <span class="keyword">final</span> UriBuilder uriBuilder = <a class="code" href="../../d9/dca/a37913.html#a369bad54c238155c3a2849e23df1ab2a">authProtocolBaseUrl</a>(baseUriBuilder);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <span class="keywordflow">return</span> uriBuilder.path(<a class="code" href="../../d9/dca/a37913.html">DockerV2LoginProtocolService</a>.class, <span class="stringliteral">&quot;auth&quot;</span>);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    }</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    @Path(<span class="stringliteral">&quot;auth&quot;</span>)</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d9/dca/a37913.html#a360eac60cef1eb88db432a3ef3c8c2e1">   48</a></span>&#160;    public Object <a class="code" href="../../d9/dca/a37913.html#a360eac60cef1eb88db432a3ef3c8c2e1">auth</a>() {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <a class="code" href="../../d4/d60/a42361.html">ProfileHelper</a>.<a class="code" href="../../d4/d60/a42361.html#a98890e507e467c2417a662b6c1996b1c">requireFeature</a>(<a class="code" href="../../d4/daf/a19865.html">Profile</a>.<a class="code" href="../../da/d8e/a19869.html">Feature</a>.<a class="code" href="../../da/d8e/a19869.html#a51302b3e891a80ee44257d88a8558dab">DOCKER</a>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d2/d88/a37901.html">DockerEndpoint</a>(<a class="code" href="../../d9/dca/a37913.html#ab42c767628425cc22a7f2b7bbcb73551">session</a>, <a class="code" href="../../d9/dca/a37913.html#ae540aeed23a7cc0e14d318f9162d3bb5">event</a>, <a class="code" href="../../db/ded/a33733.html">EventType</a>.<a class="code" href="../../db/ded/a33733.html#afef1e56caec0ddca8334b73b371224b8">LOGIN</a>);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;}</div>
+<div class="ttc" id="aa19865_html"><div class="ttname"><a href="../../d4/daf/a19865.html">org.keycloak.common.Profile</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00046">Profile.java:46</a></div></div>
+<div class="ttc" id="aa19869_html"><div class="ttname"><a href="../../da/d8e/a19869.html">org.keycloak.common.Profile.Feature</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00050">Profile.java:50</a></div></div>
+<div class="ttc" id="aa19869_html_a51302b3e891a80ee44257d88a8558dab"><div class="ttname"><a href="../../da/d8e/a19869.html#a51302b3e891a80ee44257d88a8558dab">org.keycloak.common.Profile.Feature.DOCKER</a></div><div class="ttdeci">DOCKER</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00073">Profile.java:73</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa33693_html"><div class="ttname"><a href="../../d4/dcb/a33693.html">org.keycloak.events.EventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00049">EventBuilder.java:49</a></div></div>
+<div class="ttc" id="aa33733_html"><div class="ttname"><a href="../../db/ded/a33733.html">org.keycloak.events.EventType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d12/a09263_source.html#l00027">EventType.java:27</a></div></div>
+<div class="ttc" id="aa33733_html_afef1e56caec0ddca8334b73b371224b8"><div class="ttname"><a href="../../db/ded/a33733.html#afef1e56caec0ddca8334b73b371224b8">org.keycloak.events.EventType.LOGIN</a></div><div class="ttdeci">LOGIN</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d12/a09263_source.html#l00029">EventType.java:29</a></div></div>
+<div class="ttc" id="aa37893_html"><div class="ttname"><a href="../../d6/da2/a37893.html">org.keycloak.protocol.docker.DockerAuthV2Protocol</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d68/a11954_source.html#l00038">DockerAuthV2Protocol.java:38</a></div></div>
+<div class="ttc" id="aa37893_html_aa14c2de7346657f071ad14d49e27fb28"><div class="ttname"><a href="../../d6/da2/a37893.html#aa14c2de7346657f071ad14d49e27fb28">org.keycloak.protocol.docker.DockerAuthV2Protocol.LOGIN_PROTOCOL</a></div><div class="ttdeci">static final String LOGIN_PROTOCOL</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d68/a11954_source.html#l00041">DockerAuthV2Protocol.java:41</a></div></div>
+<div class="ttc" id="aa37901_html"><div class="ttname"><a href="../../d2/d88/a37901.html">org.keycloak.protocol.docker.DockerEndpoint</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d71/a11960_source.html#l00032">DockerEndpoint.java:32</a></div></div>
+<div class="ttc" id="aa37913_html"><div class="ttname"><a href="../../d9/dca/a37913.html">org.keycloak.protocol.docker.DockerV2LoginProtocolService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00014">DockerV2LoginProtocolService.java:14</a></div></div>
+<div class="ttc" id="aa37913_html_a360eac60cef1eb88db432a3ef3c8c2e1"><div class="ttname"><a href="../../d9/dca/a37913.html#a360eac60cef1eb88db432a3ef3c8c2e1">org.keycloak.protocol.docker.DockerV2LoginProtocolService.auth</a></div><div class="ttdeci">Object auth()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00048">DockerV2LoginProtocolService.java:48</a></div></div>
+<div class="ttc" id="aa37913_html_a369bad54c238155c3a2849e23df1ab2a"><div class="ttname"><a href="../../d9/dca/a37913.html#a369bad54c238155c3a2849e23df1ab2a">org.keycloak.protocol.docker.DockerV2LoginProtocolService.authProtocolBaseUrl</a></div><div class="ttdeci">static UriBuilder authProtocolBaseUrl(final UriInfo uriInfo)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00025">DockerV2LoginProtocolService.java:25</a></div></div>
+<div class="ttc" id="aa37913_html_a4de60d83eef95045aba217d52dacb437"><div class="ttname"><a href="../../d9/dca/a37913.html#a4de60d83eef95045aba217d52dacb437">org.keycloak.protocol.docker.DockerV2LoginProtocolService.authUrl</a></div><div class="ttdeci">static UriBuilder authUrl(final UriBuilder baseUriBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00039">DockerV2LoginProtocolService.java:39</a></div></div>
+<div class="ttc" id="aa37913_html_a810bf89bbac5d42cf15929406c5fd8ca"><div class="ttname"><a href="../../d9/dca/a37913.html#a810bf89bbac5d42cf15929406c5fd8ca">org.keycloak.protocol.docker.DockerV2LoginProtocolService.authUrl</a></div><div class="ttdeci">static UriBuilder authUrl(final UriInfo uriInfo)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00034">DockerV2LoginProtocolService.java:34</a></div></div>
+<div class="ttc" id="aa37913_html_ab42c767628425cc22a7f2b7bbcb73551"><div class="ttname"><a href="../../d9/dca/a37913.html#ab42c767628425cc22a7f2b7bbcb73551">org.keycloak.protocol.docker.DockerV2LoginProtocolService.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00018">DockerV2LoginProtocolService.java:18</a></div></div>
+<div class="ttc" id="aa37913_html_ae540aeed23a7cc0e14d318f9162d3bb5"><div class="ttname"><a href="../../d9/dca/a37913.html#ae540aeed23a7cc0e14d318f9162d3bb5">org.keycloak.protocol.docker.DockerV2LoginProtocolService.event</a></div><div class="ttdeci">final EventBuilder event</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00016">DockerV2LoginProtocolService.java:16</a></div></div>
+<div class="ttc" id="aa37913_html_ae71cdbcdefaa3f14c5686645b8f6dbb2"><div class="ttname"><a href="../../d9/dca/a37913.html#ae71cdbcdefaa3f14c5686645b8f6dbb2">org.keycloak.protocol.docker.DockerV2LoginProtocolService.authProtocolBaseUrl</a></div><div class="ttdeci">static UriBuilder authProtocolBaseUrl(final UriBuilder baseUriBuilder)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00030">DockerV2LoginProtocolService.java:30</a></div></div>
+<div class="ttc" id="aa37913_html_afd520b077c50255567f353f508ca819f"><div class="ttname"><a href="../../d9/dca/a37913.html#afd520b077c50255567f353f508ca819f">org.keycloak.protocol.docker.DockerV2LoginProtocolService.DockerV2LoginProtocolService</a></div><div class="ttdeci">DockerV2LoginProtocolService(final KeycloakSession session, final EventBuilder event)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4f/a11966_source.html#l00020">DockerV2LoginProtocolService.java:20</a></div></div>
+<div class="ttc" id="aa41557_html"><div class="ttname"><a href="../../dd/dee/a41557.html">org.keycloak.services.resources.RealmsResource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6d/a68996_source.html#l00069">RealmsResource.java:69</a></div></div>
+<div class="ttc" id="aa42361_html"><div class="ttname"><a href="../../d4/d60/a42361.html">org.keycloak.utils.ProfileHelper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a14666_source.html#l00028">ProfileHelper.java:28</a></div></div>
+<div class="ttc" id="aa42361_html_a98890e507e467c2417a662b6c1996b1c"><div class="ttname"><a href="../../d4/d60/a42361.html#a98890e507e467c2417a662b6c1996b1c">org.keycloak.utils.ProfileHelper.requireFeature</a></div><div class="ttdeci">static void requireFeature(Profile.Feature feature)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a14666_source.html#l00030">ProfileHelper.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_0d22f5d109d3c7b01f907815d8dcabb2.html">docker</a></li><li class="navelem"><a class="el" href="../../d6/d4f/a11966.html">DockerV2LoginProtocolService.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: scim/core/src/main/java/org/keycloak/scim/resource/schema/path/ScimFilterToJsonNodeConverter.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/d7d/a07799_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ScimFilterToJsonNodeConverter.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/d7d/a07799.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.scim.resource.schema.path;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelValidationException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> org.keycloak.scim.filter.ScimFilterParser;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.scim.filter.ScimFilterParserBaseVisitor;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.schema.attribute.Attribute;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.JavaType;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.JsonNode;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.SerializationConfig;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.node.ArrayNode;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.node.JsonNodeFactory;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.node.ObjectNode;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html">   16</a></span>&#160;<span class="keyword">class </span><a class="code" href="../../d7/d26/a31393.html">ScimFilterToJsonNodeConverter</a> <span class="keyword">extends</span> ScimFilterParserBaseVisitor&lt;JsonNode&gt; {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a16914243fc507bb4f892362b507f5594">   18</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d34/a31369.html">Attribute&lt;?, ?&gt;</a> <a class="code" href="../../d7/d26/a31393.html#a16914243fc507bb4f892362b507f5594">attribute</a>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a12ac22c96154931f940b181eb5697582">   20</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/d26/a31393.html#a12ac22c96154931f940b181eb5697582">ScimFilterToJsonNodeConverter</a>(<a class="code" href="../../df/d34/a31369.html">Attribute&lt;?, ?&gt;</a> <a class="code" href="../../d7/d26/a31393.html#a16914243fc507bb4f892362b507f5594">attribute</a>) {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        this.attribute = <a class="code" href="../../d7/d26/a31393.html#a16914243fc507bb4f892362b507f5594">attribute</a>;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    }</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    @Override</div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#aad3f069c131cfc384028d2c7011457ff">   25</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#aad3f069c131cfc384028d2c7011457ff">visitFilter</a>(ScimFilterParser.FilterContext ctx) {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <span class="keywordflow">return</span> visit(ctx.expression());</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;    }</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;    @Override</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#aa7493304835ad4c871090941b486e398">   30</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#aa7493304835ad4c871090941b486e398">visitExpression</a>(ScimFilterParser.ExpressionContext ctx) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <span class="keywordflow">if</span> (ctx.OR() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            JsonNode left = visit(ctx.expression());</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            JsonNode right = visit(ctx.andExpression());</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;            ArrayNode array = JsonNodeFactory.instance.arrayNode();</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            <a class="code" href="../../d7/d26/a31393.html#a2960b95019a13e290d2e0b5da868b4e6">flattenIntoArray</a>(array, left);</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            <a class="code" href="../../d7/d26/a31393.html#a2960b95019a13e290d2e0b5da868b4e6">flattenIntoArray</a>(array, right);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;            <span class="keywordflow">return</span> array;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> visit(ctx.andExpression());</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    @Override</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a5ae62cbf903e72b390a8970ddce2c82c">   43</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#a5ae62cbf903e72b390a8970ddce2c82c">visitAndExpression</a>(ScimFilterParser.AndExpressionContext ctx) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">if</span> (ctx.AND() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            JsonNode left = visit(ctx.andExpression());</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            JsonNode right = visit(ctx.notExpression());</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            ObjectNode merged = JsonNodeFactory.instance.objectNode();</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            <a class="code" href="../../d7/d26/a31393.html#a3344a41f998490ea8bdb152bcf1e2361">mergeFields</a>(merged, left);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            <a class="code" href="../../d7/d26/a31393.html#a3344a41f998490ea8bdb152bcf1e2361">mergeFields</a>(merged, right);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            <span class="keywordflow">return</span> merged;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        }</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">return</span> visit(ctx.notExpression());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    @Override</div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a292863081aae211f89ff1f20aa70dc1f">   56</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#a292863081aae211f89ff1f20aa70dc1f">visitNotExpression</a>(ScimFilterParser.NotExpressionContext ctx) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">if</span> (ctx.NOT() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;NOT operator is not supported when converting a SCIM filter to a JSON value&quot;</span>);</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">return</span> visit(ctx.atom());</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    @Override</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a266ec91099830825e51f7bf4c25c38b2">   64</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#a266ec91099830825e51f7bf4c25c38b2">visitAtom</a>(ScimFilterParser.AtomContext ctx) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">if</span> (ctx.valuePath() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">return</span> visit(ctx.valuePath());</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">if</span> (ctx.attributeExpression() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keywordflow">return</span> visit(ctx.attributeExpression());</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> visit(ctx.expression());</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    @Override</div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a92fd38eb4cb356ea165272878669e723">   75</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#a92fd38eb4cb356ea165272878669e723">visitValuePath</a>(ScimFilterParser.ValuePathContext ctx) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">return</span> visit(ctx.expression());</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;    }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    @Override</div>
+<div class="line"><a name="l00080"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a203172858163d3bc8fc821151d0d6234">   80</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#a203172858163d3bc8fc821151d0d6234">visitPresentExpression</a>(ScimFilterParser.PresentExpressionContext ctx) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Present (pr) operator is not supported when converting a SCIM filter to a JSON value&quot;</span>);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    @Override</div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a3979696f82f5c1e97323b27eb325ea5e">   85</a></span>&#160;    <span class="keyword">public</span> JsonNode <a class="code" href="../../d7/d26/a31393.html#a3979696f82f5c1e97323b27eb325ea5e">visitComparisonExpression</a>(ScimFilterParser.ComparisonExpressionContext ctx) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        String <span class="keyword">operator</span> = ctx.compareOp().getText().toLowerCase();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">if</span> (!<span class="stringliteral">&quot;eq&quot;</span>.equals(<span class="keyword">operator</span>)) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Only &#39;eq&#39; operator is supported when converting a SCIM filter to a JSON value, got: &quot;</span> + <span class="keyword">operator</span>);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        Class&lt;?&gt; complexType = <a class="code" href="../../d7/d26/a31393.html#a16914243fc507bb4f892362b507f5594">attribute</a>.<a class="code" href="../../df/d34/a31369.html#af35529962051d5a6ea791d14ac4f8da8">getComplexType</a>();</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="keywordflow">if</span> (complexType == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        String attrName = ctx.ATTRPATH().getText();</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d7/d26/a31393.html#a129dba7462d96709b809fcc78d2c1f9b">isComplexTypeAttribute</a>(complexType, attrName)) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d7/d1e/a32057.html">ModelValidationException</a>(<span class="stringliteral">&quot;Unknown attribute &quot;</span> + attrName);</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        String value = <a class="code" href="../../d7/d26/a31393.html#a07a04472e41e7351172a332061cc5bf9">extractValue</a>(ctx.compValue());</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        ObjectNode node = JsonNodeFactory.instance.objectNode();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">if</span> (value == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            node.putNull(attrName);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            node.put(attrName, value);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">return</span> node;</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a129dba7462d96709b809fcc78d2c1f9b">  116</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d7/d26/a31393.html#a129dba7462d96709b809fcc78d2c1f9b">isComplexTypeAttribute</a>(Class&lt;?&gt; complexType, String attrName) {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        JavaType javaType = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a583c44cbd783c9dfddaab0904666ca8a">mapper</a>.getTypeFactory().constructType(complexType);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        SerializationConfig serializationConfig = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a583c44cbd783c9dfddaab0904666ca8a">mapper</a>.getSerializationConfig();</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <span class="keywordflow">return</span> serializationConfig.introspect(javaType).findProperties().stream().anyMatch(p -&gt; p.getName().equals(attrName));</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;    }</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a07a04472e41e7351172a332061cc5bf9">  122</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d7/d26/a31393.html#a07a04472e41e7351172a332061cc5bf9">extractValue</a>(ScimFilterParser.CompValueContext ctx) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        <span class="keywordflow">if</span> (ctx.STRING() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            String raw = ctx.STRING().getText();</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d26/a31393.html#acb3a4a6c21266c568e0ffead2d80ca0f">unescapeJsonString</a>(raw.substring(1, raw.length() - 1));</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">if</span> (ctx.TRUE() != <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="stringliteral">&quot;true&quot;</span>;</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="keywordflow">if</span> (ctx.FALSE() != <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="stringliteral">&quot;false&quot;</span>;</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">if</span> (ctx.NULL() != <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <span class="keywordflow">if</span> (ctx.NUMBER() != <span class="keyword">null</span>) <span class="keywordflow">return</span> ctx.NUMBER().getText();</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#acb3a4a6c21266c568e0ffead2d80ca0f">  134</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d7/d26/a31393.html#acb3a4a6c21266c568e0ffead2d80ca0f">unescapeJsonString</a>(String s) {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <span class="keywordflow">return</span> s.replace(<span class="stringliteral">&quot;\\\&quot;&quot;</span>, <span class="stringliteral">&quot;\&quot;&quot;</span>)</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                .replace(<span class="stringliteral">&quot;\\\\&quot;</span>, <span class="stringliteral">&quot;\\&quot;</span>)</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                .replace(<span class="stringliteral">&quot;\\/&quot;</span>, <span class="stringliteral">&quot;/&quot;</span>)</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                .replace(<span class="stringliteral">&quot;\\b&quot;</span>, <span class="stringliteral">&quot;\b&quot;</span>)</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                .replace(<span class="stringliteral">&quot;\\f&quot;</span>, <span class="stringliteral">&quot;\f&quot;</span>)</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                .replace(<span class="stringliteral">&quot;\\n&quot;</span>, <span class="stringliteral">&quot;\n&quot;</span>)</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                .replace(<span class="stringliteral">&quot;\\r&quot;</span>, <span class="stringliteral">&quot;\r&quot;</span>)</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                .replace(<span class="stringliteral">&quot;\\t&quot;</span>, <span class="stringliteral">&quot;\t&quot;</span>);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a2960b95019a13e290d2e0b5da868b4e6">  145</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d26/a31393.html#a2960b95019a13e290d2e0b5da868b4e6">flattenIntoArray</a>(ArrayNode array, JsonNode node) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        <span class="keywordflow">if</span> (node.isArray()) {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            node.forEach(array::add);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;            array.add(node);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;    }</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160; </div>
+<div class="line"><a name="l00153"></a><span class="lineno"><a class="line" href="../../d7/d26/a31393.html#a3344a41f998490ea8bdb152bcf1e2361">  153</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d26/a31393.html#a3344a41f998490ea8bdb152bcf1e2361">mergeFields</a>(ObjectNode target, JsonNode source) {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        <span class="keywordflow">if</span> (source.isObject()) {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;            source.properties().forEach(e -&gt; target.set(e.getKey(), e.getValue()));</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        }</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;}</div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a583c44cbd783c9dfddaab0904666ca8a"><div class="ttname"><a href="../../db/da5/a21741.html#a583c44cbd783c9dfddaab0904666ca8a">org.keycloak.util.JsonSerialization.mapper</a></div><div class="ttdeci">static final ObjectMapper mapper</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00041">JsonSerialization.java:41</a></div></div>
+<div class="ttc" id="aa31369_html"><div class="ttname"><a href="../../df/d34/a31369.html">org.keycloak.scim.resource.schema.attribute.Attribute&lt;?, ?&gt;</a></div></div>
+<div class="ttc" id="aa31369_html_af35529962051d5a6ea791d14ac4f8da8"><div class="ttname"><a href="../../df/d34/a31369.html#af35529962051d5a6ea791d14ac4f8da8">org.keycloak.scim.resource.schema.attribute.Attribute.getComplexType</a></div><div class="ttdeci">Class&lt;?&gt; getComplexType()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d8f/a07784_source.html#l00161">Attribute.java:161</a></div></div>
+<div class="ttc" id="aa31393_html"><div class="ttname"><a href="../../d7/d26/a31393.html">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00016">ScimFilterToJsonNodeConverter.java:16</a></div></div>
+<div class="ttc" id="aa31393_html_a07a04472e41e7351172a332061cc5bf9"><div class="ttname"><a href="../../d7/d26/a31393.html#a07a04472e41e7351172a332061cc5bf9">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.extractValue</a></div><div class="ttdeci">String extractValue(ScimFilterParser.CompValueContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00122">ScimFilterToJsonNodeConverter.java:122</a></div></div>
+<div class="ttc" id="aa31393_html_a129dba7462d96709b809fcc78d2c1f9b"><div class="ttname"><a href="../../d7/d26/a31393.html#a129dba7462d96709b809fcc78d2c1f9b">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.isComplexTypeAttribute</a></div><div class="ttdeci">static boolean isComplexTypeAttribute(Class&lt;?&gt; complexType, String attrName)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00116">ScimFilterToJsonNodeConverter.java:116</a></div></div>
+<div class="ttc" id="aa31393_html_a12ac22c96154931f940b181eb5697582"><div class="ttname"><a href="../../d7/d26/a31393.html#a12ac22c96154931f940b181eb5697582">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.ScimFilterToJsonNodeConverter</a></div><div class="ttdeci">ScimFilterToJsonNodeConverter(Attribute&lt;?, ?&gt; attribute)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00020">ScimFilterToJsonNodeConverter.java:20</a></div></div>
+<div class="ttc" id="aa31393_html_a16914243fc507bb4f892362b507f5594"><div class="ttname"><a href="../../d7/d26/a31393.html#a16914243fc507bb4f892362b507f5594">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.attribute</a></div><div class="ttdeci">final Attribute&lt;?, ?&gt; attribute</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00018">ScimFilterToJsonNodeConverter.java:18</a></div></div>
+<div class="ttc" id="aa31393_html_a203172858163d3bc8fc821151d0d6234"><div class="ttname"><a href="../../d7/d26/a31393.html#a203172858163d3bc8fc821151d0d6234">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitPresentExpression</a></div><div class="ttdeci">JsonNode visitPresentExpression(ScimFilterParser.PresentExpressionContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00080">ScimFilterToJsonNodeConverter.java:80</a></div></div>
+<div class="ttc" id="aa31393_html_a266ec91099830825e51f7bf4c25c38b2"><div class="ttname"><a href="../../d7/d26/a31393.html#a266ec91099830825e51f7bf4c25c38b2">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitAtom</a></div><div class="ttdeci">JsonNode visitAtom(ScimFilterParser.AtomContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00064">ScimFilterToJsonNodeConverter.java:64</a></div></div>
+<div class="ttc" id="aa31393_html_a292863081aae211f89ff1f20aa70dc1f"><div class="ttname"><a href="../../d7/d26/a31393.html#a292863081aae211f89ff1f20aa70dc1f">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitNotExpression</a></div><div class="ttdeci">JsonNode visitNotExpression(ScimFilterParser.NotExpressionContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00056">ScimFilterToJsonNodeConverter.java:56</a></div></div>
+<div class="ttc" id="aa31393_html_a2960b95019a13e290d2e0b5da868b4e6"><div class="ttname"><a href="../../d7/d26/a31393.html#a2960b95019a13e290d2e0b5da868b4e6">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.flattenIntoArray</a></div><div class="ttdeci">void flattenIntoArray(ArrayNode array, JsonNode node)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00145">ScimFilterToJsonNodeConverter.java:145</a></div></div>
+<div class="ttc" id="aa31393_html_a3344a41f998490ea8bdb152bcf1e2361"><div class="ttname"><a href="../../d7/d26/a31393.html#a3344a41f998490ea8bdb152bcf1e2361">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.mergeFields</a></div><div class="ttdeci">void mergeFields(ObjectNode target, JsonNode source)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00153">ScimFilterToJsonNodeConverter.java:153</a></div></div>
+<div class="ttc" id="aa31393_html_a3979696f82f5c1e97323b27eb325ea5e"><div class="ttname"><a href="../../d7/d26/a31393.html#a3979696f82f5c1e97323b27eb325ea5e">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitComparisonExpression</a></div><div class="ttdeci">JsonNode visitComparisonExpression(ScimFilterParser.ComparisonExpressionContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00085">ScimFilterToJsonNodeConverter.java:85</a></div></div>
+<div class="ttc" id="aa31393_html_a5ae62cbf903e72b390a8970ddce2c82c"><div class="ttname"><a href="../../d7/d26/a31393.html#a5ae62cbf903e72b390a8970ddce2c82c">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitAndExpression</a></div><div class="ttdeci">JsonNode visitAndExpression(ScimFilterParser.AndExpressionContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00043">ScimFilterToJsonNodeConverter.java:43</a></div></div>
+<div class="ttc" id="aa31393_html_a92fd38eb4cb356ea165272878669e723"><div class="ttname"><a href="../../d7/d26/a31393.html#a92fd38eb4cb356ea165272878669e723">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitValuePath</a></div><div class="ttdeci">JsonNode visitValuePath(ScimFilterParser.ValuePathContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00075">ScimFilterToJsonNodeConverter.java:75</a></div></div>
+<div class="ttc" id="aa31393_html_aa7493304835ad4c871090941b486e398"><div class="ttname"><a href="../../d7/d26/a31393.html#aa7493304835ad4c871090941b486e398">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitExpression</a></div><div class="ttdeci">JsonNode visitExpression(ScimFilterParser.ExpressionContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00030">ScimFilterToJsonNodeConverter.java:30</a></div></div>
+<div class="ttc" id="aa31393_html_aad3f069c131cfc384028d2c7011457ff"><div class="ttname"><a href="../../d7/d26/a31393.html#aad3f069c131cfc384028d2c7011457ff">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.visitFilter</a></div><div class="ttdeci">JsonNode visitFilter(ScimFilterParser.FilterContext ctx)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00025">ScimFilterToJsonNodeConverter.java:25</a></div></div>
+<div class="ttc" id="aa31393_html_acb3a4a6c21266c568e0ffead2d80ca0f"><div class="ttname"><a href="../../d7/d26/a31393.html#acb3a4a6c21266c568e0ffead2d80ca0f">org.keycloak.scim.resource.schema.path.ScimFilterToJsonNodeConverter.unescapeJsonString</a></div><div class="ttdeci">String unescapeJsonString(String s)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d7d/a07799_source.html#l00134">ScimFilterToJsonNodeConverter.java:134</a></div></div>
+<div class="ttc" id="aa32057_html"><div class="ttname"><a href="../../d7/d1e/a32057.html">org.keycloak.models.ModelValidationException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddb/a08183_source.html#l00028">ModelValidationException.java:28</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_dce1f5dca2c4eef178d07c7a72e817b0.html">scim</a></li><li class="navelem"><a class="el" href="../../dir_c25996aeeb0ba3fe374103418409b458.html">core</a></li><li class="navelem"><a class="el" href="../../dir_10c862fb3ac999eed4db0118cbd6805e.html">src</a></li><li class="navelem"><a class="el" href="../../dir_391c68d99fd1eafe5809d3f96191552c.html">main</a></li><li class="navelem"><a class="el" href="../../dir_c5d1b462c25a021848fbbb90619644aa.html">java</a></li><li class="navelem"><a class="el" href="../../dir_06d678cfcf802946eda6355dfd942591.html">org</a></li><li class="navelem"><a class="el" href="../../dir_159d6b8e9ea13e919af072195e8a8b88.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_127d7b1e5006185793edf477b2ab2812.html">scim</a></li><li class="navelem"><a class="el" href="../../dir_5577ec234a4a3134e3f792299e67ec71.html">resource</a></li><li class="navelem"><a class="el" href="../../dir_70eaac7e828c715de92ce0bf43712ffb.html">schema</a></li><li class="navelem"><a class="el" href="../../dir_f858a098f4a067ba5c5388be44b29088.html">path</a></li><li class="navelem"><a class="el" href="../../dd/d7d/a07799.html">ScimFilterToJsonNodeConverter.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

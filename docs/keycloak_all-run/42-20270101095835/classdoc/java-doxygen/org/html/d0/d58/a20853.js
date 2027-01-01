@@ -1,0 +1,25 @@
+var a20853 =
+[
+    [ "addResource", "d0/d58/a20853.html#a2a7ef5dffdd88522f77ee1204f9caec1", null ],
+    [ "getClientId", "d0/d58/a20853.html#ae05ed31a194fc91e178d199ccaac3b2c", null ],
+    [ "getContext", "d0/d58/a20853.html#a4fba36c8b51c49ca02e72fbf0380b4a3", null ],
+    [ "getResources", "d0/d58/a20853.html#acab9f4068fb8e4fcee1e870e8088ae68", null ],
+    [ "getResourceType", "d0/d58/a20853.html#a8c4e17a3726f2f126c70ebf87b58785c", null ],
+    [ "getRoleIds", "d0/d58/a20853.html#a9aa16ba9746f3989a8e51a64855743a7", null ],
+    [ "getUserId", "d0/d58/a20853.html#a11507154962b08808d979fb05db1c9e4", null ],
+    [ "isEntitlements", "d0/d58/a20853.html#a6f49de7729d25fdfb9c93e9bf6102246", null ],
+    [ "setClientId", "d0/d58/a20853.html#ace57d66829f65d29bec967b50c84ce29", null ],
+    [ "setContext", "d0/d58/a20853.html#a1403b6bcd002f40fdaf1a73f5bb89de7", null ],
+    [ "setEntitlements", "d0/d58/a20853.html#ac481d5a3a9fa269aba9f7fe77df31584", null ],
+    [ "setResources", "d0/d58/a20853.html#a12dda3806f885529f25a19bcdb423d15", null ],
+    [ "setResourceType", "d0/d58/a20853.html#aaad1960e262185692bf7bdc160783fdc", null ],
+    [ "setRoleIds", "d0/d58/a20853.html#ae352cfc9448e8afff8e1902e787b567d", null ],
+    [ "setUserId", "d0/d58/a20853.html#ab1cfe53c3f7777b92b45f1ba050c70c7", null ],
+    [ "clientId", "d0/d58/a20853.html#a0d36e9fe4349c73b0ee56096176bc39b", null ],
+    [ "context", "d0/d58/a20853.html#abab540c389990663693edc12328c8a78", null ],
+    [ "entitlements", "d0/d58/a20853.html#a26ec95210cca24a51a690a7a1f3f2d7a", null ],
+    [ "resources", "d0/d58/a20853.html#a19dc50117318c6d16ca745486023bee4", null ],
+    [ "resourceType", "d0/d58/a20853.html#a4708a049731bf8fc9da9710613a86616", null ],
+    [ "roleIds", "d0/d58/a20853.html#a3c9acd0533fb8decd95f01b0d76cdbd6", null ],
+    [ "userId", "d0/d58/a20853.html#ad0e381e9e60c137f9385b3b87e07c5ab", null ]
+];

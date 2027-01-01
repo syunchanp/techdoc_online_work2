@@ -1,0 +1,179 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authentication/authenticators/conditional/ConditionalRoleAuthenticator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d47/a10691_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ConditionalRoleAuthenticator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d47/a10691.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.authentication.authenticators.conditional;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.AuthenticationFlowContext;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> org.keycloak.models.AuthenticatorConfigModel;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.KeycloakModelUtils;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html">   13</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d8/da8/a35865.html">ConditionalRoleAuthenticator</a> <span class="keyword">implements</span> <a class="code" href="../../dc/d4f/a35833.html">ConditionalAuthenticator</a> {</div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#a26a36e3264db6fbca0935e640adb8ce6">   14</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <a class="code" href="../../d8/da8/a35865.html">ConditionalRoleAuthenticator</a> <a class="code" href="../../d8/da8/a35865.html#a26a36e3264db6fbca0935e640adb8ce6">SINGLETON</a> = <span class="keyword">new</span> <a class="code" href="../../d8/da8/a35865.html">ConditionalRoleAuthenticator</a>();</div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#af61513b3d36f53289f2f83ad2d14b11b">   15</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d8/da8/a35865.html#af61513b3d36f53289f2f83ad2d14b11b">logger</a> = Logger.getLogger(<a class="code" href="../../d8/da8/a35865.html">ConditionalRoleAuthenticator</a>.class);</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;    @Override</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#afff40588c9d1f152aef8f4827ab0aebc">   18</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d8/da8/a35865.html#afff40588c9d1f152aef8f4827ab0aebc">matchCondition</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;        <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user = context.<a class="code" href="../../dc/dbd/a32737.html#a7212191c82d94ac98b8b0a1a05e65603">getUser</a>();</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;        <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm = context.<a class="code" href="../../d4/d06/a32721.html#ab902420f687b577ef263258524b9772b">getRealm</a>();</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        <a class="code" href="../../d1/d71/a31737.html">AuthenticatorConfigModel</a> authConfig = context.<a class="code" href="../../d4/d06/a32721.html#a073c6d9f7b95ddaa28e37c0e1c3ada88">getAuthenticatorConfig</a>();</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        <span class="keywordflow">if</span> (user != <span class="keyword">null</span> &amp;&amp; authConfig!=<span class="keyword">null</span> &amp;&amp; authConfig.<a class="code" href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">getConfig</a>()!=<span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;            String requiredRole = authConfig.<a class="code" href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">getConfig</a>().get(<a class="code" href="../../d1/d72/a35869.html">ConditionalRoleAuthenticatorFactory</a>.<a class="code" href="../../d1/d72/a35869.html#a3a964d0cc4571795161cd64bd7df7b97">CONDITIONAL_USER_ROLE</a>);</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;            <span class="keywordtype">boolean</span> negateOutput = Boolean.parseBoolean(authConfig.<a class="code" href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">getConfig</a>().get(<a class="code" href="../../d1/d72/a35869.html">ConditionalRoleAuthenticatorFactory</a>.<a class="code" href="../../d1/d72/a35869.html#a0c044296a64f85991c676b83d5c392a4">CONF_NEGATE</a>));</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;            <a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role = <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a4571ce7f23f04cf3575dac4b8e329af9">getRoleFromString</a>(context.<a class="code" href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">getSession</a>(), realm, requiredRole);</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;            <span class="keywordflow">if</span> (role == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;                <a class="code" href="../../d8/da8/a35865.html#af61513b3d36f53289f2f83ad2d14b11b">logger</a>.errorv(<span class="stringliteral">&quot;Invalid role name submitted: {0}&quot;</span>, requiredRole);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            }</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            <span class="keywordflow">return</span> negateOutput != user.<a class="code" href="../../d4/de1/a32193.html#a15fd40c23581886836977bf9bb785c72">hasRole</a>(role);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;    }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    @Override</div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#a8b497b5dad718b1b3b512a21c1faa516">   37</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/da8/a35865.html#a8b497b5dad718b1b3b512a21c1faa516">action</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="comment">// Not used</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    @Override</div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#ad99461d6860ca71e2aed58567a555b11">   42</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d8/da8/a35865.html#ad99461d6860ca71e2aed58567a555b11">requiresUser</a>() {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    }</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    @Override</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#a3e6e7ad090ab96b668448c8b321441ad">   47</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/da8/a35865.html#a3e6e7ad090ab96b668448c8b321441ad">setRequiredActions</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="comment">// Not used</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    @Override</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d8/da8/a35865.html#a003fbb0e6e866c94a1d0ad55bfa0734e">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/da8/a35865.html#a003fbb0e6e866c94a1d0ad55bfa0734e">close</a>() {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="comment">// Does nothing</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;}</div>
+<div class="ttc" id="aa31737_html"><div class="ttname"><a href="../../d1/d71/a31737.html">org.keycloak.models.AuthenticatorConfigModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4f/a08024_source.html#l00029">AuthenticatorConfigModel.java:29</a></div></div>
+<div class="ttc" id="aa31737_html_a7195ca893eae868df68c5eed3f4a1c43"><div class="ttname"><a href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">org.keycloak.models.AuthenticatorConfigModel.getConfig</a></div><div class="ttdeci">Map&lt; String, String &gt; getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4f/a08024_source.html#l00054">AuthenticatorConfigModel.java:54</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32193_html_a15fd40c23581886836977bf9bb785c72"><div class="ttname"><a href="../../d4/de1/a32193.html#a15fd40c23581886836977bf9bb785c72">org.keycloak.models.RoleMapperModel.hasRole</a></div><div class="ttdeci">boolean hasRole(RoleModel role)</div></div>
+<div class="ttc" id="aa32197_html"><div class="ttname"><a href="../../d4/d13/a32197.html">org.keycloak.models.RoleModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00030">RoleModel.java:30</a></div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32721_html_a073c6d9f7b95ddaa28e37c0e1c3ada88"><div class="ttname"><a href="../../d4/d06/a32721.html#a073c6d9f7b95ddaa28e37c0e1c3ada88">org.keycloak.authentication.AbstractAuthenticationFlowContext.getAuthenticatorConfig</a></div><div class="ttdeci">AuthenticatorConfigModel getAuthenticatorConfig()</div></div>
+<div class="ttc" id="aa32721_html_aad94b1d89515c1daa64b0daa68b2b3ee"><div class="ttname"><a href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">org.keycloak.authentication.AbstractAuthenticationFlowContext.getSession</a></div><div class="ttdeci">KeycloakSession getSession()</div></div>
+<div class="ttc" id="aa32721_html_ab902420f687b577ef263258524b9772b"><div class="ttname"><a href="../../d4/d06/a32721.html#ab902420f687b577ef263258524b9772b">org.keycloak.authentication.AbstractAuthenticationFlowContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa32737_html"><div class="ttname"><a href="../../dc/dbd/a32737.html">org.keycloak.authentication.AuthenticationFlowContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dce/a08579_source.html#l00037">AuthenticationFlowContext.java:37</a></div></div>
+<div class="ttc" id="aa32737_html_a7212191c82d94ac98b8b0a1a05e65603"><div class="ttname"><a href="../../dc/dbd/a32737.html#a7212191c82d94ac98b8b0a1a05e65603">org.keycloak.authentication.AuthenticationFlowContext.getUser</a></div><div class="ttdeci">UserModel getUser()</div></div>
+<div class="ttc" id="aa34189_html"><div class="ttname"><a href="../../da/da8/a34189.html">org.keycloak.models.utils.KeycloakModelUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00111">KeycloakModelUtils.java:111</a></div></div>
+<div class="ttc" id="aa34189_html_a4571ce7f23f04cf3575dac4b8e329af9"><div class="ttname"><a href="../../da/da8/a34189.html#a4571ce7f23f04cf3575dac4b8e329af9">org.keycloak.models.utils.KeycloakModelUtils.getRoleFromString</a></div><div class="ttdeci">static RoleModel getRoleFromString(RealmModel realm, String roleName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l01050">KeycloakModelUtils.java:1050</a></div></div>
+<div class="ttc" id="aa35833_html"><div class="ttname"><a href="../../dc/d4f/a35833.html">org.keycloak.authentication.authenticators.conditional.ConditionalAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d03/a10667_source.html#l00026">ConditionalAuthenticator.java:26</a></div></div>
+<div class="ttc" id="aa35865_html"><div class="ttname"><a href="../../d8/da8/a35865.html">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00013">ConditionalRoleAuthenticator.java:13</a></div></div>
+<div class="ttc" id="aa35865_html_a003fbb0e6e866c94a1d0ad55bfa0734e"><div class="ttname"><a href="../../d8/da8/a35865.html#a003fbb0e6e866c94a1d0ad55bfa0734e">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00052">ConditionalRoleAuthenticator.java:52</a></div></div>
+<div class="ttc" id="aa35865_html_a26a36e3264db6fbca0935e640adb8ce6"><div class="ttname"><a href="../../d8/da8/a35865.html#a26a36e3264db6fbca0935e640adb8ce6">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.SINGLETON</a></div><div class="ttdeci">static final ConditionalRoleAuthenticator SINGLETON</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00014">ConditionalRoleAuthenticator.java:14</a></div></div>
+<div class="ttc" id="aa35865_html_a3e6e7ad090ab96b668448c8b321441ad"><div class="ttname"><a href="../../d8/da8/a35865.html#a3e6e7ad090ab96b668448c8b321441ad">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.setRequiredActions</a></div><div class="ttdeci">void setRequiredActions(KeycloakSession session, RealmModel realm, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00047">ConditionalRoleAuthenticator.java:47</a></div></div>
+<div class="ttc" id="aa35865_html_a8b497b5dad718b1b3b512a21c1faa516"><div class="ttname"><a href="../../d8/da8/a35865.html#a8b497b5dad718b1b3b512a21c1faa516">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.action</a></div><div class="ttdeci">void action(AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00037">ConditionalRoleAuthenticator.java:37</a></div></div>
+<div class="ttc" id="aa35865_html_ad99461d6860ca71e2aed58567a555b11"><div class="ttname"><a href="../../d8/da8/a35865.html#ad99461d6860ca71e2aed58567a555b11">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.requiresUser</a></div><div class="ttdeci">boolean requiresUser()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00042">ConditionalRoleAuthenticator.java:42</a></div></div>
+<div class="ttc" id="aa35865_html_af61513b3d36f53289f2f83ad2d14b11b"><div class="ttname"><a href="../../d8/da8/a35865.html#af61513b3d36f53289f2f83ad2d14b11b">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00015">ConditionalRoleAuthenticator.java:15</a></div></div>
+<div class="ttc" id="aa35865_html_afff40588c9d1f152aef8f4827ab0aebc"><div class="ttname"><a href="../../d8/da8/a35865.html#afff40588c9d1f152aef8f4827ab0aebc">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticator.matchCondition</a></div><div class="ttdeci">boolean matchCondition(AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d47/a10691_source.html#l00018">ConditionalRoleAuthenticator.java:18</a></div></div>
+<div class="ttc" id="aa35869_html"><div class="ttname"><a href="../../d1/d72/a35869.html">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticatorFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d73/a10694_source.html#l00012">ConditionalRoleAuthenticatorFactory.java:12</a></div></div>
+<div class="ttc" id="aa35869_html_a0c044296a64f85991c676b83d5c392a4"><div class="ttname"><a href="../../d1/d72/a35869.html#a0c044296a64f85991c676b83d5c392a4">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticatorFactory.CONF_NEGATE</a></div><div class="ttdeci">static final String CONF_NEGATE</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d73/a10694_source.html#l00016">ConditionalRoleAuthenticatorFactory.java:16</a></div></div>
+<div class="ttc" id="aa35869_html_a3a964d0cc4571795161cd64bd7df7b97"><div class="ttname"><a href="../../d1/d72/a35869.html#a3a964d0cc4571795161cd64bd7df7b97">org.keycloak.authentication.authenticators.conditional.ConditionalRoleAuthenticatorFactory.CONDITIONAL_USER_ROLE</a></div><div class="ttdeci">static final String CONDITIONAL_USER_ROLE</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d73/a10694_source.html#l00015">ConditionalRoleAuthenticatorFactory.java:15</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9b6f2af71f292973a0027c826f706ef6.html">authentication</a></li><li class="navelem"><a class="el" href="../../dir_60bb2a16b5264e7b4257050cd7ccb61b.html">authenticators</a></li><li class="navelem"><a class="el" href="../../dir_baf5e1f35e50bdaa1fdb6e92ad739f79.html">conditional</a></li><li class="navelem"><a class="el" href="../../df/d47/a10691.html">ConditionalRoleAuthenticator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

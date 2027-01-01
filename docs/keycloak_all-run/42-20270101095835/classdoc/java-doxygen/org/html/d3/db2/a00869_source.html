@@ -1,0 +1,206 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: core/src/main/java/org/keycloak/jose/jws/crypto/RSAProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d3/db2/a00869_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RSAProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d3/db2/a00869.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.jose.jws.crypto;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.security.PrivateKey;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.security.PublicKey;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.security.Signature;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.security.cert.X509Certificate;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.PemUtils;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.Algorithm;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.JWSInput;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html">   35</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d9/d86/a20449.html">RSAProvider</a> <span class="keyword">implements</span> <a class="code" href="../../da/db3/a20453.html">SignatureProvider</a> {</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html#acff072c327fe59683e52a691cfa23549">   36</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d9/d86/a20449.html#acff072c327fe59683e52a691cfa23549">getJavaAlgorithm</a>(<a class="code" href="../../d8/dc6/a20433.html">Algorithm</a> alg) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="keywordflow">switch</span> (alg) {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;            <span class="keywordflow">case</span> RS256:</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;                <span class="keywordflow">return</span> <span class="stringliteral">&quot;SHA256withRSA&quot;</span>;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;            <span class="keywordflow">case</span> RS384:</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                <span class="keywordflow">return</span> <span class="stringliteral">&quot;SHA384withRSA&quot;</span>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            <span class="keywordflow">case</span> RS512:</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;                <span class="keywordflow">return</span> <span class="stringliteral">&quot;SHA512withRSA&quot;</span>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordflow">default</span>:</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Not an RSA Algorithm&quot;</span>);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html#ab6d451d1a32dd40b52acce961bf925c3">   49</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Signature <a class="code" href="../../d9/d86/a20449.html#ab6d451d1a32dd40b52acce961bf925c3">getSignature</a>(<a class="code" href="../../d8/dc6/a20433.html">Algorithm</a> alg) {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <span class="keywordflow">return</span> Signature.getInstance(<a class="code" href="../../d9/d86/a20449.html#acff072c327fe59683e52a691cfa23549">getJavaAlgorithm</a>(alg));</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html#a963d0ba291dd83f3b83ff1a950549276">   57</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../d9/d86/a20449.html#a963d0ba291dd83f3b83ff1a950549276">sign</a>(<span class="keywordtype">byte</span>[] data, <a class="code" href="../../d8/dc6/a20433.html">Algorithm</a> algorithm, PrivateKey privateKey) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            Signature signature = <a class="code" href="../../d9/d86/a20449.html#ab6d451d1a32dd40b52acce961bf925c3">getSignature</a>(algorithm);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            signature.initSign(privateKey);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            signature.update(data);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="keywordflow">return</span> signature.sign();</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html#af96bbc4f614b2c23ae196c7adec6b0c8">   68</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d86/a20449.html#af96bbc4f614b2c23ae196c7adec6b0c8">verifyViaCertificate</a>(<a class="code" href="../../db/d3e/a20469.html">JWSInput</a> input, String cert) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        X509Certificate certificate = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            certificate = <a class="code" href="../../d0/daf/a20057.html">PemUtils</a>.<a class="code" href="../../d0/daf/a20057.html#a6dd1783fd325679e099ff4edf2631210">decodeCertificate</a>(cert);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d86/a20449.html#a218273f7482755880369d78a1452a760">verify</a>(input, certificate.getPublicKey());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html#a218273f7482755880369d78a1452a760">   78</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d86/a20449.html#a218273f7482755880369d78a1452a760">verify</a>(<a class="code" href="../../db/d3e/a20469.html">JWSInput</a> input, PublicKey publicKey) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            Signature verifier = <a class="code" href="../../d9/d86/a20449.html#ab6d451d1a32dd40b52acce961bf925c3">getSignature</a>(input.<a class="code" href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">getHeader</a>().<a class="code" href="../../d7/d42/a20465.html#a2381570d3cb287dd7ed563fc9f86a9de">getAlgorithm</a>());</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            verifier.initVerify(publicKey);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            verifier.update(input.<a class="code" href="../../db/d3e/a20469.html#af264d61e910018a0f5aa7429c4906129">getEncodedSignatureInput</a>().getBytes(StandardCharsets.UTF_8));</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <span class="keywordflow">return</span> verifier.verify(input.<a class="code" href="../../db/d3e/a20469.html#ac48d9019abb771c2c511486bf411483c">getSignature</a>());</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../d9/d86/a20449.html#a858c37d8b4d775ebf6d144a722fc5bec">   91</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d86/a20449.html#a858c37d8b4d775ebf6d144a722fc5bec">verify</a>(<a class="code" href="../../db/d3e/a20469.html">JWSInput</a> input, String key) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d86/a20449.html#af96bbc4f614b2c23ae196c7adec6b0c8">verifyViaCertificate</a>(input, key);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;}</div>
+<div class="ttc" id="aa20057_html"><div class="ttname"><a href="../../d0/daf/a20057.html">org.keycloak.common.util.PemUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00036">PemUtils.java:36</a></div></div>
+<div class="ttc" id="aa20057_html_a6dd1783fd325679e099ff4edf2631210"><div class="ttname"><a href="../../d0/daf/a20057.html#a6dd1783fd325679e099ff4edf2631210">org.keycloak.common.util.PemUtils.decodeCertificate</a></div><div class="ttdeci">static X509Certificate decodeCertificate(String cert)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00053">PemUtils.java:53</a></div></div>
+<div class="ttc" id="aa20433_html"><div class="ttname"><a href="../../d8/dc6/a20433.html">org.keycloak.jose.jws.Algorithm</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/db8/a68684_source.html#l00028">Algorithm.java:28</a></div></div>
+<div class="ttc" id="aa20449_html"><div class="ttname"><a href="../../d9/d86/a20449.html">org.keycloak.jose.jws.crypto.RSAProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00035">RSAProvider.java:35</a></div></div>
+<div class="ttc" id="aa20449_html_a218273f7482755880369d78a1452a760"><div class="ttname"><a href="../../d9/d86/a20449.html#a218273f7482755880369d78a1452a760">org.keycloak.jose.jws.crypto.RSAProvider.verify</a></div><div class="ttdeci">static boolean verify(JWSInput input, PublicKey publicKey)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00078">RSAProvider.java:78</a></div></div>
+<div class="ttc" id="aa20449_html_a858c37d8b4d775ebf6d144a722fc5bec"><div class="ttname"><a href="../../d9/d86/a20449.html#a858c37d8b4d775ebf6d144a722fc5bec">org.keycloak.jose.jws.crypto.RSAProvider.verify</a></div><div class="ttdeci">boolean verify(JWSInput input, String key)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00091">RSAProvider.java:91</a></div></div>
+<div class="ttc" id="aa20449_html_a963d0ba291dd83f3b83ff1a950549276"><div class="ttname"><a href="../../d9/d86/a20449.html#a963d0ba291dd83f3b83ff1a950549276">org.keycloak.jose.jws.crypto.RSAProvider.sign</a></div><div class="ttdeci">static byte[] sign(byte[] data, Algorithm algorithm, PrivateKey privateKey)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00057">RSAProvider.java:57</a></div></div>
+<div class="ttc" id="aa20449_html_ab6d451d1a32dd40b52acce961bf925c3"><div class="ttname"><a href="../../d9/d86/a20449.html#ab6d451d1a32dd40b52acce961bf925c3">org.keycloak.jose.jws.crypto.RSAProvider.getSignature</a></div><div class="ttdeci">static Signature getSignature(Algorithm alg)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00049">RSAProvider.java:49</a></div></div>
+<div class="ttc" id="aa20449_html_acff072c327fe59683e52a691cfa23549"><div class="ttname"><a href="../../d9/d86/a20449.html#acff072c327fe59683e52a691cfa23549">org.keycloak.jose.jws.crypto.RSAProvider.getJavaAlgorithm</a></div><div class="ttdeci">static String getJavaAlgorithm(Algorithm alg)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00036">RSAProvider.java:36</a></div></div>
+<div class="ttc" id="aa20449_html_af96bbc4f614b2c23ae196c7adec6b0c8"><div class="ttname"><a href="../../d9/d86/a20449.html#af96bbc4f614b2c23ae196c7adec6b0c8">org.keycloak.jose.jws.crypto.RSAProvider.verifyViaCertificate</a></div><div class="ttdeci">static boolean verifyViaCertificate(JWSInput input, String cert)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/db2/a00869_source.html#l00068">RSAProvider.java:68</a></div></div>
+<div class="ttc" id="aa20453_html"><div class="ttname"><a href="../../da/db3/a20453.html">org.keycloak.jose.jws.crypto.SignatureProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d68/a68687_source.html#l00026">SignatureProvider.java:26</a></div></div>
+<div class="ttc" id="aa20465_html_a2381570d3cb287dd7ed563fc9f86a9de"><div class="ttname"><a href="../../d7/d42/a20465.html#a2381570d3cb287dd7ed563fc9f86a9de">org.keycloak.jose.jws.JWSHeader.getAlgorithm</a></div><div class="ttdeci">Algorithm getAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d69/a00878_source.html#l00081">JWSHeader.java:81</a></div></div>
+<div class="ttc" id="aa20469_html"><div class="ttname"><a href="../../db/d3e/a20469.html">org.keycloak.jose.jws.JWSInput</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00033">JWSInput.java:33</a></div></div>
+<div class="ttc" id="aa20469_html_ac48d9019abb771c2c511486bf411483c"><div class="ttname"><a href="../../db/d3e/a20469.html#ac48d9019abb771c2c511486bf411483c">org.keycloak.jose.jws.JWSInput.getSignature</a></div><div class="ttdeci">byte[] getSignature()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00092">JWSInput.java:92</a></div></div>
+<div class="ttc" id="aa20469_html_adce7fe5b0d4f42c5ab56adf9ead27963"><div class="ttname"><a href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">org.keycloak.jose.jws.JWSInput.getHeader</a></div><div class="ttdeci">JWSHeader getHeader()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00084">JWSInput.java:84</a></div></div>
+<div class="ttc" id="aa20469_html_af264d61e910018a0f5aa7429c4906129"><div class="ttname"><a href="../../db/d3e/a20469.html#af264d61e910018a0f5aa7429c4906129">org.keycloak.jose.jws.JWSInput.getEncodedSignatureInput</a></div><div class="ttdeci">String getEncodedSignatureInput()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00080">JWSInput.java:80</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4270bfced15e0e73154b13468c7c9ad9.html">core</a></li><li class="navelem"><a class="el" href="../../dir_90fd98a0ba30abf7a6068a44995d2d6b.html">src</a></li><li class="navelem"><a class="el" href="../../dir_3fdb55be625affb78b03858da3433959.html">main</a></li><li class="navelem"><a class="el" href="../../dir_6d0f1805523af42a675fba128cf43f17.html">java</a></li><li class="navelem"><a class="el" href="../../dir_711b1d9f4f2cedd2d49233fbe0249f3f.html">org</a></li><li class="navelem"><a class="el" href="../../dir_de1071d124167e44edfa174f314c2806.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_7a5a6cc65734c203e274742054a5a209.html">jose</a></li><li class="navelem"><a class="el" href="../../dir_a0efa72ec101e0429c6e1a2cd29a8f49.html">jws</a></li><li class="navelem"><a class="el" href="../../dir_9a9429a3786b3db07fc0ed2cb1ae6467.html">crypto</a></li><li class="navelem"><a class="el" href="../../d3/db2/a00869.html">RSAProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,128 @@
+# T131: doxygen Doxyfile テンプレート(package単位分割・クラス図/コラボレーション図つき)
+#
+# [T172追補 2026-07-17・user提供の実績Doxyfileベースへ全面改訂]
+# user が過去プロジェクトで実績のある Doxyfile をリポジトリ直下に例示として提供
+# (「doxygenが正しく動いていない」問題への対応)。本テンプレートはその実績設定をベースに、
+# 以下だけをこちらの生成機構に合わせて調整したもの:
+#   - __PLACEHOLDER__ 4種(PROJECT_NAME/OUTPUT_DIRECTORY/INPUT/STRIP_FROM_PATH)は
+#     generate-classdoc-doxygen.sh が sed で実値に置換する(直接実行しない)。
+#   - DOT_PATH(Windows絶対パス)・GENERATE_HTMLHELP(hhc.exe必須=コンテナに無い)は除外。
+#   - EXCLUDE_PATTERNS(依存物除外)・FILE_PATTERNS/EXTENSION_MAPPING(kt=Java等の言語対応)・
+#     QUIET/WARN_LOGFILE(ログ運用)は既存機構の値を維持。
+#   - GENERATE_TREEVIEW=YES / SEARCHENGINE=YES はWeb静的配信での閲覧性のため実績値(NO)から
+#     意図的に変更(実績側はhtmlhelp=ローカルchm前提だったため)。
+# 実績設定で特に効くもの: CALL_GRAPH/CALLER_GRAPH=YES(呼び出し関係図)・
+# MAX_DOT_GRAPH_DEPTH=0(図の深さ無制限=途切れ解消)・EXTRACT_PRIVATE=YES(全メンバー)・
+# OUTPUT_LANGUAGE=Japanese・INLINE_SOURCES=YES(ソース埋め込み)・
+# REFERENCED_BY_RELATION/REFERENCES_RELATION=YES(参照リンク)。
+# 旧設定(T131初版)との差分根拠は OP 2026-07-17 #04 参照。
+
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "sample"
+OUTPUT_DIRECTORY       = /aillm/volumes/td241prod/seqdata/dev/jobs/42/classdoc/java-doxygen/sample
+INPUT                  = /aillm/volumes/td241prod/seqdata/dev/jobs/42/source/docs/documentation/header-maven-plugin/src/main/java/sample 
+STRIP_FROM_PATH        = /aillm/volumes/td241prod/seqdata/dev/jobs/42/source
+INPUT_ENCODING         = UTF-8
+RECURSIVE              = YES
+CREATE_SUBDIRS         = YES
+OUTPUT_LANGUAGE        = Japanese
+
+# ---- 表示・抽出(実績Doxyfile準拠) ----
+BRIEF_MEMBER_DESC      = NO
+REPEAT_BRIEF           = NO
+ALWAYS_DETAILED_SEC    = YES
+INLINE_INHERITED_MEMB  = YES
+FULL_PATH_NAMES        = YES
+SHORT_NAMES            = YES
+INHERIT_DOCS           = NO
+MARKDOWN_SUPPORT       = YES
+BUILTIN_STL_SUPPORT    = YES
+IDL_PROPERTY_SUPPORT   = YES
+DISTRIBUTE_GROUP_DOC   = YES
+INLINE_GROUPED_CLASSES = YES
+INLINE_SIMPLE_STRUCTS  = YES
+TYPEDEF_HIDES_STRUCT   = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_PACKAGE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+EXTRACT_LOCAL_METHODS  = YES
+EXTRACT_ANON_NSPACES   = YES
+CASE_SENSE_NAMES       = NO
+SHOW_INCLUDE_FILES     = YES
+SHOW_GROUPED_MEMB_INC  = YES
+INLINE_INFO            = YES
+SORT_MEMBER_DOCS       = YES
+SORT_MEMBERS_CTORS_1ST = YES
+SHOW_USED_FILES        = YES
+SHOW_FILES             = YES
+SHOW_NAMESPACES        = YES
+ALPHABETICAL_INDEX     = NO
+VERBATIM_HEADERS       = NO
+
+# ---- ソース閲覧・参照関係(実績Doxyfile準拠) ----
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = YES
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+REFERENCES_LINK_SOURCE = YES
+
+# ---- 言語対応(既存機構を維持: T153 php/python・T171 kotlin・T176 csharp) ----
+# doxygen既定のFILE_PATTERNSに *.kt が含まれないため、本テンプレが扱う言語の拡張子を明示。
+# kt/kts はJavaとして解釈(doxygenはKotlin非対応のためのMVP近似)。phtml/inc はPHP明示。
+# cs はdoxygenネイティブ対応(C#)のためEXTENSION_MAPPING不要。
+FILE_PATTERNS          = *.java *.kt *.kts *.php *.phtml *.inc *.py *.pyw *.cs
+EXTENSION_MAPPING      = phtml=php inc=php kt=Java kts=Java
+
+# ---- 依存物除外(既存機構を維持: ClassdocGenerationService.PRUNED_DIR_NAMES と一致) ----
+# bin/obj/packages は C# (msbuild/NuGet) のビルド生成物・依存物(T176)。
+EXCLUDE_PATTERNS       = */vendor/* */node_modules/* */venv/* */.venv/* */__pycache__/* \
+                         */.git/* */.svn/* */.hg/* */.tox/* */.pytest_cache/* */site-packages/* \
+                         */target/* */build/* */out/* */dist/* */.gradle/* */.mvn/* */.idea/* */.vscode/* \
+                         */bin/* */obj/* */packages/*
+
+# ---- 生成物(HTML静的配信のみ) ----
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+HTML_DYNAMIC_SECTIONS  = NO
+# Web静的配信の閲覧性のため実績値(NO)から意図変更(実績側はローカルchm前提)。
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+
+# ---- 静音・警告(既存ログ運用を維持: 警告で止めない・ログのみ) ----
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = NO
+WARN_LOGFILE           = doxygen-warnings.log
+
+# ---- graphviz 連携(実績Doxyfile準拠: 呼び出し/被呼び出し/インクルード関係図まで有効) ----
+HAVE_DOT               = YES
+# [2026-07-17] 実績Doxyfile値(0=コンテナに割り当てられた全コアを自動使用)。wagtail級は
+# dotレンダリングが1.2万枚あり、2固定では3600sでも完走しない実測(pitfalls §29)。
+DOT_NUM_THREADS        = 0
+DOT_FONTNAME           = Helvetica
+DOT_FONTSIZE           = 10
+CLASS_DIAGRAMS         = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+UML_LIMIT_NUM_FIELDS   = 10
+TEMPLATE_RELATIONS     = NO
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+GRAPHICAL_HIERARCHY    = NO
+DIRECTORY_GRAPH        = NO
+DOT_IMAGE_FORMAT       = png
+INTERACTIVE_SVG        = YES
+DOT_GRAPH_MAX_NODES    = 50
+MAX_DOT_GRAPH_DEPTH    = 0
+DOT_TRANSPARENT        = YES
+DOT_MULTI_TARGETS      = YES
+GENERATE_LEGEND        = YES
+DOT_CLEANUP            = YES

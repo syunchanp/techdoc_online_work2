@@ -1,0 +1,193 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/kerberos/src/main/java/org/keycloak/federation/kerberos/impl/KerberosServerSubjectAuthenticator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/ddc/a01802_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">KerberosServerSubjectAuthenticator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/ddc/a01802.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../de/d40/a17454.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.federation.kerberos.impl;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> javax.security.auth.Subject;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> javax.security.auth.callback.Callback;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> javax.security.auth.callback.CallbackHandler;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> javax.security.auth.callback.UnsupportedCallbackException;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> javax.security.auth.login.Configuration;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> javax.security.auth.login.LoginContext;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> javax.security.auth.login.LoginException;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KerberosJdkProvider;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.federation.kerberos.CommonKerberosConfig;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html">   37</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d5/d80/a22025.html">KerberosServerSubjectAuthenticator</a> {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#ac768734cc1463fe612bff3e76dfee6a4">   39</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d5/d80/a22025.html#ac768734cc1463fe612bff3e76dfee6a4">logger</a> = Logger.getLogger(<a class="code" href="../../d5/d80/a22025.html">KerberosServerSubjectAuthenticator</a>.class);</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a6de5571c86ad895213c2c0cf4890b902">   41</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> CallbackHandler <a class="code" href="../../d5/d80/a22025.html#a6de5571c86ad895213c2c0cf4890b902">NO_CALLBACK_HANDLER</a> = <span class="keyword">new</span> CallbackHandler() {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        @Override</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> handle(Callback[] callbacks) <span class="keywordflow">throws</span> IOException, UnsupportedCallbackException {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> UnsupportedCallbackException(callbacks[0]);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    };</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">   50</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">final</span> <a class="code" href="../../d4/d04/a22021.html">CommonKerberosConfig</a> <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">   51</a></span>&#160;    <span class="keyword">private</span> LoginContext <a class="code" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">loginContext</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a5b8bff552afb4a71b6f1b2c5ad98a81a">   54</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d5/d80/a22025.html#a5b8bff552afb4a71b6f1b2c5ad98a81a">KerberosServerSubjectAuthenticator</a>(<a class="code" href="../../d4/d04/a22021.html">CommonKerberosConfig</a> <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        this.config = <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a76330daa31306015b77594469b6a01ca">   59</a></span>&#160;    <span class="keyword">public</span> Subject <a class="code" href="../../d5/d80/a22025.html#a76330daa31306015b77594469b6a01ca">authenticateServerSubject</a>() throws LoginException {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        Configuration <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a> = <a class="code" href="../../d5/d80/a22025.html#a8ceeda310334a4dbc3715cb06f280283">createServerJaasConfiguration</a>();</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <a class="code" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">loginContext</a> = <span class="keyword">new</span> LoginContext(<span class="stringliteral">&quot;does-not-matter&quot;</span>, <span class="keyword">null</span>, <a class="code" href="../../d5/d80/a22025.html#a6de5571c86ad895213c2c0cf4890b902">NO_CALLBACK_HANDLER</a>, <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <a class="code" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">loginContext</a>.login();</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">loginContext</a>.getSubject();</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a174bf58f34c99cb5430dd83b6471bd8c">   67</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d5/d80/a22025.html#a174bf58f34c99cb5430dd83b6471bd8c">logoutServerSubject</a>() {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">loginContext</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                <a class="code" href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">loginContext</a>.logout();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            } <span class="keywordflow">catch</span> (LoginException le) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                <a class="code" href="../../d5/d80/a22025.html#ac768734cc1463fe612bff3e76dfee6a4">logger</a>.error(<span class="stringliteral">&quot;Failed to logout kerberos server subject: &quot;</span> + <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>.<a class="code" href="../../d4/d04/a22021.html#af8cc46222e0a40a8c8e6f33cc7283d87">getServerPrincipal</a>(), le);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../d5/d80/a22025.html#a8ceeda310334a4dbc3715cb06f280283">   78</a></span>&#160;    <span class="keyword">protected</span> Configuration <a class="code" href="../../d5/d80/a22025.html#a8ceeda310334a4dbc3715cb06f280283">createServerJaasConfiguration</a>() {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d64/a19981.html">KerberosJdkProvider</a>.<a class="code" href="../../d6/d64/a19981.html#ad34c4f3fd6eec98b821f8fc1653274d2">getProvider</a>().<a class="code" href="../../d6/d64/a19981.html#a02ca25ade0aae6721a3455c9108634f2">createJaasConfigurationForServer</a>(<a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>.<a class="code" href="../../d4/d04/a22021.html#aee8d8e2df8a55156183130273eadc57a">getKeyTab</a>(), <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>.<a class="code" href="../../d4/d04/a22021.html#af8cc46222e0a40a8c8e6f33cc7283d87">getServerPrincipal</a>(), <a class="code" href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">config</a>.<a class="code" href="../../d4/d04/a22021.html#a3762208c87359df385e7fa497de644e3">isDebug</a>());</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;}</div>
+<div class="ttc" id="aa19981_html"><div class="ttname"><a href="../../d6/d64/a19981.html">org.keycloak.common.util.KerberosJdkProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da3/a00593_source.html#l00050">KerberosJdkProvider.java:50</a></div></div>
+<div class="ttc" id="aa19981_html_a02ca25ade0aae6721a3455c9108634f2"><div class="ttname"><a href="../../d6/d64/a19981.html#a02ca25ade0aae6721a3455c9108634f2">org.keycloak.common.util.KerberosJdkProvider.createJaasConfigurationForServer</a></div><div class="ttdeci">abstract Configuration createJaasConfigurationForServer(String keytab, String serverPrincipal, boolean debug)</div></div>
+<div class="ttc" id="aa19981_html_ad34c4f3fd6eec98b821f8fc1653274d2"><div class="ttname"><a href="../../d6/d64/a19981.html#ad34c4f3fd6eec98b821f8fc1653274d2">org.keycloak.common.util.KerberosJdkProvider.getProvider</a></div><div class="ttdeci">static KerberosJdkProvider getProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/da3/a00593_source.html#l00107">KerberosJdkProvider.java:107</a></div></div>
+<div class="ttc" id="aa22021_html"><div class="ttname"><a href="../../d4/d04/a22021.html">org.keycloak.federation.kerberos.CommonKerberosConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a01799_source.html#l00030">CommonKerberosConfig.java:30</a></div></div>
+<div class="ttc" id="aa22021_html_a3762208c87359df385e7fa497de644e3"><div class="ttname"><a href="../../d4/d04/a22021.html#a3762208c87359df385e7fa497de644e3">org.keycloak.federation.kerberos.CommonKerberosConfig.isDebug</a></div><div class="ttdeci">boolean isDebug()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a01799_source.html#l00063">CommonKerberosConfig.java:63</a></div></div>
+<div class="ttc" id="aa22021_html_aee8d8e2df8a55156183130273eadc57a"><div class="ttname"><a href="../../d4/d04/a22021.html#aee8d8e2df8a55156183130273eadc57a">org.keycloak.federation.kerberos.CommonKerberosConfig.getKeyTab</a></div><div class="ttdeci">String getKeyTab()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a01799_source.html#l00059">CommonKerberosConfig.java:59</a></div></div>
+<div class="ttc" id="aa22021_html_af8cc46222e0a40a8c8e6f33cc7283d87"><div class="ttname"><a href="../../d4/d04/a22021.html#af8cc46222e0a40a8c8e6f33cc7283d87">org.keycloak.federation.kerberos.CommonKerberosConfig.getServerPrincipal</a></div><div class="ttdeci">String getServerPrincipal()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a01799_source.html#l00055">CommonKerberosConfig.java:55</a></div></div>
+<div class="ttc" id="aa22025_html"><div class="ttname"><a href="../../d5/d80/a22025.html">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00037">KerberosServerSubjectAuthenticator.java:37</a></div></div>
+<div class="ttc" id="aa22025_html_a174bf58f34c99cb5430dd83b6471bd8c"><div class="ttname"><a href="../../d5/d80/a22025.html#a174bf58f34c99cb5430dd83b6471bd8c">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.logoutServerSubject</a></div><div class="ttdeci">void logoutServerSubject()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00067">KerberosServerSubjectAuthenticator.java:67</a></div></div>
+<div class="ttc" id="aa22025_html_a5b8bff552afb4a71b6f1b2c5ad98a81a"><div class="ttname"><a href="../../d5/d80/a22025.html#a5b8bff552afb4a71b6f1b2c5ad98a81a">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.KerberosServerSubjectAuthenticator</a></div><div class="ttdeci">KerberosServerSubjectAuthenticator(CommonKerberosConfig config)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00054">KerberosServerSubjectAuthenticator.java:54</a></div></div>
+<div class="ttc" id="aa22025_html_a67ec74bef3f0f41e240d4177e14a4a24"><div class="ttname"><a href="../../d5/d80/a22025.html#a67ec74bef3f0f41e240d4177e14a4a24">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.config</a></div><div class="ttdeci">final CommonKerberosConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00050">KerberosServerSubjectAuthenticator.java:50</a></div></div>
+<div class="ttc" id="aa22025_html_a6de5571c86ad895213c2c0cf4890b902"><div class="ttname"><a href="../../d5/d80/a22025.html#a6de5571c86ad895213c2c0cf4890b902">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.NO_CALLBACK_HANDLER</a></div><div class="ttdeci">static final CallbackHandler NO_CALLBACK_HANDLER</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00041">KerberosServerSubjectAuthenticator.java:41</a></div></div>
+<div class="ttc" id="aa22025_html_a76330daa31306015b77594469b6a01ca"><div class="ttname"><a href="../../d5/d80/a22025.html#a76330daa31306015b77594469b6a01ca">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.authenticateServerSubject</a></div><div class="ttdeci">Subject authenticateServerSubject()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00059">KerberosServerSubjectAuthenticator.java:59</a></div></div>
+<div class="ttc" id="aa22025_html_a8ceeda310334a4dbc3715cb06f280283"><div class="ttname"><a href="../../d5/d80/a22025.html#a8ceeda310334a4dbc3715cb06f280283">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.createServerJaasConfiguration</a></div><div class="ttdeci">Configuration createServerJaasConfiguration()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00078">KerberosServerSubjectAuthenticator.java:78</a></div></div>
+<div class="ttc" id="aa22025_html_a94a03d9fc876f83f4015844945ad05f2"><div class="ttname"><a href="../../d5/d80/a22025.html#a94a03d9fc876f83f4015844945ad05f2">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.loginContext</a></div><div class="ttdeci">LoginContext loginContext</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00051">KerberosServerSubjectAuthenticator.java:51</a></div></div>
+<div class="ttc" id="aa22025_html_ac768734cc1463fe612bff3e76dfee6a4"><div class="ttname"><a href="../../d5/d80/a22025.html#ac768734cc1463fe612bff3e76dfee6a4">org.keycloak.federation.kerberos.impl.KerberosServerSubjectAuthenticator.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a01802_source.html#l00039">KerberosServerSubjectAuthenticator.java:39</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_671832cc2c945728415154465af00b79.html">kerberos</a></li><li class="navelem"><a class="el" href="../../dir_a8eeb0182ced3f0fa07fc152e4b0ac30.html">src</a></li><li class="navelem"><a class="el" href="../../dir_7e4cbbdf655267cff0d34c5a230e77c5.html">main</a></li><li class="navelem"><a class="el" href="../../dir_41e8d0e99f33026752c1bb9d0d77a34b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_f680680ee3b6591a873851cfcb7da453.html">org</a></li><li class="navelem"><a class="el" href="../../dir_dba1dc57800a07b2442e5abbba7a2417.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_57ef50b86f5b196e4588d73681814ad4.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_31dfa71969e2f0959f4da4470c8bbd2e.html">kerberos</a></li><li class="navelem"><a class="el" href="../../dir_adc6ca5417188829a1fcd93541cc4d37.html">impl</a></li><li class="navelem"><a class="el" href="../../dd/ddc/a01802.html">KerberosServerSubjectAuthenticator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

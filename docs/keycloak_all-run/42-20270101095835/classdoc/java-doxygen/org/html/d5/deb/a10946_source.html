@@ -1,0 +1,210 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authorization/common/DefaultEvaluationContext.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/deb/a10946_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">DefaultEvaluationContext.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/deb/a10946.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * JBoss, Home of Professional Open Source.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc., and individual contributors</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *     http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.common;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.text.SimpleDateFormat;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.Date;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.attribute.Attributes;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.identity.Identity;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.policy.evaluation.EvaluationContext;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AccessToken;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html">   40</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d7/dab/a36365.html">DefaultEvaluationContext</a> <span class="keyword">implements</span> <a class="code" href="../../d9/d3d/a33057.html">EvaluationContext</a> {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">   42</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">keycloakSession</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">   43</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">final</span> <a class="code" href="../../d6/de9/a32953.html">Identity</a> <a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#afc45828ba81a557a47d7622578dffa17">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, List&lt;String&gt;&gt; <a class="code" href="../../d7/dab/a36365.html#afc45828ba81a557a47d7622578dffa17">claims</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">   45</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d6/d05/a32881.html">Attributes</a> <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a9ea64a6ffc865b3961a7d32ee1150f34">   47</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/dab/a36365.html#a9ea64a6ffc865b3961a7d32ee1150f34">DefaultEvaluationContext</a>(<a class="code" href="../../d6/de9/a32953.html">Identity</a> <a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a>, <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">keycloakSession</a>) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <span class="keyword">this</span>(<a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a>, <span class="keyword">null</span>, <a class="code" href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">keycloakSession</a>);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a048e23f11598b39b3b8841c9c6fdfddf">   51</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/dab/a36365.html#a048e23f11598b39b3b8841c9c6fdfddf">DefaultEvaluationContext</a>(<a class="code" href="../../d6/de9/a32953.html">Identity</a> <a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a>, Map&lt;String, List&lt;String&gt;&gt; <a class="code" href="../../d7/dab/a36365.html#afc45828ba81a557a47d7622578dffa17">claims</a>, <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">keycloakSession</a>) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        this.identity = <a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        this.claims = <a class="code" href="../../d7/dab/a36365.html#afc45828ba81a557a47d7622578dffa17">claims</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        this.keycloakSession = <a class="code" href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">keycloakSession</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    @Override</div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a40871978320234762d12f058a63d3ac8">   58</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/de9/a32953.html">Identity</a> <a class="code" href="../../d7/dab/a36365.html#a40871978320234762d12f058a63d3ac8">getIdentity</a>() {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#af3ec97f9da73711d01142efd555557f1">   62</a></span>&#160;    <span class="keyword">protected</span> Map&lt;String, Collection&lt;String&gt;&gt; <a class="code" href="../../d7/dab/a36365.html#af3ec97f9da73711d01142efd555557f1">getBaseAttributes</a>() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        Map&lt;String, Collection&lt;String&gt;&gt; <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a> = <span class="keyword">new</span> HashMap&lt;&gt;(Optional.ofNullable(<a class="code" href="../../d7/dab/a36365.html#afc45828ba81a557a47d7622578dffa17">claims</a>).orElse(Map.of()));</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>.put(<span class="stringliteral">&quot;kc.time.date_time&quot;</span>, Arrays.asList(<span class="keyword">new</span> SimpleDateFormat(<span class="stringliteral">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>).format(<span class="keyword">new</span> Date())));</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>.put(<span class="stringliteral">&quot;kc.client.network.ip_address&quot;</span>, Arrays.asList(<span class="keyword">this</span>.keycloakSession.getContext().getConnection().getRemoteAddr()));</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>.put(<span class="stringliteral">&quot;kc.client.network.host&quot;</span>, Arrays.asList(<span class="keyword">this</span>.keycloakSession.getContext().getConnection().getRemoteHost()));</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        List&lt;String&gt; userAgents = this.keycloakSession.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a061f12d81df3a9a035bbf6449f9f0e0f">getRequestHeaders</a>().getRequestHeader(<span class="stringliteral">&quot;User-Agent&quot;</span>);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">if</span> (userAgents != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>.put(<span class="stringliteral">&quot;kc.client.user_agent&quot;</span>, userAgents);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>.put(<span class="stringliteral">&quot;kc.realm.name&quot;</span>, Arrays.asList(<span class="keyword">this</span>.keycloakSession.getContext().getRealm().getName()));</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">identity</a> instanceof <a class="code" href="../../d2/d95/a36369.html">KeycloakIdentity</a>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> accessToken = ((<a class="code" href="../../d2/d95/a36369.html">KeycloakIdentity</a>) this.identity).getAccessToken();</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">if</span> (accessToken != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>.put(<span class="stringliteral">&quot;kc.client.id&quot;</span>, Collections.singletonList(accessToken.<a class="code" href="../../d0/d84/a21301.html#a3e4666681d3000649e5f8bcce7237460">getIssuedFor</a>()));</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    @Override</div>
+<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="../../d7/dab/a36365.html#a5d9fabdd228649272a76c1cc4ffe7904">   89</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d05/a32881.html">Attributes</a> <a class="code" href="../../d7/dab/a36365.html#a5d9fabdd228649272a76c1cc4ffe7904">getAttributes</a>() {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a> = <a class="code" href="../../d6/d05/a32881.html">Attributes</a>.<a class="code" href="../../d6/d05/a32881.html#a817607a30a236f010091b747550988a6">from</a>(<a class="code" href="../../d7/dab/a36365.html#af3ec97f9da73711d01142efd555557f1">getBaseAttributes</a>());</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">attributes</a>;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;}</div>
+<div class="ttc" id="aa20545_html"><div class="ttname"><a href="../../d9/d10/a20545.html">org.keycloak.representations.AccessToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00040">AccessToken.java:40</a></div></div>
+<div class="ttc" id="aa21301_html_a3e4666681d3000649e5f8bcce7237460"><div class="ttname"><a href="../../d0/d84/a21301.html#a3e4666681d3000649e5f8bcce7237460">org.keycloak.representations.JsonWebToken.getIssuedFor</a></div><div class="ttdeci">String getIssuedFor()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d25/a01406_source.html#l00256">JsonWebToken.java:256</a></div></div>
+<div class="ttc" id="aa31985_html_a061f12d81df3a9a035bbf6449f9f0e0f"><div class="ttname"><a href="../../dc/d54/a31985.html#a061f12d81df3a9a035bbf6449f9f0e0f">org.keycloak.models.KeycloakContext.getRequestHeaders</a></div><div class="ttdeci">HttpHeaders getRequestHeaders()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32881_html"><div class="ttname"><a href="../../d6/d05/a32881.html">org.keycloak.authorization.attribute.Attributes</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dec/a69644_source.html#l00037">Attributes.java:37</a></div></div>
+<div class="ttc" id="aa32881_html_a817607a30a236f010091b747550988a6"><div class="ttname"><a href="../../d6/d05/a32881.html#a817607a30a236f010091b747550988a6">org.keycloak.authorization.attribute.Attributes.from</a></div><div class="ttdeci">static Attributes from(Map&lt; String, Collection&lt; String &gt;&gt; attributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/dec/a69644_source.html#l00039">Attributes.java:39</a></div></div>
+<div class="ttc" id="aa32953_html"><div class="ttname"><a href="../../d6/de9/a32953.html">org.keycloak.authorization.identity.Identity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d44/a08720_source.html#l00031">Identity.java:31</a></div></div>
+<div class="ttc" id="aa33057_html"><div class="ttname"><a href="../../d9/d3d/a33057.html">org.keycloak.authorization.policy.evaluation.EvaluationContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/db3/a08783_source.html#l00030">EvaluationContext.java:30</a></div></div>
+<div class="ttc" id="aa36365_html"><div class="ttname"><a href="../../d7/dab/a36365.html">org.keycloak.authorization.common.DefaultEvaluationContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00040">DefaultEvaluationContext.java:40</a></div></div>
+<div class="ttc" id="aa36365_html_a048e23f11598b39b3b8841c9c6fdfddf"><div class="ttname"><a href="../../d7/dab/a36365.html#a048e23f11598b39b3b8841c9c6fdfddf">org.keycloak.authorization.common.DefaultEvaluationContext.DefaultEvaluationContext</a></div><div class="ttdeci">DefaultEvaluationContext(Identity identity, Map&lt; String, List&lt; String &gt;&gt; claims, KeycloakSession keycloakSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00051">DefaultEvaluationContext.java:51</a></div></div>
+<div class="ttc" id="aa36365_html_a40871978320234762d12f058a63d3ac8"><div class="ttname"><a href="../../d7/dab/a36365.html#a40871978320234762d12f058a63d3ac8">org.keycloak.authorization.common.DefaultEvaluationContext.getIdentity</a></div><div class="ttdeci">Identity getIdentity()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00058">DefaultEvaluationContext.java:58</a></div></div>
+<div class="ttc" id="aa36365_html_a48cf693323b2892f80648ed7bcac7cd7"><div class="ttname"><a href="../../d7/dab/a36365.html#a48cf693323b2892f80648ed7bcac7cd7">org.keycloak.authorization.common.DefaultEvaluationContext.attributes</a></div><div class="ttdeci">Attributes attributes</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00045">DefaultEvaluationContext.java:45</a></div></div>
+<div class="ttc" id="aa36365_html_a4f561960c306d0e749a4567f2eaff0f4"><div class="ttname"><a href="../../d7/dab/a36365.html#a4f561960c306d0e749a4567f2eaff0f4">org.keycloak.authorization.common.DefaultEvaluationContext.keycloakSession</a></div><div class="ttdeci">final KeycloakSession keycloakSession</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00042">DefaultEvaluationContext.java:42</a></div></div>
+<div class="ttc" id="aa36365_html_a5d9fabdd228649272a76c1cc4ffe7904"><div class="ttname"><a href="../../d7/dab/a36365.html#a5d9fabdd228649272a76c1cc4ffe7904">org.keycloak.authorization.common.DefaultEvaluationContext.getAttributes</a></div><div class="ttdeci">Attributes getAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00089">DefaultEvaluationContext.java:89</a></div></div>
+<div class="ttc" id="aa36365_html_a8113bc03685ded0c7b2af8d7884206f0"><div class="ttname"><a href="../../d7/dab/a36365.html#a8113bc03685ded0c7b2af8d7884206f0">org.keycloak.authorization.common.DefaultEvaluationContext.identity</a></div><div class="ttdeci">final Identity identity</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00043">DefaultEvaluationContext.java:43</a></div></div>
+<div class="ttc" id="aa36365_html_a9ea64a6ffc865b3961a7d32ee1150f34"><div class="ttname"><a href="../../d7/dab/a36365.html#a9ea64a6ffc865b3961a7d32ee1150f34">org.keycloak.authorization.common.DefaultEvaluationContext.DefaultEvaluationContext</a></div><div class="ttdeci">DefaultEvaluationContext(Identity identity, KeycloakSession keycloakSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00047">DefaultEvaluationContext.java:47</a></div></div>
+<div class="ttc" id="aa36365_html_af3ec97f9da73711d01142efd555557f1"><div class="ttname"><a href="../../d7/dab/a36365.html#af3ec97f9da73711d01142efd555557f1">org.keycloak.authorization.common.DefaultEvaluationContext.getBaseAttributes</a></div><div class="ttdeci">Map&lt; String, Collection&lt; String &gt; &gt; getBaseAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00062">DefaultEvaluationContext.java:62</a></div></div>
+<div class="ttc" id="aa36365_html_afc45828ba81a557a47d7622578dffa17"><div class="ttname"><a href="../../d7/dab/a36365.html#afc45828ba81a557a47d7622578dffa17">org.keycloak.authorization.common.DefaultEvaluationContext.claims</a></div><div class="ttdeci">final Map&lt; String, List&lt; String &gt; &gt; claims</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/deb/a10946_source.html#l00044">DefaultEvaluationContext.java:44</a></div></div>
+<div class="ttc" id="aa36369_html"><div class="ttname"><a href="../../d2/d95/a36369.html">org.keycloak.authorization.common.KeycloakIdentity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4d/a10949_source.html#l00065">KeycloakIdentity.java:65</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_28ed6de34dedcf2f9931522946c3dae5.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_a8ca4a2fee777e35408961bbb14eee70.html">common</a></li><li class="navelem"><a class="el" href="../../d5/deb/a10946.html">DefaultEvaluationContext.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

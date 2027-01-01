@@ -1,0 +1,331 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authorization/admin/ResourceServerService.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d35/a10931_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ResourceServerService.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d35/a10931.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * JBoss, Home of Professional Open Source.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc., and individual contributors</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *     http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.admin;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Consumes;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.GET;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.POST;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.PUT;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Path;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Produces;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MediaType;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.UriInfo;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.AuthorizationProvider;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.fgap.AdminPermissionsSchema;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.events.admin.OperationType;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.events.admin.ResourceType;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.ModelToRepresentation;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.RepresentationToModel;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.ResourceServerRepresentation;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.KeycloakOpenAPI;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.AdminEventBuilder;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> org.eclipse.microprofile.openapi.annotations.extensions.Extension;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> org.eclipse.microprofile.openapi.annotations.responses.APIResponse;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.utils.ModelToRepresentation.toRepresentation;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;@Extension(name = KeycloakOpenAPI.Profiles.ADMIN, value = <span class="stringliteral">&quot;&quot;</span>)</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html">   54</a></span>&#160;public class <a class="code" href="../../dc/d8b/a36337.html">ResourceServerService</a> {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#ac641f686b6ee54feab63143f6f3542bb">   56</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../dc/d8b/a36337.html#ac641f686b6ee54feab63143f6f3542bb">authorization</a>;</div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#aab3a88b12e220448179899505bd876e5">   57</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> <a class="code" href="../../dc/d8b/a36337.html#aab3a88b12e220448179899505bd876e5">auth</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#ac40fc199fa13c054f32aa92813101963">   58</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d78/a41181.html">AdminEventBuilder</a> <a class="code" href="../../dc/d8b/a36337.html#ac40fc199fa13c054f32aa92813101963">adminEvent</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a23f9251242dc00fbd5ad9b6a5a1008b6">   59</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d8b/a36337.html#a23f9251242dc00fbd5ad9b6a5a1008b6">session</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#aa25ae07fed6c603a9752b94e4057f0dc">   60</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> <a class="code" href="../../dc/d8b/a36337.html#aa25ae07fed6c603a9752b94e4057f0dc">resourceServer</a>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#ace5c73c30802735b451ae16d8bdbd8f2">   61</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../dc/d8b/a36337.html#ace5c73c30802735b451ae16d8bdbd8f2">client</a>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a868b5fd209eddfe7f10c9388325d8503">   63</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d8b/a36337.html#a868b5fd209eddfe7f10c9388325d8503">ResourceServerService</a>(<a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization, <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> auth, <a class="code" href="../../df/d78/a41181.html">AdminEventBuilder</a> adminEvent) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        this.authorization = authorization;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        this.session = authorization.<a class="code" href="../../d0/dfc/a32889.html#a13d157199c77030bda6f9f55ccf6ae66">getKeycloakSession</a>();</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        this.client = client;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        this.resourceServer = resourceServer;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        this.auth = auth;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        this.adminEvent = adminEvent;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a90860454d929f1dbd691ca460bf99a80">   72</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> <a class="code" href="../../dc/d8b/a36337.html#a90860454d929f1dbd691ca460bf99a80">create</a>(<span class="keywordtype">boolean</span> newClient) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">throwExceptionIfAdminPermissionClient</a>(session, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#ae5247d5fc8e16f79526d043774d37b91">requireManageAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> serviceAccount = this.session.<a class="code" href="../../dd/dde/a31989.html#a9ba046b332be9970686a2dec6fa732f9">users</a>().<a class="code" href="../../da/d81/a32293.html#a15b21525dd98f0917b9234be11ac8dc9">getServiceAccount</a>(client);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">if</span> (serviceAccount == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Client does not have a service account.&quot;</span>);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">if</span> (this.resourceServer == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            this.resourceServer = <a class="code" href="../../d2/df3/a34261.html">RepresentationToModel</a>.<a class="code" href="../../d2/df3/a34261.html#aec650193424846ade7f05ce0fea7a34e">createResourceServer</a>(client, session, <span class="keyword">true</span>);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            audit(<a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">toRepresentation</a>(resourceServer, client), <a class="code" href="../../d9/dc2/a33673.html">OperationType</a>.<a class="code" href="../../d9/dc2/a33673.html#ad8edbaf48e6727df5d875b5a9386a456">CREATE</a>, session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a57ac04f943b28044336f7d7873b4f03e">getUri</a>(), newClient);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> resourceServer;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    @PUT</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    @Consumes(MediaType.APPLICATION_JSON)</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    @Produces(MediaType.APPLICATION_JSON)</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    @APIResponse(responseCode = <span class="stringliteral">&quot;204&quot;</span>, description = <span class="stringliteral">&quot;No Content&quot;</span>)</div>
+<div class="line"><a name="l00095"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#aaa1b8ad0776ac698d6e1797c98dbdea7">   95</a></span>&#160;    public Response update(<a class="code" href="../../d4/d56/a20901.html">ResourceServerRepresentation</a> server) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">throwExceptionIfAdminPermissionClient</a>(session, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#ae5247d5fc8e16f79526d043774d37b91">requireManageAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        this.resourceServer.<a class="code" href="../../d1/d51/a32993.html#abc38d46de5c96f7e5a1092cb7612a836">setAllowRemoteResourceManagement</a>(server.isAllowRemoteResourceManagement());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        this.resourceServer.<a class="code" href="../../d1/d51/a32993.html#ad9f9b0011304e0a88b768fccc4e52424">setPolicyEnforcementMode</a>(server.getPolicyEnforcementMode());</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        this.resourceServer.<a class="code" href="../../d1/d51/a32993.html#a91f4076d8679772ea5974aaa35eb81cb">setDecisionStrategy</a>(server.getDecisionStrategy());</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        audit(<a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">toRepresentation</a>(resourceServer, client), <a class="code" href="../../d9/dc2/a33673.html">OperationType</a>.<a class="code" href="../../d9/dc2/a33673.html#a66186fa665b6a328e113e026e59f4c69">UPDATE</a>, session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a57ac04f943b28044336f7d7873b4f03e">getUri</a>(), <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">return</span> Response.noContent().build();</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a801560f214bdca9f8bdb6bf5f92e2b31">  106</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <span class="keyword">delete</span>() {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">throwExceptionIfAdminPermissionClient</a>(session, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#ae5247d5fc8e16f79526d043774d37b91">requireManageAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="comment">//need to create representation before the object is deleted to be able to get lazy loaded fields</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <a class="code" href="../../d4/d56/a20901.html">ResourceServerRepresentation</a> rep = <a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">toRepresentation</a>(resourceServer, client);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        authorization.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a12724df0dc8273e95dc59bf151c92528">getResourceServerStore</a>().<a class="code" href="../../dd/d91/a33109.html#ac4a61dcaa186ff504f4dff146a7cdcb0">delete</a>(client);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        audit(rep, <a class="code" href="../../d9/dc2/a33673.html">OperationType</a>.<a class="code" href="../../d9/dc2/a33673.html#a068faea90eb04589d9db2f3da70f0201">DELETE</a>, session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a57ac04f943b28044336f7d7873b4f03e">getUri</a>(), <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    @GET</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    @Produces(MediaType.APPLICATION_JSON)</div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a84b4bdbfc3d17b236b45d50a256521d1">  118</a></span>&#160;    public <a class="code" href="../../d4/d56/a20901.html">ResourceServerRepresentation</a> findById() {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#a95d047d4d805b6dcb848ae9b2b33c811">requireViewAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">return</span> toRepresentation(this.resourceServer, this.client);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    @Path(<span class="stringliteral">&quot;/settings&quot;</span>)</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    @GET</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;    @Produces(MediaType.APPLICATION_JSON)</div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#ad55a2cdd9557849c47ddbd015dab5ae1">  126</a></span>&#160;    public <a class="code" href="../../d4/d56/a20901.html">ResourceServerRepresentation</a> exportSettings() {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">throwExceptionIfAdminPermissionClient</a>(session, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#ae5247d5fc8e16f79526d043774d37b91">requireManageAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a596e1e48e66997cdfc4f4460511a6dc2">toResourceServerRepresentation</a>(session, client);</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    @Path(<span class="stringliteral">&quot;/import&quot;</span>)</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    @POST</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    @Consumes(MediaType.APPLICATION_JSON)</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    @APIResponse(responseCode = <span class="stringliteral">&quot;204&quot;</span>, description = <span class="stringliteral">&quot;No Content&quot;</span>)</div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#aa9667195b85ae9e7e611b3e70cba9b3e">  136</a></span>&#160;    public Response importSettings(<a class="code" href="../../d4/d56/a20901.html">ResourceServerRepresentation</a> rep) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">throwExceptionIfAdminPermissionClient</a>(session, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#ae5247d5fc8e16f79526d043774d37b91">requireManageAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        rep.setClientId(client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        resourceServer = <a class="code" href="../../d2/df3/a34261.html">RepresentationToModel</a>.<a class="code" href="../../d2/df3/a34261.html#a3ca57acf5220f47642186fb3ccc45822">toModel</a>(rep, authorization, client);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        audit(<a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">toRepresentation</a>(resourceServer, client), <a class="code" href="../../d9/dc2/a33673.html">OperationType</a>.<a class="code" href="../../d9/dc2/a33673.html#a66186fa665b6a328e113e026e59f4c69">UPDATE</a>, session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a57ac04f943b28044336f7d7873b4f03e">getUri</a>(), <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        <span class="keywordflow">return</span> Response.noContent().build();</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;    }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;    @Path(<span class="stringliteral">&quot;/resource&quot;</span>)</div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#ac01e5a2276389ba2936feea63545248b">  150</a></span>&#160;    public <a class="code" href="../../d4/dfa/a36341.html">ResourceSetService</a> getResourceSetResource() {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d4/dfa/a36341.html">ResourceSetService</a>(this.session, this.resourceServer, this.authorization, this.auth, adminEvent);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;    }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160; </div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;    @Path(<span class="stringliteral">&quot;/scope&quot;</span>)</div>
+<div class="line"><a name="l00155"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a5bb579032b603ecb1ec53c62c3814d40">  155</a></span>&#160;    public <a class="code" href="../../dc/d2a/a36345.html">ScopeService</a> getScopeResource() {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d2a/a36345.html">ScopeService</a>(this.session, this.resourceServer, this.authorization, this.auth, adminEvent);</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160; </div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;    @Path(<span class="stringliteral">&quot;/policy&quot;</span>)</div>
+<div class="line"><a name="l00160"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#adb806d074e198a3cd81e9981dd44eb86">  160</a></span>&#160;    public <a class="code" href="../../dd/d15/a36317.html">PolicyService</a> getPolicyResource() {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d15/a36317.html">PolicyService</a>(this.resourceServer, this.authorization, this.auth, adminEvent);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;    }</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    @Path(<span class="stringliteral">&quot;/permission&quot;</span>)</div>
+<div class="line"><a name="l00165"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#aebdf01efaea464c3159694dfaf2d3917">  165</a></span>&#160;    public <a class="code" href="../../db/d81/a36297.html">PermissionService</a> getPermissionTypeResource() {</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        this.auth.<a class="code" href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">realm</a>().<a class="code" href="../../d8/dd2/a41361.html#a95d047d4d805b6dcb848ae9b2b33c811">requireViewAuthorization</a>(resourceServer);</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/d81/a36297.html">PermissionService</a>(this.resourceServer, this.authorization, this.auth, adminEvent);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;    }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../dc/d8b/a36337.html#a1da9d33917ee01377a28ba22c03ed5d5">  170</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d8b/a36337.html#a1da9d33917ee01377a28ba22c03ed5d5">audit</a>(<a class="code" href="../../d4/d56/a20901.html">ResourceServerRepresentation</a> rep, <a class="code" href="../../d9/dc2/a33673.html">OperationType</a> operation, UriInfo uriInfo, <span class="keywordtype">boolean</span> newClient) {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        <span class="keywordflow">if</span> (newClient) {</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;            adminEvent.<a class="code" href="../../df/d78/a41181.html#ae33db255260f2f5055242b073875d975">resource</a>(<a class="code" href="../../d5/d7d/a33677.html">ResourceType</a>.<a class="code" href="../../d5/d7d/a33677.html#a9cb548dd55082db30231ed58b0096957">AUTHORIZATION_RESOURCE_SERVER</a>).<a class="code" href="../../df/d78/a41181.html#a53e0739fcf6c4cda4b05f94fce7da08a">operation</a>(operation).<a class="code" href="../../df/d78/a41181.html#a35b61b45b2407f56f89b108d37f57920">resourcePath</a>(uriInfo, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>())</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;                    .<a class="code" href="../../df/d78/a41181.html#a896175bffe95d28cc93c06f6c0e0910f">representation</a>(rep).<a class="code" href="../../df/d78/a41181.html#ae917ffb9ae960ddc321bcc260c7b745c">success</a>();</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;            adminEvent.<a class="code" href="../../df/d78/a41181.html#ae33db255260f2f5055242b073875d975">resource</a>(<a class="code" href="../../d5/d7d/a33677.html">ResourceType</a>.<a class="code" href="../../d5/d7d/a33677.html#a9cb548dd55082db30231ed58b0096957">AUTHORIZATION_RESOURCE_SERVER</a>).<a class="code" href="../../df/d78/a41181.html#a53e0739fcf6c4cda4b05f94fce7da08a">operation</a>(operation).<a class="code" href="../../df/d78/a41181.html#a35b61b45b2407f56f89b108d37f57920">resourcePath</a>(uriInfo)</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;                    .<a class="code" href="../../df/d78/a41181.html#a896175bffe95d28cc93c06f6c0e0910f">representation</a>(rep).<a class="code" href="../../df/d78/a41181.html#ae917ffb9ae960ddc321bcc260c7b745c">success</a>();</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        }</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;}</div>
+<div class="ttc" id="aa20901_html"><div class="ttname"><a href="../../d4/d56/a20901.html">org.keycloak.representations.idm.authorization.ResourceServerRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/ddc/a01142_source.html#l00026">ResourceServerRepresentation.java:26</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_ad30dc8a80cc2c30d8cdb384a7a46620c"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">org.keycloak.models.ClientModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31985_html_a57ac04f943b28044336f7d7873b4f03e"><div class="ttname"><a href="../../dc/d54/a31985.html#a57ac04f943b28044336f7d7873b4f03e">org.keycloak.models.KeycloakContext.getUri</a></div><div class="ttdeci">KeycloakUriInfo getUri()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a9ba046b332be9970686a2dec6fa732f9"><div class="ttname"><a href="../../dd/dde/a31989.html#a9ba046b332be9970686a2dec6fa732f9">org.keycloak.models.KeycloakSession.users</a></div><div class="ttdeci">UserProvider users()</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32293_html_a15b21525dd98f0917b9234be11ac8dc9"><div class="ttname"><a href="../../da/d81/a32293.html#a15b21525dd98f0917b9234be11ac8dc9">org.keycloak.models.UserProvider.getServiceAccount</a></div><div class="ttdeci">UserModel getServiceAccount(ClientModel client)</div></div>
+<div class="ttc" id="aa32889_html"><div class="ttname"><a href="../../d0/dfc/a32889.html">org.keycloak.authorization.AuthorizationProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00078">AuthorizationProvider.java:78</a></div></div>
+<div class="ttc" id="aa32889_html_a13d157199c77030bda6f9f55ccf6ae66"><div class="ttname"><a href="../../d0/dfc/a32889.html#a13d157199c77030bda6f9f55ccf6ae66">org.keycloak.authorization.AuthorizationProvider.getKeycloakSession</a></div><div class="ttdeci">KeycloakSession getKeycloakSession()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00165">AuthorizationProvider.java:165</a></div></div>
+<div class="ttc" id="aa32889_html_aa88be8d9f8eca8f4d120e4c4af11c638"><div class="ttname"><a href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">org.keycloak.authorization.AuthorizationProvider.getStoreFactory</a></div><div class="ttdeci">StoreFactory getStoreFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00109">AuthorizationProvider.java:109</a></div></div>
+<div class="ttc" id="aa32909_html"><div class="ttname"><a href="../../da/da3/a32909.html">org.keycloak.authorization.fgap.AdminPermissionsSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00075">AdminPermissionsSchema.java:75</a></div></div>
+<div class="ttc" id="aa32909_html_a217dc1611b217595dfb0abcc4aa1a9e2"><div class="ttname"><a href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">org.keycloak.authorization.fgap.AdminPermissionsSchema.throwExceptionIfAdminPermissionClient</a></div><div class="ttdeci">void throwExceptionIfAdminPermissionClient(KeycloakSession session, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00224">AdminPermissionsSchema.java:224</a></div></div>
+<div class="ttc" id="aa32909_html_af66033b16386e0bf9335999515c52aeb"><div class="ttname"><a href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">org.keycloak.authorization.fgap.AdminPermissionsSchema.SCHEMA</a></div><div class="ttdeci">static final AdminPermissionsSchema SCHEMA</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00117">AdminPermissionsSchema.java:117</a></div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32993_html_a91f4076d8679772ea5974aaa35eb81cb"><div class="ttname"><a href="../../d1/d51/a32993.html#a91f4076d8679772ea5974aaa35eb81cb">org.keycloak.authorization.model.ResourceServer.setDecisionStrategy</a></div><div class="ttdeci">void setDecisionStrategy(DecisionStrategy decisionStrategy)</div></div>
+<div class="ttc" id="aa32993_html_abc38d46de5c96f7e5a1092cb7612a836"><div class="ttname"><a href="../../d1/d51/a32993.html#abc38d46de5c96f7e5a1092cb7612a836">org.keycloak.authorization.model.ResourceServer.setAllowRemoteResourceManagement</a></div><div class="ttdeci">void setAllowRemoteResourceManagement(boolean allowRemoteResourceManagement)</div></div>
+<div class="ttc" id="aa32993_html_ad9f9b0011304e0a88b768fccc4e52424"><div class="ttname"><a href="../../d1/d51/a32993.html#ad9f9b0011304e0a88b768fccc4e52424">org.keycloak.authorization.model.ResourceServer.setPolicyEnforcementMode</a></div><div class="ttdeci">void setPolicyEnforcementMode(PolicyEnforcementMode enforcementMode)</div></div>
+<div class="ttc" id="aa33109_html_ac4a61dcaa186ff504f4dff146a7cdcb0"><div class="ttname"><a href="../../dd/d91/a33109.html#ac4a61dcaa186ff504f4dff146a7cdcb0">org.keycloak.authorization.store.ResourceServerStore.delete</a></div><div class="ttdeci">void delete(ClientModel client)</div></div>
+<div class="ttc" id="aa33121_html_a12724df0dc8273e95dc59bf151c92528"><div class="ttname"><a href="../../d8/d71/a33121.html#a12724df0dc8273e95dc59bf151c92528">org.keycloak.authorization.store.StoreFactory.getResourceServerStore</a></div><div class="ttdeci">ResourceServerStore getResourceServerStore()</div></div>
+<div class="ttc" id="aa33673_html"><div class="ttname"><a href="../../d9/dc2/a33673.html">org.keycloak.events.admin.OperationType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00028">OperationType.java:28</a></div></div>
+<div class="ttc" id="aa33673_html_a068faea90eb04589d9db2f3da70f0201"><div class="ttname"><a href="../../d9/dc2/a33673.html#a068faea90eb04589d9db2f3da70f0201">org.keycloak.events.admin.OperationType.DELETE</a></div><div class="ttdeci">DELETE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00032">OperationType.java:32</a></div></div>
+<div class="ttc" id="aa33673_html_a66186fa665b6a328e113e026e59f4c69"><div class="ttname"><a href="../../d9/dc2/a33673.html#a66186fa665b6a328e113e026e59f4c69">org.keycloak.events.admin.OperationType.UPDATE</a></div><div class="ttdeci">UPDATE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00031">OperationType.java:31</a></div></div>
+<div class="ttc" id="aa33673_html_ad8edbaf48e6727df5d875b5a9386a456"><div class="ttname"><a href="../../d9/dc2/a33673.html#ad8edbaf48e6727df5d875b5a9386a456">org.keycloak.events.admin.OperationType.CREATE</a></div><div class="ttdeci">CREATE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00030">OperationType.java:30</a></div></div>
+<div class="ttc" id="aa33677_html"><div class="ttname"><a href="../../d5/d7d/a33677.html">org.keycloak.events.admin.ResourceType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/dfa/a68732_source.html#l00024">ResourceType.java:24</a></div></div>
+<div class="ttc" id="aa33677_html_a9cb548dd55082db30231ed58b0096957"><div class="ttname"><a href="../../d5/d7d/a33677.html#a9cb548dd55082db30231ed58b0096957">org.keycloak.events.admin.ResourceType.AUTHORIZATION_RESOURCE_SERVER</a></div><div class="ttdeci">AUTHORIZATION_RESOURCE_SERVER</div><div class="ttdef"><b>Definition:</b> <a href="../../db/dfa/a68732_source.html#l00179">ResourceType.java:174</a></div></div>
+<div class="ttc" id="aa34197_html"><div class="ttname"><a href="../../d6/dc8/a34197.html">org.keycloak.models.utils.ModelToRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dcb/a09587_source.html#l00148">ModelToRepresentation.java:148</a></div></div>
+<div class="ttc" id="aa34197_html_a548628377d19697bef6b85301bbd6a38"><div class="ttname"><a href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">org.keycloak.models.utils.ModelToRepresentation.toRepresentation</a></div><div class="ttdeci">static GroupRepresentation toRepresentation(GroupModel group, boolean full)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dcb/a09587_source.html#l00221">ModelToRepresentation.java:221</a></div></div>
+<div class="ttc" id="aa34197_html_a596e1e48e66997cdfc4f4460511a6dc2"><div class="ttname"><a href="../../d6/dc8/a34197.html#a596e1e48e66997cdfc4f4460511a6dc2">org.keycloak.models.utils.ModelToRepresentation.toResourceServerRepresentation</a></div><div class="ttdeci">static ResourceServerRepresentation toResourceServerRepresentation(KeycloakSession session, ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dcb/a09587_source.html#l01325">ModelToRepresentation.java:1325</a></div></div>
+<div class="ttc" id="aa34261_html"><div class="ttname"><a href="../../d2/df3/a34261.html">org.keycloak.models.utils.RepresentationToModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/df6/a09632_source.html#l00144">RepresentationToModel.java:144</a></div></div>
+<div class="ttc" id="aa34261_html_a3ca57acf5220f47642186fb3ccc45822"><div class="ttname"><a href="../../d2/df3/a34261.html#a3ca57acf5220f47642186fb3ccc45822">org.keycloak.models.utils.RepresentationToModel.toModel</a></div><div class="ttdeci">static CredentialModel toModel(CredentialRepresentation cred)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/df6/a09632_source.html#l00840">RepresentationToModel.java:840</a></div></div>
+<div class="ttc" id="aa34261_html_aec650193424846ade7f05ce0fea7a34e"><div class="ttname"><a href="../../d2/df3/a34261.html#aec650193424846ade7f05ce0fea7a34e">org.keycloak.models.utils.RepresentationToModel.createResourceServer</a></div><div class="ttdeci">static ResourceServer createResourceServer(ClientModel client, KeycloakSession session, boolean addDefaultRoles)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/df6/a09632_source.html#l01695">RepresentationToModel.java:1695</a></div></div>
+<div class="ttc" id="aa36297_html"><div class="ttname"><a href="../../db/d81/a36297.html">org.keycloak.authorization.admin.PermissionService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d29/a69692_source.html#l00037">PermissionService.java:37</a></div></div>
+<div class="ttc" id="aa36317_html"><div class="ttname"><a href="../../dd/d15/a36317.html">org.keycloak.authorization.admin.PolicyService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dce/a10916_source.html#l00080">PolicyService.java:80</a></div></div>
+<div class="ttc" id="aa36337_html"><div class="ttname"><a href="../../dc/d8b/a36337.html">org.keycloak.authorization.admin.ResourceServerService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00054">ResourceServerService.java:54</a></div></div>
+<div class="ttc" id="aa36337_html_a1da9d33917ee01377a28ba22c03ed5d5"><div class="ttname"><a href="../../dc/d8b/a36337.html#a1da9d33917ee01377a28ba22c03ed5d5">org.keycloak.authorization.admin.ResourceServerService.audit</a></div><div class="ttdeci">void audit(ResourceServerRepresentation rep, OperationType operation, UriInfo uriInfo, boolean newClient)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00170">ResourceServerService.java:170</a></div></div>
+<div class="ttc" id="aa36337_html_a23f9251242dc00fbd5ad9b6a5a1008b6"><div class="ttname"><a href="../../dc/d8b/a36337.html#a23f9251242dc00fbd5ad9b6a5a1008b6">org.keycloak.authorization.admin.ResourceServerService.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00059">ResourceServerService.java:59</a></div></div>
+<div class="ttc" id="aa36337_html_a868b5fd209eddfe7f10c9388325d8503"><div class="ttname"><a href="../../dc/d8b/a36337.html#a868b5fd209eddfe7f10c9388325d8503">org.keycloak.authorization.admin.ResourceServerService.ResourceServerService</a></div><div class="ttdeci">ResourceServerService(AuthorizationProvider authorization, ResourceServer resourceServer, ClientModel client, AdminPermissionEvaluator auth, AdminEventBuilder adminEvent)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00063">ResourceServerService.java:63</a></div></div>
+<div class="ttc" id="aa36337_html_a90860454d929f1dbd691ca460bf99a80"><div class="ttname"><a href="../../dc/d8b/a36337.html#a90860454d929f1dbd691ca460bf99a80">org.keycloak.authorization.admin.ResourceServerService.create</a></div><div class="ttdeci">ResourceServer create(boolean newClient)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00072">ResourceServerService.java:72</a></div></div>
+<div class="ttc" id="aa36337_html_aa25ae07fed6c603a9752b94e4057f0dc"><div class="ttname"><a href="../../dc/d8b/a36337.html#aa25ae07fed6c603a9752b94e4057f0dc">org.keycloak.authorization.admin.ResourceServerService.resourceServer</a></div><div class="ttdeci">ResourceServer resourceServer</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00060">ResourceServerService.java:60</a></div></div>
+<div class="ttc" id="aa36337_html_aab3a88b12e220448179899505bd876e5"><div class="ttname"><a href="../../dc/d8b/a36337.html#aab3a88b12e220448179899505bd876e5">org.keycloak.authorization.admin.ResourceServerService.auth</a></div><div class="ttdeci">final AdminPermissionEvaluator auth</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00057">ResourceServerService.java:57</a></div></div>
+<div class="ttc" id="aa36337_html_ac40fc199fa13c054f32aa92813101963"><div class="ttname"><a href="../../dc/d8b/a36337.html#ac40fc199fa13c054f32aa92813101963">org.keycloak.authorization.admin.ResourceServerService.adminEvent</a></div><div class="ttdeci">final AdminEventBuilder adminEvent</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00058">ResourceServerService.java:58</a></div></div>
+<div class="ttc" id="aa36337_html_ac641f686b6ee54feab63143f6f3542bb"><div class="ttname"><a href="../../dc/d8b/a36337.html#ac641f686b6ee54feab63143f6f3542bb">org.keycloak.authorization.admin.ResourceServerService.authorization</a></div><div class="ttdeci">final AuthorizationProvider authorization</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00056">ResourceServerService.java:56</a></div></div>
+<div class="ttc" id="aa36337_html_ace5c73c30802735b451ae16d8bdbd8f2"><div class="ttname"><a href="../../dc/d8b/a36337.html#ace5c73c30802735b451ae16d8bdbd8f2">org.keycloak.authorization.admin.ResourceServerService.client</a></div><div class="ttdeci">final ClientModel client</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d35/a10931_source.html#l00061">ResourceServerService.java:61</a></div></div>
+<div class="ttc" id="aa36341_html"><div class="ttname"><a href="../../d4/dfa/a36341.html">org.keycloak.authorization.admin.ResourceSetService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00088">ResourceSetService.java:88</a></div></div>
+<div class="ttc" id="aa36345_html"><div class="ttname"><a href="../../dc/d2a/a36345.html">org.keycloak.authorization.admin.ScopeService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/df8/a10937_source.html#l00074">ScopeService.java:74</a></div></div>
+<div class="ttc" id="aa41181_html"><div class="ttname"><a href="../../df/d78/a41181.html">org.keycloak.services.resources.admin.AdminEventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00048">AdminEventBuilder.java:48</a></div></div>
+<div class="ttc" id="aa41181_html_a35b61b45b2407f56f89b108d37f57920"><div class="ttname"><a href="../../df/d78/a41181.html#a35b61b45b2407f56f89b108d37f57920">org.keycloak.services.resources.admin.AdminEventBuilder.resourcePath</a></div><div class="ttdeci">AdminEventBuilder resourcePath(String... pathElements)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00215">AdminEventBuilder.java:215</a></div></div>
+<div class="ttc" id="aa41181_html_a53e0739fcf6c4cda4b05f94fce7da08a"><div class="ttname"><a href="../../df/d78/a41181.html#a53e0739fcf6c4cda4b05f94fce7da08a">org.keycloak.services.resources.admin.AdminEventBuilder.operation</a></div><div class="ttdeci">AdminEventBuilder operation(OperationType operationType)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00148">AdminEventBuilder.java:148</a></div></div>
+<div class="ttc" id="aa41181_html_a896175bffe95d28cc93c06f6c0e0910f"><div class="ttname"><a href="../../df/d78/a41181.html#a896175bffe95d28cc93c06f6c0e0910f">org.keycloak.services.resources.admin.AdminEventBuilder.representation</a></div><div class="ttdeci">AdminEventBuilder representation(Object value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00256">AdminEventBuilder.java:256</a></div></div>
+<div class="ttc" id="aa41181_html_ae33db255260f2f5055242b073875d975"><div class="ttname"><a href="../../df/d78/a41181.html#ae33db255260f2f5055242b073875d975">org.keycloak.services.resources.admin.AdminEventBuilder.resource</a></div><div class="ttdeci">AdminEventBuilder resource(ResourceType resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00153">AdminEventBuilder.java:153</a></div></div>
+<div class="ttc" id="aa41181_html_ae917ffb9ae960ddc321bcc260c7b745c"><div class="ttname"><a href="../../df/d78/a41181.html#ae917ffb9ae960ddc321bcc260c7b745c">org.keycloak.services.resources.admin.AdminEventBuilder.success</a></div><div class="ttdeci">void success()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00293">AdminEventBuilder.java:293</a></div></div>
+<div class="ttc" id="aa41277_html"><div class="ttname"><a href="../../da/dbc/a41277.html">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d88/a14033_source.html#l00025">AdminPermissionEvaluator.java:25</a></div></div>
+<div class="ttc" id="aa41277_html_a21b6accadb08e5caff5d2588667d5fef"><div class="ttname"><a href="../../da/dbc/a41277.html#a21b6accadb08e5caff5d2588667d5fef">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator.realm</a></div><div class="ttdeci">RealmPermissionEvaluator realm()</div></div>
+<div class="ttc" id="aa41361_html_a95d047d4d805b6dcb848ae9b2b33c811"><div class="ttname"><a href="../../d8/dd2/a41361.html#a95d047d4d805b6dcb848ae9b2b33c811">org.keycloak.services.resources.admin.fgap.RealmPermissionEvaluator.requireViewAuthorization</a></div><div class="ttdeci">void requireViewAuthorization(ResourceServer resourceServer)</div></div>
+<div class="ttc" id="aa41361_html_ae5247d5fc8e16f79526d043774d37b91"><div class="ttname"><a href="../../d8/dd2/a41361.html#ae5247d5fc8e16f79526d043774d37b91">org.keycloak.services.resources.admin.fgap.RealmPermissionEvaluator.requireManageAuthorization</a></div><div class="ttdeci">void requireManageAuthorization(ResourceServer resourceServer)</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_28ed6de34dedcf2f9931522946c3dae5.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_511c7d23b37d8ef09fd14dcfa972cb4e.html">admin</a></li><li class="navelem"><a class="el" href="../../d0/d35/a10931.html">ResourceServerService.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

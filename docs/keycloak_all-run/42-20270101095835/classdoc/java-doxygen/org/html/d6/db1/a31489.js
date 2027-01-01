@@ -1,0 +1,26 @@
+var a31489 =
+[
+    [ "ResourceTypeProvider", "d6/db1/a31489.html#a4a9162baae3b542061fa2b9dee780037", null ],
+    [ "close", "d6/db1/a31489.html#a2bccdd03a9108eb68512c651d32ac3c6", null ],
+    [ "count", "d6/db1/a31489.html#a1bb632e982ddde82b22730fb54fb4693", null ],
+    [ "create", "d6/db1/a31489.html#a24ed8d42b353cfa55914945be55b6f0e", null ],
+    [ "create", "d6/db1/a31489.html#a745f0778a312560d85fcfc4f720c8adc", null ],
+    [ "delete", "d6/db1/a31489.html#aede31ffbf307c2e100b1b5c0dcee5b70", null ],
+    [ "get", "d6/db1/a31489.html#a9871f781cfd2fb4315b4386c23238391", null ],
+    [ "get", "d6/db1/a31489.html#a633dfa8e68ca7c307efdbb441c8c54f8", null ],
+    [ "getAdminEventResourceType", "d6/db1/a31489.html#a04a24a68cf057890ac4c9120cbbcd1ee", null ],
+    [ "getAll", "d6/db1/a31489.html#a14659f2fb3a4a18dad94bf0e6c17f7e6", null ],
+    [ "getDescription", "d6/db1/a31489.html#a9b10e62e0d96fb6bf00ce126204fd75d", null ],
+    [ "getName", "d6/db1/a31489.html#adf16faa82ce819e9450e4ca58bd5aba8", null ],
+    [ "getResourceType", "d6/db1/a31489.html#ae8397c049b6a90f634f7d6064a1c79b3", null ],
+    [ "getSchema", "d6/db1/a31489.html#a19d0b636fe47bf66521bf620162ed033", null ],
+    [ "getSchemaExtensions", "d6/db1/a31489.html#a96c5bb0cb1562566236b397cc1d9d9e8", null ],
+    [ "getSchemas", "d6/db1/a31489.html#a860abc01f676a15dceedcf36f2841772", null ],
+    [ "patch", "d6/db1/a31489.html#a4a7db962453f0a4bfd106dd8a553a195", null ],
+    [ "toRepresentation", "d6/db1/a31489.html#ac2440c45969f7f5675cf504f551fc193", null ],
+    [ "update", "d6/db1/a31489.html#aceab8732f353df9a5a6568e146a8e1ab", null ],
+    [ "update", "d6/db1/a31489.html#aec0e4acb181019a421a63b70b41a4063", null ],
+    [ "DEFAULT_MAX_RESULTS", "d6/db1/a31489.html#a400ce23ec9e9fd55af7a7de6bbfb5478", null ],
+    [ "EXCLUDED_RESOURCE_TYPES", "d6/db1/a31489.html#aec962c0ae0f3150dc45e249fb404a38d", null ],
+    [ "session", "d6/db1/a31489.html#a553201795b7113df5f6f863c40dae093", null ]
+];

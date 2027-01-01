@@ -1,0 +1,358 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: common/src/main/java/org/keycloak/common/util/DelegatingSerializationFilter.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/d19/a00560_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">DelegatingSerializationFilter.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/d19/a00560.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2020 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.common.util;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.ObjectInputStream;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.lang.reflect.InvocationTargetException;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.lang.reflect.Method;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html">   30</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d5/db0/a19917.html">DelegatingSerializationFilter</a> {</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">   31</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a> = Logger.getLogger(<a class="code" href="../../d5/db0/a19917.html">DelegatingSerializationFilter</a>.class.getName());</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#a8f5cfbe65a69476885c5f94008b47b2e">   33</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> <a class="code" href="../../d5/db0/a19917.html#a8f5cfbe65a69476885c5f94008b47b2e">serializationFilterAdapter</a> = <a class="code" href="../../d5/db0/a19917.html#a2105a67e84fae0a419cc9ac42ca982c3">isJava6To8</a>() ? <a class="code" href="../../d5/db0/a19917.html#abb185d95c7f4c1fc3deb4975dfea3ff7">createOnJava6To8Adapter</a>() : <a class="code" href="../../d5/db0/a19917.html#a472d3be3a4089413005767045bc3532f">createOnJavaAfter8Adapter</a>();</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#a2105a67e84fae0a419cc9ac42ca982c3">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d5/db0/a19917.html#a2105a67e84fae0a419cc9ac42ca982c3">isJava6To8</a>() {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        List&lt;String&gt; olderVersions = Arrays.asList(<span class="stringliteral">&quot;1.6&quot;</span>, <span class="stringliteral">&quot;1.7&quot;</span>, <span class="stringliteral">&quot;1.8&quot;</span>);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="keywordflow">return</span> olderVersions.contains(System.getProperty(<span class="stringliteral">&quot;java.specification.version&quot;</span>));</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#ada57979c07501e0a62b63b275dc954b6">   40</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d5/db0/a19917.html#ada57979c07501e0a62b63b275dc954b6">DelegatingSerializationFilter</a>() {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    }</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">   43</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d5/db0/a19917.html">DelegatingSerializationFilter</a>.<a class="code" href="../../d9/d46/a19937.html">FilterPatternBuilder</a> <a class="code" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">builder</a>() {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/db0/a19917.html">DelegatingSerializationFilter</a>.<a class="code" href="../../d9/d46/a19937.html">FilterPatternBuilder</a>();</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#a6a3e1ca470d4b9ba3f4412955e816ef5">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d5/db0/a19917.html#a6a3e1ca470d4b9ba3f4412955e816ef5">setFilter</a>(ObjectInputStream ois, String filterPattern) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.debug(<span class="stringliteral">&quot;Using: &quot;</span> + <a class="code" href="../../d5/db0/a19917.html#a8f5cfbe65a69476885c5f94008b47b2e">serializationFilterAdapter</a>.getClass().getSimpleName());</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d5/db0/a19917.html#a8f5cfbe65a69476885c5f94008b47b2e">serializationFilterAdapter</a>.<a class="code" href="../../df/dff/a19921.html#a2089d83c7fab318f47b206bb0834310c">getObjectInputFilter</a>(ois) == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#a8f5cfbe65a69476885c5f94008b47b2e">serializationFilterAdapter</a>.<a class="code" href="../../df/dff/a19921.html#a6a64c1456a727407f246c899a8e66ec7">setObjectInputFilter</a>(ois, filterPattern);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../df/dff/a19921.html">   55</a></span>&#160;    <span class="keyword">interface </span><a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../df/dff/a19921.html#a2089d83c7fab318f47b206bb0834310c">   57</a></span>&#160;        Object <a class="code" href="../../df/dff/a19921.html#a2089d83c7fab318f47b206bb0834310c">getObjectInputFilter</a>(ObjectInputStream ois);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../df/dff/a19921.html#a6a64c1456a727407f246c899a8e66ec7">   59</a></span>&#160;        <span class="keywordtype">void</span> <a class="code" href="../../df/dff/a19921.html#a6a64c1456a727407f246c899a8e66ec7">setObjectInputFilter</a>(ObjectInputStream ois, String filterPattern);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#abb185d95c7f4c1fc3deb4975dfea3ff7">   62</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> <a class="code" href="../../d5/db0/a19917.html#abb185d95c7f4c1fc3deb4975dfea3ff7">createOnJava6To8Adapter</a>() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            ClassLoader cl = Thread.currentThread().getContextClassLoader();</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            Class&lt;?&gt; objectInputFilterClass = cl.loadClass(<span class="stringliteral">&quot;sun.misc.ObjectInputFilter&quot;</span>);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            Class&lt;?&gt; objectInputFilterConfigClass = cl.loadClass(<span class="stringliteral">&quot;sun.misc.ObjectInputFilter$Config&quot;</span>);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            Method getObjectInputFilter = objectInputFilterConfigClass.getDeclaredMethod(<span class="stringliteral">&quot;getObjectInputFilter&quot;</span>, ObjectInputStream.class);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            Method setObjectInputFilter = objectInputFilterConfigClass.getDeclaredMethod(<span class="stringliteral">&quot;setObjectInputFilter&quot;</span>, ObjectInputStream.class, objectInputFilterClass);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            Method createFilter = objectInputFilterConfigClass.getDeclaredMethod(<span class="stringliteral">&quot;createFilter&quot;</span>, String.class);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.info(<span class="stringliteral">&quot;Using OnJava6To8 serialization filter adapter&quot;</span>);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../de/d9f/a19925.html">OnJava6To8</a>(getObjectInputFilter, setObjectInputFilter, createFilter);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        } <span class="keywordflow">catch</span> (ClassNotFoundException | NoSuchMethodException e) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="comment">// This can happen for older JDK updates.</span></div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Could not configure SerializationFilterAdapter. For better security, it is highly recommended to upgrade to newer JDK version update!&quot;</span>);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;For the Java 7, the recommended update is at least 131 (1.7.0_131 or newer). For the Java 8, the recommended update is at least 121 (1.8.0_121 or newer).&quot;</span>);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Error details&quot;</span>, e);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d4/d56/a19929.html">EmptyFilterAdapter</a>();</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d5/db0/a19917.html#a472d3be3a4089413005767045bc3532f">   81</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> <a class="code" href="../../d5/db0/a19917.html#a472d3be3a4089413005767045bc3532f">createOnJavaAfter8Adapter</a>() {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            ClassLoader cl = Thread.currentThread().getContextClassLoader();</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            Class&lt;?&gt; objectInputFilterClass = cl.loadClass(<span class="stringliteral">&quot;java.io.ObjectInputFilter&quot;</span>);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            Class&lt;?&gt; objectInputFilterConfigClass = cl.loadClass(<span class="stringliteral">&quot;java.io.ObjectInputFilter$Config&quot;</span>);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            Class&lt;?&gt; objectInputStreamClass = cl.loadClass(<span class="stringliteral">&quot;java.io.ObjectInputStream&quot;</span>);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            Method getObjectInputFilter = objectInputStreamClass.getDeclaredMethod(<span class="stringliteral">&quot;getObjectInputFilter&quot;</span>);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            Method setObjectInputFilter = objectInputStreamClass.getDeclaredMethod(<span class="stringliteral">&quot;setObjectInputFilter&quot;</span>, objectInputFilterClass);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            Method createFilter = objectInputFilterConfigClass.getDeclaredMethod(<span class="stringliteral">&quot;createFilter&quot;</span>, String.class);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.info(<span class="stringliteral">&quot;Using OnJavaAfter8 serialization filter adapter&quot;</span>);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/d0d/a19933.html">OnJavaAfter8</a>(getObjectInputFilter, setObjectInputFilter, createFilter);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        } <span class="keywordflow">catch</span> (ClassNotFoundException | NoSuchMethodException e) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <span class="comment">// This can happen for older JDK updates.</span></div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Could not configure SerializationFilterAdapter. For better security, it is highly recommended to upgrade to newer JDK version update!&quot;</span>);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Error details&quot;</span>, e);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d4/d56/a19929.html">EmptyFilterAdapter</a>();</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    <span class="comment">// If codebase stays on Java 8 for a while you could use Java 8 classes directly without reflection</span></div>
+<div class="line"><a name="l00101"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html">  101</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../de/d9f/a19925.html">OnJava6To8</a> <span class="keyword">implements</span> <a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html#acedbe2e1b04cb5b4475985f78f95e393">  103</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Method <a class="code" href="../../de/d9f/a19925.html#acedbe2e1b04cb5b4475985f78f95e393">getObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html#a6006ecca82fd3fd5a77735e6b4f33487">  104</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Method <a class="code" href="../../de/d9f/a19925.html#a6006ecca82fd3fd5a77735e6b4f33487">setObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00105"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html#ab14262c56e45f68412ef1d71d850e19e">  105</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Method <a class="code" href="../../de/d9f/a19925.html#ab14262c56e45f68412ef1d71d850e19e">createFilterMethod</a>;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html#ab83ff081d885375fb0a1e1c81d4aa906">  107</a></span>&#160;        <span class="keyword">private</span> <a class="code" href="../../de/d9f/a19925.html#ab83ff081d885375fb0a1e1c81d4aa906">OnJava6To8</a>(Method <a class="code" href="../../de/d9f/a19925.html#acedbe2e1b04cb5b4475985f78f95e393">getObjectInputFilterMethod</a>, Method <a class="code" href="../../de/d9f/a19925.html#a6006ecca82fd3fd5a77735e6b4f33487">setObjectInputFilterMethod</a>, Method <a class="code" href="../../de/d9f/a19925.html#ab14262c56e45f68412ef1d71d850e19e">createFilterMethod</a>) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            this.getObjectInputFilterMethod = <a class="code" href="../../de/d9f/a19925.html#acedbe2e1b04cb5b4475985f78f95e393">getObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            this.setObjectInputFilterMethod = <a class="code" href="../../de/d9f/a19925.html#a6006ecca82fd3fd5a77735e6b4f33487">setObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            this.createFilterMethod = <a class="code" href="../../de/d9f/a19925.html#ab14262c56e45f68412ef1d71d850e19e">createFilterMethod</a>;</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html#a929275572320339ca5c8d2ad84fd3030">  113</a></span>&#160;        <span class="keyword">public</span> Object <a class="code" href="../../de/d9f/a19925.html#a929275572320339ca5c8d2ad84fd3030">getObjectInputFilter</a>(ObjectInputStream ois) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="../../de/d9f/a19925.html#acedbe2e1b04cb5b4475985f78f95e393">getObjectInputFilterMethod</a>.invoke(<span class="keyword">null</span>, ois);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            } <span class="keywordflow">catch</span> (IllegalAccessException | InvocationTargetException e) {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Could not read ObjectFilter from ObjectInputStream: &quot;</span> + e.getMessage());</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        }</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno"><a class="line" href="../../de/d9f/a19925.html#ad69d5098981a55f4d3768828b71b2c61">  122</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d9f/a19925.html#ad69d5098981a55f4d3768828b71b2c61">setObjectInputFilter</a>(ObjectInputStream ois, String filterPattern) {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                Object objectFilter = <a class="code" href="../../de/d9f/a19925.html#ab14262c56e45f68412ef1d71d850e19e">createFilterMethod</a>.invoke(<span class="keyword">null</span>, filterPattern);</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                <a class="code" href="../../de/d9f/a19925.html#a6006ecca82fd3fd5a77735e6b4f33487">setObjectInputFilterMethod</a>.invoke(<span class="keyword">null</span>, ois, objectFilter);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            } <span class="keywordflow">catch</span> (IllegalAccessException | InvocationTargetException e) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Could not set ObjectFilter: &quot;</span> + e.getMessage());</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../d4/d56/a19929.html">  133</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d4/d56/a19929.html">EmptyFilterAdapter</a> <span class="keyword">implements</span> <a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        @Override</div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../d4/d56/a19929.html#a8675417553c63baae0f46a6144d47950">  136</a></span>&#160;        <span class="keyword">public</span> Object <a class="code" href="../../d4/d56/a19929.html#a8675417553c63baae0f46a6144d47950">getObjectInputFilter</a>(ObjectInputStream ois) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        @Override</div>
+<div class="line"><a name="l00141"></a><span class="lineno"><a class="line" href="../../d4/d56/a19929.html#a77181a4ebc923f23f35a9f14e59226be">  141</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d4/d56/a19929.html#a77181a4ebc923f23f35a9f14e59226be">setObjectInputFilter</a>(ObjectInputStream ois, String filterPattern) {</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;    }</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160; </div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    <span class="comment">// If codebase moves to Java 9+ could use Java 9+ classes directly without reflection and keep the old variant with reflection</span></div>
+<div class="line"><a name="l00149"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html">  149</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../db/d0d/a19933.html">OnJavaAfter8</a> <span class="keyword">implements</span> <a class="code" href="../../df/dff/a19921.html">SerializationFilterAdapter</a> {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html#a58501b61886dad1db45878d660194fb1">  151</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Method <a class="code" href="../../db/d0d/a19933.html#a58501b61886dad1db45878d660194fb1">getObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00152"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html#a4864c300b78af4690b64c44b3a0d79ae">  152</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Method <a class="code" href="../../db/d0d/a19933.html#a4864c300b78af4690b64c44b3a0d79ae">setObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00153"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html#a156b242c040756ed688549fc7f6e8dca">  153</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Method <a class="code" href="../../db/d0d/a19933.html#a156b242c040756ed688549fc7f6e8dca">createFilterMethod</a>;</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html#a2592101c80352b8610a8dae5c78f8f32">  155</a></span>&#160;        <span class="keyword">private</span> <a class="code" href="../../db/d0d/a19933.html#a2592101c80352b8610a8dae5c78f8f32">OnJavaAfter8</a>(Method <a class="code" href="../../db/d0d/a19933.html#a58501b61886dad1db45878d660194fb1">getObjectInputFilterMethod</a>, Method <a class="code" href="../../db/d0d/a19933.html#a4864c300b78af4690b64c44b3a0d79ae">setObjectInputFilterMethod</a>, Method <a class="code" href="../../db/d0d/a19933.html#a156b242c040756ed688549fc7f6e8dca">createFilterMethod</a>) {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            this.getObjectInputFilterMethod = <a class="code" href="../../db/d0d/a19933.html#a58501b61886dad1db45878d660194fb1">getObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            this.setObjectInputFilterMethod = <a class="code" href="../../db/d0d/a19933.html#a4864c300b78af4690b64c44b3a0d79ae">setObjectInputFilterMethod</a>;</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            this.createFilterMethod = <a class="code" href="../../db/d0d/a19933.html#a156b242c040756ed688549fc7f6e8dca">createFilterMethod</a>;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
+<div class="line"><a name="l00161"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html#ae05800df399c387bf7d0caee5880b942">  161</a></span>&#160;        <span class="keyword">public</span> Object <a class="code" href="../../db/d0d/a19933.html#ae05800df399c387bf7d0caee5880b942">getObjectInputFilter</a>(ObjectInputStream ois) {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="../../db/d0d/a19933.html#a58501b61886dad1db45878d660194fb1">getObjectInputFilterMethod</a>.invoke(ois);</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;            } <span class="keywordflow">catch</span> (IllegalAccessException | InvocationTargetException e) {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;                <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Could not read ObjectFilter from ObjectInputStream: &quot;</span> + e.getMessage());</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            }</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../db/d0d/a19933.html#ad40baf4ef5eaeb51acdc67d7c715dba9">  170</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/d0d/a19933.html#ad40baf4ef5eaeb51acdc67d7c715dba9">setObjectInputFilter</a>(ObjectInputStream ois, String filterPattern) {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;                Object objectFilter = <a class="code" href="../../db/d0d/a19933.html#a156b242c040756ed688549fc7f6e8dca">createFilterMethod</a>.invoke(ois, filterPattern);</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;                <a class="code" href="../../db/d0d/a19933.html#a4864c300b78af4690b64c44b3a0d79ae">setObjectInputFilterMethod</a>.invoke(ois, objectFilter);</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;            } <span class="keywordflow">catch</span> (IllegalAccessException | InvocationTargetException e) {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;                <a class="code" href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">LOG</a>.warn(<span class="stringliteral">&quot;Could not set ObjectFilter: &quot;</span> + e.getMessage());</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            }</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        }</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160; </div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160; </div>
+<div class="line"><a name="l00181"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html">  181</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d9/d46/a19937.html">FilterPatternBuilder</a> {</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#a1f3f092ef0df96d4d85e06fa2af8fc94">  183</a></span>&#160;        <span class="keyword">private</span> Set&lt;Class&gt; <a class="code" href="../../d9/d46/a19937.html#a1f3f092ef0df96d4d85e06fa2af8fc94">classes</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00184"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#a78bb3afc86a00bff8768c4195e5b1d2c">  184</a></span>&#160;        <span class="keyword">private</span> Set&lt;String&gt; <a class="code" href="../../d9/d46/a19937.html#a78bb3afc86a00bff8768c4195e5b1d2c">patterns</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160; </div>
+<div class="line"><a name="l00186"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#a3fb361718230c59febac40fd0a01a56d">  186</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d9/d46/a19937.html#a3fb361718230c59febac40fd0a01a56d">FilterPatternBuilder</a>() {</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;            <span class="comment">// Add &quot;java.util&quot; package by default (contains all the basic collections)</span></div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;            <a class="code" href="../../d9/d46/a19937.html#a18234183e03e811d75a579c41738e41f">addAllowedPattern</a>(<span class="stringliteral">&quot;java.util.*&quot;</span>);</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        }</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160; </div>
+<div class="line"><a name="l00198"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#a18234183e03e811d75a579c41738e41f">  198</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d9/d46/a19937.html">FilterPatternBuilder</a> <a class="code" href="../../d9/d46/a19937.html#a18234183e03e811d75a579c41738e41f">addAllowedPattern</a>(String pattern) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;            this.patterns.add(pattern);</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;        }</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160; </div>
+<div class="line"><a name="l00203"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#ae95a482e0be19989f6f61c856f361588">  203</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d9/d46/a19937.html">FilterPatternBuilder</a> <a class="code" href="../../d9/d46/a19937.html#ae95a482e0be19989f6f61c856f361588">addAllowedClass</a>(Class javaClass) {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;            this.classes.add(javaClass);</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;        }</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160; </div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        @Override</div>
+<div class="line"><a name="l00209"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#ac387e0b713d94bf43956f2cd504d4ce7">  209</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d9/d46/a19937.html#ac387e0b713d94bf43956f2cd504d4ce7">toString</a>() {</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;            StringBuilder <a class="code" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">builder</a> = <span class="keyword">new</span> StringBuilder();</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;            <span class="keywordflow">for</span> (Class javaClass : <a class="code" href="../../d9/d46/a19937.html#a1f3f092ef0df96d4d85e06fa2af8fc94">classes</a>) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;                <a class="code" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">builder</a>.append(javaClass.getName()).append(<span class="stringliteral">&quot;;&quot;</span>);</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            }</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;            <span class="keywordflow">for</span> (String pattern : <a class="code" href="../../d9/d46/a19937.html#a78bb3afc86a00bff8768c4195e5b1d2c">patterns</a>) {</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;                <a class="code" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">builder</a>.append(pattern).append(<span class="stringliteral">&quot;;&quot;</span>);</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;            }</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160; </div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;            <a class="code" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">builder</a>.append(<span class="stringliteral">&quot;!*&quot;</span>);</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160; </div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">builder</a>.toString();</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        }</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160; </div>
+<div class="line"><a name="l00224"></a><span class="lineno"><a class="line" href="../../d9/d46/a19937.html#a3d4ae43a24d6081f51d35f5383613488">  224</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d46/a19937.html#a3d4ae43a24d6081f51d35f5383613488">setFilter</a>(ObjectInputStream ois) {</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;            <a class="code" href="../../d5/db0/a19917.html">DelegatingSerializationFilter</a> filter = <span class="keyword">new</span> <a class="code" href="../../d5/db0/a19917.html#ada57979c07501e0a62b63b275dc954b6">DelegatingSerializationFilter</a>();</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;            String filterPattern = this.<a class="code" href="../../d9/d46/a19937.html#ac387e0b713d94bf43956f2cd504d4ce7">toString</a>();</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;            filter.<a class="code" href="../../d5/db0/a19917.html#a6a3e1ca470d4b9ba3f4412955e816ef5">setFilter</a>(ois, filterPattern);</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;        }</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;    }</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;}</div>
+<div class="ttc" id="aa19917_html"><div class="ttname"><a href="../../d5/db0/a19917.html">org.keycloak.common.util.DelegatingSerializationFilter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00030">DelegatingSerializationFilter.java:30</a></div></div>
+<div class="ttc" id="aa19917_html_a2105a67e84fae0a419cc9ac42ca982c3"><div class="ttname"><a href="../../d5/db0/a19917.html#a2105a67e84fae0a419cc9ac42ca982c3">org.keycloak.common.util.DelegatingSerializationFilter.isJava6To8</a></div><div class="ttdeci">static boolean isJava6To8()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00035">DelegatingSerializationFilter.java:35</a></div></div>
+<div class="ttc" id="aa19917_html_a345888ceedd0b9960128a19e81920b7e"><div class="ttname"><a href="../../d5/db0/a19917.html#a345888ceedd0b9960128a19e81920b7e">org.keycloak.common.util.DelegatingSerializationFilter.builder</a></div><div class="ttdeci">static DelegatingSerializationFilter.FilterPatternBuilder builder()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00043">DelegatingSerializationFilter.java:43</a></div></div>
+<div class="ttc" id="aa19917_html_a472d3be3a4089413005767045bc3532f"><div class="ttname"><a href="../../d5/db0/a19917.html#a472d3be3a4089413005767045bc3532f">org.keycloak.common.util.DelegatingSerializationFilter.createOnJavaAfter8Adapter</a></div><div class="ttdeci">static SerializationFilterAdapter createOnJavaAfter8Adapter()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00081">DelegatingSerializationFilter.java:81</a></div></div>
+<div class="ttc" id="aa19917_html_a6a3e1ca470d4b9ba3f4412955e816ef5"><div class="ttname"><a href="../../d5/db0/a19917.html#a6a3e1ca470d4b9ba3f4412955e816ef5">org.keycloak.common.util.DelegatingSerializationFilter.setFilter</a></div><div class="ttdeci">void setFilter(ObjectInputStream ois, String filterPattern)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00047">DelegatingSerializationFilter.java:47</a></div></div>
+<div class="ttc" id="aa19917_html_a8f5cfbe65a69476885c5f94008b47b2e"><div class="ttname"><a href="../../d5/db0/a19917.html#a8f5cfbe65a69476885c5f94008b47b2e">org.keycloak.common.util.DelegatingSerializationFilter.serializationFilterAdapter</a></div><div class="ttdeci">static final SerializationFilterAdapter serializationFilterAdapter</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00033">DelegatingSerializationFilter.java:33</a></div></div>
+<div class="ttc" id="aa19917_html_abb185d95c7f4c1fc3deb4975dfea3ff7"><div class="ttname"><a href="../../d5/db0/a19917.html#abb185d95c7f4c1fc3deb4975dfea3ff7">org.keycloak.common.util.DelegatingSerializationFilter.createOnJava6To8Adapter</a></div><div class="ttdeci">static SerializationFilterAdapter createOnJava6To8Adapter()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00062">DelegatingSerializationFilter.java:62</a></div></div>
+<div class="ttc" id="aa19917_html_ada57979c07501e0a62b63b275dc954b6"><div class="ttname"><a href="../../d5/db0/a19917.html#ada57979c07501e0a62b63b275dc954b6">org.keycloak.common.util.DelegatingSerializationFilter.DelegatingSerializationFilter</a></div><div class="ttdeci">DelegatingSerializationFilter()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00040">DelegatingSerializationFilter.java:40</a></div></div>
+<div class="ttc" id="aa19917_html_af9f26ace50d58fd017dc08705380f73d"><div class="ttname"><a href="../../d5/db0/a19917.html#af9f26ace50d58fd017dc08705380f73d">org.keycloak.common.util.DelegatingSerializationFilter.LOG</a></div><div class="ttdeci">static final Logger LOG</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00031">DelegatingSerializationFilter.java:31</a></div></div>
+<div class="ttc" id="aa19921_html"><div class="ttname"><a href="../../df/dff/a19921.html">org.keycloak.common.util.DelegatingSerializationFilter.SerializationFilterAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00055">DelegatingSerializationFilter.java:55</a></div></div>
+<div class="ttc" id="aa19921_html_a2089d83c7fab318f47b206bb0834310c"><div class="ttname"><a href="../../df/dff/a19921.html#a2089d83c7fab318f47b206bb0834310c">org.keycloak.common.util.DelegatingSerializationFilter.SerializationFilterAdapter.getObjectInputFilter</a></div><div class="ttdeci">Object getObjectInputFilter(ObjectInputStream ois)</div></div>
+<div class="ttc" id="aa19921_html_a6a64c1456a727407f246c899a8e66ec7"><div class="ttname"><a href="../../df/dff/a19921.html#a6a64c1456a727407f246c899a8e66ec7">org.keycloak.common.util.DelegatingSerializationFilter.SerializationFilterAdapter.setObjectInputFilter</a></div><div class="ttdeci">void setObjectInputFilter(ObjectInputStream ois, String filterPattern)</div></div>
+<div class="ttc" id="aa19925_html"><div class="ttname"><a href="../../de/d9f/a19925.html">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00101">DelegatingSerializationFilter.java:101</a></div></div>
+<div class="ttc" id="aa19925_html_a6006ecca82fd3fd5a77735e6b4f33487"><div class="ttname"><a href="../../de/d9f/a19925.html#a6006ecca82fd3fd5a77735e6b4f33487">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8.setObjectInputFilterMethod</a></div><div class="ttdeci">final Method setObjectInputFilterMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00104">DelegatingSerializationFilter.java:104</a></div></div>
+<div class="ttc" id="aa19925_html_a929275572320339ca5c8d2ad84fd3030"><div class="ttname"><a href="../../de/d9f/a19925.html#a929275572320339ca5c8d2ad84fd3030">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8.getObjectInputFilter</a></div><div class="ttdeci">Object getObjectInputFilter(ObjectInputStream ois)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00113">DelegatingSerializationFilter.java:113</a></div></div>
+<div class="ttc" id="aa19925_html_ab14262c56e45f68412ef1d71d850e19e"><div class="ttname"><a href="../../de/d9f/a19925.html#ab14262c56e45f68412ef1d71d850e19e">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8.createFilterMethod</a></div><div class="ttdeci">final Method createFilterMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00105">DelegatingSerializationFilter.java:105</a></div></div>
+<div class="ttc" id="aa19925_html_ab83ff081d885375fb0a1e1c81d4aa906"><div class="ttname"><a href="../../de/d9f/a19925.html#ab83ff081d885375fb0a1e1c81d4aa906">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8.OnJava6To8</a></div><div class="ttdeci">OnJava6To8(Method getObjectInputFilterMethod, Method setObjectInputFilterMethod, Method createFilterMethod)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00107">DelegatingSerializationFilter.java:107</a></div></div>
+<div class="ttc" id="aa19925_html_acedbe2e1b04cb5b4475985f78f95e393"><div class="ttname"><a href="../../de/d9f/a19925.html#acedbe2e1b04cb5b4475985f78f95e393">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8.getObjectInputFilterMethod</a></div><div class="ttdeci">final Method getObjectInputFilterMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00103">DelegatingSerializationFilter.java:103</a></div></div>
+<div class="ttc" id="aa19925_html_ad69d5098981a55f4d3768828b71b2c61"><div class="ttname"><a href="../../de/d9f/a19925.html#ad69d5098981a55f4d3768828b71b2c61">org.keycloak.common.util.DelegatingSerializationFilter.OnJava6To8.setObjectInputFilter</a></div><div class="ttdeci">void setObjectInputFilter(ObjectInputStream ois, String filterPattern)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00122">DelegatingSerializationFilter.java:122</a></div></div>
+<div class="ttc" id="aa19929_html"><div class="ttname"><a href="../../d4/d56/a19929.html">org.keycloak.common.util.DelegatingSerializationFilter.EmptyFilterAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00133">DelegatingSerializationFilter.java:133</a></div></div>
+<div class="ttc" id="aa19929_html_a77181a4ebc923f23f35a9f14e59226be"><div class="ttname"><a href="../../d4/d56/a19929.html#a77181a4ebc923f23f35a9f14e59226be">org.keycloak.common.util.DelegatingSerializationFilter.EmptyFilterAdapter.setObjectInputFilter</a></div><div class="ttdeci">void setObjectInputFilter(ObjectInputStream ois, String filterPattern)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00141">DelegatingSerializationFilter.java:141</a></div></div>
+<div class="ttc" id="aa19929_html_a8675417553c63baae0f46a6144d47950"><div class="ttname"><a href="../../d4/d56/a19929.html#a8675417553c63baae0f46a6144d47950">org.keycloak.common.util.DelegatingSerializationFilter.EmptyFilterAdapter.getObjectInputFilter</a></div><div class="ttdeci">Object getObjectInputFilter(ObjectInputStream ois)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00136">DelegatingSerializationFilter.java:136</a></div></div>
+<div class="ttc" id="aa19933_html"><div class="ttname"><a href="../../db/d0d/a19933.html">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00149">DelegatingSerializationFilter.java:149</a></div></div>
+<div class="ttc" id="aa19933_html_a156b242c040756ed688549fc7f6e8dca"><div class="ttname"><a href="../../db/d0d/a19933.html#a156b242c040756ed688549fc7f6e8dca">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8.createFilterMethod</a></div><div class="ttdeci">final Method createFilterMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00153">DelegatingSerializationFilter.java:153</a></div></div>
+<div class="ttc" id="aa19933_html_a2592101c80352b8610a8dae5c78f8f32"><div class="ttname"><a href="../../db/d0d/a19933.html#a2592101c80352b8610a8dae5c78f8f32">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8.OnJavaAfter8</a></div><div class="ttdeci">OnJavaAfter8(Method getObjectInputFilterMethod, Method setObjectInputFilterMethod, Method createFilterMethod)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00155">DelegatingSerializationFilter.java:155</a></div></div>
+<div class="ttc" id="aa19933_html_a4864c300b78af4690b64c44b3a0d79ae"><div class="ttname"><a href="../../db/d0d/a19933.html#a4864c300b78af4690b64c44b3a0d79ae">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8.setObjectInputFilterMethod</a></div><div class="ttdeci">final Method setObjectInputFilterMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00152">DelegatingSerializationFilter.java:152</a></div></div>
+<div class="ttc" id="aa19933_html_a58501b61886dad1db45878d660194fb1"><div class="ttname"><a href="../../db/d0d/a19933.html#a58501b61886dad1db45878d660194fb1">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8.getObjectInputFilterMethod</a></div><div class="ttdeci">final Method getObjectInputFilterMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00151">DelegatingSerializationFilter.java:151</a></div></div>
+<div class="ttc" id="aa19933_html_ad40baf4ef5eaeb51acdc67d7c715dba9"><div class="ttname"><a href="../../db/d0d/a19933.html#ad40baf4ef5eaeb51acdc67d7c715dba9">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8.setObjectInputFilter</a></div><div class="ttdeci">void setObjectInputFilter(ObjectInputStream ois, String filterPattern)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00170">DelegatingSerializationFilter.java:170</a></div></div>
+<div class="ttc" id="aa19933_html_ae05800df399c387bf7d0caee5880b942"><div class="ttname"><a href="../../db/d0d/a19933.html#ae05800df399c387bf7d0caee5880b942">org.keycloak.common.util.DelegatingSerializationFilter.OnJavaAfter8.getObjectInputFilter</a></div><div class="ttdeci">Object getObjectInputFilter(ObjectInputStream ois)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00161">DelegatingSerializationFilter.java:161</a></div></div>
+<div class="ttc" id="aa19937_html"><div class="ttname"><a href="../../d9/d46/a19937.html">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00181">DelegatingSerializationFilter.java:181</a></div></div>
+<div class="ttc" id="aa19937_html_a18234183e03e811d75a579c41738e41f"><div class="ttname"><a href="../../d9/d46/a19937.html#a18234183e03e811d75a579c41738e41f">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.addAllowedPattern</a></div><div class="ttdeci">FilterPatternBuilder addAllowedPattern(String pattern)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00198">DelegatingSerializationFilter.java:198</a></div></div>
+<div class="ttc" id="aa19937_html_a1f3f092ef0df96d4d85e06fa2af8fc94"><div class="ttname"><a href="../../d9/d46/a19937.html#a1f3f092ef0df96d4d85e06fa2af8fc94">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.classes</a></div><div class="ttdeci">Set&lt; Class &gt; classes</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00183">DelegatingSerializationFilter.java:183</a></div></div>
+<div class="ttc" id="aa19937_html_a3d4ae43a24d6081f51d35f5383613488"><div class="ttname"><a href="../../d9/d46/a19937.html#a3d4ae43a24d6081f51d35f5383613488">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.setFilter</a></div><div class="ttdeci">void setFilter(ObjectInputStream ois)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00224">DelegatingSerializationFilter.java:224</a></div></div>
+<div class="ttc" id="aa19937_html_a3fb361718230c59febac40fd0a01a56d"><div class="ttname"><a href="../../d9/d46/a19937.html#a3fb361718230c59febac40fd0a01a56d">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.FilterPatternBuilder</a></div><div class="ttdeci">FilterPatternBuilder()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00186">DelegatingSerializationFilter.java:186</a></div></div>
+<div class="ttc" id="aa19937_html_a78bb3afc86a00bff8768c4195e5b1d2c"><div class="ttname"><a href="../../d9/d46/a19937.html#a78bb3afc86a00bff8768c4195e5b1d2c">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.patterns</a></div><div class="ttdeci">Set&lt; String &gt; patterns</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00184">DelegatingSerializationFilter.java:184</a></div></div>
+<div class="ttc" id="aa19937_html_ac387e0b713d94bf43956f2cd504d4ce7"><div class="ttname"><a href="../../d9/d46/a19937.html#ac387e0b713d94bf43956f2cd504d4ce7">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00209">DelegatingSerializationFilter.java:209</a></div></div>
+<div class="ttc" id="aa19937_html_ae95a482e0be19989f6f61c856f361588"><div class="ttname"><a href="../../d9/d46/a19937.html#ae95a482e0be19989f6f61c856f361588">org.keycloak.common.util.DelegatingSerializationFilter.FilterPatternBuilder.addAllowedClass</a></div><div class="ttdeci">FilterPatternBuilder addAllowedClass(Class javaClass)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d19/a00560_source.html#l00203">DelegatingSerializationFilter.java:203</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_bdd9a5d540de89e9fe90efdfc6973a4f.html">common</a></li><li class="navelem"><a class="el" href="../../dir_4e4d22e38ca4e2e8207825ee2d00bc54.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a9f1b5bfd1d23962ca37c3152df8d100.html">main</a></li><li class="navelem"><a class="el" href="../../dir_10f0f5dd8d2cd00530569f057daf28c7.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e7b86cb0d495a5211d43b38faf2c2f82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ec645f57e075ca119e4e8abc852014df.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_16a90a679eccb39ae6d176c57d4df90a.html">common</a></li><li class="navelem"><a class="el" href="../../dir_4a0e5a52a5e4b338c7a61a5b08923c67.html">util</a></li><li class="navelem"><a class="el" href="../../d9/d19/a00560.html">DelegatingSerializationFilter.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: scim/model/src/main/java/org/keycloak/scim/model/schema/SchemaResourceTypeProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/d64/a07874_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SchemaResourceTypeProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/d64/a07874.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno"><a class="line" href="../../de/de6/a17791.html">    1</a></span>&#160;<span class="keyword">package </span>org.keycloak.scim.model.schema;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.function.Function;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.fgap.AdminPermissionsSchema;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.models.Model;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelException;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.provider.ProviderFactory;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.scim.model.config.ServiceProviderConfigResourceTypeProvider;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.scim.model.resourcetype.ResourceTypeProviderFactory;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.scim.protocol.ForbiddenException;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.scim.protocol.request.SearchRequest;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.Scim;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.schema.ModelSchema;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.schema.Schema;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.schema.Schema.Attribute;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.spi.ScimResourceTypeProvider;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html">   35</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d3/d3f/a31497.html">SchemaResourceTypeProvider</a> <span class="keyword">implements</span> <a class="code" href="../../d5/d56/a31417.html">ScimResourceTypeProvider</a>&lt;Schema&gt; {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, Schema&gt; <a class="code" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">schemas</a> = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">   38</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a3c01b8e081c2a8cb77b901517476a5a9">   40</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d3f/a31497.html#a3c01b8e081c2a8cb77b901517476a5a9">SchemaResourceTypeProvider</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        this.session = <a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <a class="code" href="../../d3/d3f/a31497.html#a87694e8b47d257374ef12911fa92c3d4">initializeSchemas</a>();</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a87694e8b47d257374ef12911fa92c3d4">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d3f/a31497.html#a87694e8b47d257374ef12911fa92c3d4">initializeSchemas</a>() {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        Stream&lt;ProviderFactory&gt; <a class="code" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">schemas</a> = <a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf02473024ed262708a9f5796a6a90a2">getKeycloakSessionFactory</a>().<a class="code" href="../../d5/d1d/a31993.html#ad22b1637e48eab63969e932a65563e5f">getProviderFactoriesStream</a>(<a class="code" href="../../d5/d56/a31417.html">ScimResourceTypeProvider</a>.class);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <a class="code" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">schemas</a>.filter(providerFactory -&gt; !(providerFactory instanceof <a class="code" href="../../d2/d9d/a31501.html">SchemaResourceTypeProviderFactory</a></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                        || providerFactory instanceof <a class="code" href="../../d1/d67/a31493.html">ResourceTypeProviderFactory</a></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;                        || providerFactory instanceof <a class="code" href="../../d8/de3/a31457.html">ServiceProviderConfigResourceTypeProvider</a>)</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                ).flatMap((Function&lt;<a class="code" href="../../df/d12/a32421.html">ProviderFactory</a>, Stream&lt;ModelSchema&gt;&gt;) <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a> -&gt; {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                    <a class="code" href="../../d5/d56/a31417.html">ScimResourceTypeProvider</a> provider = <a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d5/d56/a31417.html">ScimResourceTypeProvider</a>.class, <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>.getId());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;                    List&lt;ModelSchema&gt; modelSchemas = provider.<a class="code" href="../../d5/d56/a31417.html#a8de173e5b791175a8f031a9a03e44797">getSchemas</a>();</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                    <span class="keywordflow">return</span> modelSchemas.stream();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                }).forEach(this::buildSchema);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#ad5ebcf3f84c5c2bea9084d5de19f443d">   58</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d3f/a31497.html#ad5ebcf3f84c5c2bea9084d5de19f443d">buildSchema</a>(<a class="code" href="../../d6/d39/a31385.html">ModelSchema&lt;?, ?&gt;</a> modelSchema) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <a class="code" href="../../d3/d25/a31397.html">Schema</a> rep = <span class="keyword">new</span> <a class="code" href="../../d3/d25/a31397.html">Schema</a>();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        rep.<a class="code" href="../../dc/d2a/a31357.html#ad3498b96adf4266f7b1a1052a9a9cf11">setId</a>(modelSchema.<a class="code" href="../../d6/d39/a31385.html#aab2e1aad68c7e49bf09c23e60699b4f0">getId</a>());</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        rep.<a class="code" href="../../d3/d25/a31397.html#a2d27e91b83c5a1efdc42d0fa7c36b387">setName</a>(modelSchema.<a class="code" href="../../d6/d39/a31385.html#aa0fe740505ec895435f4c71e142e0dfa">getName</a>());</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        rep.<a class="code" href="../../d3/d25/a31397.html#a918a43eddb79f6c40701118c76c85dfd">setDescription</a>(modelSchema.<a class="code" href="../../d6/d39/a31385.html#a4eeb37cf0fc93fd237bd120d065db859">getDescription</a>());</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="comment">// Collect top-level attributes, nesting sub-attributes under their parent</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        Map&lt;String, Attribute&gt; topLevelAttributes = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">for</span> (org.keycloak.scim.resource.schema.attribute.Attribute&lt;?, ?&gt; attribute : modelSchema.<a class="code" href="../../d6/d39/a31385.html#af85ec9db0cbea28852b0ff3487e48ca6">getAttributes</a>().values()) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            String name = attribute.getName();</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keywordflow">if</span> (name.startsWith(<span class="stringliteral">&quot;meta.&quot;</span>)) {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            String parentName = attribute.getParentName();</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <span class="keywordflow">if</span> (parentName != <span class="keyword">null</span> &amp;&amp; !parentName.equals(name)) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                <span class="comment">// This is a sub-attribute — strip the parent prefix to get the relative path</span></div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                String relativeName = name.substring(parentName.length() + 1);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                <span class="keywordflow">if</span> (relativeName.indexOf(<span class="charliteral">&#39;.&#39;</span>) != -1) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                    <span class="comment">// Nested complex sub-attribute (e.g., &quot;manager.value&quot; → top-level &quot;manager&quot;, sub &quot;value&quot;)</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                    String topName = relativeName.substring(0, relativeName.indexOf(<span class="charliteral">&#39;.&#39;</span>));</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                    String subName = relativeName.substring(relativeName.indexOf(<span class="charliteral">&#39;.&#39;</span>) + 1);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                    <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> parent = topLevelAttributes.computeIfAbsent(topName, k -&gt; {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                        <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> p = <span class="keyword">new</span> <a class="code" href="../../d1/d1c/a31401.html">Attribute</a>();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">setName</a>(k);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">setType</a>(<span class="stringliteral">&quot;complex&quot;</span>);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">setMultiValued</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">setMutability</a>(<span class="stringliteral">&quot;readWrite&quot;</span>);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a73a48a4f5230b9ef19a73507627509b6">setCaseExact</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a6eea2a111b898c653198cfbe1bfebacb">setRequired</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">setUniqueness</a>(<span class="stringliteral">&quot;none&quot;</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                        <span class="keywordflow">return</span> p;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                    });</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                    <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> subAttr = <span class="keyword">new</span> <a class="code" href="../../d1/d1c/a31401.html">Attribute</a>();</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">setName</a>(subName);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">setType</a>(attribute.getType());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">setMultiValued</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a569cfc798175fa67ab15627fedce05d0">setReturned</a>(attribute.getReturned());</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">setMutability</a>(attribute.isImmutable() ? <span class="stringliteral">&quot;immutable&quot;</span> : <span class="stringliteral">&quot;readWrite&quot;</span>);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">setUniqueness</a>(attribute.getUniqueness());</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                    List&lt;Attribute&gt; subAttributes = parent.<a class="code" href="../../d1/d1c/a31401.html#ab373fbd4f1ef1b83ece7b460461f191d">getSubAttributes</a>();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                    <span class="keywordflow">if</span> (subAttributes == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                        subAttributes = <span class="keyword">new</span> ArrayList&lt;&gt;();</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                        parent.<a class="code" href="../../d1/d1c/a31401.html#aef724fdbfd6fd0e828130c8e4c6e3fa0">setSubAttributes</a>(subAttributes);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                    }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                    subAttributes.add(subAttr);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (modelSchema.<a class="code" href="../../d6/d39/a31385.html#a5aa2c70ecce2e61441596899ce421aba">isCore</a>()) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                    <span class="comment">// Core schema sub-attribute (e.g., &quot;name.givenName&quot; → parent &quot;name&quot;, sub &quot;givenName&quot;)</span></div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                    <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> parent = topLevelAttributes.computeIfAbsent(parentName, k -&gt; {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                        <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> p = <span class="keyword">new</span> <a class="code" href="../../d1/d1c/a31401.html">Attribute</a>();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">setName</a>(k);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">setType</a>(<span class="stringliteral">&quot;complex&quot;</span>);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">setMultiValued</a>(attribute.isMultivalued());</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">setMutability</a>(attribute.isImmutable() ? <span class="stringliteral">&quot;immutable&quot;</span> : <span class="stringliteral">&quot;readWrite&quot;</span>);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a6eea2a111b898c653198cfbe1bfebacb">setRequired</a>(attribute.isRequired());</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a73a48a4f5230b9ef19a73507627509b6">setCaseExact</a>(attribute.isCaseExact());</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                        p.<a class="code" href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">setUniqueness</a>(attribute.getUniqueness());</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                        <span class="keywordflow">return</span> p;</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                    });</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                    <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> subAttr = <span class="keyword">new</span> <a class="code" href="../../d1/d1c/a31401.html">Attribute</a>();</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">setName</a>(relativeName);</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">setType</a>(attribute.getType());</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">setMultiValued</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a569cfc798175fa67ab15627fedce05d0">setReturned</a>(attribute.getReturned());</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">setMutability</a>(attribute.isImmutable() ? <span class="stringliteral">&quot;immutable&quot;</span> : <span class="stringliteral">&quot;readWrite&quot;</span>);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a6eea2a111b898c653198cfbe1bfebacb">setRequired</a>(attribute.isRequired());</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a73a48a4f5230b9ef19a73507627509b6">setCaseExact</a>(attribute.isCaseExact());</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                    subAttr.<a class="code" href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">setUniqueness</a>(attribute.getUniqueness());</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                    List&lt;Attribute&gt; subAttributes = parent.<a class="code" href="../../d1/d1c/a31401.html#ab373fbd4f1ef1b83ece7b460461f191d">getSubAttributes</a>();</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                    <span class="keywordflow">if</span> (subAttributes == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                        subAttributes = <span class="keyword">new</span> ArrayList&lt;&gt;();</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                        parent.<a class="code" href="../../d1/d1c/a31401.html#aef724fdbfd6fd0e828130c8e4c6e3fa0">setSubAttributes</a>(subAttributes);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                    }</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                    subAttributes.add(subAttr);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                    <span class="comment">// Extension schema simple sub-attribute (e.g., &quot;enterpriseUser.employeeNumber&quot; → &quot;employeeNumber&quot;)</span></div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                    topLevelAttributes.computeIfAbsent(relativeName, k -&gt; {</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                        <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> attr = <span class="keyword">new</span> <a class="code" href="../../d1/d1c/a31401.html">Attribute</a>();</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">setName</a>(k);</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">setType</a>(attribute.getType());</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">setMultiValued</a>(attribute.isMultivalued());</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a569cfc798175fa67ab15627fedce05d0">setReturned</a>(attribute.getReturned());</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">setMutability</a>(attribute.isImmutable() ? <span class="stringliteral">&quot;immutable&quot;</span> : <span class="stringliteral">&quot;readWrite&quot;</span>);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a6eea2a111b898c653198cfbe1bfebacb">setRequired</a>(attribute.isRequired());</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a73a48a4f5230b9ef19a73507627509b6">setCaseExact</a>(attribute.isCaseExact());</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;                        attr.<a class="code" href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">setUniqueness</a>(attribute.getUniqueness());</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                        <span class="keywordflow">return</span> attr;</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;                    });</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;                }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;                <span class="comment">// Top-level attribute — only add if not already created as a parent</span></div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;                topLevelAttributes.computeIfAbsent(name, k -&gt; {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;                    <a class="code" href="../../d1/d1c/a31401.html">Attribute</a> attr = <span class="keyword">new</span> <a class="code" href="../../d1/d1c/a31401.html">Attribute</a>();</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">setName</a>(k);</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">setType</a>(attribute.getType());</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">setMultiValued</a>(attribute.isMultivalued());</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a569cfc798175fa67ab15627fedce05d0">setReturned</a>(attribute.getReturned());</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">setMutability</a>(attribute.isImmutable() ? <span class="stringliteral">&quot;immutable&quot;</span> : <span class="stringliteral">&quot;readWrite&quot;</span>);</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a6eea2a111b898c653198cfbe1bfebacb">setRequired</a>(attribute.isRequired());</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a73a48a4f5230b9ef19a73507627509b6">setCaseExact</a>(attribute.isCaseExact());</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;                    attr.<a class="code" href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">setUniqueness</a>(attribute.getUniqueness());</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;                    <span class="keywordflow">return</span> attr;</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;                });</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            }</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        rep.<a class="code" href="../../d3/d25/a31397.html#a3086c7120002f82afd996198e81a676e">setAttributes</a>(List.copyOf(topLevelAttributes.values()));</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        <a class="code" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">schemas</a>.put(modelSchema.<a class="code" href="../../d6/d39/a31385.html#aab2e1aad68c7e49bf09c23e60699b4f0">getId</a>(), rep);</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;    }</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160; </div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160; </div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    @Override</div>
+<div class="line"><a name="l00179"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#aea9c5948ab1785d2315e29db850627a5">  179</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d25/a31397.html">Schema</a> <span class="keyword">get</span>(String id) {</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#ac1948f012f9f330b7db1c4040e912282">getPermissions</a>().<a class="code" href="../../de/de3/a32125.html#a23403c8ca77fb23f25dc83d07e94702d">hasPermission</a>(<a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#a591a19550a2f37ec39d3eede0f39c031">REALMS_RESOURCE_TYPE</a>, <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#ae5ea40698529381af1e5814a9f1e831b">VIEW</a>)) {</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/de2/a31277.html">ForbiddenException</a>();</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        }</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">schemas</a>.get(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;    }</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160; </div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;    @Override</div>
+<div class="line"><a name="l00187"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#af96e8c86ecd08487a5c6bb13484736b6">  187</a></span>&#160;    <span class="keyword">public</span> Stream&lt;Schema&gt; <a class="code" href="../../d3/d3f/a31497.html#af96e8c86ecd08487a5c6bb13484736b6">getAll</a>(<a class="code" href="../../da/dbf/a31293.html">SearchRequest</a> searchRequest) {</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#ac1948f012f9f330b7db1c4040e912282">getPermissions</a>().<a class="code" href="../../de/de3/a32125.html#a23403c8ca77fb23f25dc83d07e94702d">hasPermission</a>(<a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#a591a19550a2f37ec39d3eede0f39c031">REALMS_RESOURCE_TYPE</a>, <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#ae5ea40698529381af1e5814a9f1e831b">VIEW</a>)) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/de2/a31277.html">ForbiddenException</a>();</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;        }</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        <span class="comment">// Per RFC 7644 Section 4, /Schemas is a discovery endpoint that SHALL return all schemas.</span></div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        <span class="comment">// Filtering, sorting, and pagination are not supported for discovery endpoints.</span></div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;        <span class="comment">// The searchRequest parameter is ignored.</span></div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">schemas</a>.values().stream();</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;    }</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160; </div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;    @Override</div>
+<div class="line"><a name="l00198"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#aa00a46ebb3db6347611c68f75cff4740">  198</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../d3/d3f/a31497.html#aa00a46ebb3db6347611c68f75cff4740">count</a>(<a class="code" href="../../da/dbf/a31293.html">SearchRequest</a> searchRequest) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d3f/a31497.html#af96e8c86ecd08487a5c6bb13484736b6">getAll</a>(<span class="keyword">null</span>).count();</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;    }</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;    @Override</div>
+<div class="line"><a name="l00203"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#ab644512f8f11638514b46d9d0bce11fe">  203</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d25/a31397.html">Schema</a> <a class="code" href="../../d3/d3f/a31497.html#ab644512f8f11638514b46d9d0bce11fe">create</a>(<a class="code" href="../../d3/d25/a31397.html">Schema</a> resource) {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;        <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Schemas are read-only and cannot be created&quot;</span>);</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;    }</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160; </div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;    @Override</div>
+<div class="line"><a name="l00208"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#aadfb0421ad9ebcef46830344e499cd26">  208</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d25/a31397.html">Schema</a> <a class="code" href="../../d3/d3f/a31497.html#aadfb0421ad9ebcef46830344e499cd26">update</a>(<a class="code" href="../../d3/d25/a31397.html">Schema</a> resource) {</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;        <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Schemas are read-only and cannot be updated&quot;</span>);</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;    }</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;    @Override</div>
+<div class="line"><a name="l00213"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a481473982ca0cec088d4dcc3bc27f72b">  213</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <span class="keyword">delete</span>(String id) {</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;        <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Schemas are read-only and cannot be deleted&quot;</span>);</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;    }</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160; </div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;    @Override</div>
+<div class="line"><a name="l00218"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a11b22695dc25a0f6f030603dfc00cb41">  218</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d3/d3f/a31497.html#a11b22695dc25a0f6f030603dfc00cb41">getSchema</a>() {</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/d40/a31409.html">Scim</a>.<a class="code" href="../../d9/d40/a31409.html#a35ec6fce60fd98df0fd84307b394bbda">SCHEMA_CORE_SCHEMA</a>;</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;    }</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;    @Override</div>
+<div class="line"><a name="l00223"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#ad5326ece73e114c60bf9a6311ab759dd">  223</a></span>&#160;    public &lt;M extends Model&gt; List&lt;ModelSchema&lt;M, Schema&gt;&gt; <a class="code" href="../../d3/d3f/a31497.html#ad5326ece73e114c60bf9a6311ab759dd">getSchemas</a>() {</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;        <span class="keywordflow">return</span> List.of();</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;    }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;    @Override</div>
+<div class="line"><a name="l00228"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a2aadf25bfe9262a548058659e880ef20">  228</a></span>&#160;    <span class="keyword">public</span> Class&lt;Schema&gt; <a class="code" href="../../d3/d3f/a31497.html#a2aadf25bfe9262a548058659e880ef20">getResourceType</a>() {</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d25/a31397.html">Schema</a>.class;</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;    }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;    @Override</div>
+<div class="line"><a name="l00233"></a><span class="lineno"><a class="line" href="../../d3/d3f/a31497.html#a1a36addfa6aa61f9cf85f730acc551c5">  233</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d3f/a31497.html#a1a36addfa6aa61f9cf85f730acc551c5">close</a>() {</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        <span class="comment">// No resources to close</span></div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;    }</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;}</div>
+<div class="ttc" id="aa04103_html_af5c3d7b585da2535689e8dd7757f07ff"><div class="ttname"><a href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a></div><div class="ttdeci">final UpdaterFactory&lt; K, V, T &gt; factory</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d1c/a04103_source.html#l00056">RemoteChangeLogTransaction.java:56</a></div></div>
+<div class="ttc" id="aa31277_html"><div class="ttname"><a href="../../d9/de2/a31277.html">org.keycloak.scim.protocol.ForbiddenException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d84/a07745_source.html#l00006">ForbiddenException.java:6</a></div></div>
+<div class="ttc" id="aa31293_html"><div class="ttname"><a href="../../da/dbf/a31293.html">org.keycloak.scim.protocol.request.SearchRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d54/a07751_source.html#l00014">SearchRequest.java:14</a></div></div>
+<div class="ttc" id="aa31357_html_ad3498b96adf4266f7b1a1052a9a9cf11"><div class="ttname"><a href="../../dc/d2a/a31357.html#ad3498b96adf4266f7b1a1052a9a9cf11">org.keycloak.scim.resource.ResourceTypeRepresentation.setId</a></div><div class="ttdeci">void setId(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d49/a07778_source.html#l00053">ResourceTypeRepresentation.java:53</a></div></div>
+<div class="ttc" id="aa31385_html"><div class="ttname"><a href="../../d6/d39/a31385.html">org.keycloak.scim.resource.schema.ModelSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d60/a07793_source.html#l00019">ModelSchema.java:19</a></div></div>
+<div class="ttc" id="aa31385_html_a4eeb37cf0fc93fd237bd120d065db859"><div class="ttname"><a href="../../d6/d39/a31385.html#a4eeb37cf0fc93fd237bd120d065db859">org.keycloak.scim.resource.schema.ModelSchema.getDescription</a></div><div class="ttdeci">String getDescription()</div></div>
+<div class="ttc" id="aa31385_html_a5aa2c70ecce2e61441596899ce421aba"><div class="ttname"><a href="../../d6/d39/a31385.html#a5aa2c70ecce2e61441596899ce421aba">org.keycloak.scim.resource.schema.ModelSchema.isCore</a></div><div class="ttdeci">default boolean isCore()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d60/a07793_source.html#l00118">ModelSchema.java:118</a></div></div>
+<div class="ttc" id="aa31385_html_aa0fe740505ec895435f4c71e142e0dfa"><div class="ttname"><a href="../../d6/d39/a31385.html#aa0fe740505ec895435f4c71e142e0dfa">org.keycloak.scim.resource.schema.ModelSchema.getName</a></div><div class="ttdeci">String getName()</div></div>
+<div class="ttc" id="aa31385_html_aab2e1aad68c7e49bf09c23e60699b4f0"><div class="ttname"><a href="../../d6/d39/a31385.html#aab2e1aad68c7e49bf09c23e60699b4f0">org.keycloak.scim.resource.schema.ModelSchema.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31385_html_af85ec9db0cbea28852b0ff3487e48ca6"><div class="ttname"><a href="../../d6/d39/a31385.html#af85ec9db0cbea28852b0ff3487e48ca6">org.keycloak.scim.resource.schema.ModelSchema.getAttributes</a></div><div class="ttdeci">Map&lt; String, Attribute&lt; M, R &gt; &gt; getAttributes()</div></div>
+<div class="ttc" id="aa31397_html"><div class="ttname"><a href="../../d3/d25/a31397.html">org.keycloak.scim.resource.schema.Schema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00011">Schema.java:11</a></div></div>
+<div class="ttc" id="aa31397_html_a2d27e91b83c5a1efdc42d0fa7c36b387"><div class="ttname"><a href="../../d3/d25/a31397.html#a2d27e91b83c5a1efdc42d0fa7c36b387">org.keycloak.scim.resource.schema.Schema.setName</a></div><div class="ttdeci">void setName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00033">Schema.java:33</a></div></div>
+<div class="ttc" id="aa31397_html_a3086c7120002f82afd996198e81a676e"><div class="ttname"><a href="../../d3/d25/a31397.html#a3086c7120002f82afd996198e81a676e">org.keycloak.scim.resource.schema.Schema.setAttributes</a></div><div class="ttdeci">void setAttributes(List&lt; Attribute &gt; attributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00049">Schema.java:49</a></div></div>
+<div class="ttc" id="aa31397_html_a918a43eddb79f6c40701118c76c85dfd"><div class="ttname"><a href="../../d3/d25/a31397.html#a918a43eddb79f6c40701118c76c85dfd">org.keycloak.scim.resource.schema.Schema.setDescription</a></div><div class="ttdeci">void setDescription(String description)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00041">Schema.java:41</a></div></div>
+<div class="ttc" id="aa31401_html"><div class="ttname"><a href="../../d1/d1c/a31401.html">org.keycloak.scim.resource.schema.Schema.Attribute</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00057">Schema.java:57</a></div></div>
+<div class="ttc" id="aa31401_html_a1184151761aab538d23686522d1da08e"><div class="ttname"><a href="../../d1/d1c/a31401.html#a1184151761aab538d23686522d1da08e">org.keycloak.scim.resource.schema.Schema.Attribute.setUniqueness</a></div><div class="ttdeci">void setUniqueness(String uniqueness)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00170">Schema.java:170</a></div></div>
+<div class="ttc" id="aa31401_html_a238d18665a55a398c4b16fe1b77a57e1"><div class="ttname"><a href="../../d1/d1c/a31401.html#a238d18665a55a398c4b16fe1b77a57e1">org.keycloak.scim.resource.schema.Schema.Attribute.setMutability</a></div><div class="ttdeci">void setMutability(String mutability)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00154">Schema.java:154</a></div></div>
+<div class="ttc" id="aa31401_html_a569cfc798175fa67ab15627fedce05d0"><div class="ttname"><a href="../../d1/d1c/a31401.html#a569cfc798175fa67ab15627fedce05d0">org.keycloak.scim.resource.schema.Schema.Attribute.setReturned</a></div><div class="ttdeci">void setReturned(String returned)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00162">Schema.java:162</a></div></div>
+<div class="ttc" id="aa31401_html_a6eea2a111b898c653198cfbe1bfebacb"><div class="ttname"><a href="../../d1/d1c/a31401.html#a6eea2a111b898c653198cfbe1bfebacb">org.keycloak.scim.resource.schema.Schema.Attribute.setRequired</a></div><div class="ttdeci">void setRequired(Boolean required)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00130">Schema.java:130</a></div></div>
+<div class="ttc" id="aa31401_html_a73a48a4f5230b9ef19a73507627509b6"><div class="ttname"><a href="../../d1/d1c/a31401.html#a73a48a4f5230b9ef19a73507627509b6">org.keycloak.scim.resource.schema.Schema.Attribute.setCaseExact</a></div><div class="ttdeci">void setCaseExact(Boolean caseExact)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00146">Schema.java:146</a></div></div>
+<div class="ttc" id="aa31401_html_a8ea108bcefa78735115b1b63e0fbebf0"><div class="ttname"><a href="../../d1/d1c/a31401.html#a8ea108bcefa78735115b1b63e0fbebf0">org.keycloak.scim.resource.schema.Schema.Attribute.setName</a></div><div class="ttdeci">void setName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00098">Schema.java:98</a></div></div>
+<div class="ttc" id="aa31401_html_a93f6fe2b792e231c11cde6beb9fb9f07"><div class="ttname"><a href="../../d1/d1c/a31401.html#a93f6fe2b792e231c11cde6beb9fb9f07">org.keycloak.scim.resource.schema.Schema.Attribute.setType</a></div><div class="ttdeci">void setType(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00106">Schema.java:106</a></div></div>
+<div class="ttc" id="aa31401_html_ab373fbd4f1ef1b83ece7b460461f191d"><div class="ttname"><a href="../../d1/d1c/a31401.html#ab373fbd4f1ef1b83ece7b460461f191d">org.keycloak.scim.resource.schema.Schema.Attribute.getSubAttributes</a></div><div class="ttdeci">List&lt; Attribute &gt; getSubAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00174">Schema.java:174</a></div></div>
+<div class="ttc" id="aa31401_html_ae5a75ae6d8a6bd0d05442de95401c043"><div class="ttname"><a href="../../d1/d1c/a31401.html#ae5a75ae6d8a6bd0d05442de95401c043">org.keycloak.scim.resource.schema.Schema.Attribute.setMultiValued</a></div><div class="ttdeci">void setMultiValued(Boolean multiValued)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00114">Schema.java:114</a></div></div>
+<div class="ttc" id="aa31401_html_aef724fdbfd6fd0e828130c8e4c6e3fa0"><div class="ttname"><a href="../../d1/d1c/a31401.html#aef724fdbfd6fd0e828130c8e4c6e3fa0">org.keycloak.scim.resource.schema.Schema.Attribute.setSubAttributes</a></div><div class="ttdeci">void setSubAttributes(List&lt; Attribute &gt; subAttributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d28/a07802_source.html#l00178">Schema.java:178</a></div></div>
+<div class="ttc" id="aa31409_html"><div class="ttname"><a href="../../d9/d40/a31409.html">org.keycloak.scim.resource.Scim</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d81/a07808_source.html#l00003">Scim.java:3</a></div></div>
+<div class="ttc" id="aa31409_html_a35ec6fce60fd98df0fd84307b394bbda"><div class="ttname"><a href="../../d9/d40/a31409.html#a35ec6fce60fd98df0fd84307b394bbda">org.keycloak.scim.resource.Scim.SCHEMA_CORE_SCHEMA</a></div><div class="ttdeci">static final String SCHEMA_CORE_SCHEMA</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d81/a07808_source.html#l00010">Scim.java:10</a></div></div>
+<div class="ttc" id="aa31417_html"><div class="ttname"><a href="../../d5/d56/a31417.html">org.keycloak.scim.resource.spi.ScimResourceTypeProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d34/a07814_source.html#l00026">ScimResourceTypeProvider.java:26</a></div></div>
+<div class="ttc" id="aa31417_html_a8de173e5b791175a8f031a9a03e44797"><div class="ttname"><a href="../../d5/d56/a31417.html#a8de173e5b791175a8f031a9a03e44797">org.keycloak.scim.resource.spi.ScimResourceTypeProvider.getSchemas</a></div><div class="ttdeci">&lt; M extends Model &gt; List&lt; ModelSchema&lt; M, R &gt; &gt; getSchemas()</div></div>
+<div class="ttc" id="aa31457_html"><div class="ttname"><a href="../../d8/de3/a31457.html">org.keycloak.scim.model.config.ServiceProviderConfigResourceTypeProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/de3/a07841_source.html#l00020">ServiceProviderConfigResourceTypeProvider.java:20</a></div></div>
+<div class="ttc" id="aa31493_html"><div class="ttname"><a href="../../d1/d67/a31493.html">org.keycloak.scim.model.resourcetype.ResourceTypeProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/da4/a07871_source.html#l00008">ResourceTypeProviderFactory.java:8</a></div></div>
+<div class="ttc" id="aa31497_html"><div class="ttname"><a href="../../d3/d3f/a31497.html">org.keycloak.scim.model.schema.SchemaResourceTypeProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00035">SchemaResourceTypeProvider.java:35</a></div></div>
+<div class="ttc" id="aa31497_html_a09e194692f3f4453b3431c9d5251f22d"><div class="ttname"><a href="../../d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.schemas</a></div><div class="ttdeci">final Map&lt; String, Schema &gt; schemas</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00037">SchemaResourceTypeProvider.java:37</a></div></div>
+<div class="ttc" id="aa31497_html_a11b22695dc25a0f6f030603dfc00cb41"><div class="ttname"><a href="../../d3/d3f/a31497.html#a11b22695dc25a0f6f030603dfc00cb41">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.getSchema</a></div><div class="ttdeci">String getSchema()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00218">SchemaResourceTypeProvider.java:218</a></div></div>
+<div class="ttc" id="aa31497_html_a1a36addfa6aa61f9cf85f730acc551c5"><div class="ttname"><a href="../../d3/d3f/a31497.html#a1a36addfa6aa61f9cf85f730acc551c5">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00233">SchemaResourceTypeProvider.java:233</a></div></div>
+<div class="ttc" id="aa31497_html_a2aadf25bfe9262a548058659e880ef20"><div class="ttname"><a href="../../d3/d3f/a31497.html#a2aadf25bfe9262a548058659e880ef20">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.getResourceType</a></div><div class="ttdeci">Class&lt; Schema &gt; getResourceType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00228">SchemaResourceTypeProvider.java:228</a></div></div>
+<div class="ttc" id="aa31497_html_a3c01b8e081c2a8cb77b901517476a5a9"><div class="ttname"><a href="../../d3/d3f/a31497.html#a3c01b8e081c2a8cb77b901517476a5a9">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.SchemaResourceTypeProvider</a></div><div class="ttdeci">SchemaResourceTypeProvider(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00040">SchemaResourceTypeProvider.java:40</a></div></div>
+<div class="ttc" id="aa31497_html_a87694e8b47d257374ef12911fa92c3d4"><div class="ttname"><a href="../../d3/d3f/a31497.html#a87694e8b47d257374ef12911fa92c3d4">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.initializeSchemas</a></div><div class="ttdeci">void initializeSchemas()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00045">SchemaResourceTypeProvider.java:45</a></div></div>
+<div class="ttc" id="aa31497_html_aa00a46ebb3db6347611c68f75cff4740"><div class="ttname"><a href="../../d3/d3f/a31497.html#aa00a46ebb3db6347611c68f75cff4740">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.count</a></div><div class="ttdeci">Long count(SearchRequest searchRequest)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00198">SchemaResourceTypeProvider.java:198</a></div></div>
+<div class="ttc" id="aa31497_html_aadfb0421ad9ebcef46830344e499cd26"><div class="ttname"><a href="../../d3/d3f/a31497.html#aadfb0421ad9ebcef46830344e499cd26">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.update</a></div><div class="ttdeci">Schema update(Schema resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00208">SchemaResourceTypeProvider.java:208</a></div></div>
+<div class="ttc" id="aa31497_html_ab644512f8f11638514b46d9d0bce11fe"><div class="ttname"><a href="../../d3/d3f/a31497.html#ab644512f8f11638514b46d9d0bce11fe">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.create</a></div><div class="ttdeci">Schema create(Schema resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00203">SchemaResourceTypeProvider.java:203</a></div></div>
+<div class="ttc" id="aa31497_html_ac9fe4b08cb96b06a13d920111f2c2517"><div class="ttname"><a href="../../d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00038">SchemaResourceTypeProvider.java:38</a></div></div>
+<div class="ttc" id="aa31497_html_ad5326ece73e114c60bf9a6311ab759dd"><div class="ttname"><a href="../../d3/d3f/a31497.html#ad5326ece73e114c60bf9a6311ab759dd">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.getSchemas</a></div><div class="ttdeci">public&lt; M extends Model &gt; List&lt; ModelSchema&lt; M, Schema &gt; &gt; getSchemas()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00223">SchemaResourceTypeProvider.java:223</a></div></div>
+<div class="ttc" id="aa31497_html_ad5ebcf3f84c5c2bea9084d5de19f443d"><div class="ttname"><a href="../../d3/d3f/a31497.html#ad5ebcf3f84c5c2bea9084d5de19f443d">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.buildSchema</a></div><div class="ttdeci">void buildSchema(ModelSchema&lt;?, ?&gt; modelSchema)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00058">SchemaResourceTypeProvider.java:58</a></div></div>
+<div class="ttc" id="aa31497_html_af96e8c86ecd08487a5c6bb13484736b6"><div class="ttname"><a href="../../d3/d3f/a31497.html#af96e8c86ecd08487a5c6bb13484736b6">org.keycloak.scim.model.schema.SchemaResourceTypeProvider.getAll</a></div><div class="ttdeci">Stream&lt; Schema &gt; getAll(SearchRequest searchRequest)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d64/a07874_source.html#l00187">SchemaResourceTypeProvider.java:187</a></div></div>
+<div class="ttc" id="aa31501_html"><div class="ttname"><a href="../../d2/d9d/a31501.html">org.keycloak.scim.model.schema.SchemaResourceTypeProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d70/a07877_source.html#l00008">SchemaResourceTypeProviderFactory.java:8</a></div></div>
+<div class="ttc" id="aa31985_html_ac1948f012f9f330b7db1c4040e912282"><div class="ttname"><a href="../../dc/d54/a31985.html#ac1948f012f9f330b7db1c4040e912282">org.keycloak.models.KeycloakContext.getPermissions</a></div><div class="ttdeci">Permissions getPermissions()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf02473024ed262708a9f5796a6a90a2"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf02473024ed262708a9f5796a6a90a2">org.keycloak.models.KeycloakSession.getKeycloakSessionFactory</a></div><div class="ttdeci">KeycloakSessionFactory getKeycloakSessionFactory()</div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa31993_html_ad22b1637e48eab63969e932a65563e5f"><div class="ttname"><a href="../../d5/d1d/a31993.html#ad22b1637e48eab63969e932a65563e5f">org.keycloak.models.KeycloakSessionFactory.getProviderFactoriesStream</a></div><div class="ttdeci">Stream&lt; ProviderFactory &gt; getProviderFactoriesStream(Class&lt;? extends Provider &gt; clazz)</div></div>
+<div class="ttc" id="aa32049_html"><div class="ttname"><a href="../../d4/d23/a32049.html">org.keycloak.models.ModelException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9a/a08177_source.html#l00025">ModelException.java:25</a></div></div>
+<div class="ttc" id="aa32125_html_a23403c8ca77fb23f25dc83d07e94702d"><div class="ttname"><a href="../../de/de3/a32125.html#a23403c8ca77fb23f25dc83d07e94702d">org.keycloak.models.Permissions.hasPermission</a></div><div class="ttdeci">boolean hasPermission(String resourceType, String scope)</div></div>
+<div class="ttc" id="aa32421_html"><div class="ttname"><a href="../../df/d12/a32421.html">org.keycloak.provider.ProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d5d/a08363_source.html#l00036">ProviderFactory.java:36</a></div></div>
+<div class="ttc" id="aa32909_html"><div class="ttname"><a href="../../da/da3/a32909.html">org.keycloak.authorization.fgap.AdminPermissionsSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00075">AdminPermissionsSchema.java:75</a></div></div>
+<div class="ttc" id="aa32909_html_a591a19550a2f37ec39d3eede0f39c031"><div class="ttname"><a href="../../da/da3/a32909.html#a591a19550a2f37ec39d3eede0f39c031">org.keycloak.authorization.fgap.AdminPermissionsSchema.REALMS_RESOURCE_TYPE</a></div><div class="ttdeci">static final String REALMS_RESOURCE_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00077">AdminPermissionsSchema.java:77</a></div></div>
+<div class="ttc" id="aa32909_html_ae5ea40698529381af1e5814a9f1e831b"><div class="ttname"><a href="../../da/da3/a32909.html#ae5ea40698529381af1e5814a9f1e831b">org.keycloak.authorization.fgap.AdminPermissionsSchema.VIEW</a></div><div class="ttdeci">static final String VIEW</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00086">AdminPermissionsSchema.java:86</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_dce1f5dca2c4eef178d07c7a72e817b0.html">scim</a></li><li class="navelem"><a class="el" href="../../dir_82c1ad4503948a2ea6d95a4007d5fd43.html">model</a></li><li class="navelem"><a class="el" href="../../dir_0f6660a27502464e1e4bd77261f63b6d.html">src</a></li><li class="navelem"><a class="el" href="../../dir_c39936ba058167d2ec8361356ac4a3f1.html">main</a></li><li class="navelem"><a class="el" href="../../dir_c6953e4113e19e478d605886c6e0c6b2.html">java</a></li><li class="navelem"><a class="el" href="../../dir_694387a4a6a2bb1710d9e49dcf3b00cb.html">org</a></li><li class="navelem"><a class="el" href="../../dir_6a948cd8816a78c03d21c209ae957de1.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4f7a9e0491e005db446b4ecc955f59e0.html">scim</a></li><li class="navelem"><a class="el" href="../../dir_262dcfe9570a6b69f1be30547f6ba9ec.html">model</a></li><li class="navelem"><a class="el" href="../../dir_9cdfc5e168a27fd1cbf12f303cb88972.html">schema</a></li><li class="navelem"><a class="el" href="../../d9/d64/a07874.html">SchemaResourceTypeProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

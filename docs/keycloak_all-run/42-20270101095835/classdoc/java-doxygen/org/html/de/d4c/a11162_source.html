@@ -1,0 +1,237 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/cache/DefaultLocalCacheProviderFactory.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d4c/a11162_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">DefaultLocalCacheProviderFactory.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d4c/a11162.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.cache;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160; </div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.Config;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> com.github.benmanes.caffeine.cache.Cache;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> com.github.benmanes.caffeine.cache.Caffeine;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> com.github.benmanes.caffeine.cache.LoadingCache;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> io.micrometer.core.instrument.Metrics;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> io.micrometer.core.instrument.binder.cache.CaffeineStatsCounter;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html">   18</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d2/d50/a36709.html">DefaultLocalCacheProviderFactory</a> <span class="keyword">implements</span> <a class="code" href="../../d7/d99/a33313.html">LocalCacheProvider</a>, <a class="code" href="../../d4/d0b/a33317.html">LocalCacheProviderFactory</a> {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    @Override</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html#aff77e8fdb53b7c9e016089f1ef3bd41a">   21</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/d99/a33313.html">LocalCacheProvider</a> <a class="code" href="../../d2/d50/a36709.html#aff77e8fdb53b7c9e016089f1ef3bd41a">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    }</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    @Override</div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html#a392eb47f32cbb904256fa47241f2249f">   26</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d50/a36709.html#a392eb47f32cbb904256fa47241f2249f">init</a>(<a class="code" href="../../d5/d7c/a20169.html">Config</a>.<a class="code" href="../../dc/d22/a20185.html">Scope</a> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;    }</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;    @Override</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html#ad420969ef9e72c9b208dac9acc67c690">   30</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d50/a36709.html#ad420969ef9e72c9b208dac9acc67c690">postInit</a>(<a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;    }</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    @Override</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html#aed784a461afa356352ff292662e5890b">   34</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d2/d50/a36709.html#aed784a461afa356352ff292662e5890b">getId</a>() {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;default&quot;</span>;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    @Override</div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html#af19adef8940ed7691da3ed000fcad2a7">   39</a></span>&#160;    public &lt;K, V&gt; <a class="code" href="../../da/d45/a33309.html">LocalCache&lt;K, V&gt;</a> <a class="code" href="../../d2/d50/a36709.html#af19adef8940ed7691da3ed000fcad2a7">create</a>(<a class="code" href="../../d5/db8/a17832.html#a02594ff0d776e95f2461036cbbd6176d">LocalCacheConfiguration&lt;K, V&gt;</a> configuration) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        CaffeineStatsCounter metrics = <span class="keyword">new</span> CaffeineStatsCounter(Metrics.globalRegistry, configuration.name());</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        Caffeine&lt;Object, Object&gt; builder = Caffeine.newBuilder().recordStats(() -&gt; metrics);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">if</span> (configuration.maxSize() &gt; 0) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            builder.maximumSize(configuration.maxSize());</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keywordflow">if</span> (configuration.hasExpiration()) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            builder.expireAfterAccess(configuration.expiration());</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">if</span> (configuration.hasLoader()) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            LoadingCache&lt;K, V&gt; <a class="code" href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a> = builder.build(k -&gt; configuration.loader().apply(k));</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            metrics.registerSizeMetric(<a class="code" href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a>);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../df/d4d/a36717.html">LoadingCaffeineWrapper&lt;&gt;</a>(<a class="code" href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a>);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            Cache&lt;K, V&gt; <a class="code" href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a> = builder.build();</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            metrics.registerSizeMetric(<a class="code" href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d1/d55/a36713.html">CaffeineWrapper&lt;&gt;</a>(<a class="code" href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a>);</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    @Override</div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d2/d50/a36709.html#a18a5706f7fae533b9f9d5a770621540d">   63</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d50/a36709.html#a18a5706f7fae533b9f9d5a770621540d">close</a>() {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html">   66</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d1/d55/a36713.html">CaffeineWrapper</a>&lt;K, <a class="code" href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a>&gt; <span class="keyword">implements</span> <a class="code" href="../../da/d45/a33309.html">LocalCache</a>&lt;K, V&gt; {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">   68</a></span>&#160;        <span class="keyword">final</span> Cache&lt;K, V&gt; <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html#aa059622948b88f904efff87b98a65f5b">   70</a></span>&#160;        <a class="code" href="../../d1/d55/a36713.html#aa059622948b88f904efff87b98a65f5b">CaffeineWrapper</a>(Cache&lt;K, V&gt; <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>) {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            this.cache = <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        @Override</div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html#adf2d0a9c24687ab0cc9ce39f3961a3f0">   75</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a> <span class="keyword">get</span>(K key) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            Objects.requireNonNull(key);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>.getIfPresent(key);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        @Override</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html#afd4e002c581ed721fe033ea12fe10769">   81</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d55/a36713.html#afd4e002c581ed721fe033ea12fe10769">put</a>(K key, <a class="code" href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a> value) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            Objects.requireNonNull(key);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            Objects.requireNonNull(value);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>.put(key, value);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        @Override</div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html#aa0f8120e95645c9f555f3c1ccc851a60">   88</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d55/a36713.html#aa0f8120e95645c9f555f3c1ccc851a60">invalidate</a>(K key) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            Objects.requireNonNull(key);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>.invalidate(key);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        @Override</div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="../../d1/d55/a36713.html#a87b33666cc64f3bff3cbbc859e3b8a7a">   94</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d55/a36713.html#a87b33666cc64f3bff3cbbc859e3b8a7a">close</a>() {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <a class="code" href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">cache</a>.cleanUp();</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;    }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../df/d4d/a36717.html">   99</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../df/d4d/a36717.html">LoadingCaffeineWrapper</a>&lt;K, <a class="code" href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a>&gt; <span class="keyword">extends</span> <a class="code" href="../../d1/d55/a36713.html">CaffeineWrapper</a>&lt;K, V&gt; {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno"><a class="line" href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">  101</a></span>&#160;        <span class="keyword">final</span> LoadingCache&lt;K, V&gt; <a class="code" href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">cache</a>;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../df/d4d/a36717.html#a1783f26feccb965315f1e820898c31dd">  103</a></span>&#160;        <a class="code" href="../../df/d4d/a36717.html#a1783f26feccb965315f1e820898c31dd">LoadingCaffeineWrapper</a>(LoadingCache&lt;K, V&gt; <a class="code" href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">cache</a>) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            super(<a class="code" href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">cache</a>);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            this.cache = <a class="code" href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">cache</a>;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        @Override</div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../df/d4d/a36717.html#a0d21ca43b433e408b3b5df0abd3ae7c8">  109</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a> <span class="keyword">get</span>(K key) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            Objects.requireNonNull(key);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">cache</a>.get(key);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        }</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa04103_html_af5c3d7b585da2535689e8dd7757f07ff"><div class="ttname"><a href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a></div><div class="ttdeci">final UpdaterFactory&lt; K, V, T &gt; factory</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d1c/a04103_source.html#l00056">RemoteChangeLogTransaction.java:56</a></div></div>
+<div class="ttc" id="aa04106_html_ace92290beb1f6acd01d6a483bb0aaa39"><div class="ttname"><a href="../../d9/d68/a04106.html#ace92290beb1f6acd01d6a483bb0aaa39">V</a></div><div class="ttdeci">record V</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a04106_source.html#l00171">RemoteInfinispanKeycloakTransaction.java:171</a></div></div>
+<div class="ttc" id="aa04106_html_ada01127aa2f8cb3bb3102ec3951d0bc2"><div class="ttname"><a href="../../d9/d68/a04106.html#ada01127aa2f8cb3bb3102ec3951d0bc2">cache</a></div><div class="ttdeci">final RemoteCache&lt; K, V &gt; cache</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d68/a04106_source.html#l00043">RemoteInfinispanKeycloakTransaction.java:43</a></div></div>
+<div class="ttc" id="aa17832_html_a02594ff0d776e95f2461036cbbd6176d"><div class="ttname"><a href="../../d5/db8/a17832.html#a02594ff0d776e95f2461036cbbd6176d">org.keycloak.cache.LocalCacheConfiguration&lt; K, V &gt;</a></div><div class="ttdeci">record LocalCacheConfiguration&lt; K, V &gt;(String name, int maxSize, Duration expiration, Function&lt; K, V &gt; loader)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d26/a08963_source.html#l00017">LocalCacheConfiguration.java:17</a></div></div>
+<div class="ttc" id="aa20169_html"><div class="ttname"><a href="../../d5/d7c/a20169.html">org.keycloak.Config</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00034">Config.java:34</a></div></div>
+<div class="ttc" id="aa20185_html"><div class="ttname"><a href="../../dc/d22/a20185.html">org.keycloak.Config.Scope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00167">Config.java:167</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa33309_html"><div class="ttname"><a href="../../da/d45/a33309.html">org.keycloak.cache.LocalCache</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d43/a08960_source.html#l00009">LocalCache.java:9</a></div></div>
+<div class="ttc" id="aa33313_html"><div class="ttname"><a href="../../d7/d99/a33313.html">org.keycloak.cache.LocalCacheProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d59/a08966_source.html#l00008">LocalCacheProvider.java:8</a></div></div>
+<div class="ttc" id="aa33317_html"><div class="ttname"><a href="../../d4/d0b/a33317.html">org.keycloak.cache.LocalCacheProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d1c/a08969_source.html#l00005">LocalCacheProviderFactory.java:5</a></div></div>
+<div class="ttc" id="aa36709_html"><div class="ttname"><a href="../../d2/d50/a36709.html">org.keycloak.cache.DefaultLocalCacheProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00018">DefaultLocalCacheProviderFactory.java:18</a></div></div>
+<div class="ttc" id="aa36709_html_a18a5706f7fae533b9f9d5a770621540d"><div class="ttname"><a href="../../d2/d50/a36709.html#a18a5706f7fae533b9f9d5a770621540d">org.keycloak.cache.DefaultLocalCacheProviderFactory.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00063">DefaultLocalCacheProviderFactory.java:63</a></div></div>
+<div class="ttc" id="aa36709_html_a392eb47f32cbb904256fa47241f2249f"><div class="ttname"><a href="../../d2/d50/a36709.html#a392eb47f32cbb904256fa47241f2249f">org.keycloak.cache.DefaultLocalCacheProviderFactory.init</a></div><div class="ttdeci">void init(Config.Scope config)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00026">DefaultLocalCacheProviderFactory.java:26</a></div></div>
+<div class="ttc" id="aa36709_html_ad420969ef9e72c9b208dac9acc67c690"><div class="ttname"><a href="../../d2/d50/a36709.html#ad420969ef9e72c9b208dac9acc67c690">org.keycloak.cache.DefaultLocalCacheProviderFactory.postInit</a></div><div class="ttdeci">void postInit(KeycloakSessionFactory factory)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00030">DefaultLocalCacheProviderFactory.java:30</a></div></div>
+<div class="ttc" id="aa36709_html_aed784a461afa356352ff292662e5890b"><div class="ttname"><a href="../../d2/d50/a36709.html#aed784a461afa356352ff292662e5890b">org.keycloak.cache.DefaultLocalCacheProviderFactory.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00034">DefaultLocalCacheProviderFactory.java:34</a></div></div>
+<div class="ttc" id="aa36709_html_af19adef8940ed7691da3ed000fcad2a7"><div class="ttname"><a href="../../d2/d50/a36709.html#af19adef8940ed7691da3ed000fcad2a7">org.keycloak.cache.DefaultLocalCacheProviderFactory.create</a></div><div class="ttdeci">public&lt; K, V &gt; LocalCache&lt; K, V &gt; create(LocalCacheConfiguration&lt; K, V &gt; configuration)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00039">DefaultLocalCacheProviderFactory.java:39</a></div></div>
+<div class="ttc" id="aa36709_html_aff77e8fdb53b7c9e016089f1ef3bd41a"><div class="ttname"><a href="../../d2/d50/a36709.html#aff77e8fdb53b7c9e016089f1ef3bd41a">org.keycloak.cache.DefaultLocalCacheProviderFactory.create</a></div><div class="ttdeci">LocalCacheProvider create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00021">DefaultLocalCacheProviderFactory.java:21</a></div></div>
+<div class="ttc" id="aa36713_html"><div class="ttname"><a href="../../d1/d55/a36713.html">org.keycloak.cache.DefaultLocalCacheProviderFactory.CaffeineWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00066">DefaultLocalCacheProviderFactory.java:66</a></div></div>
+<div class="ttc" id="aa36713_html_a87b33666cc64f3bff3cbbc859e3b8a7a"><div class="ttname"><a href="../../d1/d55/a36713.html#a87b33666cc64f3bff3cbbc859e3b8a7a">org.keycloak.cache.DefaultLocalCacheProviderFactory.CaffeineWrapper.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00094">DefaultLocalCacheProviderFactory.java:94</a></div></div>
+<div class="ttc" id="aa36713_html_aa059622948b88f904efff87b98a65f5b"><div class="ttname"><a href="../../d1/d55/a36713.html#aa059622948b88f904efff87b98a65f5b">org.keycloak.cache.DefaultLocalCacheProviderFactory.CaffeineWrapper.CaffeineWrapper</a></div><div class="ttdeci">CaffeineWrapper(Cache&lt; K, V &gt; cache)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00070">DefaultLocalCacheProviderFactory.java:70</a></div></div>
+<div class="ttc" id="aa36713_html_aa0f8120e95645c9f555f3c1ccc851a60"><div class="ttname"><a href="../../d1/d55/a36713.html#aa0f8120e95645c9f555f3c1ccc851a60">org.keycloak.cache.DefaultLocalCacheProviderFactory.CaffeineWrapper.invalidate</a></div><div class="ttdeci">void invalidate(K key)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00088">DefaultLocalCacheProviderFactory.java:88</a></div></div>
+<div class="ttc" id="aa36713_html_ad0063a323e11d8dd84f46fcf8f780201"><div class="ttname"><a href="../../d1/d55/a36713.html#ad0063a323e11d8dd84f46fcf8f780201">org.keycloak.cache.DefaultLocalCacheProviderFactory.CaffeineWrapper.cache</a></div><div class="ttdeci">final Cache&lt; K, V &gt; cache</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00068">DefaultLocalCacheProviderFactory.java:68</a></div></div>
+<div class="ttc" id="aa36713_html_afd4e002c581ed721fe033ea12fe10769"><div class="ttname"><a href="../../d1/d55/a36713.html#afd4e002c581ed721fe033ea12fe10769">org.keycloak.cache.DefaultLocalCacheProviderFactory.CaffeineWrapper.put</a></div><div class="ttdeci">void put(K key, V value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00081">DefaultLocalCacheProviderFactory.java:81</a></div></div>
+<div class="ttc" id="aa36717_html"><div class="ttname"><a href="../../df/d4d/a36717.html">org.keycloak.cache.DefaultLocalCacheProviderFactory.LoadingCaffeineWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00099">DefaultLocalCacheProviderFactory.java:99</a></div></div>
+<div class="ttc" id="aa36717_html_a16d1821972d25dfa5bcea2850b124ea2"><div class="ttname"><a href="../../df/d4d/a36717.html#a16d1821972d25dfa5bcea2850b124ea2">org.keycloak.cache.DefaultLocalCacheProviderFactory.LoadingCaffeineWrapper.cache</a></div><div class="ttdeci">final LoadingCache&lt; K, V &gt; cache</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00101">DefaultLocalCacheProviderFactory.java:101</a></div></div>
+<div class="ttc" id="aa36717_html_a1783f26feccb965315f1e820898c31dd"><div class="ttname"><a href="../../df/d4d/a36717.html#a1783f26feccb965315f1e820898c31dd">org.keycloak.cache.DefaultLocalCacheProviderFactory.LoadingCaffeineWrapper.LoadingCaffeineWrapper</a></div><div class="ttdeci">LoadingCaffeineWrapper(LoadingCache&lt; K, V &gt; cache)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4c/a11162_source.html#l00103">DefaultLocalCacheProviderFactory.java:103</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4368ee8dbeec54732ca868b4d96d7119.html">cache</a></li><li class="navelem"><a class="el" href="../../de/d4c/a11162.html">DefaultLocalCacheProviderFactory.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

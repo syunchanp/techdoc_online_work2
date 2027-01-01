@@ -1,0 +1,200 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/configuration/mappers/FeaturePropertyMappers.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/d05/a05999_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">FeaturePropertyMappers.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/d05/a05999.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.quarkus.runtime.configuration.mappers;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.regex.Matcher;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.common.Profile;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.common.Profile.Feature;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.config.FeatureOptions;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.quarkus.runtime.cli.PropertyException;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.quarkus.runtime.configuration.mappers.PropertyMapper.fromOption;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html">   16</a></span>&#160;<span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../d7/d58/a28473.html">FeaturePropertyMappers</a> <span class="keyword">implements</span> <a class="code" href="../../d6/dc7/a28529.html">PropertyMapperGrouping</a> {</div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html#aacb2551616c36a9ee29b0a47f60d252d">   17</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../d7/d58/a28473.html#aacb2551616c36a9ee29b0a47f60d252d">VERSION_SUFFIX_PATTERN</a> = Pattern.compile(<span class="stringliteral">&quot;^v(\\d+)$&quot;</span>);</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html#a598833fd67f34d1b9fdaa515f5e38c8a">   18</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../d7/d58/a28473.html#a598833fd67f34d1b9fdaa515f5e38c8a">VERSIONED_PATTERN</a> = Pattern.compile(<span class="stringliteral">&quot;([^:]+):v(\\d+)&quot;</span>);</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    @Override</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html#a890794c1417a85a5581236ac384ccfe7">   21</a></span>&#160;    <span class="keyword">public</span> List&lt;PropertyMapper&lt;?&gt;&gt; <a class="code" href="../../d7/d58/a28473.html#a890794c1417a85a5581236ac384ccfe7">getPropertyMappers</a>() {</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        <span class="keywordflow">return</span> List.of(</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;                fromOption(<a class="code" href="../../de/d10/a28081.html">FeatureOptions</a>.<a class="code" href="../../de/d10/a28081.html#ae60e15463765f6fa9f3b5027b9e7dc96">FEATURES</a>)</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;                        .paramLabel(<span class="stringliteral">&quot;feature&quot;</span>)</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;                        .validator(<a class="code" href="../../d7/d58/a28473.html#a5fe6ad2792ac16b7cb018483f618ea2d">FeaturePropertyMappers::validateEnabledFeature</a>)</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;                        .build(),</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;                fromOption(<a class="code" href="../../de/d10/a28081.html">FeatureOptions</a>.<a class="code" href="../../de/d10/a28081.html#aa4e03daeae973d1b6d383f7b275de292">FEATURES_DISABLED</a>)</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                        .paramLabel(<span class="stringliteral">&quot;feature&quot;</span>)</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;                        .build(),</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;                fromOption(<a class="code" href="../../de/d10/a28081.html">FeatureOptions</a>.<a class="code" href="../../de/d10/a28081.html#a5d09483db9ef9f80423edc3d8c2f3185">FEATURE</a>)</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;                        .paramLabel(<span class="stringliteral">&quot;enabled|disabled|vX(X is version)&quot;</span>)</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;                        .wildcardKeysValidator(<a class="code" href="../../d7/d58/a28473.html#aea8b7643714bf2bce438d1317e2dc582">FeaturePropertyMappers::validateSingleFeature</a>)</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;                        .build()</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        );</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;    }</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html#aea8b7643714bf2bce438d1317e2dc582">   37</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d58/a28473.html#aea8b7643714bf2bce438d1317e2dc582">validateSingleFeature</a>(String feature, String value) {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d4/daf/a19865.html">Profile</a>.<a class="code" href="../../d4/daf/a19865.html#a8ca29053d638954e3626b87542f7230e">getAllUnversionedFeatureNames</a>().contains(feature)) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dd/db0/a28393.html">PropertyException</a>(<span class="stringliteral">&quot;&#39;%s&#39; is an unrecognized feature, it should be one of %s&quot;</span>.formatted(feature, <a class="code" href="../../de/d10/a28081.html">FeatureOptions</a>.<a class="code" href="../../de/d10/a28081.html#a0485c501d26bdfa1f3f4627459946371">getFeatureValues</a>(<span class="keyword">false</span>, <span class="keyword">false</span>)));</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        Matcher matcher = <a class="code" href="../../d7/d58/a28473.html#aacb2551616c36a9ee29b0a47f60d252d">VERSION_SUFFIX_PATTERN</a>.matcher(value);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">if</span> (matcher.matches()) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordtype">int</span> version = Integer.parseInt(matcher.group(1));</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <a class="code" href="../../d7/d58/a28473.html#ad5b1ba0c9a39a2390bacf84e61264530">validateFeatureVersions</a>(feature, version);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!value.equals(<span class="stringliteral">&quot;enabled&quot;</span>) &amp;&amp; !value.equals(<span class="stringliteral">&quot;disabled&quot;</span>)) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dd/db0/a28393.html">PropertyException</a>(<span class="stringliteral">&quot;Wrong value for feature &#39;%s&#39;: %s. You can specify either &#39;enabled&#39;, &#39;disabled&#39;, or specific version (lowercase) that will be enabled&quot;</span>.formatted(feature, value));</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html#a5fe6ad2792ac16b7cb018483f618ea2d">   51</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d58/a28473.html#a5fe6ad2792ac16b7cb018483f618ea2d">validateEnabledFeature</a>(String feature) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d4/daf/a19865.html">Profile</a>.<a class="code" href="../../d4/daf/a19865.html#a94ef84c0e22e974b30334d1a2dc94e29">getFeatureVersions</a>(feature).isEmpty()) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">if</span> (feature.equals(<a class="code" href="../../d4/daf/a19865.html">Profile</a>.<a class="code" href="../../da/d8e/a19869.html">Feature</a>.<a class="code" href="../../d7/d89/a19873.html">Type</a>.<a class="code" href="../../d7/d89/a19873.html#ab7a1dd500d713a6660d439c623ae4cfd">PREVIEW</a>.name().toLowerCase())) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        Matcher matcher = <a class="code" href="../../d7/d58/a28473.html#a598833fd67f34d1b9fdaa515f5e38c8a">VERSIONED_PATTERN</a>.matcher(feature);</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">if</span> (!matcher.matches()) {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keywordflow">if</span> (feature.contains(<span class="stringliteral">&quot;:&quot;</span>)) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dd/db0/a28393.html">PropertyException</a>(String.format(</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                        <span class="stringliteral">&quot;%s has an invalid format for enabling a feature, expected format is feature:v{version}, e.g. docker:v1&quot;</span>,</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                        feature));</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dd/db0/a28393.html">PropertyException</a>(String.format(<span class="stringliteral">&quot;&#39;%s&#39; is an unrecognized feature, it should be one of %s&quot;</span>, feature,</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                    <a class="code" href="../../de/d10/a28081.html">FeatureOptions</a>.<a class="code" href="../../de/d10/a28081.html#a0485c501d26bdfa1f3f4627459946371">getFeatureValues</a>(<span class="keyword">false</span>)));</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        String unversionedFeature = matcher.group(1);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordtype">int</span> version = Integer.parseInt(matcher.group(2));</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <a class="code" href="../../d7/d58/a28473.html#ad5b1ba0c9a39a2390bacf84e61264530">validateFeatureVersions</a>(unversionedFeature, version);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../d7/d58/a28473.html#ad5b1ba0c9a39a2390bacf84e61264530">   73</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d58/a28473.html#ad5b1ba0c9a39a2390bacf84e61264530">validateFeatureVersions</a>(String feature, <span class="keywordtype">int</span> version) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        Set&lt;Feature&gt; featureVersions = <a class="code" href="../../d4/daf/a19865.html">Profile</a>.<a class="code" href="../../d4/daf/a19865.html#a94ef84c0e22e974b30334d1a2dc94e29">getFeatureVersions</a>(feature);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">if</span> (featureVersions.isEmpty() || featureVersions.stream().noneMatch(f -&gt; f.getVersion() == version)) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dd/db0/a28393.html">PropertyException</a>(</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                    String.format(<span class="stringliteral">&quot;Feature &#39;%s&#39; has an unrecognized feature version, it should be one of %s&quot;</span>, feature,</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                            featureVersions.stream().map(<a class="code" href="../../da/d8e/a19869.html#aa2d0b966059e7a42fa48b1fa1542df5d">Feature::getVersion</a>).map(String::valueOf).collect(Collectors.toList())));</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;}</div>
+<div class="ttc" id="aa19865_html"><div class="ttname"><a href="../../d4/daf/a19865.html">org.keycloak.common.Profile</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00046">Profile.java:46</a></div></div>
+<div class="ttc" id="aa19865_html_a8ca29053d638954e3626b87542f7230e"><div class="ttname"><a href="../../d4/daf/a19865.html#a8ca29053d638954e3626b87542f7230e">org.keycloak.common.Profile.getAllUnversionedFeatureNames</a></div><div class="ttdeci">static Set&lt; String &gt; getAllUnversionedFeatureNames()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00455">Profile.java:455</a></div></div>
+<div class="ttc" id="aa19865_html_a94ef84c0e22e974b30334d1a2dc94e29"><div class="ttname"><a href="../../d4/daf/a19865.html#a94ef84c0e22e974b30334d1a2dc94e29">org.keycloak.common.Profile.getFeatureVersions</a></div><div class="ttdeci">static Set&lt; Feature &gt; getFeatureVersions(String feature)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00468">Profile.java:468</a></div></div>
+<div class="ttc" id="aa19869_html"><div class="ttname"><a href="../../da/d8e/a19869.html">org.keycloak.common.Profile.Feature</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00050">Profile.java:50</a></div></div>
+<div class="ttc" id="aa19869_html_aa2d0b966059e7a42fa48b1fa1542df5d"><div class="ttname"><a href="../../da/d8e/a19869.html#aa2d0b966059e7a42fa48b1fa1542df5d">org.keycloak.common.Profile.Feature.getVersion</a></div><div class="ttdeci">int getVersion()</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00264">Profile.java:264</a></div></div>
+<div class="ttc" id="aa19873_html"><div class="ttname"><a href="../../d7/d89/a19873.html">org.keycloak.common.Profile.Feature.Type</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00280">Profile.java:280</a></div></div>
+<div class="ttc" id="aa19873_html_ab7a1dd500d713a6660d439c623ae4cfd"><div class="ttname"><a href="../../d7/d89/a19873.html#ab7a1dd500d713a6660d439c623ae4cfd">org.keycloak.common.Profile.Feature.Type.PREVIEW</a></div><div class="ttdeci">PREVIEW</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00302">Profile.java:302</a></div></div>
+<div class="ttc" id="aa28081_html"><div class="ttname"><a href="../../de/d10/a28081.html">org.keycloak.config.FeatureOptions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00011">FeatureOptions.java:11</a></div></div>
+<div class="ttc" id="aa28081_html_a0485c501d26bdfa1f3f4627459946371"><div class="ttname"><a href="../../de/d10/a28081.html#a0485c501d26bdfa1f3f4627459946371">org.keycloak.config.FeatureOptions.getFeatureValues</a></div><div class="ttdeci">static List&lt; String &gt; getFeatureValues(boolean toEnable)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00034">FeatureOptions.java:34</a></div></div>
+<div class="ttc" id="aa28081_html_a5d09483db9ef9f80423edc3d8c2f3185"><div class="ttname"><a href="../../de/d10/a28081.html#a5d09483db9ef9f80423edc3d8c2f3185">org.keycloak.config.FeatureOptions.FEATURE</a></div><div class="ttdeci">static final Option&lt; String &gt; FEATURE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00028">FeatureOptions.java:28</a></div></div>
+<div class="ttc" id="aa28081_html_aa4e03daeae973d1b6d383f7b275de292"><div class="ttname"><a href="../../de/d10/a28081.html#aa4e03daeae973d1b6d383f7b275de292">org.keycloak.config.FeatureOptions.FEATURES_DISABLED</a></div><div class="ttdeci">static final Option&lt; List&lt; String &gt; &gt; FEATURES_DISABLED</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00021">FeatureOptions.java:21</a></div></div>
+<div class="ttc" id="aa28081_html_ae60e15463765f6fa9f3b5027b9e7dc96"><div class="ttname"><a href="../../de/d10/a28081.html#ae60e15463765f6fa9f3b5027b9e7dc96">org.keycloak.config.FeatureOptions.FEATURES</a></div><div class="ttdeci">static final Option&lt; List&lt; String &gt; &gt; FEATURES</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/ddc/a05756_source.html#l00013">FeatureOptions.java:13</a></div></div>
+<div class="ttc" id="aa28393_html"><div class="ttname"><a href="../../dd/db0/a28393.html">org.keycloak.quarkus.runtime.cli.PropertyException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d21/a05951_source.html#l00020">PropertyException.java:20</a></div></div>
+<div class="ttc" id="aa28473_html"><div class="ttname"><a href="../../d7/d58/a28473.html">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00016">FeaturePropertyMappers.java:16</a></div></div>
+<div class="ttc" id="aa28473_html_a598833fd67f34d1b9fdaa515f5e38c8a"><div class="ttname"><a href="../../d7/d58/a28473.html#a598833fd67f34d1b9fdaa515f5e38c8a">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers.VERSIONED_PATTERN</a></div><div class="ttdeci">static final Pattern VERSIONED_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00018">FeaturePropertyMappers.java:18</a></div></div>
+<div class="ttc" id="aa28473_html_a5fe6ad2792ac16b7cb018483f618ea2d"><div class="ttname"><a href="../../d7/d58/a28473.html#a5fe6ad2792ac16b7cb018483f618ea2d">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers.validateEnabledFeature</a></div><div class="ttdeci">static void validateEnabledFeature(String feature)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00051">FeaturePropertyMappers.java:51</a></div></div>
+<div class="ttc" id="aa28473_html_a890794c1417a85a5581236ac384ccfe7"><div class="ttname"><a href="../../d7/d58/a28473.html#a890794c1417a85a5581236ac384ccfe7">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers.getPropertyMappers</a></div><div class="ttdeci">List&lt; PropertyMapper&lt;?&gt; &gt; getPropertyMappers()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00021">FeaturePropertyMappers.java:21</a></div></div>
+<div class="ttc" id="aa28473_html_aacb2551616c36a9ee29b0a47f60d252d"><div class="ttname"><a href="../../d7/d58/a28473.html#aacb2551616c36a9ee29b0a47f60d252d">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers.VERSION_SUFFIX_PATTERN</a></div><div class="ttdeci">static final Pattern VERSION_SUFFIX_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00017">FeaturePropertyMappers.java:17</a></div></div>
+<div class="ttc" id="aa28473_html_ad5b1ba0c9a39a2390bacf84e61264530"><div class="ttname"><a href="../../d7/d58/a28473.html#ad5b1ba0c9a39a2390bacf84e61264530">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers.validateFeatureVersions</a></div><div class="ttdeci">static void validateFeatureVersions(String feature, int version)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00073">FeaturePropertyMappers.java:73</a></div></div>
+<div class="ttc" id="aa28473_html_aea8b7643714bf2bce438d1317e2dc582"><div class="ttname"><a href="../../d7/d58/a28473.html#aea8b7643714bf2bce438d1317e2dc582">org.keycloak.quarkus.runtime.configuration.mappers.FeaturePropertyMappers.validateSingleFeature</a></div><div class="ttdeci">static void validateSingleFeature(String feature, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d05/a05999_source.html#l00037">FeaturePropertyMappers.java:37</a></div></div>
+<div class="ttc" id="aa28529_html"><div class="ttname"><a href="../../d6/dc7/a28529.html">org.keycloak.quarkus.runtime.configuration.mappers.PropertyMapperGrouping</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddf/a06032_source.html#l00007">PropertyMapperGrouping.java:7</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_01e266224c8f275b9e96d5adcbb98480.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_ddf6a2cebce05d657ab0f1f3da182468.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_098a676f28a271387e8d6b8c9996a230.html">src</a></li><li class="navelem"><a class="el" href="../../dir_af3e9461ebcbc897e69f45975fb97eae.html">main</a></li><li class="navelem"><a class="el" href="../../dir_bedc5972b45a61c7a12e282394313d8b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_59389b1dc2a860ea61112ef47b622dcb.html">org</a></li><li class="navelem"><a class="el" href="../../dir_f6b520834dd43e64cc3363586a2516f9.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_927b2a357d27cef717277aeba728830c.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_6d788dda0178892bdf951814f7de7b81.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_67ff8a0387d0499597630f0d288de071.html">configuration</a></li><li class="navelem"><a class="el" href="../../dir_a355c4b197b80a1699c39f4ac5cbf303.html">mappers</a></li><li class="navelem"><a class="el" href="../../d1/d05/a05999.html">FeaturePropertyMappers.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

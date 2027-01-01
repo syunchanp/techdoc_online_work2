@@ -1,0 +1,267 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: rest/admin-v2/api/src/main/java/org/keycloak/services/client/NewClientService.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d7/d99/a06500_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">NewClientService.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d7/d99/a06500.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.services.client;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> jakarta.annotation.Nonnull;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.fgap.AdminPermissionsSchema;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.events.admin.OperationType;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.events.admin.ResourceType;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.events.admin.v2.AdminEventV2Builder;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelException;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelValidationException;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.representations.admin.v2.BaseClientRepresentation;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.keycloak.services.ServiceException;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.ClientPolicyException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.AdminClientUnregisterContext;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.AdminClientViewContext;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.services.managers.ClientManager;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.services.managers.RealmManager;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.AdminEventBuilder;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.RealmAdminResource;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html">   34</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dd/dfd/a29289.html">NewClientService</a> <span class="keyword">extends</span> <a class="code" href="../../db/dcb/a29281.html">DefaultClientService</a> implements <a class="code" href="../../da/de1/a29261.html">ClientService</a> {</div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>;</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">   36</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>;</div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#a78b1355e4a89fc8e50d31d212bc598c7">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d78/a41181.html">AdminEventBuilder</a> <a class="code" href="../../dd/dfd/a29289.html#a78b1355e4a89fc8e50d31d212bc598c7">adminEventBuilder</a>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#a5f865cbdddc31ba0581df9a84a5c21f3">   39</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/dfd/a29289.html#a5f865cbdddc31ba0581df9a84a5c21f3">NewClientService</a>(@Nonnull <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>,</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;                            @Nonnull <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm,</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                            @Nonnull <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>,</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;                            <span class="comment">// TODO remove the v1 resource once all methods are overridden</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;                            @Nonnull <a class="code" href="../../d7/dc8/a41437.html">RealmAdminResource</a> <a class="code" href="../../db/dcb/a29281.html#a2ae8894a312ee5bcde35225f0dd3ae25">realmResource</a>) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        super(<a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>, realm, <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>, <a class="code" href="../../db/dcb/a29281.html#a2ae8894a312ee5bcde35225f0dd3ae25">realmResource</a>);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        this.session = <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        this.permissions = <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        this.adminEventBuilder = <span class="keyword">new</span> <a class="code" href="../../da/d5e/a29145.html">AdminEventV2Builder</a>(realm, <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a7c6fbeaf7d3803528f02789b9f958f2d">adminAuth</a>(), <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>, <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a3f96e4acd222e57f7e848e862caa136d">getConnection</a>()).<a class="code" href="../../df/d78/a41181.html#ae33db255260f2f5055242b073875d975">resource</a>(<a class="code" href="../../d5/d7d/a33677.html">ResourceType</a>.<a class="code" href="../../d5/d7d/a33677.html#af42809ef042c84e233991caeada30eb7">CLIENT</a>);</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#afe4e17cbcd5d66e517c76b9d8dbf7408">   50</a></span>&#160;    <span class="keyword">protected</span> Optional&lt;ClientModel&gt; <a class="code" href="../../dd/dfd/a29289.html#afe4e17cbcd5d66e517c76b9d8dbf7408">avoidClientIdPhishing</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client) <span class="keywordflow">throws</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a> {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">if</span> (client == <span class="keyword">null</span> &amp;&amp; !<a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">clients</a>().<a class="code" href="../../d7/d74/a41297.html#a832e3395ed4cf2e8323ace206e23e5b3">canList</a>()) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            <span class="comment">// we do this to make sure somebody can&#39;t phish client IDs</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(Response.Status.FORBIDDEN);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">return</span> Optional.ofNullable(client);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    @Override</div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#a4922ceaf7d1cb5c5e8b55d4d8e3491e4">   59</a></span>&#160;    <span class="keyword">public</span> Optional&lt;BaseClientRepresentation&gt; <a class="code" href="../../dd/dfd/a29289.html#a4922ceaf7d1cb5c5e8b55d4d8e3491e4">getClient</a>(@Nonnull <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm,</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                                                        @Nonnull String clientId,</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                                                        <a class="code" href="../../da/de1/a29261.html#d3/d68/a29269">ClientProjectionOptions</a> projectionOptions) <span class="keywordflow">throws</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a> {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client = <a class="code" href="../../dd/dfd/a29289.html#afe4e17cbcd5d66e517c76b9d8dbf7408">avoidClientIdPhishing</a>(realm.getClientByClientId(clientId)).orElseThrow(() -&gt; <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(<span class="stringliteral">&quot;Could not find client&quot;</span>, Response.Status.NOT_FOUND));</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>.<a class="code" href="../../dd/dde/a31989.html#afbc851ea892e701ea94a6880467cfb00">clientPolicy</a>().<a class="code" href="../../d3/db2/a32453.html#ab27d81c84cdabc1a61b8fe9ef33c9383">triggerOnEvent</a>(<span class="keyword">new</span> <a class="code" href="../../d4/db8/a40073.html">AdminClientViewContext</a>(client, <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a7c6fbeaf7d3803528f02789b9f958f2d">adminAuth</a>()));</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">clients</a>().<a class="code" href="../../d7/d74/a41297.html#abefb0fcc1c2072e355d5a39ce44971da">requireView</a>(client);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            <span class="keywordflow">return</span> Optional.ofNullable(<a class="code" href="../../db/dcb/a29281.html#a35fc1fa642ff314addfbcb3bfcd0481d">getMapper</a>(client.<a class="code" href="../../d4/d9a/a31761.html#a4b86b74a66100cd543351c750db73d35">getProtocol</a>()).<a class="code" href="../../dc/d20/a29173.html#a2bb97760f930a58bf8f32c02363ad011">fromModel</a>(client));</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> e) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(e.<a class="code" href="../../d4/d8c/a32449.html#a4bc3a712108d759f8788e7993d6c728e">getErrorDetail</a>(), Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    @Override</div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#af38dc3de93e86b0f8947e03b6b7733eb">   74</a></span>&#160;    <span class="keyword">public</span> Stream&lt;BaseClientRepresentation&gt; <a class="code" href="../../dd/dfd/a29289.html#af38dc3de93e86b0f8947e03b6b7733eb">getClients</a>(@Nonnull <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm,</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                                                       <a class="code" href="../../da/de1/a29261.html#d3/d68/a29269">ClientProjectionOptions</a> projectionOptions,</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                                                       <a class="code" href="../../da/de1/a29261.html#d7/dcf/a29265">ClientSearchOptions</a> searchOptions,</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;                                                       <a class="code" href="../../da/de1/a29261.html#db/ddc/a29273">ClientSortAndSliceOptions</a> sortAndSliceOptions) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">clients</a>().<a class="code" href="../../d7/d74/a41297.html#aa60d5b7ec501afdf9e60e51d7c4959f7">requireList</a>();</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="comment">// When FGAP is enabled, authorization filtering is applied at the JPA layer (via PartialEvaluator predicates), so we trust the DB results.</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="comment">// When disabled, we fall back to in-memory filtering by VIEW_CLIENTS role.</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordtype">boolean</span> canView = <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#aca3706409cd2c38a3b8824112ae77d5a">isAdminPermissionsEnabled</a>(realm) || <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">clients</a>().<a class="code" href="../../d7/d74/a41297.html#a638d0bab2c80415760fad899f10d59e1">canView</a>();</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <span class="keywordflow">return</span> realm.getClientsStream()</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                    .filter(client -&gt; canView || <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">clients</a>().<a class="code" href="../../d7/d74/a41297.html#a638d0bab2c80415760fad899f10d59e1">canView</a>(client))</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                    .filter(client -&gt; client.getProtocol() != <span class="keyword">null</span>)</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                    .map(client -&gt; <a class="code" href="../../db/dcb/a29281.html#a35fc1fa642ff314addfbcb3bfcd0481d">getMapper</a>(client.getProtocol()).<a class="code" href="../../dc/d20/a29173.html#a2bb97760f930a58bf8f32c02363ad011">fromModel</a>(client))</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                    .filter(java.util.Objects::nonNull);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d4/d23/a32049.html">ModelException</a> e) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(e.getMessage(), Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    @Override</div>
+<div class="line"><a name="l00095"></a><span class="lineno"><a class="line" href="../../dd/dfd/a29289.html#a9756afe0ad6c0ed00ec11ca2478394a8">   95</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/dfd/a29289.html#a9756afe0ad6c0ed00ec11ca2478394a8">deleteClient</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, String clientId) <span class="keywordflow">throws</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a> {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client = <a class="code" href="../../dd/dfd/a29289.html#afe4e17cbcd5d66e517c76b9d8dbf7408">avoidClientIdPhishing</a>(realm.getClientByClientId(clientId))</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                .orElseThrow(() -&gt; <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(<span class="stringliteral">&quot;Could not find client&quot;</span>, Response.Status.NOT_FOUND));</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">clients</a>().<a class="code" href="../../d7/d74/a41297.html#a0ee993c253ad6f3f2e2c3426e2841851">requireManage</a>(client);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">throwExceptionIfAdminPermissionClient</a>(<a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>, client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>.<a class="code" href="../../dd/dde/a31989.html#afbc851ea892e701ea94a6880467cfb00">clientPolicy</a>().<a class="code" href="../../d3/db2/a32453.html#ab27d81c84cdabc1a61b8fe9ef33c9383">triggerOnEvent</a>(<span class="keyword">new</span> <a class="code" href="../../d6/dc5/a40061.html">AdminClientUnregisterContext</a>(client, <a class="code" href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">permissions</a>.<a class="code" href="../../da/dbc/a41277.html#a7c6fbeaf7d3803528f02789b9f958f2d">adminAuth</a>()));</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d7/d1e/a32057.html">ModelValidationException</a> e) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(e.getMessage(), Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> e) {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(e.getErrorDetail(), Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        }</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        var clientRepresentation = Optional.ofNullable(<a class="code" href="../../db/dcb/a29281.html#a35fc1fa642ff314addfbcb3bfcd0481d">getMapper</a>(client.<a class="code" href="../../d4/d9a/a31761.html#a4b86b74a66100cd543351c750db73d35">getProtocol</a>()).<a class="code" href="../../dc/d20/a29173.html#a2bb97760f930a58bf8f32c02363ad011">fromModel</a>(client))</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                .orElseThrow(() -&gt; <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(<span class="stringliteral">&quot;Cannot map client model&quot;</span>, Response.Status.BAD_REQUEST));</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">new</span> <a class="code" href="../../d3/dd5/a40969.html">ClientManager</a>(<span class="keyword">new</span> <a class="code" href="../../d7/d72/a41033.html">RealmManager</a>(<a class="code" href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">session</a>)).removeClient(realm, client)) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            <a class="code" href="../../db/dcb/a29281.html#a1f604ae1f61b977a479b09095d9c5188">fireAdminEvent</a>(<a class="code" href="../../d9/dc2/a33673.html">OperationType</a>.<a class="code" href="../../d9/dc2/a33673.html#a068faea90eb04589d9db2f3da70f0201">DELETE</a>, clientRepresentation);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d2c/a29309.html">ServiceException</a>(<span class="stringliteral">&quot;Could not delete client&quot;</span>, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    }</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;}</div>
+<div class="ttc" id="aa29145_html"><div class="ttname"><a href="../../da/d5e/a29145.html">org.keycloak.events.admin.v2.AdminEventV2Builder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d7e/a06413_source.html#l00036">AdminEventV2Builder.java:36</a></div></div>
+<div class="ttc" id="aa29173_html_a2bb97760f930a58bf8f32c02363ad011"><div class="ttname"><a href="../../dc/d20/a29173.html#a2bb97760f930a58bf8f32c02363ad011">org.keycloak.models.mapper.RepModelMapper.fromModel</a></div><div class="ttdeci">T fromModel(U model)</div></div>
+<div class="ttc" id="aa29261_html"><div class="ttname"><a href="../../da/de1/a29261.html">org.keycloak.services.client.ClientService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1f/a06491_source.html#l00014">ClientService.java:14</a></div></div>
+<div class="ttc" id="aa29261_html_d3/d68/a29269"><div class="ttname"><a href="../../da/de1/a29261.html#d3/d68/a29269">org.keycloak.services.client.ClientService.ClientProjectionOptions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1f/a06491_source.html#l00020">ClientService.java:20</a></div></div>
+<div class="ttc" id="aa29261_html_d7/dcf/a29265"><div class="ttname"><a href="../../da/de1/a29261.html#d7/dcf/a29265">org.keycloak.services.client.ClientService.ClientSearchOptions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1f/a06491_source.html#l00016">ClientService.java:16</a></div></div>
+<div class="ttc" id="aa29261_html_db/ddc/a29273"><div class="ttname"><a href="../../da/de1/a29261.html#db/ddc/a29273">org.keycloak.services.client.ClientService.ClientSortAndSliceOptions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1f/a06491_source.html#l00024">ClientService.java:24</a></div></div>
+<div class="ttc" id="aa29281_html"><div class="ttname"><a href="../../db/dcb/a29281.html">org.keycloak.services.client.DefaultClientService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d38/a06497_source.html#l00062">DefaultClientService.java:62</a></div></div>
+<div class="ttc" id="aa29281_html_a1f604ae1f61b977a479b09095d9c5188"><div class="ttname"><a href="../../db/dcb/a29281.html#a1f604ae1f61b977a479b09095d9c5188">org.keycloak.services.client.DefaultClientService.fireAdminEvent</a></div><div class="ttdeci">void fireAdminEvent(OperationType operationType, BaseClientRepresentation representation)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d38/a06497_source.html#l00213">DefaultClientService.java:213</a></div></div>
+<div class="ttc" id="aa29281_html_a2ae8894a312ee5bcde35225f0dd3ae25"><div class="ttname"><a href="../../db/dcb/a29281.html#a2ae8894a312ee5bcde35225f0dd3ae25">org.keycloak.services.client.DefaultClientService.realmResource</a></div><div class="ttdeci">final RealmAdminResource realmResource</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d38/a06497_source.html#l00071">DefaultClientService.java:71</a></div></div>
+<div class="ttc" id="aa29281_html_a35fc1fa642ff314addfbcb3bfcd0481d"><div class="ttname"><a href="../../db/dcb/a29281.html#a35fc1fa642ff314addfbcb3bfcd0481d">org.keycloak.services.client.DefaultClientService.getMapper</a></div><div class="ttdeci">ClientModelMapper getMapper(String protocol)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d38/a06497_source.html#l00380">DefaultClientService.java:380</a></div></div>
+<div class="ttc" id="aa29289_html"><div class="ttname"><a href="../../dd/dfd/a29289.html">org.keycloak.services.client.NewClientService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00034">NewClientService.java:34</a></div></div>
+<div class="ttc" id="aa29289_html_a278372edf66ca12d4674e5f6118c6e84"><div class="ttname"><a href="../../dd/dfd/a29289.html#a278372edf66ca12d4674e5f6118c6e84">org.keycloak.services.client.NewClientService.permissions</a></div><div class="ttdeci">final AdminPermissionEvaluator permissions</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00036">NewClientService.java:36</a></div></div>
+<div class="ttc" id="aa29289_html_a46055d13009980ca933509d9c898a035"><div class="ttname"><a href="../../dd/dfd/a29289.html#a46055d13009980ca933509d9c898a035">org.keycloak.services.client.NewClientService.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00035">NewClientService.java:35</a></div></div>
+<div class="ttc" id="aa29289_html_a4922ceaf7d1cb5c5e8b55d4d8e3491e4"><div class="ttname"><a href="../../dd/dfd/a29289.html#a4922ceaf7d1cb5c5e8b55d4d8e3491e4">org.keycloak.services.client.NewClientService.getClient</a></div><div class="ttdeci">Optional&lt; BaseClientRepresentation &gt; getClient(@Nonnull RealmModel realm, @Nonnull String clientId, ClientProjectionOptions projectionOptions)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00059">NewClientService.java:59</a></div></div>
+<div class="ttc" id="aa29289_html_a5f865cbdddc31ba0581df9a84a5c21f3"><div class="ttname"><a href="../../dd/dfd/a29289.html#a5f865cbdddc31ba0581df9a84a5c21f3">org.keycloak.services.client.NewClientService.NewClientService</a></div><div class="ttdeci">NewClientService(@Nonnull KeycloakSession session, @Nonnull RealmModel realm, @Nonnull AdminPermissionEvaluator permissions, @Nonnull RealmAdminResource realmResource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00039">NewClientService.java:39</a></div></div>
+<div class="ttc" id="aa29289_html_a78b1355e4a89fc8e50d31d212bc598c7"><div class="ttname"><a href="../../dd/dfd/a29289.html#a78b1355e4a89fc8e50d31d212bc598c7">org.keycloak.services.client.NewClientService.adminEventBuilder</a></div><div class="ttdeci">final AdminEventBuilder adminEventBuilder</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00037">NewClientService.java:37</a></div></div>
+<div class="ttc" id="aa29289_html_a9756afe0ad6c0ed00ec11ca2478394a8"><div class="ttname"><a href="../../dd/dfd/a29289.html#a9756afe0ad6c0ed00ec11ca2478394a8">org.keycloak.services.client.NewClientService.deleteClient</a></div><div class="ttdeci">void deleteClient(RealmModel realm, String clientId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00095">NewClientService.java:95</a></div></div>
+<div class="ttc" id="aa29289_html_af38dc3de93e86b0f8947e03b6b7733eb"><div class="ttname"><a href="../../dd/dfd/a29289.html#af38dc3de93e86b0f8947e03b6b7733eb">org.keycloak.services.client.NewClientService.getClients</a></div><div class="ttdeci">Stream&lt; BaseClientRepresentation &gt; getClients(@Nonnull RealmModel realm, ClientProjectionOptions projectionOptions, ClientSearchOptions searchOptions, ClientSortAndSliceOptions sortAndSliceOptions)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00074">NewClientService.java:74</a></div></div>
+<div class="ttc" id="aa29289_html_afe4e17cbcd5d66e517c76b9d8dbf7408"><div class="ttname"><a href="../../dd/dfd/a29289.html#afe4e17cbcd5d66e517c76b9d8dbf7408">org.keycloak.services.client.NewClientService.avoidClientIdPhishing</a></div><div class="ttdeci">Optional&lt; ClientModel &gt; avoidClientIdPhishing(ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d99/a06500_source.html#l00050">NewClientService.java:50</a></div></div>
+<div class="ttc" id="aa29309_html"><div class="ttname"><a href="../../d3/d2c/a29309.html">org.keycloak.services.ServiceException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d82/a06518_source.html#l00008">ServiceException.java:8</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_a4b86b74a66100cd543351c750db73d35"><div class="ttname"><a href="../../d4/d9a/a31761.html#a4b86b74a66100cd543351c750db73d35">org.keycloak.models.ClientModel.getProtocol</a></div><div class="ttdeci">String getProtocol()</div></div>
+<div class="ttc" id="aa31761_html_ad30dc8a80cc2c30d8cdb384a7a46620c"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">org.keycloak.models.ClientModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31985_html_a3f96e4acd222e57f7e848e862caa136d"><div class="ttname"><a href="../../dc/d54/a31985.html#a3f96e4acd222e57f7e848e862caa136d">org.keycloak.models.KeycloakContext.getConnection</a></div><div class="ttdeci">ClientConnection getConnection()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa31989_html_afbc851ea892e701ea94a6880467cfb00"><div class="ttname"><a href="../../dd/dde/a31989.html#afbc851ea892e701ea94a6880467cfb00">org.keycloak.models.KeycloakSession.clientPolicy</a></div><div class="ttdeci">ClientPolicyManager clientPolicy()</div></div>
+<div class="ttc" id="aa32049_html"><div class="ttname"><a href="../../d4/d23/a32049.html">org.keycloak.models.ModelException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9a/a08177_source.html#l00025">ModelException.java:25</a></div></div>
+<div class="ttc" id="aa32057_html"><div class="ttname"><a href="../../d7/d1e/a32057.html">org.keycloak.models.ModelValidationException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/ddb/a08183_source.html#l00028">ModelValidationException.java:28</a></div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32449_html"><div class="ttname"><a href="../../d4/d8c/a32449.html">org.keycloak.services.clientpolicy.ClientPolicyException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dca/a08384_source.html#l00031">ClientPolicyException.java:31</a></div></div>
+<div class="ttc" id="aa32449_html_a4bc3a712108d759f8788e7993d6c728e"><div class="ttname"><a href="../../d4/d8c/a32449.html#a4bc3a712108d759f8788e7993d6c728e">org.keycloak.services.clientpolicy.ClientPolicyException.getErrorDetail</a></div><div class="ttdeci">String getErrorDetail()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dca/a08384_source.html#l00077">ClientPolicyException.java:77</a></div></div>
+<div class="ttc" id="aa32453_html_ab27d81c84cdabc1a61b8fe9ef33c9383"><div class="ttname"><a href="../../d3/db2/a32453.html#ab27d81c84cdabc1a61b8fe9ef33c9383">org.keycloak.services.clientpolicy.ClientPolicyManager.triggerOnEvent</a></div><div class="ttdeci">void triggerOnEvent(ClientPolicyContext context)</div></div>
+<div class="ttc" id="aa32909_html"><div class="ttname"><a href="../../da/da3/a32909.html">org.keycloak.authorization.fgap.AdminPermissionsSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00075">AdminPermissionsSchema.java:75</a></div></div>
+<div class="ttc" id="aa32909_html_a217dc1611b217595dfb0abcc4aa1a9e2"><div class="ttname"><a href="../../da/da3/a32909.html#a217dc1611b217595dfb0abcc4aa1a9e2">org.keycloak.authorization.fgap.AdminPermissionsSchema.throwExceptionIfAdminPermissionClient</a></div><div class="ttdeci">void throwExceptionIfAdminPermissionClient(KeycloakSession session, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00224">AdminPermissionsSchema.java:224</a></div></div>
+<div class="ttc" id="aa32909_html_aca3706409cd2c38a3b8824112ae77d5a"><div class="ttname"><a href="../../da/da3/a32909.html#aca3706409cd2c38a3b8824112ae77d5a">org.keycloak.authorization.fgap.AdminPermissionsSchema.isAdminPermissionsEnabled</a></div><div class="ttdeci">boolean isAdminPermissionsEnabled(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00337">AdminPermissionsSchema.java:337</a></div></div>
+<div class="ttc" id="aa32909_html_af66033b16386e0bf9335999515c52aeb"><div class="ttname"><a href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">org.keycloak.authorization.fgap.AdminPermissionsSchema.SCHEMA</a></div><div class="ttdeci">static final AdminPermissionsSchema SCHEMA</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00117">AdminPermissionsSchema.java:117</a></div></div>
+<div class="ttc" id="aa33673_html"><div class="ttname"><a href="../../d9/dc2/a33673.html">org.keycloak.events.admin.OperationType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00028">OperationType.java:28</a></div></div>
+<div class="ttc" id="aa33673_html_a068faea90eb04589d9db2f3da70f0201"><div class="ttname"><a href="../../d9/dc2/a33673.html#a068faea90eb04589d9db2f3da70f0201">org.keycloak.events.admin.OperationType.DELETE</a></div><div class="ttdeci">DELETE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00032">OperationType.java:32</a></div></div>
+<div class="ttc" id="aa33677_html"><div class="ttname"><a href="../../d5/d7d/a33677.html">org.keycloak.events.admin.ResourceType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/dfa/a68732_source.html#l00024">ResourceType.java:24</a></div></div>
+<div class="ttc" id="aa33677_html_af42809ef042c84e233991caeada30eb7"><div class="ttname"><a href="../../d5/d7d/a33677.html#af42809ef042c84e233991caeada30eb7">org.keycloak.events.admin.ResourceType.CLIENT</a></div><div class="ttdeci">CLIENT</div><div class="ttdef"><b>Definition:</b> <a href="../../db/dfa/a68732_source.html#l00134">ResourceType.java:129</a></div></div>
+<div class="ttc" id="aa40061_html"><div class="ttname"><a href="../../d6/dc5/a40061.html">org.keycloak.services.clientpolicy.context.AdminClientUnregisterContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d4e/a13346_source.html#l00024">AdminClientUnregisterContext.java:24</a></div></div>
+<div class="ttc" id="aa40073_html"><div class="ttname"><a href="../../d4/db8/a40073.html">org.keycloak.services.clientpolicy.context.AdminClientViewContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d02/a13355_source.html#l00024">AdminClientViewContext.java:24</a></div></div>
+<div class="ttc" id="aa40969_html"><div class="ttname"><a href="../../d3/dd5/a40969.html">org.keycloak.services.managers.ClientManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a13907_source.html#l00061">ClientManager.java:61</a></div></div>
+<div class="ttc" id="aa41033_html"><div class="ttname"><a href="../../d7/d72/a41033.html">org.keycloak.services.managers.RealmManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d92/a13931_source.html#l00096">RealmManager.java:96</a></div></div>
+<div class="ttc" id="aa41181_html"><div class="ttname"><a href="../../df/d78/a41181.html">org.keycloak.services.resources.admin.AdminEventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00048">AdminEventBuilder.java:48</a></div></div>
+<div class="ttc" id="aa41181_html_ae33db255260f2f5055242b073875d975"><div class="ttname"><a href="../../df/d78/a41181.html#ae33db255260f2f5055242b073875d975">org.keycloak.services.resources.admin.AdminEventBuilder.resource</a></div><div class="ttdeci">AdminEventBuilder resource(ResourceType resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d78/a14003_source.html#l00153">AdminEventBuilder.java:153</a></div></div>
+<div class="ttc" id="aa41277_html"><div class="ttname"><a href="../../da/dbc/a41277.html">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d88/a14033_source.html#l00025">AdminPermissionEvaluator.java:25</a></div></div>
+<div class="ttc" id="aa41277_html_a2d3a0db73060850709980f101689fc21"><div class="ttname"><a href="../../da/dbc/a41277.html#a2d3a0db73060850709980f101689fc21">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator.clients</a></div><div class="ttdeci">ClientPermissionEvaluator clients()</div></div>
+<div class="ttc" id="aa41277_html_a7c6fbeaf7d3803528f02789b9f958f2d"><div class="ttname"><a href="../../da/dbc/a41277.html#a7c6fbeaf7d3803528f02789b9f958f2d">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator.adminAuth</a></div><div class="ttdeci">AdminAuth adminAuth()</div></div>
+<div class="ttc" id="aa41297_html_a0ee993c253ad6f3f2e2c3426e2841851"><div class="ttname"><a href="../../d7/d74/a41297.html#a0ee993c253ad6f3f2e2c3426e2841851">org.keycloak.services.resources.admin.fgap.ClientPermissionEvaluator.requireManage</a></div><div class="ttdeci">void requireManage()</div></div>
+<div class="ttc" id="aa41297_html_a638d0bab2c80415760fad899f10d59e1"><div class="ttname"><a href="../../d7/d74/a41297.html#a638d0bab2c80415760fad899f10d59e1">org.keycloak.services.resources.admin.fgap.ClientPermissionEvaluator.canView</a></div><div class="ttdeci">boolean canView()</div></div>
+<div class="ttc" id="aa41297_html_a832e3395ed4cf2e8323ace206e23e5b3"><div class="ttname"><a href="../../d7/d74/a41297.html#a832e3395ed4cf2e8323ace206e23e5b3">org.keycloak.services.resources.admin.fgap.ClientPermissionEvaluator.canList</a></div><div class="ttdeci">boolean canList()</div></div>
+<div class="ttc" id="aa41297_html_aa60d5b7ec501afdf9e60e51d7c4959f7"><div class="ttname"><a href="../../d7/d74/a41297.html#aa60d5b7ec501afdf9e60e51d7c4959f7">org.keycloak.services.resources.admin.fgap.ClientPermissionEvaluator.requireList</a></div><div class="ttdeci">void requireList()</div></div>
+<div class="ttc" id="aa41297_html_abefb0fcc1c2072e355d5a39ce44971da"><div class="ttname"><a href="../../d7/d74/a41297.html#abefb0fcc1c2072e355d5a39ce44971da">org.keycloak.services.resources.admin.fgap.ClientPermissionEvaluator.requireView</a></div><div class="ttdeci">void requireView()</div></div>
+<div class="ttc" id="aa41437_html"><div class="ttname"><a href="../../d7/dc8/a41437.html">org.keycloak.services.resources.admin.RealmAdminResource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/df6/a14129_source.html#l00141">RealmAdminResource.java:141</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_f22ae342685db2a55da996d10a47cfe8.html">rest</a></li><li class="navelem"><a class="el" href="../../dir_4dba5907b56aca4e655fff50879cd63e.html">admin-v2</a></li><li class="navelem"><a class="el" href="../../dir_602953a885818d79352e0a04341923e0.html">api</a></li><li class="navelem"><a class="el" href="../../dir_c013cdbb906ba1db9f8c34fa1b5a5813.html">src</a></li><li class="navelem"><a class="el" href="../../dir_b5f2aec660a2089b85400de998802766.html">main</a></li><li class="navelem"><a class="el" href="../../dir_dcc6f5c73f9b8508da4435335961b4a9.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e93209964c5dc85fea2545c4602b3da3.html">org</a></li><li class="navelem"><a class="el" href="../../dir_424fe85d15f8dd17a5615c215fee3fda.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_6bcb24ec4fad593c0e1061e0cec72c99.html">services</a></li><li class="navelem"><a class="el" href="../../dir_31790e7ce5c7c1591646e378f17331cb.html">client</a></li><li class="navelem"><a class="el" href="../../d7/d99/a06500.html">NewClientService.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

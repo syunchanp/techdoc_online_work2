@@ -1,0 +1,26 @@
+var a41393 =
+[
+    [ "canImpersonate", "de/d9a/a41393.html#a39bc3cd2077498bfb18271836282743f", null ],
+    [ "canImpersonate", "de/d9a/a41393.html#aed37529052714f65c65854c2e83e6fb1", null ],
+    [ "canManage", "de/d9a/a41393.html#a5048f08fc92530029b4ad2ef5e9883cb", null ],
+    [ "canManage", "de/d9a/a41393.html#a169a0a331af06c18c3dec0e11157e17c", null ],
+    [ "canManageGroupMembership", "de/d9a/a41393.html#aea1e773ee82a79757083b420d0b8bcac", null ],
+    [ "canMapRoles", "de/d9a/a41393.html#a89c90e8bbe5faa69ed5abe8aa3c085f8", null ],
+    [ "canQuery", "de/d9a/a41393.html#acb28b28b2add01991ee1086d4a1f32f8", null ],
+    [ "canResetPassword", "de/d9a/a41393.html#a40844cfe96b0ae13dba074e4e5068a6e", null ],
+    [ "canView", "de/d9a/a41393.html#a40c2ce2bc9f575f43a997335c7b6a92d", null ],
+    [ "canView", "de/d9a/a41393.html#a39aa3cdc0f60bd00e0d14906f958ee46", null ],
+    [ "getAccess", "de/d9a/a41393.html#a3fa3075cc208d53744cd07079a9ab6a7", null ],
+    [ "getAccessForListing", "de/d9a/a41393.html#a93b15f7da31de701418d926a86283a18", null ],
+    [ "grantIfNoPermission", "de/d9a/a41393.html#ae9824f8a014f1209dfe387d4b7d0bbfe", null ],
+    [ "isImpersonatable", "de/d9a/a41393.html#a2082be259c8a037f2d84c642ab97ab77", null ],
+    [ "requireImpersonate", "de/d9a/a41393.html#aa18925405914ae828ab4894a88f3fa3f", null ],
+    [ "requireManage", "de/d9a/a41393.html#a4241174bad40f91f6ff4952a081ef7bd", null ],
+    [ "requireManage", "de/d9a/a41393.html#aaea470a1707369926f7c47818d7ff144", null ],
+    [ "requireManageGroupMembership", "de/d9a/a41393.html#a0385e64d58faa0db963f1c7921beb79a", null ],
+    [ "requireMapRoles", "de/d9a/a41393.html#a42a92a89731ba99be2032172de6846c5", null ],
+    [ "requireQuery", "de/d9a/a41393.html#a66fce8cf212919538f6b06b581a9b9e8", null ],
+    [ "requireResetPassword", "de/d9a/a41393.html#ac131803ad457a91135a698f659ac6e56", null ],
+    [ "requireView", "de/d9a/a41393.html#ac829b15e4618a9ba64ed05d03ec76550", null ],
+    [ "requireView", "de/d9a/a41393.html#a96fa0f4baa7490a5b7a7ddfe66e27fc3", null ]
+];

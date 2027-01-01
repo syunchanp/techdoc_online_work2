@@ -1,0 +1,212 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: common/src/main/java/org/keycloak/common/crypto/CryptoProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/d0f/a00494_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">CryptoProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/d0f/a00494.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.common.crypto;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.security.InvalidAlgorithmParameterException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.security.KeyFactory;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.security.KeyPairGenerator;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.security.KeyStore;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.security.KeyStoreException;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.security.NoSuchAlgorithmException;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.security.NoSuchProviderException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.security.Provider;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.security.Signature;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> java.security.cert.CertPathBuilder;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> java.security.cert.CertStore;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> java.security.cert.CertificateException;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> java.security.cert.CertificateFactory;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> java.security.cert.CollectionCertStoreParameters;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> java.security.spec.ECParameterSpec;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> javax.crypto.Cipher;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> javax.crypto.NoSuchPaddingException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> javax.crypto.SecretKeyFactory;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> javax.net.ssl.SSLSocketFactory;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KeystoreUtil.KeystoreFormat;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html">   31</a></span>&#160;<span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../de/d35/a19781.html">CryptoProvider</a> {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a52e71b7ff107535e0f8463316686c718">   36</a></span>&#160;    Provider <a class="code" href="../../de/d35/a19781.html#a52e71b7ff107535e0f8463316686c718">getBouncyCastleProvider</a>();</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#abac44984e2f9e05c4e95f10b1398c37e">   43</a></span>&#160;    <span class="keywordtype">int</span> <a class="code" href="../../de/d35/a19781.html#abac44984e2f9e05c4e95f10b1398c37e">order</a>();</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a96b4f335262cd9ea1cd1f5a099f2dc77">   53</a></span>&#160;    &lt;T&gt; T <a class="code" href="../../de/d35/a19781.html#a96b4f335262cd9ea1cd1f5a099f2dc77">getAlgorithmProvider</a>(Class&lt;T&gt; clazz, String algorithm);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a98424706f865e07fa9a6d952440a4452">   61</a></span>&#160;    <a class="code" href="../../d6/dfb/a19769.html">CertificateUtilsProvider</a> <a class="code" href="../../de/d35/a19781.html#a98424706f865e07fa9a6d952440a4452">getCertificateUtils</a>();</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a8ef3b38c3070bd5a38ca53779cc836ad">   70</a></span>&#160;    <a class="code" href="../../d1/dce/a19793.html">PemUtilsProvider</a> <a class="code" href="../../de/d35/a19781.html#a8ef3b38c3070bd5a38ca53779cc836ad">getPemUtils</a>();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#ac82055715f0c28537570798427c38646">   72</a></span>&#160;    &lt;T&gt; T <a class="code" href="../../de/d35/a19781.html#ac82055715f0c28537570798427c38646">getOCSPProver</a>(Class&lt;T&gt; clazz);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#ab48f2379d9f417f847d30fc3a1f62b0d">   75</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dcb/a19801.html">UserIdentityExtractorProvider</a> <a class="code" href="../../de/d35/a19781.html#ab48f2379d9f417f847d30fc3a1f62b0d">getIdentityExtractorProvider</a>();</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#ae5cbb871e8338d7dd369cd5a8f6ad157">   77</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/dc0/a19785.html">ECDSACryptoProvider</a> <a class="code" href="../../de/d35/a19781.html#ae5cbb871e8338d7dd369cd5a8f6ad157">getEcdsaCryptoProvider</a>();</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#ae245ce587c60a6914cb6a494c5e7907a">   86</a></span>&#160;    ECParameterSpec <a class="code" href="../../de/d35/a19781.html#ae245ce587c60a6914cb6a494c5e7907a">createECParams</a>(String curveName);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a7ae181e21309cc9d1154893bf0f8051e">   88</a></span>&#160;    KeyPairGenerator <a class="code" href="../../de/d35/a19781.html#a7ae181e21309cc9d1154893bf0f8051e">getKeyPairGen</a>(String algorithm) <span class="keywordflow">throws</span> NoSuchAlgorithmException, NoSuchProviderException;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#ac0a772b4e69ae922c57847b5e8619dda">   90</a></span>&#160;    KeyFactory <a class="code" href="../../de/d35/a19781.html#ac0a772b4e69ae922c57847b5e8619dda">getKeyFactory</a>(String algorithm) <span class="keywordflow">throws</span> NoSuchAlgorithmException, NoSuchProviderException;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#ad801d98200b36106fa51e8d7c5e0a24b">   92</a></span>&#160;    Cipher <a class="code" href="../../de/d35/a19781.html#ad801d98200b36106fa51e8d7c5e0a24b">getAesCbcCipher</a>() throws NoSuchAlgorithmException, NoSuchProviderException, NoSuchPaddingException;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a235a89169003c33280aeb6328e2cabc9">   94</a></span>&#160;    Cipher <a class="code" href="../../de/d35/a19781.html#a235a89169003c33280aeb6328e2cabc9">getAesGcmCipher</a>() throws NoSuchAlgorithmException, NoSuchProviderException, NoSuchPaddingException;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a757bb339dee775ffb7d554c8dc4b7dfd">   96</a></span>&#160;    SecretKeyFactory <a class="code" href="../../de/d35/a19781.html#a757bb339dee775ffb7d554c8dc4b7dfd">getSecretKeyFact</a>(String keyAlgorithm) throws NoSuchAlgorithmException, NoSuchProviderException;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a389f6586b0040642fad31d6d812cd53d">   98</a></span>&#160;    KeyStore <a class="code" href="../../de/d35/a19781.html#a389f6586b0040642fad31d6d812cd53d">getKeyStore</a>(<a class="code" href="../../d0/d7b/a20009.html">KeystoreFormat</a> format) throws KeyStoreException, NoSuchProviderException;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a1a915b8b02c0264a5886333069b1eda2">  103</a></span>&#160;    default Stream&lt;<a class="code" href="../../d0/d7b/a20009.html">KeystoreFormat</a>&gt; <a class="code" href="../../de/d35/a19781.html#a1a915b8b02c0264a5886333069b1eda2">getSupportedKeyStoreTypes</a>() {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <span class="keywordflow">return</span> Stream.of(<a class="code" href="../../d0/d7b/a20009.html">KeystoreFormat</a>.values())</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                .filter(format -&gt; {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                    <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                        <a class="code" href="../../de/d35/a19781.html#a389f6586b0040642fad31d6d812cd53d">getKeyStore</a>(format);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                    } <span class="keywordflow">catch</span> (KeyStoreException | NoSuchProviderException ex) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                });</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a29cefa3540ee551805085d17f036bbb3">  115</a></span>&#160;    CertificateFactory <a class="code" href="../../de/d35/a19781.html#a29cefa3540ee551805085d17f036bbb3">getX509CertFactory</a>() throws CertificateException, NoSuchProviderException;</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a48d80db4f3722db4cf8bcf7ee1c180ec">  117</a></span>&#160;    CertStore <a class="code" href="../../de/d35/a19781.html#a48d80db4f3722db4cf8bcf7ee1c180ec">getCertStore</a>(CollectionCertStoreParameters collectionCertStoreParameters) throws InvalidAlgorithmParameterException, NoSuchAlgorithmException, NoSuchProviderException;</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a1044e2c92d53bca0c7250fcef6cdb931">  119</a></span>&#160;    CertPathBuilder <a class="code" href="../../de/d35/a19781.html#a1044e2c92d53bca0c7250fcef6cdb931">getCertPathBuilder</a>() throws NoSuchAlgorithmException, NoSuchProviderException;</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#afca418a678615599cab230f3980f3e03">  121</a></span>&#160;    Signature <a class="code" href="../../de/d35/a19781.html#afca418a678615599cab230f3980f3e03">getSignature</a>(String sigAlgName) throws NoSuchAlgorithmException, NoSuchProviderException;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#aa5659a89b575fff98197257604a56e74">  131</a></span>&#160;    SSLSocketFactory <a class="code" href="../../de/d35/a19781.html#aa5659a89b575fff98197257604a56e74">wrapFactoryForTruststore</a>(SSLSocketFactory delegate);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../de/d35/a19781.html#a4d395bd6f7f8a14e0e2435ac99d1f7a5">  136</a></span>&#160;    default String[] <a class="code" href="../../de/d35/a19781.html#a4d395bd6f7f8a14e0e2435ac99d1f7a5">getSupportedRsaKeySizes</a>() {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> String[] {<span class="stringliteral">&quot;1024&quot;</span>, <span class="stringliteral">&quot;2048&quot;</span>, <span class="stringliteral">&quot;3072&quot;</span>, <span class="stringliteral">&quot;4096&quot;</span>};</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;}</div>
+<div class="ttc" id="aa19769_html"><div class="ttname"><a href="../../d6/dfb/a19769.html">org.keycloak.common.crypto.CertificateUtilsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d1a/a00485_source.html#l00033">CertificateUtilsProvider.java:33</a></div></div>
+<div class="ttc" id="aa19781_html"><div class="ttname"><a href="../../de/d35/a19781.html">org.keycloak.common.crypto.CryptoProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d0f/a00494_source.html#l00031">CryptoProvider.java:31</a></div></div>
+<div class="ttc" id="aa19781_html_a1044e2c92d53bca0c7250fcef6cdb931"><div class="ttname"><a href="../../de/d35/a19781.html#a1044e2c92d53bca0c7250fcef6cdb931">org.keycloak.common.crypto.CryptoProvider.getCertPathBuilder</a></div><div class="ttdeci">CertPathBuilder getCertPathBuilder()</div></div>
+<div class="ttc" id="aa19781_html_a1a915b8b02c0264a5886333069b1eda2"><div class="ttname"><a href="../../de/d35/a19781.html#a1a915b8b02c0264a5886333069b1eda2">org.keycloak.common.crypto.CryptoProvider.getSupportedKeyStoreTypes</a></div><div class="ttdeci">default Stream&lt; KeystoreFormat &gt; getSupportedKeyStoreTypes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d0f/a00494_source.html#l00103">CryptoProvider.java:103</a></div></div>
+<div class="ttc" id="aa19781_html_a235a89169003c33280aeb6328e2cabc9"><div class="ttname"><a href="../../de/d35/a19781.html#a235a89169003c33280aeb6328e2cabc9">org.keycloak.common.crypto.CryptoProvider.getAesGcmCipher</a></div><div class="ttdeci">Cipher getAesGcmCipher()</div></div>
+<div class="ttc" id="aa19781_html_a29cefa3540ee551805085d17f036bbb3"><div class="ttname"><a href="../../de/d35/a19781.html#a29cefa3540ee551805085d17f036bbb3">org.keycloak.common.crypto.CryptoProvider.getX509CertFactory</a></div><div class="ttdeci">CertificateFactory getX509CertFactory()</div></div>
+<div class="ttc" id="aa19781_html_a389f6586b0040642fad31d6d812cd53d"><div class="ttname"><a href="../../de/d35/a19781.html#a389f6586b0040642fad31d6d812cd53d">org.keycloak.common.crypto.CryptoProvider.getKeyStore</a></div><div class="ttdeci">KeyStore getKeyStore(KeystoreFormat format)</div></div>
+<div class="ttc" id="aa19781_html_a48d80db4f3722db4cf8bcf7ee1c180ec"><div class="ttname"><a href="../../de/d35/a19781.html#a48d80db4f3722db4cf8bcf7ee1c180ec">org.keycloak.common.crypto.CryptoProvider.getCertStore</a></div><div class="ttdeci">CertStore getCertStore(CollectionCertStoreParameters collectionCertStoreParameters)</div></div>
+<div class="ttc" id="aa19781_html_a4d395bd6f7f8a14e0e2435ac99d1f7a5"><div class="ttname"><a href="../../de/d35/a19781.html#a4d395bd6f7f8a14e0e2435ac99d1f7a5">org.keycloak.common.crypto.CryptoProvider.getSupportedRsaKeySizes</a></div><div class="ttdeci">default String[] getSupportedRsaKeySizes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d0f/a00494_source.html#l00136">CryptoProvider.java:136</a></div></div>
+<div class="ttc" id="aa19781_html_a52e71b7ff107535e0f8463316686c718"><div class="ttname"><a href="../../de/d35/a19781.html#a52e71b7ff107535e0f8463316686c718">org.keycloak.common.crypto.CryptoProvider.getBouncyCastleProvider</a></div><div class="ttdeci">Provider getBouncyCastleProvider()</div></div>
+<div class="ttc" id="aa19781_html_a757bb339dee775ffb7d554c8dc4b7dfd"><div class="ttname"><a href="../../de/d35/a19781.html#a757bb339dee775ffb7d554c8dc4b7dfd">org.keycloak.common.crypto.CryptoProvider.getSecretKeyFact</a></div><div class="ttdeci">SecretKeyFactory getSecretKeyFact(String keyAlgorithm)</div></div>
+<div class="ttc" id="aa19781_html_a7ae181e21309cc9d1154893bf0f8051e"><div class="ttname"><a href="../../de/d35/a19781.html#a7ae181e21309cc9d1154893bf0f8051e">org.keycloak.common.crypto.CryptoProvider.getKeyPairGen</a></div><div class="ttdeci">KeyPairGenerator getKeyPairGen(String algorithm)</div></div>
+<div class="ttc" id="aa19781_html_a8ef3b38c3070bd5a38ca53779cc836ad"><div class="ttname"><a href="../../de/d35/a19781.html#a8ef3b38c3070bd5a38ca53779cc836ad">org.keycloak.common.crypto.CryptoProvider.getPemUtils</a></div><div class="ttdeci">PemUtilsProvider getPemUtils()</div></div>
+<div class="ttc" id="aa19781_html_a96b4f335262cd9ea1cd1f5a099f2dc77"><div class="ttname"><a href="../../de/d35/a19781.html#a96b4f335262cd9ea1cd1f5a099f2dc77">org.keycloak.common.crypto.CryptoProvider.getAlgorithmProvider</a></div><div class="ttdeci">&lt; T &gt; T getAlgorithmProvider(Class&lt; T &gt; clazz, String algorithm)</div></div>
+<div class="ttc" id="aa19781_html_a98424706f865e07fa9a6d952440a4452"><div class="ttname"><a href="../../de/d35/a19781.html#a98424706f865e07fa9a6d952440a4452">org.keycloak.common.crypto.CryptoProvider.getCertificateUtils</a></div><div class="ttdeci">CertificateUtilsProvider getCertificateUtils()</div></div>
+<div class="ttc" id="aa19781_html_aa5659a89b575fff98197257604a56e74"><div class="ttname"><a href="../../de/d35/a19781.html#aa5659a89b575fff98197257604a56e74">org.keycloak.common.crypto.CryptoProvider.wrapFactoryForTruststore</a></div><div class="ttdeci">SSLSocketFactory wrapFactoryForTruststore(SSLSocketFactory delegate)</div></div>
+<div class="ttc" id="aa19781_html_ab48f2379d9f417f847d30fc3a1f62b0d"><div class="ttname"><a href="../../de/d35/a19781.html#ab48f2379d9f417f847d30fc3a1f62b0d">org.keycloak.common.crypto.CryptoProvider.getIdentityExtractorProvider</a></div><div class="ttdeci">UserIdentityExtractorProvider getIdentityExtractorProvider()</div></div>
+<div class="ttc" id="aa19781_html_abac44984e2f9e05c4e95f10b1398c37e"><div class="ttname"><a href="../../de/d35/a19781.html#abac44984e2f9e05c4e95f10b1398c37e">org.keycloak.common.crypto.CryptoProvider.order</a></div><div class="ttdeci">int order()</div></div>
+<div class="ttc" id="aa19781_html_ac0a772b4e69ae922c57847b5e8619dda"><div class="ttname"><a href="../../de/d35/a19781.html#ac0a772b4e69ae922c57847b5e8619dda">org.keycloak.common.crypto.CryptoProvider.getKeyFactory</a></div><div class="ttdeci">KeyFactory getKeyFactory(String algorithm)</div></div>
+<div class="ttc" id="aa19781_html_ac82055715f0c28537570798427c38646"><div class="ttname"><a href="../../de/d35/a19781.html#ac82055715f0c28537570798427c38646">org.keycloak.common.crypto.CryptoProvider.getOCSPProver</a></div><div class="ttdeci">&lt; T &gt; T getOCSPProver(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa19781_html_ad801d98200b36106fa51e8d7c5e0a24b"><div class="ttname"><a href="../../de/d35/a19781.html#ad801d98200b36106fa51e8d7c5e0a24b">org.keycloak.common.crypto.CryptoProvider.getAesCbcCipher</a></div><div class="ttdeci">Cipher getAesCbcCipher()</div></div>
+<div class="ttc" id="aa19781_html_ae245ce587c60a6914cb6a494c5e7907a"><div class="ttname"><a href="../../de/d35/a19781.html#ae245ce587c60a6914cb6a494c5e7907a">org.keycloak.common.crypto.CryptoProvider.createECParams</a></div><div class="ttdeci">ECParameterSpec createECParams(String curveName)</div></div>
+<div class="ttc" id="aa19781_html_ae5cbb871e8338d7dd369cd5a8f6ad157"><div class="ttname"><a href="../../de/d35/a19781.html#ae5cbb871e8338d7dd369cd5a8f6ad157">org.keycloak.common.crypto.CryptoProvider.getEcdsaCryptoProvider</a></div><div class="ttdeci">ECDSACryptoProvider getEcdsaCryptoProvider()</div></div>
+<div class="ttc" id="aa19781_html_afca418a678615599cab230f3980f3e03"><div class="ttname"><a href="../../de/d35/a19781.html#afca418a678615599cab230f3980f3e03">org.keycloak.common.crypto.CryptoProvider.getSignature</a></div><div class="ttdeci">Signature getSignature(String sigAlgName)</div></div>
+<div class="ttc" id="aa19785_html"><div class="ttname"><a href="../../d0/dc0/a19785.html">org.keycloak.common.crypto.ECDSACryptoProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1e/a00497_source.html#l00007">ECDSACryptoProvider.java:7</a></div></div>
+<div class="ttc" id="aa19793_html"><div class="ttname"><a href="../../d1/dce/a19793.html">org.keycloak.common.crypto.PemUtilsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de5/a00503_source.html#l00040">PemUtilsProvider.java:40</a></div></div>
+<div class="ttc" id="aa19801_html"><div class="ttname"><a href="../../d4/dcb/a19801.html">org.keycloak.common.crypto.UserIdentityExtractorProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/db6/a00509_source.html#l00039">UserIdentityExtractorProvider.java:39</a></div></div>
+<div class="ttc" id="aa20009_html"><div class="ttname"><a href="../../d0/d7b/a20009.html">org.keycloak.common.util.KeystoreUtil.KeystoreFormat</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d0a/a00602_source.html#l00040">KeystoreUtil.java:40</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_bdd9a5d540de89e9fe90efdfc6973a4f.html">common</a></li><li class="navelem"><a class="el" href="../../dir_4e4d22e38ca4e2e8207825ee2d00bc54.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a9f1b5bfd1d23962ca37c3152df8d100.html">main</a></li><li class="navelem"><a class="el" href="../../dir_10f0f5dd8d2cd00530569f057daf28c7.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e7b86cb0d495a5211d43b38faf2c2f82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ec645f57e075ca119e4e8abc852014df.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_16a90a679eccb39ae6d176c57d4df90a.html">common</a></li><li class="navelem"><a class="el" href="../../dir_9dd93144cfda05ef4a3afc539275820f.html">crypto</a></li><li class="navelem"><a class="el" href="../../d5/d0f/a00494.html">CryptoProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

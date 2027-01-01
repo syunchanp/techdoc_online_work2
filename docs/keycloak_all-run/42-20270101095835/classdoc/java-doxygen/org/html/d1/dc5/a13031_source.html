@@ -1,0 +1,381 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oidc/utils/PkceUtils.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/dc5/a13031_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PkceUtils.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/dc5/a13031.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oidc.utils;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.regex.Matcher;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.OAuth2Constants;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.OAuthErrorException;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Base64Url;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.SecretGenerator;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.HashException;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.events.Details;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.events.Errors;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventBuilder;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.crypto.HashUtils;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCLoginProtocol;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.services.CorsErrorResponseException;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.services.cors.Cors;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html">   26</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../de/d27/a39525.html">PkceUtils</a> {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">   28</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a> = Logger.getLogger(<a class="code" href="../../de/d27/a39525.html">PkceUtils</a>.class);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a79530556c15e7d7fa0d82c90f8347627">   30</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../de/d27/a39525.html#a79530556c15e7d7fa0d82c90f8347627">VALID_CODE_VERIFIER_PATTERN</a> = Pattern.compile(<span class="stringliteral">&quot;^[0-9a-zA-Z\\-\\.~_]+$&quot;</span>);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a5a91aba4fb6e8cf16086f3c08093ca32">   32</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../de/d27/a39525.html#a5a91aba4fb6e8cf16086f3c08093ca32">generateCodeVerifier</a>() {</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/d7f/a19897.html">Base64Url</a>.<a class="code" href="../../d5/d7f/a19897.html#a49d797208ee78e946146c34acbde34ee">encode</a>(<a class="code" href="../../df/d54/a20097.html">SecretGenerator</a>.<a class="code" href="../../df/d54/a20097.html#ac0472ea07b8ff9fee52117c7cab473b0">getInstance</a>().<a class="code" href="../../df/d54/a20097.html#a7bba5724d881cc4f6dd0279fe6c34906">randomBytes</a>(64));</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;    }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#aa030325a261b67be274cc6070cd1e68d">   36</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../de/d27/a39525.html#aa030325a261b67be274cc6070cd1e68d">encodeCodeChallenge</a>(String codeVerifier, String codeChallengeMethod) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;            <span class="keywordflow">switch</span> (codeChallengeMethod) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;                <span class="keywordflow">case</span> <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a04cf6ad5b27dffa9d5391005bbb66c60">PKCE_METHOD_S256</a>:</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;                    <span class="keywordflow">return</span> <a class="code" href="../../de/d27/a39525.html#a003a6cd3975b81cb4c29e3a075d77741">generateS256CodeChallenge</a>(codeVerifier);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                <span class="keywordflow">case</span> <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a1bb3f5d5efd8b137eeb9ceddf3a20077">PKCE_METHOD_PLAIN</a>:</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;                    <span class="comment">// fall-trhough</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;                <span class="keywordflow">default</span>:</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;                    <span class="keywordflow">return</span> codeVerifier;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        } <span class="keywordflow">catch</span>(Exception ex) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    <span class="comment">// https://tools.ietf.org/html/rfc7636#section-4.6</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a003a6cd3975b81cb4c29e3a075d77741">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../de/d27/a39525.html#a003a6cd3975b81cb4c29e3a075d77741">generateS256CodeChallenge</a>(String codeVerifier) <span class="keywordflow">throws</span> <a class="code" href="../../de/db3/a20225.html">HashException</a> {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d9d/a20441.html">HashUtils</a>.<a class="code" href="../../d6/d9d/a20441.html#a679bd15e5890556d5bcd9925998bc0e0">sha256UrlEncodedHash</a>(codeVerifier, StandardCharsets.ISO_8859_1);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#afb7d24bf8bdc4bd760324b273338c2fd">   56</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../de/d27/a39525.html#afb7d24bf8bdc4bd760324b273338c2fd">validateCodeChallenge</a>(String verifier, String codeChallenge, String codeChallengeMethod) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <span class="keywordflow">switch</span> (codeChallengeMethod) {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                <span class="keywordflow">case</span> <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a1bb3f5d5efd8b137eeb9ceddf3a20077">PKCE_METHOD_PLAIN</a>:</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                    <span class="keywordflow">return</span> verifier.equals(codeChallenge);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                <span class="keywordflow">case</span> <a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a04cf6ad5b27dffa9d5391005bbb66c60">PKCE_METHOD_S256</a>:</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                    <span class="keywordflow">return</span> <a class="code" href="../../de/d27/a39525.html#a003a6cd3975b81cb4c29e3a075d77741">generateS256CodeChallenge</a>(verifier).equals(codeChallenge);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                <span class="keywordflow">default</span>:</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        } <span class="keywordflow">catch</span>(Exception ex) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#af11783cbcf25ed9077c25411b6c682ef">   72</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../de/d27/a39525.html#af11783cbcf25ed9077c25411b6c682ef">checkPKCEParams</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, String codeChallengeMethod, String codeChallenge) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        String pkceCodeChallengeMethod = <a class="code" href="../../d9/d60/a39241.html">OIDCAdvancedConfigWrapper</a>.<a class="code" href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">fromClientModel</a>(client).<a class="code" href="../../d9/d60/a39241.html#a430cc4fdf30e8e62cf4f654fa627f6df">getPkceCodeChallengeMethod</a>();</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">if</span> (pkceCodeChallengeMethod != <span class="keyword">null</span> &amp;&amp; !pkceCodeChallengeMethod.isEmpty()) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d27/a39525.html#a0513167f34172382beb3f34b5351fb22">checkParamsForPkceEnforcedClient</a>(codeChallengeMethod, pkceCodeChallengeMethod, codeChallenge);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <span class="comment">// if PKCE Activation is OFF, execute the codes implemented in KEYCLOAK-2604</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d27/a39525.html#a99593a257cd172a475ee9ef1c8292ff4">checkParamsForPkceNotEnforcedClient</a>(codeChallengeMethod, pkceCodeChallengeMethod, codeChallenge);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a0513167f34172382beb3f34b5351fb22">   83</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d27/a39525.html#a0513167f34172382beb3f34b5351fb22">checkParamsForPkceEnforcedClient</a>(String codeVerifier, String codeChallenge, String codeChallengeMethod, String authUserId, String authUsername, <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> event, <a class="code" href="../../dc/d3f/a34929.html">Cors</a> cors) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="comment">// check whether code verifier is specified</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">if</span> (codeVerifier == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            String errorMessage = <span class="stringliteral">&quot;PKCE code verifier not specified&quot;</span>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            <span class="keyword">event</span>.detail(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, errorMessage);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            <span class="keyword">event</span>.error(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#ace64345af305f7f4fe24a026c19af04b">CODE_VERIFIER_MISSING</a>);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d85/a40853.html">CorsErrorResponseException</a>(cors, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">INVALID_GRANT</a>, errorMessage, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        <a class="code" href="../../de/d27/a39525.html#a82e129a19cda1086a7c3e72f3ca46ba6">verifyCodeVerifier</a>(codeVerifier, codeChallenge, codeChallengeMethod, authUserId, authUsername, event, cors);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    }</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a99593a257cd172a475ee9ef1c8292ff4">   94</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d27/a39525.html#a99593a257cd172a475ee9ef1c8292ff4">checkParamsForPkceNotEnforcedClient</a>(String codeVerifier, String codeChallenge, String codeChallengeMethod, String authUserId, String authUsername, <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> event, <a class="code" href="../../dc/d3f/a34929.html">Cors</a> cors) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordflow">if</span> (codeChallenge != <span class="keyword">null</span> &amp;&amp; codeVerifier == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            String errorMessage = <span class="stringliteral">&quot;PKCE code verifier not specified&quot;</span>;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            <span class="keyword">event</span>.detail(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, errorMessage);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            <span class="keyword">event</span>.error(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#ace64345af305f7f4fe24a026c19af04b">CODE_VERIFIER_MISSING</a>);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d85/a40853.html">CorsErrorResponseException</a>(cors, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">INVALID_GRANT</a>, errorMessage, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">if</span> (codeChallenge == <span class="keyword">null</span> &amp;&amp; codeVerifier != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            String errorMessage = <span class="stringliteral">&quot;PKCE code verifier specified but challenge not present in authorization&quot;</span>;</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="keyword">event</span>.detail(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, errorMessage);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <span class="keyword">event</span>.error(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#a185f85d7664809d11c65a79c8f682cd3">INVALID_CODE_VERIFIER</a>);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d85/a40853.html">CorsErrorResponseException</a>(cors, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">INVALID_GRANT</a>, errorMessage, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        }</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <span class="keywordflow">if</span> (codeChallenge != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a82e129a19cda1086a7c3e72f3ca46ba6">verifyCodeVerifier</a>(codeVerifier, codeChallenge, codeChallengeMethod, authUserId, authUsername, event, cors);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    }</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160; </div>
+<div class="line"><a name="l00114"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a82e129a19cda1086a7c3e72f3ca46ba6">  114</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d27/a39525.html#a82e129a19cda1086a7c3e72f3ca46ba6">verifyCodeVerifier</a>(String codeVerifier, String codeChallenge, String codeChallengeMethod, String authUserId, String authUsername, <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> event, <a class="code" href="../../dc/d3f/a34929.html">Cors</a> cors) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="comment">// check whether code verifier is formatted along with the PKCE specification</span></div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../de/d27/a39525.html#ad4374d4d95125645979add84d1247754">isValidPkceCodeVerifier</a>(codeVerifier)) {</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            String errorReason = <span class="stringliteral">&quot;Invalid code verifier&quot;</span>;</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            String errorMessage = <span class="stringliteral">&quot;PKCE verification failed: &quot;</span> + errorReason;</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            <span class="keyword">event</span>.detail(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, errorReason);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            <span class="keyword">event</span>.error(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#a185f85d7664809d11c65a79c8f682cd3">INVALID_CODE_VERIFIER</a>);</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d85/a40853.html">CorsErrorResponseException</a>(cors, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">INVALID_GRANT</a>, errorMessage, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot;PKCE supporting Client, codeVerifier = %s&quot;</span>, codeVerifier);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        String codeVerifierEncoded = codeVerifier;</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            <span class="comment">// https://tools.ietf.org/html/rfc7636#section-4.2</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            <span class="comment">// plain or S256</span></div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <span class="keywordflow">if</span> (codeChallengeMethod != <span class="keyword">null</span> &amp;&amp; codeChallengeMethod.equals(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a04cf6ad5b27dffa9d5391005bbb66c60">PKCE_METHOD_S256</a>)) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot;PKCE codeChallengeMethod = %s&quot;</span>, codeChallengeMethod);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                codeVerifierEncoded = <a class="code" href="../../de/d27/a39525.html">PkceUtils</a>.<a class="code" href="../../de/d27/a39525.html#a003a6cd3975b81cb4c29e3a075d77741">generateS256CodeChallenge</a>(codeVerifier);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debug(<span class="stringliteral">&quot;PKCE codeChallengeMethod is plain&quot;</span>);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                codeVerifierEncoded = codeVerifier;</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        } <span class="keywordflow">catch</span> (Exception nae) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            String errorReason = <span class="stringliteral">&quot;Unsupported algorithm specified&quot;</span>;</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            String errorMessage = <span class="stringliteral">&quot;PKCE verification failed: &quot;</span> + errorReason;</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            <span class="keyword">event</span>.detail(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, errorReason);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;            <span class="keyword">event</span>.error(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#af9051a715de2f9babdd8132893fadcdc">PKCE_VERIFICATION_FAILED</a>);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d85/a40853.html">CorsErrorResponseException</a>(cors, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">INVALID_GRANT</a>, errorMessage, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        <span class="keywordflow">if</span> (!codeChallenge.equals(codeVerifierEncoded)) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            String errorReason = <span class="stringliteral">&quot;Code mismatch&quot;</span>;</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            String errorMessage = <span class="stringliteral">&quot;PKCE verification failed: &quot;</span> + errorReason;</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            <span class="keyword">event</span>.detail(<a class="code" href="../../df/dc1/a33681.html">Details</a>.<a class="code" href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">REASON</a>, errorReason);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            <span class="keyword">event</span>.error(<a class="code" href="../../d4/db3/a33685.html">Errors</a>.<a class="code" href="../../d4/db3/a33685.html#af9051a715de2f9babdd8132893fadcdc">PKCE_VERIFICATION_FAILED</a>);</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d85/a40853.html">CorsErrorResponseException</a>(cors, <a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">INVALID_GRANT</a>, errorMessage, Response.Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot;PKCE verification success. codeVerifierEncoded = %s, codeChallenge = %s&quot;</span>, codeVerifierEncoded, codeChallenge);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;    }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#ad4374d4d95125645979add84d1247754">  155</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../de/d27/a39525.html#ad4374d4d95125645979add84d1247754">isValidPkceCodeVerifier</a>(String codeVerifier) {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        <span class="keywordflow">if</span> (codeVerifier.length() &lt; <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a60a389ad3de277744aaa161ca0a46887">PKCE_CODE_VERIFIER_MIN_LENGTH</a>) {</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot; Error: PKCE codeVerifier length under lower limit , codeVerifier = %s&quot;</span>, codeVerifier);</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        <span class="keywordflow">if</span> (codeVerifier.length() &gt; <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#ade0b9c9b65db95c61aeb7a4632ce399a">PKCE_CODE_VERIFIER_MAX_LENGTH</a>) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot; Error: PKCE codeVerifier length over upper limit , codeVerifier = %s&quot;</span>, codeVerifier);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        }</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        Matcher m = <a class="code" href="../../de/d27/a39525.html#a79530556c15e7d7fa0d82c90f8347627">VALID_CODE_VERIFIER_PATTERN</a>.matcher(codeVerifier);</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        <span class="keywordflow">return</span> m.matches();</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;    }</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160; </div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;    <span class="comment">// https://tools.ietf.org/html/rfc7636#section-4</span></div>
+<div class="line"><a name="l00169"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a259917d80740f6056361c6f14626936a">  169</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../de/d27/a39525.html#a259917d80740f6056361c6f14626936a">isValidPkceCodeChallenge</a>(String codeChallenge) {</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <span class="keywordflow">if</span> (codeChallenge.length() &lt; <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a3c0a7793260b59d8a329df7b412791f3">PKCE_CODE_CHALLENGE_MIN_LENGTH</a>) {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot;PKCE codeChallenge length under lower limit , codeChallenge = %s&quot;</span>, codeChallenge);</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        }</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        <span class="keywordflow">if</span> (codeChallenge.length() &gt; <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#acdf6c38f23bfdd792f138b3b2c9d26bb">PKCE_CODE_CHALLENGE_MAX_LENGTH</a>) {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debugf(<span class="stringliteral">&quot;PKCE codeChallenge length over upper limit , codeChallenge = %s&quot;</span>, codeChallenge);</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        }</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        Matcher m = <a class="code" href="../../de/d27/a39525.html#a79530556c15e7d7fa0d82c90f8347627">VALID_CODE_VERIFIER_PATTERN</a>.matcher(codeChallenge);</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <span class="keywordflow">return</span> m.matches();</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    }</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160; </div>
+<div class="line"><a name="l00182"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a50e036320c606079fb6113d4dd9c7273">  182</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> String <a class="code" href="../../de/d27/a39525.html#a50e036320c606079fb6113d4dd9c7273">checkParamsForPkceEnforcedClient</a>(String codeChallengeMethod, String pkceCodeChallengeMethod, String codeChallenge) {</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        <span class="comment">// check whether code challenge method is specified</span></div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <span class="keywordflow">if</span> (codeChallengeMethod == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.info(<span class="stringliteral">&quot;PKCE enforced Client without code challenge method.&quot;</span>);</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Missing parameter: &quot;</span> + <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#afc89f40743bf69d9a6d5c3a72dafac79">CODE_CHALLENGE_METHOD_PARAM</a>;</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;        }</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        <span class="comment">// check whether specified code challenge method is configured one in advance</span></div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        <span class="keywordflow">if</span> (!codeChallengeMethod.equals(pkceCodeChallengeMethod)) {</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.info(<span class="stringliteral">&quot;PKCE enforced Client code challenge method is not matching the configured one.&quot;</span>);</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Invalid parameter: code challenge method is not matching the configured one&quot;</span>;</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;        <span class="comment">// check whether code challenge is specified</span></div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        <span class="keywordflow">if</span> (codeChallenge == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.info(<span class="stringliteral">&quot;PKCE supporting Client without code challenge&quot;</span>);</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Missing parameter: &quot;</span> + <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#ab04eba7f345aea8915e17d42e3394864">CODE_CHALLENGE_PARAM</a>;</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        }</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;        <span class="comment">// check whether code challenge is formatted along with the PKCE specification</span></div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../de/d27/a39525.html#a259917d80740f6056361c6f14626936a">isValidPkceCodeChallenge</a>(codeChallenge)) {</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.infof(<span class="stringliteral">&quot;PKCE supporting Client with invalid code challenge specified in PKCE, codeChallenge = %s&quot;</span>, codeChallenge);</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Invalid parameter: &quot;</span> + <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#ab04eba7f345aea8915e17d42e3394864">CODE_CHALLENGE_PARAM</a>;</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        }</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;    }</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160; </div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../de/d27/a39525.html#a31a0c8a29c28124ac9bec3d2e568ece0">  206</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> String <a class="code" href="../../de/d27/a39525.html#a31a0c8a29c28124ac9bec3d2e568ece0">checkParamsForPkceNotEnforcedClient</a>(String codeChallengeMethod, String pkceCodeChallengeMethod, String codeChallenge) {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        <span class="keywordflow">if</span> (codeChallenge == <span class="keyword">null</span> &amp;&amp; codeChallengeMethod != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.info(<span class="stringliteral">&quot;PKCE supporting Client without code challenge&quot;</span>);</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Missing parameter: &quot;</span> + <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#ab04eba7f345aea8915e17d42e3394864">CODE_CHALLENGE_PARAM</a>;</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        }</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        <span class="comment">// based on code_challenge value decide whether this client(RP) supports PKCE</span></div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;        <span class="keywordflow">if</span> (codeChallenge == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.debug(<span class="stringliteral">&quot;PKCE non-supporting Client&quot;</span>);</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        }</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160; </div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;        <span class="keywordflow">if</span> (codeChallengeMethod != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;            <span class="comment">// https://tools.ietf.org/html/rfc7636#section-4.2</span></div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;            <span class="comment">// plain or S256</span></div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;            <span class="keywordflow">if</span> (!codeChallengeMethod.equals(<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a4f853e065a6583ef7d69d8a45ee9ee02">PKCE_METHOD_S256</a>) &amp;&amp; !codeChallengeMethod.equals(<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a5da30c315024f64407b0b08941fc66c2">PKCE_METHOD_PLAIN</a>)) {</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;                <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.infof(<span class="stringliteral">&quot;PKCE supporting Client with invalid code challenge method not specified in PKCE, codeChallengeMethod = %s&quot;</span>, codeChallengeMethod);</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;                <span class="keywordflow">return</span> <span class="stringliteral">&quot;Invalid parameter: &quot;</span> + <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#afc89f40743bf69d9a6d5c3a72dafac79">CODE_CHALLENGE_METHOD_PARAM</a>;</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;            }</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../de/d27/a39525.html#a259917d80740f6056361c6f14626936a">isValidPkceCodeChallenge</a>(codeChallenge)) {</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;            <a class="code" href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">logger</a>.infof(<span class="stringliteral">&quot;PKCE supporting Client with invalid code challenge specified in PKCE, codeChallenge = %s&quot;</span>, codeChallenge);</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;            <span class="keywordflow">return</span> <span class="stringliteral">&quot;Invalid parameter: &quot;</span> + <a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#ab04eba7f345aea8915e17d42e3394864">CODE_CHALLENGE_PARAM</a>;</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;        }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;    }</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;}</div>
+<div class="ttc" id="aa19897_html"><div class="ttname"><a href="../../d5/d7f/a19897.html">org.keycloak.common.util.Base64Url</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/deb/a00545_source.html#l00027">Base64Url.java:27</a></div></div>
+<div class="ttc" id="aa19897_html_a49d797208ee78e946146c34acbde34ee"><div class="ttname"><a href="../../d5/d7f/a19897.html#a49d797208ee78e946146c34acbde34ee">org.keycloak.common.util.Base64Url.encode</a></div><div class="ttdeci">static String encode(byte[] bytes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/deb/a00545_source.html#l00032">Base64Url.java:32</a></div></div>
+<div class="ttc" id="aa20097_html"><div class="ttname"><a href="../../df/d54/a20097.html">org.keycloak.common.util.SecretGenerator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00008">SecretGenerator.java:8</a></div></div>
+<div class="ttc" id="aa20097_html_a7bba5724d881cc4f6dd0279fe6c34906"><div class="ttname"><a href="../../df/d54/a20097.html#a7bba5724d881cc4f6dd0279fe6c34906">org.keycloak.common.util.SecretGenerator.randomBytes</a></div><div class="ttdeci">byte[] randomBytes()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00091">SecretGenerator.java:91</a></div></div>
+<div class="ttc" id="aa20097_html_ac0472ea07b8ff9fee52117c7cab473b0"><div class="ttname"><a href="../../df/d54/a20097.html#ac0472ea07b8ff9fee52117c7cab473b0">org.keycloak.common.util.SecretGenerator.getInstance</a></div><div class="ttdeci">static SecretGenerator getInstance()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00039">SecretGenerator.java:39</a></div></div>
+<div class="ttc" id="aa20225_html"><div class="ttname"><a href="../../de/db3/a20225.html">org.keycloak.crypto.HashException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d7c/a00722_source.html#l00023">HashException.java:23</a></div></div>
+<div class="ttc" id="aa20441_html"><div class="ttname"><a href="../../d6/d9d/a20441.html">org.keycloak.jose.jws.crypto.HashUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d49/a00863_source.html#l00032">HashUtils.java:32</a></div></div>
+<div class="ttc" id="aa20441_html_a679bd15e5890556d5bcd9925998bc0e0"><div class="ttname"><a href="../../d6/d9d/a20441.html#a679bd15e5890556d5bcd9925998bc0e0">org.keycloak.jose.jws.crypto.HashUtils.sha256UrlEncodedHash</a></div><div class="ttdeci">static String sha256UrlEncodedHash(String input, Charset charset)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d49/a00863_source.html#l00078">HashUtils.java:78</a></div></div>
+<div class="ttc" id="aa20501_html"><div class="ttname"><a href="../../da/db7/a20501.html">org.keycloak.OAuth2Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00027">OAuth2Constants.java:27</a></div></div>
+<div class="ttc" id="aa20501_html_a04cf6ad5b27dffa9d5391005bbb66c60"><div class="ttname"><a href="../../da/db7/a20501.html#a04cf6ad5b27dffa9d5391005bbb66c60">org.keycloak.OAuth2Constants.PKCE_METHOD_S256</a></div><div class="ttdeci">String PKCE_METHOD_S256</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00124">OAuth2Constants.java:124</a></div></div>
+<div class="ttc" id="aa20501_html_a1bb3f5d5efd8b137eeb9ceddf3a20077"><div class="ttname"><a href="../../da/db7/a20501.html#a1bb3f5d5efd8b137eeb9ceddf3a20077">org.keycloak.OAuth2Constants.PKCE_METHOD_PLAIN</a></div><div class="ttdeci">String PKCE_METHOD_PLAIN</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00123">OAuth2Constants.java:123</a></div></div>
+<div class="ttc" id="aa20505_html"><div class="ttname"><a href="../../d2/dd5/a20505.html">org.keycloak.OAuthErrorException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00024">OAuthErrorException.java:24</a></div></div>
+<div class="ttc" id="aa20505_html_ad6562b4930942d379bb54d0c5f69264d"><div class="ttname"><a href="../../d2/dd5/a20505.html#ad6562b4930942d379bb54d0c5f69264d">org.keycloak.OAuthErrorException.INVALID_GRANT</a></div><div class="ttdeci">static final String INVALID_GRANT</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00068">OAuthErrorException.java:68</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa33681_html"><div class="ttname"><a href="../../df/dc1/a33681.html">org.keycloak.events.Details</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d33/a09227_source.html#l00023">Details.java:23</a></div></div>
+<div class="ttc" id="aa33681_html_addfa3d1583c6c06331e72086246ec97d"><div class="ttname"><a href="../../df/dc1/a33681.html#addfa3d1583c6c06331e72086246ec97d">org.keycloak.events.Details.REASON</a></div><div class="ttdeci">String REASON</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d33/a09227_source.html#l00068">Details.java:68</a></div></div>
+<div class="ttc" id="aa33685_html"><div class="ttname"><a href="../../d4/db3/a33685.html">org.keycloak.events.Errors</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00023">Errors.java:23</a></div></div>
+<div class="ttc" id="aa33685_html_a185f85d7664809d11c65a79c8f682cd3"><div class="ttname"><a href="../../d4/db3/a33685.html#a185f85d7664809d11c65a79c8f682cd3">org.keycloak.events.Errors.INVALID_CODE_VERIFIER</a></div><div class="ttdeci">String INVALID_CODE_VERIFIER</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00105">Errors.java:105</a></div></div>
+<div class="ttc" id="aa33685_html_ace64345af305f7f4fe24a026c19af04b"><div class="ttname"><a href="../../d4/db3/a33685.html#ace64345af305f7f4fe24a026c19af04b">org.keycloak.events.Errors.CODE_VERIFIER_MISSING</a></div><div class="ttdeci">String CODE_VERIFIER_MISSING</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00104">Errors.java:104</a></div></div>
+<div class="ttc" id="aa33685_html_af9051a715de2f9babdd8132893fadcdc"><div class="ttname"><a href="../../d4/db3/a33685.html#af9051a715de2f9babdd8132893fadcdc">org.keycloak.events.Errors.PKCE_VERIFICATION_FAILED</a></div><div class="ttdeci">String PKCE_VERIFICATION_FAILED</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d07/a09230_source.html#l00106">Errors.java:106</a></div></div>
+<div class="ttc" id="aa33693_html"><div class="ttname"><a href="../../d4/dcb/a33693.html">org.keycloak.events.EventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00049">EventBuilder.java:49</a></div></div>
+<div class="ttc" id="aa34929_html"><div class="ttname"><a href="../../dc/d3f/a34929.html">org.keycloak.services.cors.Cors</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d7a/a10082_source.html#l00036">Cors.java:36</a></div></div>
+<div class="ttc" id="aa39241_html"><div class="ttname"><a href="../../d9/d60/a39241.html">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00040">OIDCAdvancedConfigWrapper.java:40</a></div></div>
+<div class="ttc" id="aa39241_html_a430cc4fdf30e8e62cf4f654fa627f6df"><div class="ttname"><a href="../../d9/d60/a39241.html#a430cc4fdf30e8e62cf4f654fa627f6df">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper.getPkceCodeChallengeMethod</a></div><div class="ttdeci">String getPkceCodeChallengeMethod()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00327">OIDCAdvancedConfigWrapper.java:327</a></div></div>
+<div class="ttc" id="aa39241_html_a46713a508142904278ec3bcbfdd8c97a"><div class="ttname"><a href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper.fromClientModel</a></div><div class="ttdeci">static OIDCAdvancedConfigWrapper fromClientModel(ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00048">OIDCAdvancedConfigWrapper.java:48</a></div></div>
+<div class="ttc" id="aa39265_html"><div class="ttname"><a href="../../d7/d03/a39265.html">org.keycloak.protocol.oidc.OIDCLoginProtocol</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00086">OIDCLoginProtocol.java:86</a></div></div>
+<div class="ttc" id="aa39265_html_a3c0a7793260b59d8a329df7b412791f3"><div class="ttname"><a href="../../d7/d03/a39265.html#a3c0a7793260b59d8a329df7b412791f3">org.keycloak.protocol.oidc.OIDCLoginProtocol.PKCE_CODE_CHALLENGE_MIN_LENGTH</a></div><div class="ttdeci">static final int PKCE_CODE_CHALLENGE_MIN_LENGTH</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00142">OIDCLoginProtocol.java:142</a></div></div>
+<div class="ttc" id="aa39265_html_a4f853e065a6583ef7d69d8a45ee9ee02"><div class="ttname"><a href="../../d7/d03/a39265.html#a4f853e065a6583ef7d69d8a45ee9ee02">org.keycloak.protocol.oidc.OIDCLoginProtocol.PKCE_METHOD_S256</a></div><div class="ttdeci">static final String PKCE_METHOD_S256</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00151">OIDCLoginProtocol.java:151</a></div></div>
+<div class="ttc" id="aa39265_html_a5da30c315024f64407b0b08941fc66c2"><div class="ttname"><a href="../../d7/d03/a39265.html#a5da30c315024f64407b0b08941fc66c2">org.keycloak.protocol.oidc.OIDCLoginProtocol.PKCE_METHOD_PLAIN</a></div><div class="ttdeci">static final String PKCE_METHOD_PLAIN</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00150">OIDCLoginProtocol.java:150</a></div></div>
+<div class="ttc" id="aa39265_html_a60a389ad3de277744aaa161ca0a46887"><div class="ttname"><a href="../../d7/d03/a39265.html#a60a389ad3de277744aaa161ca0a46887">org.keycloak.protocol.oidc.OIDCLoginProtocol.PKCE_CODE_VERIFIER_MIN_LENGTH</a></div><div class="ttdeci">static final int PKCE_CODE_VERIFIER_MIN_LENGTH</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00146">OIDCLoginProtocol.java:146</a></div></div>
+<div class="ttc" id="aa39265_html_ab04eba7f345aea8915e17d42e3394864"><div class="ttname"><a href="../../d7/d03/a39265.html#ab04eba7f345aea8915e17d42e3394864">org.keycloak.protocol.oidc.OIDCLoginProtocol.CODE_CHALLENGE_PARAM</a></div><div class="ttdeci">static final String CODE_CHALLENGE_PARAM</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00138">OIDCLoginProtocol.java:138</a></div></div>
+<div class="ttc" id="aa39265_html_acdf6c38f23bfdd792f138b3b2c9d26bb"><div class="ttname"><a href="../../d7/d03/a39265.html#acdf6c38f23bfdd792f138b3b2c9d26bb">org.keycloak.protocol.oidc.OIDCLoginProtocol.PKCE_CODE_CHALLENGE_MAX_LENGTH</a></div><div class="ttdeci">static final int PKCE_CODE_CHALLENGE_MAX_LENGTH</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00143">OIDCLoginProtocol.java:143</a></div></div>
+<div class="ttc" id="aa39265_html_ade0b9c9b65db95c61aeb7a4632ce399a"><div class="ttname"><a href="../../d7/d03/a39265.html#ade0b9c9b65db95c61aeb7a4632ce399a">org.keycloak.protocol.oidc.OIDCLoginProtocol.PKCE_CODE_VERIFIER_MAX_LENGTH</a></div><div class="ttdeci">static final int PKCE_CODE_VERIFIER_MAX_LENGTH</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00147">OIDCLoginProtocol.java:147</a></div></div>
+<div class="ttc" id="aa39265_html_afc89f40743bf69d9a6d5c3a72dafac79"><div class="ttname"><a href="../../d7/d03/a39265.html#afc89f40743bf69d9a6d5c3a72dafac79">org.keycloak.protocol.oidc.OIDCLoginProtocol.CODE_CHALLENGE_METHOD_PARAM</a></div><div class="ttdeci">static final String CODE_CHALLENGE_METHOD_PARAM</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00139">OIDCLoginProtocol.java:139</a></div></div>
+<div class="ttc" id="aa39525_html"><div class="ttname"><a href="../../de/d27/a39525.html">org.keycloak.protocol.oidc.utils.PkceUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00026">PkceUtils.java:26</a></div></div>
+<div class="ttc" id="aa39525_html_a003a6cd3975b81cb4c29e3a075d77741"><div class="ttname"><a href="../../de/d27/a39525.html#a003a6cd3975b81cb4c29e3a075d77741">org.keycloak.protocol.oidc.utils.PkceUtils.generateS256CodeChallenge</a></div><div class="ttdeci">static String generateS256CodeChallenge(String codeVerifier)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00052">PkceUtils.java:52</a></div></div>
+<div class="ttc" id="aa39525_html_a0513167f34172382beb3f34b5351fb22"><div class="ttname"><a href="../../de/d27/a39525.html#a0513167f34172382beb3f34b5351fb22">org.keycloak.protocol.oidc.utils.PkceUtils.checkParamsForPkceEnforcedClient</a></div><div class="ttdeci">static void checkParamsForPkceEnforcedClient(String codeVerifier, String codeChallenge, String codeChallengeMethod, String authUserId, String authUsername, EventBuilder event, Cors cors)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00083">PkceUtils.java:83</a></div></div>
+<div class="ttc" id="aa39525_html_a259917d80740f6056361c6f14626936a"><div class="ttname"><a href="../../de/d27/a39525.html#a259917d80740f6056361c6f14626936a">org.keycloak.protocol.oidc.utils.PkceUtils.isValidPkceCodeChallenge</a></div><div class="ttdeci">static boolean isValidPkceCodeChallenge(String codeChallenge)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00169">PkceUtils.java:169</a></div></div>
+<div class="ttc" id="aa39525_html_a31a0c8a29c28124ac9bec3d2e568ece0"><div class="ttname"><a href="../../de/d27/a39525.html#a31a0c8a29c28124ac9bec3d2e568ece0">org.keycloak.protocol.oidc.utils.PkceUtils.checkParamsForPkceNotEnforcedClient</a></div><div class="ttdeci">static String checkParamsForPkceNotEnforcedClient(String codeChallengeMethod, String pkceCodeChallengeMethod, String codeChallenge)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00206">PkceUtils.java:206</a></div></div>
+<div class="ttc" id="aa39525_html_a32e8e42e9313c5346bbc7bd5ba6d16d6"><div class="ttname"><a href="../../de/d27/a39525.html#a32e8e42e9313c5346bbc7bd5ba6d16d6">org.keycloak.protocol.oidc.utils.PkceUtils.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00028">PkceUtils.java:28</a></div></div>
+<div class="ttc" id="aa39525_html_a50e036320c606079fb6113d4dd9c7273"><div class="ttname"><a href="../../de/d27/a39525.html#a50e036320c606079fb6113d4dd9c7273">org.keycloak.protocol.oidc.utils.PkceUtils.checkParamsForPkceEnforcedClient</a></div><div class="ttdeci">static String checkParamsForPkceEnforcedClient(String codeChallengeMethod, String pkceCodeChallengeMethod, String codeChallenge)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00182">PkceUtils.java:182</a></div></div>
+<div class="ttc" id="aa39525_html_a5a91aba4fb6e8cf16086f3c08093ca32"><div class="ttname"><a href="../../de/d27/a39525.html#a5a91aba4fb6e8cf16086f3c08093ca32">org.keycloak.protocol.oidc.utils.PkceUtils.generateCodeVerifier</a></div><div class="ttdeci">static String generateCodeVerifier()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00032">PkceUtils.java:32</a></div></div>
+<div class="ttc" id="aa39525_html_a79530556c15e7d7fa0d82c90f8347627"><div class="ttname"><a href="../../de/d27/a39525.html#a79530556c15e7d7fa0d82c90f8347627">org.keycloak.protocol.oidc.utils.PkceUtils.VALID_CODE_VERIFIER_PATTERN</a></div><div class="ttdeci">static final Pattern VALID_CODE_VERIFIER_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00030">PkceUtils.java:30</a></div></div>
+<div class="ttc" id="aa39525_html_a82e129a19cda1086a7c3e72f3ca46ba6"><div class="ttname"><a href="../../de/d27/a39525.html#a82e129a19cda1086a7c3e72f3ca46ba6">org.keycloak.protocol.oidc.utils.PkceUtils.verifyCodeVerifier</a></div><div class="ttdeci">static void verifyCodeVerifier(String codeVerifier, String codeChallenge, String codeChallengeMethod, String authUserId, String authUsername, EventBuilder event, Cors cors)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00114">PkceUtils.java:114</a></div></div>
+<div class="ttc" id="aa39525_html_a99593a257cd172a475ee9ef1c8292ff4"><div class="ttname"><a href="../../de/d27/a39525.html#a99593a257cd172a475ee9ef1c8292ff4">org.keycloak.protocol.oidc.utils.PkceUtils.checkParamsForPkceNotEnforcedClient</a></div><div class="ttdeci">static void checkParamsForPkceNotEnforcedClient(String codeVerifier, String codeChallenge, String codeChallengeMethod, String authUserId, String authUsername, EventBuilder event, Cors cors)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00094">PkceUtils.java:94</a></div></div>
+<div class="ttc" id="aa39525_html_aa030325a261b67be274cc6070cd1e68d"><div class="ttname"><a href="../../de/d27/a39525.html#aa030325a261b67be274cc6070cd1e68d">org.keycloak.protocol.oidc.utils.PkceUtils.encodeCodeChallenge</a></div><div class="ttdeci">static String encodeCodeChallenge(String codeVerifier, String codeChallengeMethod)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00036">PkceUtils.java:36</a></div></div>
+<div class="ttc" id="aa39525_html_ad4374d4d95125645979add84d1247754"><div class="ttname"><a href="../../de/d27/a39525.html#ad4374d4d95125645979add84d1247754">org.keycloak.protocol.oidc.utils.PkceUtils.isValidPkceCodeVerifier</a></div><div class="ttdeci">static boolean isValidPkceCodeVerifier(String codeVerifier)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00155">PkceUtils.java:155</a></div></div>
+<div class="ttc" id="aa39525_html_af11783cbcf25ed9077c25411b6c682ef"><div class="ttname"><a href="../../de/d27/a39525.html#af11783cbcf25ed9077c25411b6c682ef">org.keycloak.protocol.oidc.utils.PkceUtils.checkPKCEParams</a></div><div class="ttdeci">static String checkPKCEParams(ClientModel client, String codeChallengeMethod, String codeChallenge)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00072">PkceUtils.java:72</a></div></div>
+<div class="ttc" id="aa39525_html_afb7d24bf8bdc4bd760324b273338c2fd"><div class="ttname"><a href="../../de/d27/a39525.html#afb7d24bf8bdc4bd760324b273338c2fd">org.keycloak.protocol.oidc.utils.PkceUtils.validateCodeChallenge</a></div><div class="ttdeci">static boolean validateCodeChallenge(String verifier, String codeChallenge, String codeChallengeMethod)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc5/a13031_source.html#l00056">PkceUtils.java:56</a></div></div>
+<div class="ttc" id="aa40853_html"><div class="ttname"><a href="../../dc/d85/a40853.html">org.keycloak.services.CorsErrorResponseException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/da6/a13838_source.html#l00030">CorsErrorResponseException.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_70998d9a93277817864baa2b0f464f62.html">oidc</a></li><li class="navelem"><a class="el" href="../../dir_8124448b997c0c33f1d8009982076812.html">utils</a></li><li class="navelem"><a class="el" href="../../d1/dc5/a13031.html">PkceUtils.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

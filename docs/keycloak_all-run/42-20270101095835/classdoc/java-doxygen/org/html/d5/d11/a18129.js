@@ -1,0 +1,26 @@
+var a18129 =
+[
+    [ "sync", "d6/d9a/a18130.html", "d6/d9a/a18130" ],
+    [ "BackwardsCompatibilityUserStorage", "d5/d78/a44693.html", "d5/d78/a44693" ],
+    [ "BackwardsCompatibilityUserStorageFactory", "d0/d11/a44701.html", "d0/d11/a44701" ],
+    [ "DummyUserFederationProvider", "da/d35/a44705.html", "da/d35/a44705" ],
+    [ "DummyUserFederationProviderFactory", "de/d5a/a44709.html", "de/d5a/a44709" ],
+    [ "FailableHardcodedStorageProvider", "d4/d4f/a44713.html", "d4/d4f/a44713" ],
+    [ "FailableHardcodedStorageProviderFactory", "d4/d9f/a44721.html", "d4/d9f/a44721" ],
+    [ "FailingUserStorageProvider", "d3/dbf/a44725.html", "d3/dbf/a44725" ],
+    [ "FailingUserStorageProviderFactory", "de/db9/a44729.html", "de/db9/a44729" ],
+    [ "HardcodedClientScopeStorageProvider", "d2/dfb/a44733.html", "d2/dfb/a44733" ],
+    [ "HardcodedClientScopeStorageProviderFactory", "d7/d17/a44741.html", "d7/d17/a44741" ],
+    [ "HardcodedClientStorageProvider", "de/d75/a44745.html", "de/d75/a44745" ],
+    [ "HardcodedClientStorageProviderFactory", "da/d90/a44753.html", "da/d90/a44753" ],
+    [ "HardcodedGroupStorageProvider", "dd/d8d/a44757.html", "dd/d8d/a44757" ],
+    [ "HardcodedGroupStorageProviderFactory", "d6/d07/a44765.html", "d6/d07/a44765" ],
+    [ "HardcodedRoleStorageProvider", "d3/d16/a44769.html", "d3/d16/a44769" ],
+    [ "HardcodedRoleStorageProviderFactory", "db/de4/a44777.html", "db/de4/a44777" ],
+    [ "PassThroughFederatedUserStorageProvider", "d5/da6/a44781.html", "d5/da6/a44781" ],
+    [ "PassThroughFederatedUserStorageProviderFactory", "d2/de8/a44785.html", "d2/de8/a44785" ],
+    [ "UserMapStorage", "d5/d59/a44797.html", "d5/d59/a44797" ],
+    [ "UserMapStorageFactory", "d1/d91/a44801.html", "d1/d91/a44801" ],
+    [ "UserPropertyFileStorage", "d5/d54/a44805.html", "d5/d54/a44805" ],
+    [ "UserPropertyFileStorageFactory", "d1/d24/a44813.html", "d1/d24/a44813" ]
+];

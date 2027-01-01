@@ -1,0 +1,226 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/truststore/SSLSocketFactory.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d2c/a14558_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SSLSocketFactory.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d2c/a14558.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.truststore;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.net.InetAddress;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.net.Socket;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Comparator;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoIntegration;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html">   44</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d8/dc6/a42181.html">SSLSocketFactory</a> <span class="keyword">extends</span> javax.net.ssl.<a class="code" href="../../d8/dc6/a42181.html">SSLSocketFactory</a> implements Comparator {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#ab8239dabac74f08522d2cb94ee55a167">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d8/dc6/a42181.html#ab8239dabac74f08522d2cb94ee55a167">log</a> = Logger.getLogger(<a class="code" href="../../d8/dc6/a42181.html">SSLSocketFactory</a>.class);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a9f0a7b177f7849de9273732d07807fa3">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <a class="code" href="../../d8/dc6/a42181.html">SSLSocketFactory</a> <a class="code" href="../../d8/dc6/a42181.html#a9f0a7b177f7849de9273732d07807fa3">instance</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> javax.net.ssl.<a class="code" href="../../d8/dc6/a42181.html#aca514b82f15b6d0f1fd482b6e0a23f8c">SSLSocketFactory</a> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#aca514b82f15b6d0f1fd482b6e0a23f8c">   52</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d8/dc6/a42181.html#aca514b82f15b6d0f1fd482b6e0a23f8c">SSLSocketFactory</a>() {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <a class="code" href="../../d2/d1e/a35173.html">TruststoreProvider</a> provider = <a class="code" href="../../de/d4c/a42189.html">TruststoreProviderSingleton</a>.<a class="code" href="../../de/d4c/a42189.html#a54d015429b8adf1fb003ef584ebd08cf">get</a>();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        javax.net.ssl.SSLSocketFactory sf = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">if</span> (provider != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            sf = <span class="keyword">new</span> <a class="code" href="../../d2/dfc/a42177.html">JSSETruststoreConfigurator</a>(provider).<a class="code" href="../../d2/dfc/a42177.html#a279ee89455400963fcbe3481f015e1db">getSSLSocketFactory</a>();</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordflow">if</span> (sf == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <a class="code" href="../../d8/dc6/a42181.html#ab8239dabac74f08522d2cb94ee55a167">log</a>.info(<span class="stringliteral">&quot;No truststore provider found - using default SSLSocketFactory&quot;</span>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            sf = (javax.net.ssl.SSLSocketFactory) javax.net.ssl.SSLSocketFactory.getDefault();</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a> = <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">getProvider</a>().<a class="code" href="../../de/d35/a19781.html#aa5659a89b575fff98197257604a56e74">wrapFactoryForTruststore</a>(sf);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a050491ff4ae828b2ccc7dcf7ebc2c1ba">   68</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">synchronized</span> <a class="code" href="../../d8/dc6/a42181.html">SSLSocketFactory</a> <a class="code" href="../../d8/dc6/a42181.html#a050491ff4ae828b2ccc7dcf7ebc2c1ba">getDefault</a>() {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dc6/a42181.html#a9f0a7b177f7849de9273732d07807fa3">instance</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <a class="code" href="../../d8/dc6/a42181.html#a9f0a7b177f7849de9273732d07807fa3">instance</a> = <span class="keyword">new</span> <a class="code" href="../../d8/dc6/a42181.html#aca514b82f15b6d0f1fd482b6e0a23f8c">SSLSocketFactory</a>();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a9f0a7b177f7849de9273732d07807fa3">instance</a>;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    @Override</div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a7e0937ee399e25d4e59a5a661208bfe1">   76</a></span>&#160;    <span class="keyword">public</span> String[] <a class="code" href="../../d8/dc6/a42181.html#a7e0937ee399e25d4e59a5a661208bfe1">getDefaultCipherSuites</a>() {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a7e0937ee399e25d4e59a5a661208bfe1">getDefaultCipherSuites</a>();</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    @Override</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#aeeb8e89e0850ec371d88af92130b22e3">   81</a></span>&#160;    <span class="keyword">public</span> String[] <a class="code" href="../../d8/dc6/a42181.html#aeeb8e89e0850ec371d88af92130b22e3">getSupportedCipherSuites</a>() {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#aeeb8e89e0850ec371d88af92130b22e3">getSupportedCipherSuites</a>();</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    @Override</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">   86</a></span>&#160;    <span class="keyword">public</span> Socket <a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>(Socket socket, String host, <span class="keywordtype">int</span> port, <span class="keywordtype">boolean</span> autoClose) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>(socket, host, port, autoClose);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a0187e9d6ced552249e75d14bbed0d8b4">   91</a></span>&#160;    <span class="keyword">public</span> Socket <a class="code" href="../../d8/dc6/a42181.html#a0187e9d6ced552249e75d14bbed0d8b4">createSocket</a>(String host, <span class="keywordtype">int</span> port) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>(host, port);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    @Override</div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#a183f42fbe81189a24b2b443ba4ba70d6">   96</a></span>&#160;    <span class="keyword">public</span> Socket <a class="code" href="../../d8/dc6/a42181.html#a183f42fbe81189a24b2b443ba4ba70d6">createSocket</a>(String host, <span class="keywordtype">int</span> port, InetAddress localHost, <span class="keywordtype">int</span> localPort) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>(host, port, localHost, localPort);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    @Override</div>
+<div class="line"><a name="l00101"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#acc78e194918039c443040c983d2bd0a5">  101</a></span>&#160;    <span class="keyword">public</span> Socket <a class="code" href="../../d8/dc6/a42181.html#acc78e194918039c443040c983d2bd0a5">createSocket</a>(InetAddress host, <span class="keywordtype">int</span> port) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>(host, port);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    @Override</div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#aab117ef0ac6700b17f1596093b6aed87">  106</a></span>&#160;    <span class="keyword">public</span> Socket <a class="code" href="../../d8/dc6/a42181.html#aab117ef0ac6700b17f1596093b6aed87">createSocket</a>(InetAddress address, <span class="keywordtype">int</span> port, InetAddress localAddress, <span class="keywordtype">int</span> localPort) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>(address, port, localAddress, localPort);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    @Override</div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#aa3de60810597aba18151bf0f572447bd">  111</a></span>&#160;    <span class="keyword">public</span> Socket <a class="code" href="../../d8/dc6/a42181.html#aa3de60810597aba18151bf0f572447bd">createSocket</a>() throws IOException {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">sslsf</a>.<a class="code" href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">createSocket</a>();</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    @Override</div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../d8/dc6/a42181.html#ae1d58129a846657ac3b57bf846197dbd">  116</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d8/dc6/a42181.html#ae1d58129a846657ac3b57bf846197dbd">compare</a>(Object socketFactory1, Object socketFactory2) {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">return</span> socketFactory1.equals(socketFactory2) ? 0 : -1;</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;}</div>
+<div class="ttc" id="aa19777_html"><div class="ttname"><a href="../../df/d8c/a19777.html">org.keycloak.common.crypto.CryptoIntegration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00022">CryptoIntegration.java:22</a></div></div>
+<div class="ttc" id="aa19777_html_a05ed7b4ce0d1999a9e45616fd9ae58c1"><div class="ttname"><a href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">org.keycloak.common.crypto.CryptoIntegration.getProvider</a></div><div class="ttdeci">static CryptoProvider getProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00050">CryptoIntegration.java:50</a></div></div>
+<div class="ttc" id="aa19781_html_aa5659a89b575fff98197257604a56e74"><div class="ttname"><a href="../../de/d35/a19781.html#aa5659a89b575fff98197257604a56e74">org.keycloak.common.crypto.CryptoProvider.wrapFactoryForTruststore</a></div><div class="ttdeci">SSLSocketFactory wrapFactoryForTruststore(SSLSocketFactory delegate)</div></div>
+<div class="ttc" id="aa35173_html"><div class="ttname"><a href="../../d2/d1e/a35173.html">org.keycloak.truststore.TruststoreProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d6c/a10262_source.html#l00033">TruststoreProvider.java:33</a></div></div>
+<div class="ttc" id="aa42177_html"><div class="ttname"><a href="../../d2/dfc/a42177.html">org.keycloak.truststore.JSSETruststoreConfigurator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db6/a14555_source.html#l00030">JSSETruststoreConfigurator.java:30</a></div></div>
+<div class="ttc" id="aa42177_html_a279ee89455400963fcbe3481f015e1db"><div class="ttname"><a href="../../d2/dfc/a42177.html#a279ee89455400963fcbe3481f015e1db">org.keycloak.truststore.JSSETruststoreConfigurator.getSSLSocketFactory</a></div><div class="ttdeci">javax.net.ssl.SSLSocketFactory getSSLSocketFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db6/a14555_source.html#l00050">JSSETruststoreConfigurator.java:50</a></div></div>
+<div class="ttc" id="aa42181_html"><div class="ttname"><a href="../../d8/dc6/a42181.html">org.keycloak.truststore.SSLSocketFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00044">SSLSocketFactory.java:44</a></div></div>
+<div class="ttc" id="aa42181_html_a0187e9d6ced552249e75d14bbed0d8b4"><div class="ttname"><a href="../../d8/dc6/a42181.html#a0187e9d6ced552249e75d14bbed0d8b4">org.keycloak.truststore.SSLSocketFactory.createSocket</a></div><div class="ttdeci">Socket createSocket(String host, int port)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00091">SSLSocketFactory.java:91</a></div></div>
+<div class="ttc" id="aa42181_html_a050491ff4ae828b2ccc7dcf7ebc2c1ba"><div class="ttname"><a href="../../d8/dc6/a42181.html#a050491ff4ae828b2ccc7dcf7ebc2c1ba">org.keycloak.truststore.SSLSocketFactory.getDefault</a></div><div class="ttdeci">static synchronized SSLSocketFactory getDefault()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00068">SSLSocketFactory.java:68</a></div></div>
+<div class="ttc" id="aa42181_html_a183f42fbe81189a24b2b443ba4ba70d6"><div class="ttname"><a href="../../d8/dc6/a42181.html#a183f42fbe81189a24b2b443ba4ba70d6">org.keycloak.truststore.SSLSocketFactory.createSocket</a></div><div class="ttdeci">Socket createSocket(String host, int port, InetAddress localHost, int localPort)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00096">SSLSocketFactory.java:96</a></div></div>
+<div class="ttc" id="aa42181_html_a363aab73057c612604d2c065ebe419c3"><div class="ttname"><a href="../../d8/dc6/a42181.html#a363aab73057c612604d2c065ebe419c3">org.keycloak.truststore.SSLSocketFactory.createSocket</a></div><div class="ttdeci">Socket createSocket(Socket socket, String host, int port, boolean autoClose)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00086">SSLSocketFactory.java:86</a></div></div>
+<div class="ttc" id="aa42181_html_a3e30a93f5170a367451783e4aea55c1a"><div class="ttname"><a href="../../d8/dc6/a42181.html#a3e30a93f5170a367451783e4aea55c1a">org.keycloak.truststore.SSLSocketFactory.sslsf</a></div><div class="ttdeci">final javax.net.ssl.SSLSocketFactory sslsf</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00050">SSLSocketFactory.java:50</a></div></div>
+<div class="ttc" id="aa42181_html_a7e0937ee399e25d4e59a5a661208bfe1"><div class="ttname"><a href="../../d8/dc6/a42181.html#a7e0937ee399e25d4e59a5a661208bfe1">org.keycloak.truststore.SSLSocketFactory.getDefaultCipherSuites</a></div><div class="ttdeci">String[] getDefaultCipherSuites()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00076">SSLSocketFactory.java:76</a></div></div>
+<div class="ttc" id="aa42181_html_a9f0a7b177f7849de9273732d07807fa3"><div class="ttname"><a href="../../d8/dc6/a42181.html#a9f0a7b177f7849de9273732d07807fa3">org.keycloak.truststore.SSLSocketFactory.instance</a></div><div class="ttdeci">static SSLSocketFactory instance</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00048">SSLSocketFactory.java:48</a></div></div>
+<div class="ttc" id="aa42181_html_aa3de60810597aba18151bf0f572447bd"><div class="ttname"><a href="../../d8/dc6/a42181.html#aa3de60810597aba18151bf0f572447bd">org.keycloak.truststore.SSLSocketFactory.createSocket</a></div><div class="ttdeci">Socket createSocket()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00111">SSLSocketFactory.java:111</a></div></div>
+<div class="ttc" id="aa42181_html_aab117ef0ac6700b17f1596093b6aed87"><div class="ttname"><a href="../../d8/dc6/a42181.html#aab117ef0ac6700b17f1596093b6aed87">org.keycloak.truststore.SSLSocketFactory.createSocket</a></div><div class="ttdeci">Socket createSocket(InetAddress address, int port, InetAddress localAddress, int localPort)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00106">SSLSocketFactory.java:106</a></div></div>
+<div class="ttc" id="aa42181_html_ab8239dabac74f08522d2cb94ee55a167"><div class="ttname"><a href="../../d8/dc6/a42181.html#ab8239dabac74f08522d2cb94ee55a167">org.keycloak.truststore.SSLSocketFactory.log</a></div><div class="ttdeci">static final Logger log</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00046">SSLSocketFactory.java:46</a></div></div>
+<div class="ttc" id="aa42181_html_aca514b82f15b6d0f1fd482b6e0a23f8c"><div class="ttname"><a href="../../d8/dc6/a42181.html#aca514b82f15b6d0f1fd482b6e0a23f8c">org.keycloak.truststore.SSLSocketFactory.SSLSocketFactory</a></div><div class="ttdeci">SSLSocketFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00052">SSLSocketFactory.java:52</a></div></div>
+<div class="ttc" id="aa42181_html_acc78e194918039c443040c983d2bd0a5"><div class="ttname"><a href="../../d8/dc6/a42181.html#acc78e194918039c443040c983d2bd0a5">org.keycloak.truststore.SSLSocketFactory.createSocket</a></div><div class="ttdeci">Socket createSocket(InetAddress host, int port)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00101">SSLSocketFactory.java:101</a></div></div>
+<div class="ttc" id="aa42181_html_ae1d58129a846657ac3b57bf846197dbd"><div class="ttname"><a href="../../d8/dc6/a42181.html#ae1d58129a846657ac3b57bf846197dbd">org.keycloak.truststore.SSLSocketFactory.compare</a></div><div class="ttdeci">int compare(Object socketFactory1, Object socketFactory2)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00116">SSLSocketFactory.java:116</a></div></div>
+<div class="ttc" id="aa42181_html_aeeb8e89e0850ec371d88af92130b22e3"><div class="ttname"><a href="../../d8/dc6/a42181.html#aeeb8e89e0850ec371d88af92130b22e3">org.keycloak.truststore.SSLSocketFactory.getSupportedCipherSuites</a></div><div class="ttdeci">String[] getSupportedCipherSuites()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2c/a14558_source.html#l00081">SSLSocketFactory.java:81</a></div></div>
+<div class="ttc" id="aa42189_html"><div class="ttname"><a href="../../de/d4c/a42189.html">org.keycloak.truststore.TruststoreProviderSingleton</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dfb/a14564_source.html#l00023">TruststoreProviderSingleton.java:23</a></div></div>
+<div class="ttc" id="aa42189_html_a54d015429b8adf1fb003ef584ebd08cf"><div class="ttname"><a href="../../de/d4c/a42189.html#a54d015429b8adf1fb003ef584ebd08cf">org.keycloak.truststore.TruststoreProviderSingleton.get</a></div><div class="ttdeci">static TruststoreProvider get()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dfb/a14564_source.html#l00031">TruststoreProviderSingleton.java:31</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_00b5f35d62f4183a08cc95fb806c9d40.html">truststore</a></li><li class="navelem"><a class="el" href="../../d0/d2c/a14558.html">SSLSocketFactory.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

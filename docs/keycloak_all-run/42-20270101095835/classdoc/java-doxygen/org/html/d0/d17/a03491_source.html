@@ -1,0 +1,178 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/entities/AbstractCachedClientScope.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d17/a03491_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AbstractCachedClientScope.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d17/a03491.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno"><a class="line" href="../../d6/d85/a17560.html">    1</a></span>&#160;<span class="keyword">package </span>org.keycloak.models.cache.infinispan.entities;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.function.Supplier;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientScopeModel;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.models.ProtocolMapperModel;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.cache.infinispan.DefaultLazyLoader;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.cache.infinispan.LazyLoader;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html">   16</a></span>&#160;<span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../dc/d5b/a24685.html">AbstractCachedClientScope</a>&lt;D <span class="keyword">extends</span> <a class="code" href="../../d2/d4b/a31793.html">ClientScopeModel</a>&gt; extends <a class="code" href="../../dd/dd4/a24693.html">AbstractRevisioned</a> implements <a class="code" href="../../d5/d20/a24777.html">InRealm</a> {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#aa9e0e1addb087aee2397ea00c3ae3b9a">   18</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d9/d8a/a24965.html">LazyLoader&lt;D, Map&lt;String, ProtocolMapperModel&gt;</a>&gt; <a class="code" href="../../dc/d5b/a24685.html#aa9e0e1addb087aee2397ea00c3ae3b9a">mappersById</a>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#a9c00faba4be73985746966ec53f2540d">   19</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d9/d8a/a24965.html">LazyLoader&lt;D, Map&lt;String, String&gt;</a>&gt; <a class="code" href="../../dc/d5b/a24685.html#a9c00faba4be73985746966ec53f2540d">mappersByName</a>;</div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#a91801e71d94c4e655966c20a3f98e0fe">   20</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d9/d8a/a24965.html">LazyLoader&lt;D, Map&lt;String, List&lt;String&gt;</a>&gt;&gt; <a class="code" href="../../dc/d5b/a24685.html#a91801e71d94c4e655966c20a3f98e0fe">mappersByType</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#a2ee77abbacf1334b2d2d29e64d777953">   22</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d5b/a24685.html#a2ee77abbacf1334b2d2d29e64d777953">AbstractCachedClientScope</a>(<span class="keywordtype">long</span> <a class="code" href="../../dd/dd4/a24693.html#a4672828441093b9cb244b57660c9ffc6">revision</a>, <a class="code" href="../../d2/d4b/a31793.html">ClientScopeModel</a> model) {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        super(<a class="code" href="../../dd/dd4/a24693.html#a4672828441093b9cb244b57660c9ffc6">revision</a>, model.<a class="code" href="../../d2/d4b/a31793.html#a62ab4324b8906edfd98cdffd8c51e83f">getId</a>());</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        <a class="code" href="../../dc/d5b/a24685.html#aa9e0e1addb087aee2397ea00c3ae3b9a">mappersById</a> = <span class="keyword">new</span> <a class="code" href="../../d2/da6/a24681.html">DefaultLazyLoader&lt;&gt;</a>(scope -&gt; scope.getProtocolMappersStream()</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;                .collect(Collectors.toMap(<a class="code" href="../../d2/d4a/a32133.html#ab04842be7ca125e9f115c400baf27b0a">ProtocolMapperModel::getId</a>, ProtocolMapperModel::new)),</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;                Collections::emptyMap);</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <a class="code" href="../../dc/d5b/a24685.html#a9c00faba4be73985746966ec53f2540d">mappersByName</a> = <span class="keyword">new</span> <a class="code" href="../../d2/da6/a24681.html">DefaultLazyLoader&lt;&gt;</a>(scope -&gt; scope.getProtocolMappersStream()</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                .collect(Collectors.toMap(mapper -&gt; mapper.getProtocol() + <span class="stringliteral">&quot;.&quot;</span> + mapper.getName(),</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;                        <a class="code" href="../../d2/d4a/a32133.html#ab04842be7ca125e9f115c400baf27b0a">ProtocolMapperModel::getId</a>)),</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;                Collections::emptyMap);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <a class="code" href="../../dc/d5b/a24685.html#a91801e71d94c4e655966c20a3f98e0fe">mappersByType</a> = <span class="keyword">new</span> <a class="code" href="../../d2/da6/a24681.html">DefaultLazyLoader&lt;&gt;</a>(scope -&gt;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;                scope.getProtocolMappersStream()</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;                        .collect(Collectors.groupingBy(<a class="code" href="../../d2/d4a/a32133.html#a9223e4394e5f3d5cd61c8a6b7e7e4d9c">ProtocolMapperModel::getProtocolMapper</a>,</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;                                Collectors.mapping(<a class="code" href="../../d2/d4a/a32133.html#ab04842be7ca125e9f115c400baf27b0a">ProtocolMapperModel::getId</a>, Collectors.toList()))),</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;                Collections::emptyMap);</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#a02f13119be1bc8e0c1317821a6072bec">   38</a></span>&#160;    <span class="keyword">public</span> Stream&lt;ProtocolMapperModel&gt; <a class="code" href="../../dc/d5b/a24685.html#a02f13119be1bc8e0c1317821a6072bec">getProtocolMappers</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, Supplier&lt;D&gt; model) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d5b/a24685.html#aa9e0e1addb087aee2397ea00c3ae3b9a">mappersById</a>.get(session, model).values().stream();</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#a27f3111f98e418bbc27c9cde85b391b4">   42</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d4a/a32133.html">ProtocolMapperModel</a> <a class="code" href="../../dc/d5b/a24685.html#a27f3111f98e418bbc27c9cde85b391b4">getProtocolMapperById</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, Supplier&lt;D&gt; model, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d5b/a24685.html#aa9e0e1addb087aee2397ea00c3ae3b9a">mappersById</a>.get(session, model).get(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#abd67eadb796f38fe3d9ce70f653784ee">   49</a></span>&#160;    <span class="keyword">public</span> List&lt;ProtocolMapperModel&gt; <a class="code" href="../../dc/d5b/a24685.html#abd67eadb796f38fe3d9ce70f653784ee">getProtocolMapperByType</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, Supplier&lt;D&gt; model, String type) {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d5b/a24685.html#a91801e71d94c4e655966c20a3f98e0fe">mappersByType</a>.<a class="code" href="../../d9/d8a/a24965.html#a77bb9a47cd9332e7fe5e8588e4333bbf">get</a>(session, model).getOrDefault(type, List.of()).stream()</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                .map(<span class="keywordtype">id</span> -&gt; <a class="code" href="../../dc/d5b/a24685.html#a27f3111f98e418bbc27c9cde85b391b4">getProtocolMapperById</a>(session, model, <span class="keywordtype">id</span>))</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                .collect(Collectors.toList());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dc/d5b/a24685.html#acfb6de93d511c677cbc094d546f1d610">   55</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d4a/a32133.html">ProtocolMapperModel</a> <a class="code" href="../../dc/d5b/a24685.html#acfb6de93d511c677cbc094d546f1d610">getProtocolMapperByName</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, Supplier&lt;D&gt; model, String protocol, String name) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        String <span class="keywordtype">id</span> = <a class="code" href="../../dc/d5b/a24685.html#a9c00faba4be73985746966ec53f2540d">mappersByName</a>.<a class="code" href="../../d9/d8a/a24965.html#a77bb9a47cd9332e7fe5e8588e4333bbf">get</a>(session, model).get(protocol + <span class="stringliteral">&quot;.&quot;</span> + name);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d5b/a24685.html#a27f3111f98e418bbc27c9cde85b391b4">getProtocolMapperById</a>(session, model, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;}</div>
+<div class="ttc" id="aa24681_html"><div class="ttname"><a href="../../d2/da6/a24681.html">org.keycloak.models.cache.infinispan.DefaultLazyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db3/a03488_source.html#l00033">DefaultLazyLoader.java:33</a></div></div>
+<div class="ttc" id="aa24685_html"><div class="ttname"><a href="../../dc/d5b/a24685.html">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00016">AbstractCachedClientScope.java:16</a></div></div>
+<div class="ttc" id="aa24685_html_a02f13119be1bc8e0c1317821a6072bec"><div class="ttname"><a href="../../dc/d5b/a24685.html#a02f13119be1bc8e0c1317821a6072bec">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.getProtocolMappers</a></div><div class="ttdeci">Stream&lt; ProtocolMapperModel &gt; getProtocolMappers(KeycloakSession session, Supplier&lt; D &gt; model)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00038">AbstractCachedClientScope.java:38</a></div></div>
+<div class="ttc" id="aa24685_html_a27f3111f98e418bbc27c9cde85b391b4"><div class="ttname"><a href="../../dc/d5b/a24685.html#a27f3111f98e418bbc27c9cde85b391b4">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.getProtocolMapperById</a></div><div class="ttdeci">ProtocolMapperModel getProtocolMapperById(KeycloakSession session, Supplier&lt; D &gt; model, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00042">AbstractCachedClientScope.java:42</a></div></div>
+<div class="ttc" id="aa24685_html_a2ee77abbacf1334b2d2d29e64d777953"><div class="ttname"><a href="../../dc/d5b/a24685.html#a2ee77abbacf1334b2d2d29e64d777953">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.AbstractCachedClientScope</a></div><div class="ttdeci">AbstractCachedClientScope(long revision, ClientScopeModel model)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00022">AbstractCachedClientScope.java:22</a></div></div>
+<div class="ttc" id="aa24685_html_a91801e71d94c4e655966c20a3f98e0fe"><div class="ttname"><a href="../../dc/d5b/a24685.html#a91801e71d94c4e655966c20a3f98e0fe">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.mappersByType</a></div><div class="ttdeci">final LazyLoader&lt; D, Map&lt; String, List&lt; String &gt; &gt; &gt; mappersByType</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00020">AbstractCachedClientScope.java:20</a></div></div>
+<div class="ttc" id="aa24685_html_a9c00faba4be73985746966ec53f2540d"><div class="ttname"><a href="../../dc/d5b/a24685.html#a9c00faba4be73985746966ec53f2540d">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.mappersByName</a></div><div class="ttdeci">final LazyLoader&lt; D, Map&lt; String, String &gt; &gt; mappersByName</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00019">AbstractCachedClientScope.java:19</a></div></div>
+<div class="ttc" id="aa24685_html_aa9e0e1addb087aee2397ea00c3ae3b9a"><div class="ttname"><a href="../../dc/d5b/a24685.html#aa9e0e1addb087aee2397ea00c3ae3b9a">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.mappersById</a></div><div class="ttdeci">final LazyLoader&lt; D, Map&lt; String, ProtocolMapperModel &gt; &gt; mappersById</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00018">AbstractCachedClientScope.java:18</a></div></div>
+<div class="ttc" id="aa24685_html_abd67eadb796f38fe3d9ce70f653784ee"><div class="ttname"><a href="../../dc/d5b/a24685.html#abd67eadb796f38fe3d9ce70f653784ee">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.getProtocolMapperByType</a></div><div class="ttdeci">List&lt; ProtocolMapperModel &gt; getProtocolMapperByType(KeycloakSession session, Supplier&lt; D &gt; model, String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00049">AbstractCachedClientScope.java:49</a></div></div>
+<div class="ttc" id="aa24685_html_acfb6de93d511c677cbc094d546f1d610"><div class="ttname"><a href="../../dc/d5b/a24685.html#acfb6de93d511c677cbc094d546f1d610">org.keycloak.models.cache.infinispan.entities.AbstractCachedClientScope.getProtocolMapperByName</a></div><div class="ttdeci">ProtocolMapperModel getProtocolMapperByName(KeycloakSession session, Supplier&lt; D &gt; model, String protocol, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d17/a03491_source.html#l00055">AbstractCachedClientScope.java:55</a></div></div>
+<div class="ttc" id="aa24693_html"><div class="ttname"><a href="../../dd/dd4/a24693.html">org.keycloak.models.cache.infinispan.entities.AbstractRevisioned</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d8f/a03497_source.html#l00011">AbstractRevisioned.java:11</a></div></div>
+<div class="ttc" id="aa24693_html_a4672828441093b9cb244b57660c9ffc6"><div class="ttname"><a href="../../dd/dd4/a24693.html#a4672828441093b9cb244b57660c9ffc6">org.keycloak.models.cache.infinispan.entities.AbstractRevisioned.revision</a></div><div class="ttdeci">long revision</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d8f/a03497_source.html#l00013">AbstractRevisioned.java:13</a></div></div>
+<div class="ttc" id="aa24777_html"><div class="ttname"><a href="../../d5/d20/a24777.html">org.keycloak.models.cache.infinispan.entities.InRealm</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dda/a03560_source.html#l00007">InRealm.java:7</a></div></div>
+<div class="ttc" id="aa24965_html"><div class="ttname"><a href="../../d9/d8a/a24965.html">org.keycloak.models.cache.infinispan.LazyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/df9/a03701_source.html#l00032">LazyLoader.java:32</a></div></div>
+<div class="ttc" id="aa24965_html_a77bb9a47cd9332e7fe5e8588e4333bbf"><div class="ttname"><a href="../../d9/d8a/a24965.html#a77bb9a47cd9332e7fe5e8588e4333bbf">org.keycloak.models.cache.infinispan.LazyLoader.get</a></div><div class="ttdeci">D get(KeycloakSession session, Supplier&lt; S &gt; source)</div></div>
+<div class="ttc" id="aa31793_html"><div class="ttname"><a href="../../d2/d4b/a31793.html">org.keycloak.models.ClientScopeModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d83/a08045_source.html#l00029">ClientScopeModel.java:29</a></div></div>
+<div class="ttc" id="aa31793_html_a62ab4324b8906edfd98cdffd8c51e83f"><div class="ttname"><a href="../../d2/d4b/a31793.html#a62ab4324b8906edfd98cdffd8c51e83f">org.keycloak.models.ClientScopeModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32133_html"><div class="ttname"><a href="../../d2/d4a/a32133.html">org.keycloak.models.ProtocolMapperModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d29/a08216_source.html#l00031">ProtocolMapperModel.java:31</a></div></div>
+<div class="ttc" id="aa32133_html_a9223e4394e5f3d5cd61c8a6b7e7e4d9c"><div class="ttname"><a href="../../d2/d4a/a32133.html#a9223e4394e5f3d5cd61c8a6b7e7e4d9c">org.keycloak.models.ProtocolMapperModel.getProtocolMapper</a></div><div class="ttdeci">String getProtocolMapper()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d29/a08216_source.html#l00081">ProtocolMapperModel.java:81</a></div></div>
+<div class="ttc" id="aa32133_html_ab04842be7ca125e9f115c400baf27b0a"><div class="ttname"><a href="../../d2/d4a/a32133.html#ab04842be7ca125e9f115c400baf27b0a">org.keycloak.models.ProtocolMapperModel.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d29/a08216_source.html#l00057">ProtocolMapperModel.java:57</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_158a9be4d7a7e7a73a06d199c32686f9.html">infinispan</a></li><li class="navelem"><a class="el" href="../../dir_058c2c6893310d0d611793bf26f117a1.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a5d9f17e237d93d6a87b5a2f83be5698.html">main</a></li><li class="navelem"><a class="el" href="../../dir_469a193e31e736ff8ff72799913975fd.html">java</a></li><li class="navelem"><a class="el" href="../../dir_ff394452765380addf6f0ad1ca19d096.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ea08991efadbca121a6eac11566e7807.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_d4ae747ae22285a69f5fdeaebac2d2fb.html">models</a></li><li class="navelem"><a class="el" href="../../dir_0af32ead3fc0278a09732f5d82988456.html">cache</a></li><li class="navelem"><a class="el" href="../../dir_4a65c28cd9a142b6a7d4a341f7658878.html">infinispan</a></li><li class="navelem"><a class="el" href="../../dir_c7e4540fb875dbf2cbe4f25262b566aa.html">entities</a></li><li class="navelem"><a class="el" href="../../d0/d17/a03491.html">AbstractCachedClientScope.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

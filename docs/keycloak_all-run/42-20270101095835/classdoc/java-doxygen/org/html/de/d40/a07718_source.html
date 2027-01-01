@@ -1,0 +1,338 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: scim/client/src/main/java/org/keycloak/scim/client/ScimClient.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d40/a07718_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ScimClient.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d40/a07718.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.scim.client;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160; </div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response.Status;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160; </div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttp;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttpRequest;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttpResponse;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.scim.client.authorization.AuthorizationMethod;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.scim.protocol.response.ErrorResponse;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.ResourceTypeRepresentation;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.scim.resource.config.ServiceProviderConfig;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.apache.http.HttpHeaders;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.apache.http.client.HttpClient;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html">   40</a></span>&#160;<span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../dd/d28/a31233.html">ScimClient</a> <span class="keyword">implements</span> AutoCloseable {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">   42</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a> = <span class="stringliteral">&quot;application/scim+json&quot;</span>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> <a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">   45</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#aab16755f226f4b527b7e7b453df785c7">   46</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d1/d0d/a31225.html">AuthorizationMethod</a> <a class="code" href="../../dd/d28/a31233.html#aab16755f226f4b527b7e7b453df785c7">authorizationMethod</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#ae4cff56489d5c36443bc295842c2bfe7">   48</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/d28/a31233.html#ae4cff56489d5c36443bc295842c2bfe7">ScimClient</a>(HttpClient <a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        this.http = <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a>.<a class="code" href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">create</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#ad83c8130a2d40d8c443bd101a3150fe6">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d4/d20/a31237.html">Builder</a> <a class="code" href="../../dd/d28/a31233.html#ad83c8130a2d40d8c443bd101a3150fe6">create</a>(HttpClient httpClient) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d4/d20/a31237.html">Builder</a>(httpClient);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a10f490043ffa22287f121aa96f97c11f">   56</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../db/dfc/a31261.html">ScimUsersClient</a> <a class="code" href="../../dd/d28/a31233.html#a10f490043ffa22287f121aa96f97c11f">users</a>() {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/dfc/a31261.html">ScimUsersClient</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#af83938df6f4d564999e6bb9b3f160e66">   60</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/df5/a31249.html">ScimGroupsClient</a> <a class="code" href="../../dd/d28/a31233.html#af83938df6f4d564999e6bb9b3f160e66">groups</a>() {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d6/df5/a31249.html">ScimGroupsClient</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a43daf691171a045c6d567f6ae1e3105b">   64</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/dce/a31245.html">ScimConfigClient</a> <a class="code" href="../../dd/d28/a31233.html#a43daf691171a045c6d567f6ae1e3105b">config</a>() {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d2/dce/a31245.html">ScimConfigClient</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#aa80c320baa2bf5e4c210af9cb4645d40">   68</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/dfb/a31253.html">ScimResourceTypesClient</a> <a class="code" href="../../dd/d28/a31233.html#aa80c320baa2bf5e4c210af9cb4645d40">resourceTypes</a>() {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/dfb/a31253.html">ScimResourceTypesClient</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a96917df384137520ddfd2fe91b413b41">   72</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/d1a/a31257.html">ScimSchemasClient</a> <a class="code" href="../../dd/d28/a31233.html#a96917df384137520ddfd2fe91b413b41">schemas</a>() {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../da/d1a/a31257.html">ScimSchemasClient</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    @Override</div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#aaff7f5be2753224fc29eeec8e1fc91c7">   77</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d28/a31233.html#aaff7f5be2753224fc29eeec8e1fc91c7">close</a>() {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="comment">// no-op for now</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#abd6ab8562d169e5fcc7de2473843e58d">   81</a></span>&#160;    <a class="code" href="../../dd/dc2/a33853.html">SimpleHttpResponse</a> <a class="code" href="../../dd/d28/a31233.html#abd6ab8562d169e5fcc7de2473843e58d">execute</a>(<a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> request) <span class="keywordflow">throws</span> <a class="code" href="../../d3/d93/a31241.html">ScimClientException</a> {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <a class="code" href="../../dd/dc2/a33853.html">SimpleHttpResponse</a> response = request.asResponse();</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            <span class="keywordflow">if</span> (!Status.Family.familyOf(response.<a class="code" href="../../dd/dc2/a33853.html#a93929640f8820d62d008b8f7643c0042">getStatus</a>()).equals(Status.Family.SUCCESSFUL)) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                String payload = response.<a class="code" href="../../dd/dc2/a33853.html#ab37708777d1c9bb4bd81bb27995bade7">asString</a>();</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                <span class="keywordflow">try</span> (response) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                    <a class="code" href="../../db/dac/a31301.html">ErrorResponse</a> error = response.<a class="code" href="../../dd/dc2/a33853.html#a081c34424dfd6fbe121d9606ab48f275">asJson</a>(<a class="code" href="../../db/dac/a31301.html">ErrorResponse</a>.class);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d93/a31241.html">ScimClientException</a>(<span class="stringliteral">&quot;Error response from SCIM server&quot;</span>, error);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                } <span class="keywordflow">catch</span> (<a class="code" href="../../d3/d93/a31241.html">ScimClientException</a> sce) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                    <span class="keywordflow">throw</span> sce;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d93/a31241.html">ScimClientException</a>(<span class="stringliteral">&quot;Unexpected error response from SCIM server&quot;</span>, <span class="keyword">new</span> <a class="code" href="../../db/dac/a31301.html">ErrorResponse</a>(payload, response.<a class="code" href="../../dd/dc2/a33853.html#a93929640f8820d62d008b8f7643c0042">getStatus</a>()));</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            <span class="keywordflow">return</span> response;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d3/d93/a31241.html">ScimClientException</a> sce) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <span class="keywordflow">throw</span> sce;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d93/a31241.html">ScimClientException</a>(<span class="stringliteral">&quot;Unexpected response from SCIM server&quot;</span>, e);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a6f33555022a5ce4cf0221ee903748250">  106</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a6f33555022a5ce4cf0221ee903748250">doGet</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType, String path) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType) + path))</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.ACCEPT, <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a>);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a0de9422068d86dc323d741aca4111033">  111</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a0de9422068d86dc323d741aca4111033">doGet</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType)))</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.ACCEPT, <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a>);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a011181d6a8e4bdb627ccf9b62adfa7e0">  116</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a011181d6a8e4bdb627ccf9b62adfa7e0">doPost</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType) {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a2a7b722a7dd88c812f45a2131ee135de">doPost</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType)))</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.CONTENT_TYPE, <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a>);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a2aeea3cf40b4a531cfc7e6fce9dc143d">  121</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a2aeea3cf40b4a531cfc7e6fce9dc143d">doPost</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType, String path) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a2a7b722a7dd88c812f45a2131ee135de">doPost</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType) + path))</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.CONTENT_TYPE, <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a>);</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">  126</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        String path = <span class="stringliteral">&quot;/&quot;</span> + resourceType.getSimpleName();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">if</span> (resourceType.equals(<a class="code" href="../../d1/d7b/a31321.html">ServiceProviderConfig</a>.class)) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <span class="keywordflow">return</span> path;</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        <span class="keywordflow">return</span> path + <span class="stringliteral">&quot;s&quot;</span>;</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a3a3453c66f69bfd3bc1d719a283bb5d9">  136</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a3a3453c66f69bfd3bc1d719a283bb5d9">doDelete</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a05a1fda8bfde519216f8d387094c584d">doDelete</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType) + <span class="stringliteral">&quot;/&quot;</span> + <span class="keywordtype">id</span>));</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a0b983217cbe6c230ad29e2282cc6fb31">  140</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a0b983217cbe6c230ad29e2282cc6fb31">doPut</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a143fb2dc31975951ca2fe3a2bbda77b4">doPut</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType) + <span class="stringliteral">&quot;/&quot;</span> + <span class="keywordtype">id</span>))</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.CONTENT_TYPE, <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a>);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a3dd1cdade41ece4e6b44ceae7d456f8b">  145</a></span>&#160;    <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a3dd1cdade41ece4e6b44ceae7d456f8b">doPatch</a>(Class&lt;? extends ResourceTypeRepresentation&gt; resourceType, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>.<a class="code" href="../../d6/d03/a33841.html#a42320ab6618b0a3250359a1a8d70561c">doPatch</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">getResourceTypePath</a>(resourceType) + <span class="stringliteral">&quot;/&quot;</span> + <span class="keywordtype">id</span>))</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(HttpHeaders.CONTENT_TYPE, <a class="code" href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">APPLICATION_SCIM_JSON</a>);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    }</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a4f5b0afae2f3d6fcdecea1900aaf83e4">  150</a></span>&#160;    &lt;T&gt; T <a class="code" href="../../dd/d28/a31233.html#a4f5b0afae2f3d6fcdecea1900aaf83e4">execute</a>(<a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> request, Class&lt;T&gt; responseType) {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../dd/dc2/a33853.html">SimpleHttpResponse</a> response = <a class="code" href="../../dd/d28/a31233.html#abd6ab8562d169e5fcc7de2473843e58d">execute</a>(request)) {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <span class="keywordflow">if</span> (responseType == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            }</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;            <span class="keywordflow">return</span> response.asJson(responseType);</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d93/a31241.html">ScimClientException</a>(<span class="stringliteral">&quot;Error executing request&quot;</span>, e);</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;    }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
+<div class="line"><a name="l00161"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">  161</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">beforeRequest</a>(<a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> request) {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        <a class="code" href="../../dd/d28/a31233.html#aab16755f226f4b527b7e7b453df785c7">authorizationMethod</a>.<a class="code" href="../../d1/d0d/a31225.html#a66643d13c25de17cabd06a95993d5f6e">onBefore</a>(<a class="code" href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">http</a>, request);</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        <span class="keywordflow">return</span> request;</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    }</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160; </div>
+<div class="line"><a name="l00166"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a8c1492aa83afd6308a7fe1291b8cdd1d">  166</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d28/a31233.html#a8c1492aa83afd6308a7fe1291b8cdd1d">setBaseUrl</a>(String <a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a>) {</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        this.baseUrl = <a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a>;</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;    }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html">  170</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../d4/d20/a31237.html">Builder</a> {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160; </div>
+<div class="line"><a name="l00172"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html#a1a7d51ff5fa15bc9b085c64920a7d048">  172</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d4/d20/a31237.html#a1a7d51ff5fa15bc9b085c64920a7d048">DEFAULT_API_PATH</a> = <span class="stringliteral">&quot;/scim/v2/&quot;</span>;</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">  174</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/d28/a31233.html">ScimClient</a> <a class="code" href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">client</a>;</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160; </div>
+<div class="line"><a name="l00176"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html#a482f0fd249e5f6a5bd4bb979233c7479">  176</a></span>&#160;        <span class="keyword">private</span> <a class="code" href="../../d4/d20/a31237.html#a482f0fd249e5f6a5bd4bb979233c7479">Builder</a>(HttpClient <a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a>) {</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            <a class="code" href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">client</a> = <span class="keyword">new</span> <a class="code" href="../../dd/d28/a31233.html#ae4cff56489d5c36443bc295842c2bfe7">ScimClient</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a>);</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160; </div>
+<div class="line"><a name="l00186"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html#ac20bbbad36f48d669f9cec6da00982ab">  186</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d4/d20/a31237.html">Builder</a> <a class="code" href="../../d4/d20/a31237.html#ac20bbbad36f48d669f9cec6da00982ab">withBaseUrl</a>(String <a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a>) {</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;            <a class="code" href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">client</a>.<a class="code" href="../../dd/d28/a31233.html#a8c1492aa83afd6308a7fe1291b8cdd1d">setBaseUrl</a>(<a class="code" href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">baseUrl</a> + <a class="code" href="../../d4/d20/a31237.html#a1a7d51ff5fa15bc9b085c64920a7d048">DEFAULT_API_PATH</a>);</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        }</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160; </div>
+<div class="line"><a name="l00198"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html#a582e58c5d0aa78b75f8f18938d2451ea">  198</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d4/d20/a31237.html">Builder</a> <a class="code" href="../../d4/d20/a31237.html#a582e58c5d0aa78b75f8f18938d2451ea">withAuthorization</a>(<a class="code" href="../../d1/d0d/a31225.html">AuthorizationMethod</a> method) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;            <a class="code" href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">client</a>.<a class="code" href="../../dd/d28/a31233.html#ad5a9b25a8307ef689b9f867150f158ee">setAuthorizationMethod</a>(method);</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;        }</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160; </div>
+<div class="line"><a name="l00208"></a><span class="lineno"><a class="line" href="../../d4/d20/a31237.html#a014e3595846038791a9f48f6ccecb3b3">  208</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../dd/d28/a31233.html">ScimClient</a> <a class="code" href="../../d4/d20/a31237.html#a014e3595846038791a9f48f6ccecb3b3">build</a>() {</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">client</a>.<a class="code" href="../../dd/d28/a31233.html#a4ba05a5789fba883ca861010fa154767">connect</a>();</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        }</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;    }</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160; </div>
+<div class="line"><a name="l00214"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#ad5a9b25a8307ef689b9f867150f158ee">  214</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d28/a31233.html#ad5a9b25a8307ef689b9f867150f158ee">setAuthorizationMethod</a>(<a class="code" href="../../d1/d0d/a31225.html">AuthorizationMethod</a> method) {</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        this.authorizationMethod = method;</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;    }</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160; </div>
+<div class="line"><a name="l00218"></a><span class="lineno"><a class="line" href="../../dd/d28/a31233.html#a4ba05a5789fba883ca861010fa154767">  218</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/d28/a31233.html">ScimClient</a> <a class="code" href="../../dd/d28/a31233.html#a4ba05a5789fba883ca861010fa154767">connect</a>() {</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;    }</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;}</div>
+<div class="ttc" id="aa31225_html"><div class="ttname"><a href="../../d1/d0d/a31225.html">org.keycloak.scim.client.authorization.AuthorizationMethod</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d06/a07709_source.html#l00006">AuthorizationMethod.java:6</a></div></div>
+<div class="ttc" id="aa31225_html_a66643d13c25de17cabd06a95993d5f6e"><div class="ttname"><a href="../../d1/d0d/a31225.html#a66643d13c25de17cabd06a95993d5f6e">org.keycloak.scim.client.authorization.AuthorizationMethod.onBefore</a></div><div class="ttdeci">void onBefore(SimpleHttp http, SimpleHttpRequest request)</div></div>
+<div class="ttc" id="aa31233_html"><div class="ttname"><a href="../../dd/d28/a31233.html">org.keycloak.scim.client.ScimClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00040">ScimClient.java:40</a></div></div>
+<div class="ttc" id="aa31233_html_a011181d6a8e4bdb627ccf9b62adfa7e0"><div class="ttname"><a href="../../dd/d28/a31233.html#a011181d6a8e4bdb627ccf9b62adfa7e0">org.keycloak.scim.client.ScimClient.doPost</a></div><div class="ttdeci">SimpleHttpRequest doPost(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00116">ScimClient.java:116</a></div></div>
+<div class="ttc" id="aa31233_html_a0b983217cbe6c230ad29e2282cc6fb31"><div class="ttname"><a href="../../dd/d28/a31233.html#a0b983217cbe6c230ad29e2282cc6fb31">org.keycloak.scim.client.ScimClient.doPut</a></div><div class="ttdeci">SimpleHttpRequest doPut(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00140">ScimClient.java:140</a></div></div>
+<div class="ttc" id="aa31233_html_a0de9422068d86dc323d741aca4111033"><div class="ttname"><a href="../../dd/d28/a31233.html#a0de9422068d86dc323d741aca4111033">org.keycloak.scim.client.ScimClient.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00111">ScimClient.java:111</a></div></div>
+<div class="ttc" id="aa31233_html_a10f490043ffa22287f121aa96f97c11f"><div class="ttname"><a href="../../dd/d28/a31233.html#a10f490043ffa22287f121aa96f97c11f">org.keycloak.scim.client.ScimClient.users</a></div><div class="ttdeci">ScimUsersClient users()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00056">ScimClient.java:56</a></div></div>
+<div class="ttc" id="aa31233_html_a1e84f018301ad09b00db907f21fdd7ab"><div class="ttname"><a href="../../dd/d28/a31233.html#a1e84f018301ad09b00db907f21fdd7ab">org.keycloak.scim.client.ScimClient.getResourceTypePath</a></div><div class="ttdeci">String getResourceTypePath(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00126">ScimClient.java:126</a></div></div>
+<div class="ttc" id="aa31233_html_a25b0a21cd7dfaf12fa11368bc5dbe11e"><div class="ttname"><a href="../../dd/d28/a31233.html#a25b0a21cd7dfaf12fa11368bc5dbe11e">org.keycloak.scim.client.ScimClient.baseUrl</a></div><div class="ttdeci">String baseUrl</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00045">ScimClient.java:45</a></div></div>
+<div class="ttc" id="aa31233_html_a2aeea3cf40b4a531cfc7e6fce9dc143d"><div class="ttname"><a href="../../dd/d28/a31233.html#a2aeea3cf40b4a531cfc7e6fce9dc143d">org.keycloak.scim.client.ScimClient.doPost</a></div><div class="ttdeci">SimpleHttpRequest doPost(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType, String path)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00121">ScimClient.java:121</a></div></div>
+<div class="ttc" id="aa31233_html_a3a3453c66f69bfd3bc1d719a283bb5d9"><div class="ttname"><a href="../../dd/d28/a31233.html#a3a3453c66f69bfd3bc1d719a283bb5d9">org.keycloak.scim.client.ScimClient.doDelete</a></div><div class="ttdeci">SimpleHttpRequest doDelete(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00136">ScimClient.java:136</a></div></div>
+<div class="ttc" id="aa31233_html_a3dd1cdade41ece4e6b44ceae7d456f8b"><div class="ttname"><a href="../../dd/d28/a31233.html#a3dd1cdade41ece4e6b44ceae7d456f8b">org.keycloak.scim.client.ScimClient.doPatch</a></div><div class="ttdeci">SimpleHttpRequest doPatch(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00145">ScimClient.java:145</a></div></div>
+<div class="ttc" id="aa31233_html_a43daf691171a045c6d567f6ae1e3105b"><div class="ttname"><a href="../../dd/d28/a31233.html#a43daf691171a045c6d567f6ae1e3105b">org.keycloak.scim.client.ScimClient.config</a></div><div class="ttdeci">ScimConfigClient config()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00064">ScimClient.java:64</a></div></div>
+<div class="ttc" id="aa31233_html_a4a8af0e4cb18ee15d9bd03633aefcc6e"><div class="ttname"><a href="../../dd/d28/a31233.html#a4a8af0e4cb18ee15d9bd03633aefcc6e">org.keycloak.scim.client.ScimClient.beforeRequest</a></div><div class="ttdeci">SimpleHttpRequest beforeRequest(SimpleHttpRequest request)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00161">ScimClient.java:161</a></div></div>
+<div class="ttc" id="aa31233_html_a4ba05a5789fba883ca861010fa154767"><div class="ttname"><a href="../../dd/d28/a31233.html#a4ba05a5789fba883ca861010fa154767">org.keycloak.scim.client.ScimClient.connect</a></div><div class="ttdeci">ScimClient connect()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00218">ScimClient.java:218</a></div></div>
+<div class="ttc" id="aa31233_html_a4f5b0afae2f3d6fcdecea1900aaf83e4"><div class="ttname"><a href="../../dd/d28/a31233.html#a4f5b0afae2f3d6fcdecea1900aaf83e4">org.keycloak.scim.client.ScimClient.execute</a></div><div class="ttdeci">&lt; T &gt; T execute(SimpleHttpRequest request, Class&lt; T &gt; responseType)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00150">ScimClient.java:150</a></div></div>
+<div class="ttc" id="aa31233_html_a679a2870044ffe632c1631a12a4c3388"><div class="ttname"><a href="../../dd/d28/a31233.html#a679a2870044ffe632c1631a12a4c3388">org.keycloak.scim.client.ScimClient.http</a></div><div class="ttdeci">final SimpleHttp http</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00044">ScimClient.java:44</a></div></div>
+<div class="ttc" id="aa31233_html_a6f33555022a5ce4cf0221ee903748250"><div class="ttname"><a href="../../dd/d28/a31233.html#a6f33555022a5ce4cf0221ee903748250">org.keycloak.scim.client.ScimClient.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(Class&lt;? extends ResourceTypeRepresentation &gt; resourceType, String path)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00106">ScimClient.java:106</a></div></div>
+<div class="ttc" id="aa31233_html_a8751c8529ae4bf6436b60185c503fade"><div class="ttname"><a href="../../dd/d28/a31233.html#a8751c8529ae4bf6436b60185c503fade">org.keycloak.scim.client.ScimClient.APPLICATION_SCIM_JSON</a></div><div class="ttdeci">static final String APPLICATION_SCIM_JSON</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00042">ScimClient.java:42</a></div></div>
+<div class="ttc" id="aa31233_html_a8c1492aa83afd6308a7fe1291b8cdd1d"><div class="ttname"><a href="../../dd/d28/a31233.html#a8c1492aa83afd6308a7fe1291b8cdd1d">org.keycloak.scim.client.ScimClient.setBaseUrl</a></div><div class="ttdeci">void setBaseUrl(String baseUrl)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00166">ScimClient.java:166</a></div></div>
+<div class="ttc" id="aa31233_html_a96917df384137520ddfd2fe91b413b41"><div class="ttname"><a href="../../dd/d28/a31233.html#a96917df384137520ddfd2fe91b413b41">org.keycloak.scim.client.ScimClient.schemas</a></div><div class="ttdeci">ScimSchemasClient schemas()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00072">ScimClient.java:72</a></div></div>
+<div class="ttc" id="aa31233_html_aa80c320baa2bf5e4c210af9cb4645d40"><div class="ttname"><a href="../../dd/d28/a31233.html#aa80c320baa2bf5e4c210af9cb4645d40">org.keycloak.scim.client.ScimClient.resourceTypes</a></div><div class="ttdeci">ScimResourceTypesClient resourceTypes()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00068">ScimClient.java:68</a></div></div>
+<div class="ttc" id="aa31233_html_aab16755f226f4b527b7e7b453df785c7"><div class="ttname"><a href="../../dd/d28/a31233.html#aab16755f226f4b527b7e7b453df785c7">org.keycloak.scim.client.ScimClient.authorizationMethod</a></div><div class="ttdeci">AuthorizationMethod authorizationMethod</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00046">ScimClient.java:46</a></div></div>
+<div class="ttc" id="aa31233_html_aaff7f5be2753224fc29eeec8e1fc91c7"><div class="ttname"><a href="../../dd/d28/a31233.html#aaff7f5be2753224fc29eeec8e1fc91c7">org.keycloak.scim.client.ScimClient.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00077">ScimClient.java:77</a></div></div>
+<div class="ttc" id="aa31233_html_abd6ab8562d169e5fcc7de2473843e58d"><div class="ttname"><a href="../../dd/d28/a31233.html#abd6ab8562d169e5fcc7de2473843e58d">org.keycloak.scim.client.ScimClient.execute</a></div><div class="ttdeci">SimpleHttpResponse execute(SimpleHttpRequest request)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00081">ScimClient.java:81</a></div></div>
+<div class="ttc" id="aa31233_html_ad5a9b25a8307ef689b9f867150f158ee"><div class="ttname"><a href="../../dd/d28/a31233.html#ad5a9b25a8307ef689b9f867150f158ee">org.keycloak.scim.client.ScimClient.setAuthorizationMethod</a></div><div class="ttdeci">void setAuthorizationMethod(AuthorizationMethod method)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00214">ScimClient.java:214</a></div></div>
+<div class="ttc" id="aa31233_html_ad83c8130a2d40d8c443bd101a3150fe6"><div class="ttname"><a href="../../dd/d28/a31233.html#ad83c8130a2d40d8c443bd101a3150fe6">org.keycloak.scim.client.ScimClient.create</a></div><div class="ttdeci">static Builder create(HttpClient httpClient)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00052">ScimClient.java:52</a></div></div>
+<div class="ttc" id="aa31233_html_ae4cff56489d5c36443bc295842c2bfe7"><div class="ttname"><a href="../../dd/d28/a31233.html#ae4cff56489d5c36443bc295842c2bfe7">org.keycloak.scim.client.ScimClient.ScimClient</a></div><div class="ttdeci">ScimClient(HttpClient http)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00048">ScimClient.java:48</a></div></div>
+<div class="ttc" id="aa31233_html_af83938df6f4d564999e6bb9b3f160e66"><div class="ttname"><a href="../../dd/d28/a31233.html#af83938df6f4d564999e6bb9b3f160e66">org.keycloak.scim.client.ScimClient.groups</a></div><div class="ttdeci">ScimGroupsClient groups()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00060">ScimClient.java:60</a></div></div>
+<div class="ttc" id="aa31237_html"><div class="ttname"><a href="../../d4/d20/a31237.html">org.keycloak.scim.client.ScimClient.Builder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00170">ScimClient.java:170</a></div></div>
+<div class="ttc" id="aa31237_html_a014e3595846038791a9f48f6ccecb3b3"><div class="ttname"><a href="../../d4/d20/a31237.html#a014e3595846038791a9f48f6ccecb3b3">org.keycloak.scim.client.ScimClient.Builder.build</a></div><div class="ttdeci">ScimClient build()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00208">ScimClient.java:208</a></div></div>
+<div class="ttc" id="aa31237_html_a1a7d51ff5fa15bc9b085c64920a7d048"><div class="ttname"><a href="../../d4/d20/a31237.html#a1a7d51ff5fa15bc9b085c64920a7d048">org.keycloak.scim.client.ScimClient.Builder.DEFAULT_API_PATH</a></div><div class="ttdeci">static final String DEFAULT_API_PATH</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00172">ScimClient.java:172</a></div></div>
+<div class="ttc" id="aa31237_html_a234d772a90cda48531917dbbe47e4908"><div class="ttname"><a href="../../d4/d20/a31237.html#a234d772a90cda48531917dbbe47e4908">org.keycloak.scim.client.ScimClient.Builder.client</a></div><div class="ttdeci">final ScimClient client</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00174">ScimClient.java:174</a></div></div>
+<div class="ttc" id="aa31237_html_a482f0fd249e5f6a5bd4bb979233c7479"><div class="ttname"><a href="../../d4/d20/a31237.html#a482f0fd249e5f6a5bd4bb979233c7479">org.keycloak.scim.client.ScimClient.Builder.Builder</a></div><div class="ttdeci">Builder(HttpClient baseUrl)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00176">ScimClient.java:176</a></div></div>
+<div class="ttc" id="aa31237_html_a582e58c5d0aa78b75f8f18938d2451ea"><div class="ttname"><a href="../../d4/d20/a31237.html#a582e58c5d0aa78b75f8f18938d2451ea">org.keycloak.scim.client.ScimClient.Builder.withAuthorization</a></div><div class="ttdeci">Builder withAuthorization(AuthorizationMethod method)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00198">ScimClient.java:198</a></div></div>
+<div class="ttc" id="aa31237_html_ac20bbbad36f48d669f9cec6da00982ab"><div class="ttname"><a href="../../d4/d20/a31237.html#ac20bbbad36f48d669f9cec6da00982ab">org.keycloak.scim.client.ScimClient.Builder.withBaseUrl</a></div><div class="ttdeci">Builder withBaseUrl(String baseUrl)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d40/a07718_source.html#l00186">ScimClient.java:186</a></div></div>
+<div class="ttc" id="aa31241_html"><div class="ttname"><a href="../../d3/d93/a31241.html">org.keycloak.scim.client.ScimClientException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d48/a07721_source.html#l00005">ScimClientException.java:5</a></div></div>
+<div class="ttc" id="aa31245_html"><div class="ttname"><a href="../../d2/dce/a31245.html">org.keycloak.scim.client.ScimConfigClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d61/a07724_source.html#l00006">ScimConfigClient.java:6</a></div></div>
+<div class="ttc" id="aa31249_html"><div class="ttname"><a href="../../d6/df5/a31249.html">org.keycloak.scim.client.ScimGroupsClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d20/a07727_source.html#l00008">ScimGroupsClient.java:8</a></div></div>
+<div class="ttc" id="aa31253_html"><div class="ttname"><a href="../../d9/dfb/a31253.html">org.keycloak.scim.client.ScimResourceTypesClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1c/a07730_source.html#l00006">ScimResourceTypesClient.java:6</a></div></div>
+<div class="ttc" id="aa31257_html"><div class="ttname"><a href="../../da/d1a/a31257.html">org.keycloak.scim.client.ScimSchemasClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d98/a07733_source.html#l00010">ScimSchemasClient.java:10</a></div></div>
+<div class="ttc" id="aa31261_html"><div class="ttname"><a href="../../db/dfc/a31261.html">org.keycloak.scim.client.ScimUsersClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d58/a07736_source.html#l00012">ScimUsersClient.java:12</a></div></div>
+<div class="ttc" id="aa31301_html"><div class="ttname"><a href="../../db/dac/a31301.html">org.keycloak.scim.protocol.response.ErrorResponse</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dcb/a69587_source.html#l00010">ErrorResponse.java:10</a></div></div>
+<div class="ttc" id="aa31321_html"><div class="ttname"><a href="../../d1/d7b/a31321.html">org.keycloak.scim.resource.config.ServiceProviderConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/db3/a07769_source.html#l00011">ServiceProviderConfig.java:11</a></div></div>
+<div class="ttc" id="aa33841_html"><div class="ttname"><a href="../../d6/d03/a33841.html">org.keycloak.http.simple.SimpleHttp</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00011">SimpleHttp.java:11</a></div></div>
+<div class="ttc" id="aa33841_html_a05a1fda8bfde519216f8d387094c584d"><div class="ttname"><a href="../../d6/d03/a33841.html#a05a1fda8bfde519216f8d387094c584d">org.keycloak.http.simple.SimpleHttp.doDelete</a></div><div class="ttdeci">SimpleHttpRequest doDelete(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00066">SimpleHttp.java:66</a></div></div>
+<div class="ttc" id="aa33841_html_a143fb2dc31975951ca2fe3a2bbda77b4"><div class="ttname"><a href="../../d6/d03/a33841.html#a143fb2dc31975951ca2fe3a2bbda77b4">org.keycloak.http.simple.SimpleHttp.doPut</a></div><div class="ttdeci">SimpleHttpRequest doPut(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00062">SimpleHttp.java:62</a></div></div>
+<div class="ttc" id="aa33841_html_a2a7b722a7dd88c812f45a2131ee135de"><div class="ttname"><a href="../../d6/d03/a33841.html#a2a7b722a7dd88c812f45a2131ee135de">org.keycloak.http.simple.SimpleHttp.doPost</a></div><div class="ttdeci">SimpleHttpRequest doPost(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00058">SimpleHttp.java:58</a></div></div>
+<div class="ttc" id="aa33841_html_a42320ab6618b0a3250359a1a8d70561c"><div class="ttname"><a href="../../d6/d03/a33841.html#a42320ab6618b0a3250359a1a8d70561c">org.keycloak.http.simple.SimpleHttp.doPatch</a></div><div class="ttdeci">SimpleHttpRequest doPatch(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00074">SimpleHttp.java:74</a></div></div>
+<div class="ttc" id="aa33841_html_a6842e9756523a12d569ad55c9d449632"><div class="ttname"><a href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">org.keycloak.http.simple.SimpleHttp.create</a></div><div class="ttdeci">static SimpleHttp create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00026">SimpleHttp.java:26</a></div></div>
+<div class="ttc" id="aa33841_html_a9fa02682e912f39f8638c84c7f6c76fc"><div class="ttname"><a href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">org.keycloak.http.simple.SimpleHttp.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00054">SimpleHttp.java:54</a></div></div>
+<div class="ttc" id="aa33849_html"><div class="ttname"><a href="../../d4/dd1/a33849.html">org.keycloak.http.simple.SimpleHttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00059">SimpleHttpRequest.java:59</a></div></div>
+<div class="ttc" id="aa33849_html_a60734736ab02059f77f1bc0260b4693a"><div class="ttname"><a href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">org.keycloak.http.simple.SimpleHttpRequest.header</a></div><div class="ttdeci">SimpleHttpRequest header(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00083">SimpleHttpRequest.java:83</a></div></div>
+<div class="ttc" id="aa33853_html"><div class="ttname"><a href="../../dd/dc2/a33853.html">org.keycloak.http.simple.SimpleHttpResponse</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00024">SimpleHttpResponse.java:24</a></div></div>
+<div class="ttc" id="aa33853_html_a081c34424dfd6fbe121d9606ab48f275"><div class="ttname"><a href="../../dd/dc2/a33853.html#a081c34424dfd6fbe121d9606ab48f275">org.keycloak.http.simple.SimpleHttpResponse.asJson</a></div><div class="ttdeci">JsonNode asJson()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00069">SimpleHttpResponse.java:69</a></div></div>
+<div class="ttc" id="aa33853_html_a93929640f8820d62d008b8f7643c0042"><div class="ttname"><a href="../../dd/dc2/a33853.html#a93929640f8820d62d008b8f7643c0042">org.keycloak.http.simple.SimpleHttpResponse.getStatus</a></div><div class="ttdeci">int getStatus()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00064">SimpleHttpResponse.java:64</a></div></div>
+<div class="ttc" id="aa33853_html_ab37708777d1c9bb4bd81bb27995bade7"><div class="ttname"><a href="../../dd/dc2/a33853.html#ab37708777d1c9bb4bd81bb27995bade7">org.keycloak.http.simple.SimpleHttpResponse.asString</a></div><div class="ttdeci">String asString()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dad/a09344_source.html#l00081">SimpleHttpResponse.java:81</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_dce1f5dca2c4eef178d07c7a72e817b0.html">scim</a></li><li class="navelem"><a class="el" href="../../dir_6e00609f5b42dbdb87207fb51f488139.html">client</a></li><li class="navelem"><a class="el" href="../../dir_ceaa182644bda41c186efb721a223006.html">src</a></li><li class="navelem"><a class="el" href="../../dir_d1d83e75f5de2baeabdf94bfb829ea39.html">main</a></li><li class="navelem"><a class="el" href="../../dir_77905c40a3f2da9550efe083d3f8cb66.html">java</a></li><li class="navelem"><a class="el" href="../../dir_26b6effee72a7e219c3be781046e8d5a.html">org</a></li><li class="navelem"><a class="el" href="../../dir_9c77978108e7704e5d1be0ccbc6f98d9.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_f19136851840bdbfc6f4201c34b46107.html">scim</a></li><li class="navelem"><a class="el" href="../../dir_cc203f3b37c5d406e8c6860a62c699a4.html">client</a></li><li class="navelem"><a class="el" href="../../de/d40/a07718.html">ScimClient.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

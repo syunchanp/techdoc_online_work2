@@ -1,0 +1,27 @@
+var a37873 =
+[
+    [ "addResultsForOverwrittenClientRoles", "d3/d37/a37873.html#aa191c1117cd4f1912303cd4784d87271", null ],
+    [ "addResultsForOverwrittenRealmRoles", "d3/d37/a37873.html#ac9e25dd4ff2912956965c3d1bfdc25a2", null ],
+    [ "clientRoleAdds", "d3/d37/a37873.html#af1917d8f2fdb4cf07372118cf6ef98b4", null ],
+    [ "deleteClientRoleOverwrites", "d3/d37/a37873.html#aadef6d5fbe8b44c4cb3ae8d6d6e259f0", null ],
+    [ "deleteRealmRoleOverwrites", "d3/d37/a37873.html#af47dede264777d75a90e0a30610b20a0", null ],
+    [ "doImport", "d3/d37/a37873.html#aa9ca80f6a78d1b5057eaf44ba747fc5d", null ],
+    [ "isEmpty", "d3/d37/a37873.html#ae9e14cd0533b9f5f4daeb74d644f96e3", null ],
+    [ "isEmpty", "d3/d37/a37873.html#ada50039089391b57f1b1dd330541c465", null ],
+    [ "prepare", "d3/d37/a37873.html#a59a6d1ea56e2e0ce716a5ac3cf87de7e", null ],
+    [ "prepareClientRoles", "d3/d37/a37873.html#ad041f4d748619ec5edf12ec078ccc44d", null ],
+    [ "prepareRealmRoles", "d3/d37/a37873.html#a32b5a31193cb8aea9c9b1ccc989bb75a", null ],
+    [ "realmRoleAdds", "d3/d37/a37873.html#aba259b15581dbf0f31eecf479dc7510e", null ],
+    [ "removeClientRoleSkips", "d3/d37/a37873.html#ab446e1f02efd657c25aad97be4fa6ad1", null ],
+    [ "removeOverwrites", "d3/d37/a37873.html#a1bdfdec55aa5cc0825c63c1bb33ee62b", null ],
+    [ "removeRealmRoleSkips", "d3/d37/a37873.html#ab51e04aaad361dec1016f09e590b2b91", null ],
+    [ "setUniqueIds", "d3/d37/a37873.html#a54053512a9032cfa8e714097067b1ca1", null ],
+    [ "setUniqueIds", "d3/d37/a37873.html#a79caeeed56d7d8c325b14c5f8e2bc42b", null ],
+    [ "clientRolesPI", "d3/d37/a37873.html#ac5c39bc4d6e76271c57ec8825206c29c", null ],
+    [ "clientRolesToOverwrite", "d3/d37/a37873.html#a63b1ddee765f7203b03e7983c34af784", null ],
+    [ "clientRolesToSkip", "d3/d37/a37873.html#a50c2da60fdcc6ea8be23d2fd10a6ad0a", null ],
+    [ "newDefaultRole", "d3/d37/a37873.html#ad62ae0aeae0ec3212e5cef14f8660167", null ],
+    [ "realmRolesPI", "d3/d37/a37873.html#ab224611125da11900f0c4f1c8cce16c5", null ],
+    [ "realmRolesToOverwrite", "d3/d37/a37873.html#a56b89b19ccd00d11bd9fc864d54f96c9", null ],
+    [ "realmRolesToSkip", "d3/d37/a37873.html#a55d2c4bd16b0390e00f9496fcbac829c", null ]
+];

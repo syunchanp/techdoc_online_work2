@@ -1,0 +1,166 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/services/BootstrapFilter.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/d55/a06164_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">BootstrapFilter.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/d55/a06164.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno"><a class="line" href="../../db/dd5/a17669.html">    1</a></span>&#160;<span class="keyword">package </span>org.keycloak.quarkus.runtime.services;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> jakarta.enterprise.context.ApplicationScoped;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.container.ContainerRequestContext;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.HttpHeaders;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MediaType;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160; </div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.KeycloakApplication;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.jboss.resteasy.reactive.server.ServerRequestFilter;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;@ApplicationScoped</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html">   18</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d2/d70/a28741.html">BootstrapFilter</a> {</div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html#a5d15c246c7f0cbe26d526670386f342f">   19</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d2/d70/a28741.html#a5d15c246c7f0cbe26d526670386f342f">LOG</a> = Logger.getLogger(<a class="code" href="../../d2/d70/a28741.html">BootstrapFilter</a>.class);</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html#a93c0e174a5cc0b4efc13def75a100876">   21</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">long</span> <a class="code" href="../../d2/d70/a28741.html#a93c0e174a5cc0b4efc13def75a100876">startup</a>;</div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html#a8c532ed35fea955ed80b51d3813fc73c">   22</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d70/a28741.html#a8c532ed35fea955ed80b51d3813fc73c">ready</a>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html#a59bb8ae29e66b251b82d7e1f841c8bb1">   23</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d70/a28741.html#a59bb8ae29e66b251b82d7e1f841c8bb1">warningLogged</a>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html#a70b9d9c23e5ffe440cb3a4346d52d62c">   25</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d70/a28741.html#a70b9d9c23e5ffe440cb3a4346d52d62c">BootstrapFilter</a>() {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <a class="code" href="../../d2/d70/a28741.html#a93c0e174a5cc0b4efc13def75a100876">startup</a> = System.currentTimeMillis();</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;    }</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;    @ServerRequestFilter(priority = 1, preMatching = <span class="keyword">true</span>)</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d2/d70/a28741.html#a9770d19276919e9a66be4e77f37ecfaa">   30</a></span>&#160;    public Response <a class="code" href="../../d2/d70/a28741.html#a9770d19276919e9a66be4e77f37ecfaa">filter</a>(ContainerRequestContext ignored) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d2/d70/a28741.html#a8c532ed35fea955ed80b51d3813fc73c">ready</a>) {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            <span class="comment">// JVM branch prediction may optimize this code and saves on reading a static volatile field</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../df/dc9/a41501.html">KeycloakApplication</a>.<a class="code" href="../../df/dc9/a41501.html#a52646a9fe6403fdf3a0097ba940375d7">isBootstrapCompleted</a>()) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            <span class="comment">// Return null to continue the request chain normally</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;            <a class="code" href="../../d2/d70/a28741.html#a8c532ed35fea955ed80b51d3813fc73c">ready</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d2/d70/a28741.html#a59bb8ae29e66b251b82d7e1f841c8bb1">warningLogged</a>) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;            <span class="keyword">synchronized</span> (<span class="keyword">this</span>) {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;                <span class="keywordflow">if</span> (!<a class="code" href="../../d2/d70/a28741.html#a59bb8ae29e66b251b82d7e1f841c8bb1">warningLogged</a>) {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;                    <span class="comment">// Log the warning at most once, so admins knows that they should do something before some client complains</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;                    <a class="code" href="../../d2/d70/a28741.html#a5d15c246c7f0cbe26d526670386f342f">LOG</a>.warn(<span class="stringliteral">&quot;Request received during bootstrapping, returning a 503 error. Use the readiness health endpoint to ensure the service is ready before forwarding requests to the service.&quot;</span>);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;                }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                <a class="code" href="../../d2/d70/a28741.html#a59bb8ae29e66b251b82d7e1f841c8bb1">warningLogged</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="comment">// Implement a back-off to wait as long as the current start-up took, but then retry at least once per minute</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordtype">long</span> retry = Math.min(Math.max((System.currentTimeMillis() - <a class="code" href="../../d2/d70/a28741.html#a93c0e174a5cc0b4efc13def75a100876">startup</a>) / 1000, 1), 60);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="comment">// Return 503 Service Unavailable</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> Response</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                .status(Response.Status.SERVICE_UNAVAILABLE)</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                .type(MediaType.TEXT_PLAIN)</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;                .entity(<span class="stringliteral">&quot;Bootstrap in progress. Retry in &quot;</span> + retry + <span class="stringliteral">&quot; seconds.&quot;</span>)</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                .header(HttpHeaders.RETRY_AFTER, retry)</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;                .header(<span class="stringliteral">&quot;Refresh&quot;</span>, retry)</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;                .build();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;}</div>
+<div class="ttc" id="aa28741_html"><div class="ttname"><a href="../../d2/d70/a28741.html">org.keycloak.quarkus.runtime.services.BootstrapFilter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00018">BootstrapFilter.java:18</a></div></div>
+<div class="ttc" id="aa28741_html_a59bb8ae29e66b251b82d7e1f841c8bb1"><div class="ttname"><a href="../../d2/d70/a28741.html#a59bb8ae29e66b251b82d7e1f841c8bb1">org.keycloak.quarkus.runtime.services.BootstrapFilter.warningLogged</a></div><div class="ttdeci">volatile boolean warningLogged</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00023">BootstrapFilter.java:23</a></div></div>
+<div class="ttc" id="aa28741_html_a5d15c246c7f0cbe26d526670386f342f"><div class="ttname"><a href="../../d2/d70/a28741.html#a5d15c246c7f0cbe26d526670386f342f">org.keycloak.quarkus.runtime.services.BootstrapFilter.LOG</a></div><div class="ttdeci">static final Logger LOG</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00019">BootstrapFilter.java:19</a></div></div>
+<div class="ttc" id="aa28741_html_a70b9d9c23e5ffe440cb3a4346d52d62c"><div class="ttname"><a href="../../d2/d70/a28741.html#a70b9d9c23e5ffe440cb3a4346d52d62c">org.keycloak.quarkus.runtime.services.BootstrapFilter.BootstrapFilter</a></div><div class="ttdeci">BootstrapFilter()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00025">BootstrapFilter.java:25</a></div></div>
+<div class="ttc" id="aa28741_html_a8c532ed35fea955ed80b51d3813fc73c"><div class="ttname"><a href="../../d2/d70/a28741.html#a8c532ed35fea955ed80b51d3813fc73c">org.keycloak.quarkus.runtime.services.BootstrapFilter.ready</a></div><div class="ttdeci">boolean ready</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00022">BootstrapFilter.java:22</a></div></div>
+<div class="ttc" id="aa28741_html_a93c0e174a5cc0b4efc13def75a100876"><div class="ttname"><a href="../../d2/d70/a28741.html#a93c0e174a5cc0b4efc13def75a100876">org.keycloak.quarkus.runtime.services.BootstrapFilter.startup</a></div><div class="ttdeci">final long startup</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00021">BootstrapFilter.java:21</a></div></div>
+<div class="ttc" id="aa28741_html_a9770d19276919e9a66be4e77f37ecfaa"><div class="ttname"><a href="../../d2/d70/a28741.html#a9770d19276919e9a66be4e77f37ecfaa">org.keycloak.quarkus.runtime.services.BootstrapFilter.filter</a></div><div class="ttdeci">Response filter(ContainerRequestContext ignored)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d55/a06164_source.html#l00030">BootstrapFilter.java:30</a></div></div>
+<div class="ttc" id="aa41501_html"><div class="ttname"><a href="../../df/dc9/a41501.html">org.keycloak.services.resources.KeycloakApplication</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d8a/a14156_source.html#l00044">KeycloakApplication.java:44</a></div></div>
+<div class="ttc" id="aa41501_html_a52646a9fe6403fdf3a0097ba940375d7"><div class="ttname"><a href="../../df/dc9/a41501.html#a52646a9fe6403fdf3a0097ba940375d7">org.keycloak.services.resources.KeycloakApplication.isBootstrapCompleted</a></div><div class="ttdeci">static boolean isBootstrapCompleted()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d8a/a14156_source.html#l00159">KeycloakApplication.java:159</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_01e266224c8f275b9e96d5adcbb98480.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_ddf6a2cebce05d657ab0f1f3da182468.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_098a676f28a271387e8d6b8c9996a230.html">src</a></li><li class="navelem"><a class="el" href="../../dir_af3e9461ebcbc897e69f45975fb97eae.html">main</a></li><li class="navelem"><a class="el" href="../../dir_bedc5972b45a61c7a12e282394313d8b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_59389b1dc2a860ea61112ef47b622dcb.html">org</a></li><li class="navelem"><a class="el" href="../../dir_f6b520834dd43e64cc3363586a2516f9.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_927b2a357d27cef717277aeba728830c.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_6d788dda0178892bdf951814f7de7b81.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_694e1cb924295940a322bfa751ec066d.html">services</a></li><li class="navelem"><a class="el" href="../../dc/d55/a06164.html">BootstrapFilter.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

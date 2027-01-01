@@ -1,0 +1,398 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/sssd/src/main/java/org/freedesktop/dbus/DBusMatchRule.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/dfd/a02228_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">DBusMatchRule.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/dfd/a02228.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.freedesktop.dbus;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.concurrent.ConcurrentHashMap;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.function.Function;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.errors.Error;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.exceptions.DBusException;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.exceptions.DBusExecutionException;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.interfaces.DBusInterface;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.messages.DBusSignal;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.messages.Message;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.messages.MethodCall;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.messages.MethodReturn;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.utils.DBusNamingUtil;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.utils.Util;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html">   25</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../da/dcc/a22741.html">DBusMatchRule</a> {</div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a48b1bcb3aa8d45cf1e6297aa4d0f7cd8">   26</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../da/dcc/a22741.html#a48b1bcb3aa8d45cf1e6297aa4d0f7cd8">IFACE_PATTERN</a> = Pattern.compile(<span class="stringliteral">&quot;.*\\..*&quot;</span>);</div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a1d13fa6675eaf46caf6f2aab59bcf496">   27</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Map&lt;String, Class&lt;? extends DBusSignal&gt;&gt; <a class="code" href="../../da/dcc/a22741.html#a1d13fa6675eaf46caf6f2aab59bcf496">SIGNALTYPEMAP</a> = <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#ab77a5fb11b00911e0f662c5a8565ba0d">   30</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> List&lt;Function&lt;DBusMatchRule, String&gt;&gt; <a class="code" href="../../da/dcc/a22741.html#ab77a5fb11b00911e0f662c5a8565ba0d">MATCHRULE_EQUALS_OPERATIONS</a> = List.of(</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            x -&gt; x.getInterface(),</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            x -&gt; x.getMember(),</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            x -&gt; x.getObject(),</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;            x -&gt; x.getSource()</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            );</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#af64f323153929f43953ccdfb16228358">   38</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> List&lt;Function&lt;DBusSignal, String&gt;&gt; <a class="code" href="../../da/dcc/a22741.html#af64f323153929f43953ccdfb16228358">SIGNAL_EQUALS_OPERATIONS</a> = List.of(</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;            x -&gt; x.getInterface(),</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;            x -&gt; x.getName(),</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;            x -&gt; x.getPath(),</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            x -&gt; x.getSource()</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            );</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    <span class="comment">/* signal, error, method_call, method_reply */</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String                                          <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String                                          <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String                                          <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#ad97506a55d10d852ec8adc1b371660a6">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String                                          <a class="code" href="../../da/dcc/a22741.html#ad97506a55d10d852ec8adc1b371660a6">object</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String                                          <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a5d584f7051fb386d5e98ff7653a2ce35">   52</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#a5d584f7051fb386d5e98ff7653a2ce35">DBusMatchRule</a>(String _type, String _iface, String _member) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keyword">this</span>(_type, _iface, _member, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a273ab9d72d542e47afb0ca73b97297c0">   56</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#a273ab9d72d542e47afb0ca73b97297c0">DBusMatchRule</a>(String _type, String _iface, String _member, String _object) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = _type;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> = _iface;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> = _member;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <span class="keywordtype">object</span> = _object;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a75a9b2ccb7135bc089a7f7a73ddc8a92">   64</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#a75a9b2ccb7135bc089a7f7a73ddc8a92">DBusMatchRule</a>(<a class="code" href="../../d1/dac/a22817.html">DBusExecutionException</a> _e) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a> {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keyword">this</span>(_e.getClass());</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a3531d35e75a810bd18a18069bf5fb9eb">   68</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#a3531d35e75a810bd18a18069bf5fb9eb">DBusMatchRule</a>(<a class="code" href="../../dc/d75/a22997.html">Message</a> _m) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> = _m.<a class="code" href="../../dc/d75/a22997.html#a38d27691fe2dcc14fd447a8f2b6d9973">getInterface</a>();</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordtype">object</span> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> = _m instanceof <a class="code" href="../../d5/de0/a22753.html">Error</a> ? null : _m.<a class="code" href="../../dc/d75/a22997.html#a7fabf9d88c133219fdbe554770e14ff1">getName</a>();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">if</span> (_m instanceof <a class="code" href="../../d1/d7d/a22977.html">DBusSignal</a>) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = <span class="stringliteral">&quot;signal&quot;</span>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (_m instanceof <a class="code" href="../../d5/de0/a22753.html">Error</a>) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = <span class="stringliteral">&quot;error&quot;</span>;</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (_m instanceof <a class="code" href="../../d9/d9f/a23033.html">MethodCall</a>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = <span class="stringliteral">&quot;method_call&quot;</span>;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (_m instanceof <a class="code" href="../../d4/d08/a23037.html">MethodReturn</a>) {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = <span class="stringliteral">&quot;method_reply&quot;</span>;</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#aa66d7e68ea210a69fad40a9f2dfb3aaa">   86</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#aa66d7e68ea210a69fad40a9f2dfb3aaa">DBusMatchRule</a>(Class&lt;? extends DBusInterface&gt; _c, String _method) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a> {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keyword">this</span>(_c, <span class="keyword">null</span>, <span class="keyword">null</span>, <span class="stringliteral">&quot;method_call&quot;</span>, _method);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @SuppressWarnings(<span class="stringliteral">&quot;unchecked&quot;</span>)</div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#aacbd884f3a9a53fd6deff6ed11474748">   91</a></span>&#160;    <a class="code" href="../../da/dcc/a22741.html">DBusMatchRule</a>(Class&lt;? extends Object&gt; _c, String _source, String _object, String _type, String _member) throws <a class="code" href="../../d9/d1b/a22813.html">DBusException</a> {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/de1/a22913.html">DBusInterface</a>.class.isAssignableFrom(_c)) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> = <a class="code" href="../../d1/d21/a23153.html">DBusNamingUtil</a>.<a class="code" href="../../d1/d21/a23153.html#a06bd2f5a9ec5b92d81fe0f89127bc678">getInterfaceName</a>(_c);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">assertDBusInterface</a>(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> = _member != <span class="keyword">null</span> ? _member : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = _type != <span class="keyword">null</span> ? _type : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../d1/d7d/a22977.html">DBusSignal</a>.class.isAssignableFrom(_c)) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="keywordflow">if</span> (<span class="keyword">null</span> == _c.getEnclosingClass()) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a>(<span class="stringliteral">&quot;Signals must be declared as a member of a class implementing DBusInterface which is the member of a package.&quot;</span>);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> = <a class="code" href="../../d1/d21/a23153.html">DBusNamingUtil</a>.<a class="code" href="../../d1/d21/a23153.html#a06bd2f5a9ec5b92d81fe0f89127bc678">getInterfaceName</a>(_c.getEnclosingClass());</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="comment">// Don&#39;t export things which are invalid D-Bus interfaces</span></div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">assertDBusInterface</a>(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> = _member != <span class="keyword">null</span> ? _member : <a class="code" href="../../d1/d21/a23153.html">DBusNamingUtil</a>.<a class="code" href="../../d1/d21/a23153.html#a9acfd8192ff8e241b365feedc32bd660">getSignalName</a>(_c);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a1d13fa6675eaf46caf6f2aab59bcf496">SIGNALTYPEMAP</a>.put(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> + <span class="charliteral">&#39;$&#39;</span> + <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>, (Class&lt;? extends DBusSignal&gt;) _c);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = _type != <span class="keyword">null</span> ? _type : <span class="stringliteral">&quot;signal&quot;</span>;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../d5/de0/a22753.html">Error</a>.class.isAssignableFrom(_c)) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> = <a class="code" href="../../d1/d21/a23153.html">DBusNamingUtil</a>.<a class="code" href="../../d1/d21/a23153.html#a06bd2f5a9ec5b92d81fe0f89127bc678">getInterfaceName</a>(_c);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">assertDBusInterface</a>(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> = _member != <span class="keyword">null</span> ? _member : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = _type != <span class="keyword">null</span> ? _type : <span class="stringliteral">&quot;error&quot;</span>;</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../d1/dac/a22817.html">DBusExecutionException</a>.class.isAssignableFrom(_c)) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> = <a class="code" href="../../d1/d21/a23153.html">DBusNamingUtil</a>.<a class="code" href="../../d1/d21/a23153.html#a06bd2f5a9ec5b92d81fe0f89127bc678">getInterfaceName</a>(_c);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">assertDBusInterface</a>(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> = _member != <span class="keyword">null</span> ? _member : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> = _type != <span class="keyword">null</span> ? _type : <span class="stringliteral">&quot;error&quot;</span>;</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a>(<span class="stringliteral">&quot;Invalid type for match rule: &quot;</span> + _c);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a> = _source;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        <span class="keywordtype">object</span> = _object;</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;    }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
+<div class="line"><a name="l00127"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#ac37aa40e59d4e516a4c2647253e2b01d">  127</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#ac37aa40e59d4e516a4c2647253e2b01d">DBusMatchRule</a>(Class&lt;? extends Object&gt; _c, String _source, String _object) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a> {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="keyword">this</span>(_c, _source, _object, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a5b1f1ef6bf5b108e820c8796e92da4c2">  131</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/dcc/a22741.html#a5b1f1ef6bf5b108e820c8796e92da4c2">DBusMatchRule</a>(Class&lt;? extends Object&gt; _c) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a> {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        <span class="keyword">this</span>(_c, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a48183b744c5ebebabba99c8edbc0e04b">  135</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Class&lt;? extends DBusSignal&gt; <a class="code" href="../../da/dcc/a22741.html#a48183b744c5ebebabba99c8edbc0e04b">getCachedSignalType</a>(String _type) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/dcc/a22741.html#a1d13fa6675eaf46caf6f2aab59bcf496">SIGNALTYPEMAP</a>.get(_type);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;    }</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160; </div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">  139</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">assertDBusInterface</a>(String _str) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a> {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../da/dcc/a22741.html#a48b1bcb3aa8d45cf1e6297aa4d0f7cd8">IFACE_PATTERN</a>.matcher(_str).matches()) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d1b/a22813.html">DBusException</a>(<span class="stringliteral">&quot;DBusInterfaces must be defined in a package.&quot;</span>);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00159"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a40833470e247434ffae49f31b8482e70">  159</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../da/dcc/a22741.html#a40833470e247434ffae49f31b8482e70">matches</a>(<a class="code" href="../../da/dcc/a22741.html">DBusMatchRule</a> _rule, <span class="keywordtype">boolean</span> _strict) {</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        <span class="keywordflow">if</span> (_rule == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        }</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        <span class="keywordflow">if</span> (_strict) {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_rule.<a class="code" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">getInterface</a>(), <a class="code" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">getInterface</a>())</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                    &amp;&amp; <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_rule.<a class="code" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">getMember</a>(), <a class="code" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">getMember</a>())</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;                    &amp;&amp; <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_rule.<a class="code" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">getObject</a>(), <a class="code" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">getObject</a>())</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;                    &amp;&amp; <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_rule.<a class="code" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">getSource</a>(), <a class="code" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">getSource</a>());</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        }</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160; </div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        String[] compareVals = <span class="keyword">new</span> String[] {<a class="code" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">getInterface</a>(), <a class="code" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">getMember</a>(), <a class="code" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">getObject</a>(), <a class="code" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">getSource</a>()};</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; compareVals.length; i++) {</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;            <span class="keywordflow">if</span> (compareVals[i] == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            }</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            Function&lt;DBusMatchRule, String&gt; <span class="keyword">function</span> = <a class="code" href="../../da/dcc/a22741.html#ab77a5fb11b00911e0f662c5a8565ba0d">MATCHRULE_EQUALS_OPERATIONS</a>.get(i);</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;            <span class="keywordflow">if</span> (!<a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(compareVals[i], <span class="keyword">function</span>.apply(_rule))) {</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;            }</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        }</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;    }</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#ab15730549a70ee03fb50182ab35911a3">  200</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../da/dcc/a22741.html#ab15730549a70ee03fb50182ab35911a3">matches</a>(<a class="code" href="../../d1/d7d/a22977.html">DBusSignal</a> _signal, <span class="keywordtype">boolean</span> _strict) {</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;        <span class="keywordflow">if</span> (_signal == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        }</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160; </div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;       <span class="comment">// _signal.getInterface(), _signal.getName(), _signal.getPath(), _signal.getSource()</span></div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;        <span class="keywordflow">if</span> (_strict) {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_signal.<a class="code" href="../../dc/d75/a22997.html#a38d27691fe2dcc14fd447a8f2b6d9973">getInterface</a>(), <a class="code" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">getInterface</a>())</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;                    &amp;&amp; <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_signal.<a class="code" href="../../dc/d75/a22997.html#a7fabf9d88c133219fdbe554770e14ff1">getName</a>(), <a class="code" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">getMember</a>())</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;                    &amp;&amp; <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_signal.<a class="code" href="../../dc/d75/a22997.html#afb0eb3dc1ef0dede6c9c05e7e4d0d674">getPath</a>(), <a class="code" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">getObject</a>())</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;                    &amp;&amp; <a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(_signal.<a class="code" href="../../dc/d75/a22997.html#a79b6829b13dbbed45506b1520c60bcc5">getSource</a>(), <a class="code" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">getSource</a>());</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;        }</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160; </div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;        String[] compareVals = <span class="keyword">new</span> String[] {<a class="code" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">getInterface</a>(), <a class="code" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">getMember</a>(), <a class="code" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">getObject</a>(), <a class="code" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">getSource</a>()};</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160; </div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; compareVals.length; i++) {</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;            <span class="keywordflow">if</span> (compareVals[i] == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;            }</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;            Function&lt;DBusSignal, String&gt; <span class="keyword">function</span> = <a class="code" href="../../da/dcc/a22741.html#af64f323153929f43953ccdfb16228358">SIGNAL_EQUALS_OPERATIONS</a>.get(i);</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;            <span class="keywordflow">if</span> (!<a class="code" href="../../d2/d17/a23181.html">Util</a>.<a class="code" href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">strEquals</a>(compareVals[i], <span class="keyword">function</span>.apply(_signal))) {</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;            }</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;        }</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160; </div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;    }</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160; </div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;    @Override</div>
+<div class="line"><a name="l00229"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#ab513fe8753e0517447a7bc1cc19d7f54">  229</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/dcc/a22741.html#ab513fe8753e0517447a7bc1cc19d7f54">toString</a>() {</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;        String s = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">null</span> != <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a>) {</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;            s = <span class="keyword">null</span> == s ? <span class="stringliteral">&quot;type=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> + <span class="stringliteral">&quot;&#39;&quot;</span> : s + <span class="stringliteral">&quot;,type=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a> + <span class="stringliteral">&quot;&#39;&quot;</span>;</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        }</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">null</span> != <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>) {</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;            s = <span class="keyword">null</span> == s ? <span class="stringliteral">&quot;member=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> + <span class="stringliteral">&quot;&#39;&quot;</span> : s + <span class="stringliteral">&quot;,member=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a> + <span class="stringliteral">&quot;&#39;&quot;</span>;</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;        }</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">null</span> != <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>) {</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;            s = <span class="keyword">null</span> == s ? <span class="stringliteral">&quot;interface=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> + <span class="stringliteral">&quot;&#39;&quot;</span> : s + <span class="stringliteral">&quot;,interface=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a> + <span class="stringliteral">&quot;&#39;&quot;</span>;</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        }</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">null</span> != <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a>) {</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;            s = <span class="keyword">null</span> == s ? <span class="stringliteral">&quot;sender=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a> + <span class="stringliteral">&quot;&#39;&quot;</span> : s + <span class="stringliteral">&quot;,sender=&#39;&quot;</span> + <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a> + <span class="stringliteral">&quot;&#39;&quot;</span>;</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;        }</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">null</span> != <span class="keywordtype">object</span>) {</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;            s = <span class="keyword">null</span> == s ? <span class="stringliteral">&quot;path=&#39;&quot;</span> + <span class="keywordtype">object</span> + <span class="stringliteral">&quot;&#39;&quot;</span> : s + <span class="stringliteral">&quot;,path=&#39;&quot;</span> + <span class="keywordtype">object</span> + <span class="stringliteral">&quot;&#39;&quot;</span>;</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;        <span class="keywordflow">return</span> s;</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;    }</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160; </div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;    @Override</div>
+<div class="line"><a name="l00250"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a539009205fbef17f41bdb090ad337bb2">  250</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../da/dcc/a22741.html#a539009205fbef17f41bdb090ad337bb2">hashCode</a>() {</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;        <span class="keywordflow">return</span> Objects.hash(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>, <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>, <span class="keywordtype">object</span>, <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a>, <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a>);</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;    }</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160; </div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;    @Override</div>
+<div class="line"><a name="l00255"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a7f676090c7d5d0b3706272b41f9465e3">  255</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../da/dcc/a22741.html#a7f676090c7d5d0b3706272b41f9465e3">equals</a>(Object _obj) {</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">this</span> == _obj) {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        }</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        <span class="keywordflow">if</span> (!(_obj instanceof <a class="code" href="../../da/dcc/a22741.html">DBusMatchRule</a>)) {</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;        }</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        <a class="code" href="../../da/dcc/a22741.html">DBusMatchRule</a> other = (<a class="code" href="../../da/dcc/a22741.html#a5d584f7051fb386d5e98ff7653a2ce35">DBusMatchRule</a>) _obj;</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;        <span class="keywordflow">return</span> Objects.<a class="code" href="../../da/dcc/a22741.html#a7f676090c7d5d0b3706272b41f9465e3">equals</a>(<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>, other.<a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>) &amp;&amp; Objects.equals(<a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>, other.<a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>)</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;                &amp;&amp; Objects.equals(<span class="keywordtype">object</span>, other.<a class="code" href="../../da/dcc/a22741.html#ad97506a55d10d852ec8adc1b371660a6">object</a>) &amp;&amp; Objects.equals(<a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a>, other.<a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a>)</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;                &amp;&amp; Objects.equals(<a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a>, other.<a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a>);</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;    }</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160; </div>
+<div class="line"><a name="l00268"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a0f95ae28d45dd2e70c6cfa6c01f8be3c">  268</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/dcc/a22741.html#a0f95ae28d45dd2e70c6cfa6c01f8be3c">getType</a>() {</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">type</a>;</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;    }</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160; </div>
+<div class="line"><a name="l00272"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">  272</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">getInterface</a>() {</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">iface</a>;</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;    }</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160; </div>
+<div class="line"><a name="l00276"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">  276</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">getMember</a>() {</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">member</a>;</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;    }</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160; </div>
+<div class="line"><a name="l00280"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">  280</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">getSource</a>() {</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">source</a>;</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;    }</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno"><a class="line" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">  284</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">getObject</a>() {</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/dcc/a22741.html#ad97506a55d10d852ec8adc1b371660a6">object</a>;</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;    }</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160; </div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;}</div>
+<div class="ttc" id="aa22741_html"><div class="ttname"><a href="../../da/dcc/a22741.html">org.freedesktop.dbus.DBusMatchRule</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00025">DBusMatchRule.java:25</a></div></div>
+<div class="ttc" id="aa22741_html_a088a5d19e9c60071d43747f56443f846"><div class="ttname"><a href="../../da/dcc/a22741.html#a088a5d19e9c60071d43747f56443f846">org.freedesktop.dbus.DBusMatchRule.getInterface</a></div><div class="ttdeci">String getInterface()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00272">DBusMatchRule.java:272</a></div></div>
+<div class="ttc" id="aa22741_html_a0f95ae28d45dd2e70c6cfa6c01f8be3c"><div class="ttname"><a href="../../da/dcc/a22741.html#a0f95ae28d45dd2e70c6cfa6c01f8be3c">org.freedesktop.dbus.DBusMatchRule.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00268">DBusMatchRule.java:268</a></div></div>
+<div class="ttc" id="aa22741_html_a1d13fa6675eaf46caf6f2aab59bcf496"><div class="ttname"><a href="../../da/dcc/a22741.html#a1d13fa6675eaf46caf6f2aab59bcf496">org.freedesktop.dbus.DBusMatchRule.SIGNALTYPEMAP</a></div><div class="ttdeci">static final Map&lt; String, Class&lt;? extends DBusSignal &gt; &gt; SIGNALTYPEMAP</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00027">DBusMatchRule.java:27</a></div></div>
+<div class="ttc" id="aa22741_html_a273ab9d72d542e47afb0ca73b97297c0"><div class="ttname"><a href="../../da/dcc/a22741.html#a273ab9d72d542e47afb0ca73b97297c0">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(String _type, String _iface, String _member, String _object)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00056">DBusMatchRule.java:56</a></div></div>
+<div class="ttc" id="aa22741_html_a2e29d272f616ceab484043914ba7037f"><div class="ttname"><a href="../../da/dcc/a22741.html#a2e29d272f616ceab484043914ba7037f">org.freedesktop.dbus.DBusMatchRule.source</a></div><div class="ttdeci">final String source</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00050">DBusMatchRule.java:50</a></div></div>
+<div class="ttc" id="aa22741_html_a33b15e911b5a2196b8a1250d50075a96"><div class="ttname"><a href="../../da/dcc/a22741.html#a33b15e911b5a2196b8a1250d50075a96">org.freedesktop.dbus.DBusMatchRule.member</a></div><div class="ttdeci">final String member</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00048">DBusMatchRule.java:48</a></div></div>
+<div class="ttc" id="aa22741_html_a3531d35e75a810bd18a18069bf5fb9eb"><div class="ttname"><a href="../../da/dcc/a22741.html#a3531d35e75a810bd18a18069bf5fb9eb">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(Message _m)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00068">DBusMatchRule.java:68</a></div></div>
+<div class="ttc" id="aa22741_html_a39391ce586e1307b0244f645f05f4505"><div class="ttname"><a href="../../da/dcc/a22741.html#a39391ce586e1307b0244f645f05f4505">org.freedesktop.dbus.DBusMatchRule.iface</a></div><div class="ttdeci">final String iface</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00047">DBusMatchRule.java:47</a></div></div>
+<div class="ttc" id="aa22741_html_a40833470e247434ffae49f31b8482e70"><div class="ttname"><a href="../../da/dcc/a22741.html#a40833470e247434ffae49f31b8482e70">org.freedesktop.dbus.DBusMatchRule.matches</a></div><div class="ttdeci">boolean matches(DBusMatchRule _rule, boolean _strict)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00159">DBusMatchRule.java:159</a></div></div>
+<div class="ttc" id="aa22741_html_a48183b744c5ebebabba99c8edbc0e04b"><div class="ttname"><a href="../../da/dcc/a22741.html#a48183b744c5ebebabba99c8edbc0e04b">org.freedesktop.dbus.DBusMatchRule.getCachedSignalType</a></div><div class="ttdeci">static Class&lt;? extends DBusSignal &gt; getCachedSignalType(String _type)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00135">DBusMatchRule.java:135</a></div></div>
+<div class="ttc" id="aa22741_html_a48b1bcb3aa8d45cf1e6297aa4d0f7cd8"><div class="ttname"><a href="../../da/dcc/a22741.html#a48b1bcb3aa8d45cf1e6297aa4d0f7cd8">org.freedesktop.dbus.DBusMatchRule.IFACE_PATTERN</a></div><div class="ttdeci">static final Pattern IFACE_PATTERN</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00026">DBusMatchRule.java:26</a></div></div>
+<div class="ttc" id="aa22741_html_a4f88f711d566650f2a72541723217b7c"><div class="ttname"><a href="../../da/dcc/a22741.html#a4f88f711d566650f2a72541723217b7c">org.freedesktop.dbus.DBusMatchRule.assertDBusInterface</a></div><div class="ttdeci">void assertDBusInterface(String _str)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00139">DBusMatchRule.java:139</a></div></div>
+<div class="ttc" id="aa22741_html_a539009205fbef17f41bdb090ad337bb2"><div class="ttname"><a href="../../da/dcc/a22741.html#a539009205fbef17f41bdb090ad337bb2">org.freedesktop.dbus.DBusMatchRule.hashCode</a></div><div class="ttdeci">int hashCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00250">DBusMatchRule.java:250</a></div></div>
+<div class="ttc" id="aa22741_html_a5b1f1ef6bf5b108e820c8796e92da4c2"><div class="ttname"><a href="../../da/dcc/a22741.html#a5b1f1ef6bf5b108e820c8796e92da4c2">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(Class&lt;? extends Object &gt; _c)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00131">DBusMatchRule.java:131</a></div></div>
+<div class="ttc" id="aa22741_html_a5d584f7051fb386d5e98ff7653a2ce35"><div class="ttname"><a href="../../da/dcc/a22741.html#a5d584f7051fb386d5e98ff7653a2ce35">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(String _type, String _iface, String _member)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00052">DBusMatchRule.java:52</a></div></div>
+<div class="ttc" id="aa22741_html_a71da952f52fa6f5b95c173735ca3da23"><div class="ttname"><a href="../../da/dcc/a22741.html#a71da952f52fa6f5b95c173735ca3da23">org.freedesktop.dbus.DBusMatchRule.getObject</a></div><div class="ttdeci">String getObject()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00284">DBusMatchRule.java:284</a></div></div>
+<div class="ttc" id="aa22741_html_a75a9b2ccb7135bc089a7f7a73ddc8a92"><div class="ttname"><a href="../../da/dcc/a22741.html#a75a9b2ccb7135bc089a7f7a73ddc8a92">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(DBusExecutionException _e)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00064">DBusMatchRule.java:64</a></div></div>
+<div class="ttc" id="aa22741_html_a78a2d119000155e68aa6fd2a7536ca90"><div class="ttname"><a href="../../da/dcc/a22741.html#a78a2d119000155e68aa6fd2a7536ca90">org.freedesktop.dbus.DBusMatchRule.getMember</a></div><div class="ttdeci">String getMember()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00276">DBusMatchRule.java:276</a></div></div>
+<div class="ttc" id="aa22741_html_a7b9a3e2497d9e037528f3428aa485bbb"><div class="ttname"><a href="../../da/dcc/a22741.html#a7b9a3e2497d9e037528f3428aa485bbb">org.freedesktop.dbus.DBusMatchRule.getSource</a></div><div class="ttdeci">String getSource()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00280">DBusMatchRule.java:280</a></div></div>
+<div class="ttc" id="aa22741_html_a7f676090c7d5d0b3706272b41f9465e3"><div class="ttname"><a href="../../da/dcc/a22741.html#a7f676090c7d5d0b3706272b41f9465e3">org.freedesktop.dbus.DBusMatchRule.equals</a></div><div class="ttdeci">boolean equals(Object _obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00255">DBusMatchRule.java:255</a></div></div>
+<div class="ttc" id="aa22741_html_aa66d7e68ea210a69fad40a9f2dfb3aaa"><div class="ttname"><a href="../../da/dcc/a22741.html#aa66d7e68ea210a69fad40a9f2dfb3aaa">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(Class&lt;? extends DBusInterface &gt; _c, String _method)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00086">DBusMatchRule.java:86</a></div></div>
+<div class="ttc" id="aa22741_html_ab15730549a70ee03fb50182ab35911a3"><div class="ttname"><a href="../../da/dcc/a22741.html#ab15730549a70ee03fb50182ab35911a3">org.freedesktop.dbus.DBusMatchRule.matches</a></div><div class="ttdeci">boolean matches(DBusSignal _signal, boolean _strict)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00200">DBusMatchRule.java:200</a></div></div>
+<div class="ttc" id="aa22741_html_ab513fe8753e0517447a7bc1cc19d7f54"><div class="ttname"><a href="../../da/dcc/a22741.html#ab513fe8753e0517447a7bc1cc19d7f54">org.freedesktop.dbus.DBusMatchRule.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00229">DBusMatchRule.java:229</a></div></div>
+<div class="ttc" id="aa22741_html_ab77a5fb11b00911e0f662c5a8565ba0d"><div class="ttname"><a href="../../da/dcc/a22741.html#ab77a5fb11b00911e0f662c5a8565ba0d">org.freedesktop.dbus.DBusMatchRule.MATCHRULE_EQUALS_OPERATIONS</a></div><div class="ttdeci">static final List&lt; Function&lt; DBusMatchRule, String &gt; &gt; MATCHRULE_EQUALS_OPERATIONS</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00030">DBusMatchRule.java:30</a></div></div>
+<div class="ttc" id="aa22741_html_ac37aa40e59d4e516a4c2647253e2b01d"><div class="ttname"><a href="../../da/dcc/a22741.html#ac37aa40e59d4e516a4c2647253e2b01d">org.freedesktop.dbus.DBusMatchRule.DBusMatchRule</a></div><div class="ttdeci">DBusMatchRule(Class&lt;? extends Object &gt; _c, String _source, String _object)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00127">DBusMatchRule.java:127</a></div></div>
+<div class="ttc" id="aa22741_html_ac6d2905e25cdf2212c037b57c16e1c58"><div class="ttname"><a href="../../da/dcc/a22741.html#ac6d2905e25cdf2212c037b57c16e1c58">org.freedesktop.dbus.DBusMatchRule.type</a></div><div class="ttdeci">final String type</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00046">DBusMatchRule.java:46</a></div></div>
+<div class="ttc" id="aa22741_html_ad97506a55d10d852ec8adc1b371660a6"><div class="ttname"><a href="../../da/dcc/a22741.html#ad97506a55d10d852ec8adc1b371660a6">org.freedesktop.dbus.DBusMatchRule.object</a></div><div class="ttdeci">final String object</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00049">DBusMatchRule.java:49</a></div></div>
+<div class="ttc" id="aa22741_html_af64f323153929f43953ccdfb16228358"><div class="ttname"><a href="../../da/dcc/a22741.html#af64f323153929f43953ccdfb16228358">org.freedesktop.dbus.DBusMatchRule.SIGNAL_EQUALS_OPERATIONS</a></div><div class="ttdeci">static final List&lt; Function&lt; DBusSignal, String &gt; &gt; SIGNAL_EQUALS_OPERATIONS</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00038">DBusMatchRule.java:38</a></div></div>
+<div class="ttc" id="aa22753_html"><div class="ttname"><a href="../../d5/de0/a22753.html">org.freedesktop.dbus.errors.Error</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d42/a68792_source.html#l00027">Error.java:27</a></div></div>
+<div class="ttc" id="aa22813_html"><div class="ttname"><a href="../../d9/d1b/a22813.html">org.freedesktop.dbus.exceptions.DBusException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d49/a02282_source.html#l00006">DBusException.java:6</a></div></div>
+<div class="ttc" id="aa22817_html"><div class="ttname"><a href="../../d1/dac/a22817.html">org.freedesktop.dbus.exceptions.DBusExecutionException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d4d/a02285_source.html#l00007">DBusExecutionException.java:7</a></div></div>
+<div class="ttc" id="aa22913_html"><div class="ttname"><a href="../../dc/de1/a22913.html">org.freedesktop.dbus.interfaces.DBusInterface</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/db4/a02348_source.html#l00014">DBusInterface.java:14</a></div></div>
+<div class="ttc" id="aa22977_html"><div class="ttname"><a href="../../d1/d7d/a22977.html">org.freedesktop.dbus.messages.DBusSignal</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d1a/a02381_source.html#l00031">DBusSignal.java:31</a></div></div>
+<div class="ttc" id="aa22997_html"><div class="ttname"><a href="../../dc/d75/a22997.html">org.freedesktop.dbus.messages.Message</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dff/a02390_source.html#l00041">Message.java:41</a></div></div>
+<div class="ttc" id="aa22997_html_a38d27691fe2dcc14fd447a8f2b6d9973"><div class="ttname"><a href="../../dc/d75/a22997.html#a38d27691fe2dcc14fd447a8f2b6d9973">org.freedesktop.dbus.messages.Message.getInterface</a></div><div class="ttdeci">String getInterface()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dff/a02390_source.html#l01345">Message.java:1345</a></div></div>
+<div class="ttc" id="aa22997_html_a79b6829b13dbbed45506b1520c60bcc5"><div class="ttname"><a href="../../dc/d75/a22997.html#a79b6829b13dbbed45506b1520c60bcc5">org.freedesktop.dbus.messages.Message.getSource</a></div><div class="ttdeci">String getSource()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dff/a02390_source.html#l01327">Message.java:1327</a></div></div>
+<div class="ttc" id="aa22997_html_a7fabf9d88c133219fdbe554770e14ff1"><div class="ttname"><a href="../../dc/d75/a22997.html#a7fabf9d88c133219fdbe554770e14ff1">org.freedesktop.dbus.messages.Message.getName</a></div><div class="ttdeci">String getName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dff/a02390_source.html#l01367">Message.java:1367</a></div></div>
+<div class="ttc" id="aa22997_html_afb0eb3dc1ef0dede6c9c05e7e4d0d674"><div class="ttname"><a href="../../dc/d75/a22997.html#afb0eb3dc1ef0dede6c9c05e7e4d0d674">org.freedesktop.dbus.messages.Message.getPath</a></div><div class="ttdeci">String getPath()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dff/a02390_source.html#l01354">Message.java:1354</a></div></div>
+<div class="ttc" id="aa23033_html"><div class="ttname"><a href="../../d9/d9f/a23033.html">org.freedesktop.dbus.messages.MethodCall</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d11/a02399_source.html#l00011">MethodCall.java:11</a></div></div>
+<div class="ttc" id="aa23037_html"><div class="ttname"><a href="../../d4/d08/a23037.html">org.freedesktop.dbus.messages.MethodReturn</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d79/a02402_source.html#l00009">MethodReturn.java:9</a></div></div>
+<div class="ttc" id="aa23153_html"><div class="ttname"><a href="../../d1/d21/a23153.html">org.freedesktop.dbus.utils.DBusNamingUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2b/a02486_source.html#l00014">DBusNamingUtil.java:14</a></div></div>
+<div class="ttc" id="aa23153_html_a06bd2f5a9ec5b92d81fe0f89127bc678"><div class="ttname"><a href="../../d1/d21/a23153.html#a06bd2f5a9ec5b92d81fe0f89127bc678">org.freedesktop.dbus.utils.DBusNamingUtil.getInterfaceName</a></div><div class="ttdeci">static String getInterfaceName(Class&lt;?&gt; _clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2b/a02486_source.html#l00027">DBusNamingUtil.java:27</a></div></div>
+<div class="ttc" id="aa23153_html_a9acfd8192ff8e241b365feedc32bd660"><div class="ttname"><a href="../../d1/d21/a23153.html#a9acfd8192ff8e241b365feedc32bd660">org.freedesktop.dbus.utils.DBusNamingUtil.getSignalName</a></div><div class="ttdeci">static String getSignalName(Class&lt;?&gt; _clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2b/a02486_source.html#l00059">DBusNamingUtil.java:59</a></div></div>
+<div class="ttc" id="aa23181_html"><div class="ttname"><a href="../../d2/d17/a23181.html">org.freedesktop.dbus.utils.Util</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d33/a68813_source.html#l00043">Util.java:43</a></div></div>
+<div class="ttc" id="aa23181_html_ae427c9482a9d28ba9c58ac329f2d2947"><div class="ttname"><a href="../../d2/d17/a23181.html#ae427c9482a9d28ba9c58ac329f2d2947">org.freedesktop.dbus.utils.Util.strEquals</a></div><div class="ttdeci">static boolean strEquals(String _str1, String _str2)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d33/a68813_source.html#l00131">Util.java:131</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_48bac6adef24e0593ca9b4abefbb8537.html">sssd</a></li><li class="navelem"><a class="el" href="../../dir_eff962838734152f5ad5ce0db8ca66c4.html">src</a></li><li class="navelem"><a class="el" href="../../dir_f4893792a7e5e16f82608876ad569916.html">main</a></li><li class="navelem"><a class="el" href="../../dir_28c3593747e9791c5959417909d59929.html">java</a></li><li class="navelem"><a class="el" href="../../dir_c98d006a03b633a2bf3fd942c301e9b6.html">org</a></li><li class="navelem"><a class="el" href="../../dir_4c31f1c76642e7799e3fe472f59620a4.html">freedesktop</a></li><li class="navelem"><a class="el" href="../../dir_ebc46aafca4e2fca1a328881ba6c888f.html">dbus</a></li><li class="navelem"><a class="el" href="../../de/dfd/a02228.html">DBusMatchRule.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

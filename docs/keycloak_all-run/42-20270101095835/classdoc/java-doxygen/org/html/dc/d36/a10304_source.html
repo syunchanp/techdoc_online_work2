@@ -1,0 +1,525 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/utils/ClosingLongStream.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/d36/a10304_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ClosingLongStream.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/d36/a10304.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2021 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.utils;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.Comparator;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.LongSummaryStatistics;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.OptionalDouble;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.OptionalLong;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.PrimitiveIterator;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Spliterator;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.function.BiConsumer;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.function.LongBinaryOperator;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.function.LongConsumer;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.function.LongFunction;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.function.LongPredicate;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.function.LongToDoubleFunction;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> java.util.function.LongToIntFunction;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> java.util.function.LongUnaryOperator;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> java.util.function.ObjLongConsumer;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> java.util.function.Supplier;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> java.util.stream.DoubleStream;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> java.util.stream.IntStream;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> java.util.stream.LongStream;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html">   43</a></span>&#160;<span class="keyword">class </span><a class="code" href="../../d5/d17/a35253.html">ClosingLongStream</a> <span class="keyword">implements</span> LongStream {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">   47</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(LongStream <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        this.delegate = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    @Override</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a4690ed9ef891f687df16f3f4e113639e">   52</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a4690ed9ef891f687df16f3f4e113639e">filter</a>(LongPredicate predicate) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.filter(predicate));</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    @Override</div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a83cb96ba7ccd2af797c6759554d13b13">   57</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a83cb96ba7ccd2af797c6759554d13b13">map</a>(LongUnaryOperator mapper) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.map(mapper));</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    @Override</div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#af76303fe688e0deef914576521669768">   62</a></span>&#160;    public &lt;U&gt; Stream&lt;U&gt; <a class="code" href="../../d5/d17/a35253.html#af76303fe688e0deef914576521669768">mapToObj</a>(LongFunction&lt;? extends U&gt; mapper) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/dca/a35265.html">ClosingStream&lt;&gt;</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.mapToObj(mapper));</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    @Override</div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#aba25805a09163a702d7b550c10f912c7">   67</a></span>&#160;    <span class="keyword">public</span> IntStream <a class="code" href="../../d5/d17/a35253.html#aba25805a09163a702d7b550c10f912c7">mapToInt</a>(LongToIntFunction mapper) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/dd4/a35241.html">ClosingIntStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.mapToInt(mapper));</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    @Override</div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a701bbe40c78e9d3a5c2be66ea869f319">   72</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../d5/d17/a35253.html#a701bbe40c78e9d3a5c2be66ea869f319">mapToDouble</a>(LongToDoubleFunction mapper) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html">ClosingDoubleStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.mapToDouble(mapper));</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    @Override</div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a3e03960d401157a6f011bcecfd3b7ee4">   77</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a3e03960d401157a6f011bcecfd3b7ee4">flatMap</a>(LongFunction&lt;? extends LongStream&gt; mapper) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.flatMap(mapper));</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    @Override</div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a58aa412d16b6e4451c8c48aa357e1a38">   82</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a58aa412d16b6e4451c8c48aa357e1a38">distinct</a>() {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.distinct());</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    @Override</div>
+<div class="line"><a name="l00087"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a8b49caba0d8f866ff530edf0af819a0b">   87</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a8b49caba0d8f866ff530edf0af819a0b">sorted</a>() {</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.sorted());</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    @Override</div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a1cfc026c899128dada5a28517776d4e3">   92</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a1cfc026c899128dada5a28517776d4e3">peek</a>(LongConsumer action) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.peek(action));</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    @Override</div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#af9d96cca32e0c39167ba48bb058cf918">   97</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#af9d96cca32e0c39167ba48bb058cf918">limit</a>(<span class="keywordtype">long</span> maxSize) {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.limit(maxSize));</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    }</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;    @Override</div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a630953daf2337b650c8fee61c4b6c479">  102</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a630953daf2337b650c8fee61c4b6c479">skip</a>(<span class="keywordtype">long</span> n) {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.skip(n));</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    @Override</div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#adeecbed6f13e7fede3d088c1eb68a64e">  107</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d5/d17/a35253.html#adeecbed6f13e7fede3d088c1eb68a64e">forEach</a>(LongConsumer action) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.forEach(action);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    @Override</div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a79a7f1a28001b0b79cbb90798f07300b">  113</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d5/d17/a35253.html#a79a7f1a28001b0b79cbb90798f07300b">forEachOrdered</a>(LongConsumer action) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.forEachOrdered(action);</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    @Override</div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a81cf0aa2e490cbb0863c08a70dceb29a">  119</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">long</span>[] <a class="code" href="../../d5/d17/a35253.html#a81cf0aa2e490cbb0863c08a70dceb29a">toArray</a>() {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordtype">long</span>[] result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.toArray();</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;    @Override</div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a843add1c16f3abe0e2b757cc39ea4214">  126</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../d5/d17/a35253.html#a843add1c16f3abe0e2b757cc39ea4214">reduce</a>(<span class="keywordtype">long</span> identity, LongBinaryOperator op) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordtype">long</span> result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.reduce(identity, op);</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    @Override</div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#ab3de47470149ac006a6f4e76b8d4d218">  133</a></span>&#160;    <span class="keyword">public</span> OptionalLong <a class="code" href="../../d5/d17/a35253.html#ab3de47470149ac006a6f4e76b8d4d218">reduce</a>(LongBinaryOperator op) {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        OptionalLong result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.reduce(op);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;    }</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160; </div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;    @Override</div>
+<div class="line"><a name="l00140"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a01c1d919786f5d278e4c0f057337ff6b">  140</a></span>&#160;    public &lt;R&gt; R <a class="code" href="../../d5/d17/a35253.html#a01c1d919786f5d278e4c0f057337ff6b">collect</a>(Supplier&lt;R&gt; supplier, ObjLongConsumer&lt;R&gt; accumulator, BiConsumer&lt;R, R&gt; combiner) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        R result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.collect(supplier, accumulator, combiner);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    @Override</div>
+<div class="line"><a name="l00147"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#accf0af74b8c6b7df5539b14ae30146e1">  147</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../d5/d17/a35253.html#accf0af74b8c6b7df5539b14ae30146e1">sum</a>() {</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <span class="keywordtype">long</span> result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.sum();</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;    }</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160; </div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;    @Override</div>
+<div class="line"><a name="l00154"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a0b509bcd67a9569c17f4fd4457d765a9">  154</a></span>&#160;    <span class="keyword">public</span> OptionalLong <a class="code" href="../../d5/d17/a35253.html#a0b509bcd67a9569c17f4fd4457d765a9">min</a>() {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        OptionalLong result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.min();</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;    }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;    @Override</div>
+<div class="line"><a name="l00161"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#ad70185a755e3dff62e5c8a99eaa7a5b8">  161</a></span>&#160;    <span class="keyword">public</span> OptionalLong <a class="code" href="../../d5/d17/a35253.html#ad70185a755e3dff62e5c8a99eaa7a5b8">max</a>() {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        OptionalLong result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.max();</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;    }</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;    @Override</div>
+<div class="line"><a name="l00168"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#aee4a575d39e39402a7c7508001ffa110">  168</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../d5/d17/a35253.html#aee4a575d39e39402a7c7508001ffa110">count</a>() {</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <span class="keywordtype">long</span> result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.count();</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;    }</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;    @Override</div>
+<div class="line"><a name="l00175"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a3d4ca29381549875d2f8471bf7eff722">  175</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../d5/d17/a35253.html#a3d4ca29381549875d2f8471bf7eff722">average</a>() {</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        OptionalDouble result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.average();</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;    }</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160; </div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;    @Override</div>
+<div class="line"><a name="l00182"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#add5db7af548c5131500c96a511ce798b">  182</a></span>&#160;    <span class="keyword">public</span> LongSummaryStatistics <a class="code" href="../../d5/d17/a35253.html#add5db7af548c5131500c96a511ce798b">summaryStatistics</a>() {</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        LongSummaryStatistics result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.summaryStatistics();</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;    }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;    @Override</div>
+<div class="line"><a name="l00189"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a2b38044eb089787c232b288fbd020de3">  189</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d5/d17/a35253.html#a2b38044eb089787c232b288fbd020de3">anyMatch</a>(LongPredicate predicate) {</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;        <span class="keywordtype">boolean</span> result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.anyMatch(predicate);</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;    }</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160; </div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;    @Override</div>
+<div class="line"><a name="l00196"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a21a3ffe2233e88ca8f3ab4028ded1ec7">  196</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d5/d17/a35253.html#a21a3ffe2233e88ca8f3ab4028ded1ec7">allMatch</a>(LongPredicate predicate) {</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <span class="keywordtype">boolean</span> result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.allMatch(predicate);</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;    }</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;    @Override</div>
+<div class="line"><a name="l00203"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#aa7cf254fcc90460377534d5debecc125">  203</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d5/d17/a35253.html#aa7cf254fcc90460377534d5debecc125">noneMatch</a>(LongPredicate predicate) {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;        <span class="keywordtype">boolean</span> result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.noneMatch(predicate);</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;    }</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160; </div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;    @Override</div>
+<div class="line"><a name="l00210"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a7e89711003b8917c892889e535d258c3">  210</a></span>&#160;    <span class="keyword">public</span> OptionalLong <a class="code" href="../../d5/d17/a35253.html#a7e89711003b8917c892889e535d258c3">findFirst</a>() {</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;        OptionalLong result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.findFirst();</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;    }</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160; </div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;    @Override</div>
+<div class="line"><a name="l00217"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#aa1fc68b0004af35bec3ac9ea7161fddc">  217</a></span>&#160;    <span class="keyword">public</span> OptionalLong <a class="code" href="../../d5/d17/a35253.html#aa1fc68b0004af35bec3ac9ea7161fddc">findAny</a>() {</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;        OptionalLong result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.findAny();</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;    }</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160; </div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;    @Override</div>
+<div class="line"><a name="l00224"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a32d0e60dfb990b50a61cef59c271634d">  224</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../d5/d17/a35253.html#a32d0e60dfb990b50a61cef59c271634d">asDoubleStream</a>() {</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        DoubleStream result = <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.asDoubleStream();</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;    }</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160; </div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;    @Override</div>
+<div class="line"><a name="l00231"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#ab6a5bd0023324bd135998c393678ef02">  231</a></span>&#160;    <span class="keyword">public</span> Stream&lt;Long&gt; <a class="code" href="../../d5/d17/a35253.html#ab6a5bd0023324bd135998c393678ef02">boxed</a>() {</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/dca/a35265.html">ClosingStream&lt;&gt;</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.boxed());</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;    }</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160; </div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;    @Override</div>
+<div class="line"><a name="l00236"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a77452b6b356bb20c32be29595f260df6">  236</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a77452b6b356bb20c32be29595f260df6">sequential</a>() {</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.sequential());</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;    }</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160; </div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    @Override</div>
+<div class="line"><a name="l00241"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#ac4458ccc2fa737d73644d4029116fd00">  241</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#ac4458ccc2fa737d73644d4029116fd00">parallel</a>() {</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.parallel());</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;    }</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160; </div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;    @Override</div>
+<div class="line"><a name="l00246"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a76f5c3fb32a7e2b8ad0b3f24d76d87df">  246</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a76f5c3fb32a7e2b8ad0b3f24d76d87df">unordered</a>() {</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.unordered());</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;    }</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160; </div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;    @Override</div>
+<div class="line"><a name="l00251"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a74f899ac30207875fa9f69cb7671879f">  251</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../d5/d17/a35253.html#a74f899ac30207875fa9f69cb7671879f">onClose</a>(Runnable closeHandler) {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">ClosingLongStream</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.onClose(closeHandler));</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;    }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160; </div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;    @Override</div>
+<div class="line"><a name="l00256"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">  256</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>() {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;        <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.close();</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;    }</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160; </div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;    @Override</div>
+<div class="line"><a name="l00261"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#ac53178e4ce441a3ff90ee232253f16a4">  261</a></span>&#160;    <span class="keyword">public</span> PrimitiveIterator.OfLong <a class="code" href="../../d5/d17/a35253.html#ac53178e4ce441a3ff90ee232253f16a4">iterator</a>() {</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/df4/a35257.html">ClosingIterator</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.iterator());</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;    }</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160; </div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;    @Override</div>
+<div class="line"><a name="l00266"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a9099eed78a57663c64829f2aa49ad9a3">  266</a></span>&#160;    <span class="keyword">public</span> Spliterator.OfLong <a class="code" href="../../d5/d17/a35253.html#a9099eed78a57663c64829f2aa49ad9a3">spliterator</a>() {</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d7/d51/a35261.html">ClosingSpliterator</a>(<a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.spliterator());</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;    }</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160; </div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;    @Override</div>
+<div class="line"><a name="l00271"></a><span class="lineno"><a class="line" href="../../d5/d17/a35253.html#a60d547f65e039aa8799954f964d1b81a">  271</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d5/d17/a35253.html#a60d547f65e039aa8799954f964d1b81a">isParallel</a>() {</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">delegate</a>.isParallel();</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;    }</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160; </div>
+<div class="line"><a name="l00275"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html">  275</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../d9/df4/a35257.html">ClosingIterator</a> <span class="keyword">implements</span> PrimitiveIterator.OfLong {</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160; </div>
+<div class="line"><a name="l00277"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">  277</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> PrimitiveIterator.OfLong <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>;</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160; </div>
+<div class="line"><a name="l00279"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#a33b763730b8284e62b637f80e22e8a20">  279</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d9/df4/a35257.html#a33b763730b8284e62b637f80e22e8a20">ClosingIterator</a>(PrimitiveIterator.OfLong <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>) {</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;            this.<a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a> = <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>;</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;        }</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160; </div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;        @Override</div>
+<div class="line"><a name="l00284"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#a807d10d1e071c802aaa405c95dca806d">  284</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df4/a35257.html#a807d10d1e071c802aaa405c95dca806d">hasNext</a>() {</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;            <span class="keyword">final</span> <span class="keywordtype">boolean</span> res = <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>.hasNext();</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            <span class="keywordflow">if</span> (! res) {</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;                <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;            }</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;            <span class="keywordflow">return</span> res;</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;        }</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160; </div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;        @Override</div>
+<div class="line"><a name="l00293"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#a41dd1903cdd0584434c9f1860b9e97e5">  293</a></span>&#160;        <span class="keyword">public</span> Long <a class="code" href="../../d9/df4/a35257.html#a41dd1903cdd0584434c9f1860b9e97e5">next</a>() {</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>.next();</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;        }</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160; </div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;        @Override</div>
+<div class="line"><a name="l00298"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#abe11997d92765131d156a75b4bb52bbe">  298</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <span class="keyword">remove</span>() {</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;            <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>.remove();</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        }</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160; </div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;        @Override</div>
+<div class="line"><a name="l00303"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#ad29717df0dee40e7904e575d7b69bda1">  303</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df4/a35257.html#ad29717df0dee40e7904e575d7b69bda1">forEachRemaining</a>(LongConsumer action) {</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;            <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>.forEachRemaining(action);</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;            <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;        }</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160; </div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;        @Override</div>
+<div class="line"><a name="l00309"></a><span class="lineno"><a class="line" href="../../d9/df4/a35257.html#aa1c2732207e273afdca06807e8a789bf">  309</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../d9/df4/a35257.html#aa1c2732207e273afdca06807e8a789bf">nextLong</a>() {</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">iterator</a>.nextLong();</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;        }</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;    }</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160; </div>
+<div class="line"><a name="l00314"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html">  314</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../d7/d51/a35261.html">ClosingSpliterator</a> <span class="keyword">implements</span> Spliterator.OfLong {</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160; </div>
+<div class="line"><a name="l00316"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">  316</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Spliterator.OfLong <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>;</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160; </div>
+<div class="line"><a name="l00318"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a281a53626c310c0ecf0186dbc9a27bf9">  318</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d7/d51/a35261.html#a281a53626c310c0ecf0186dbc9a27bf9">ClosingSpliterator</a>(Spliterator.OfLong <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>) {</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;            this.<a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a> = <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>;</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;        }</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160; </div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;        @Override</div>
+<div class="line"><a name="l00323"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a8d0b5f064d1bfeeceed8c7d3ed2abf8c">  323</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d7/d51/a35261.html#a8d0b5f064d1bfeeceed8c7d3ed2abf8c">tryAdvance</a>(LongConsumer action) {</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;            <span class="keyword">final</span> <span class="keywordtype">boolean</span> res = <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.tryAdvance(action);</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            <span class="keywordflow">if</span> (! res) {</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;                <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            }</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;            <span class="keywordflow">return</span> res;</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;        }</div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160; </div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;        @Override</div>
+<div class="line"><a name="l00332"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a2009ccec14993123f13b4d9ac4c3c827">  332</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d51/a35261.html#a2009ccec14993123f13b4d9ac4c3c827">forEachRemaining</a>(LongConsumer action) {</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;            <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.forEachRemaining(action);</div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;            <a class="code" href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">close</a>();</div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;        }</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160; </div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;        @Override</div>
+<div class="line"><a name="l00338"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a518e01c8139ad96480e0cc5f31036a9d">  338</a></span>&#160;        <span class="keyword">public</span> Spliterator.OfLong <a class="code" href="../../d7/d51/a35261.html#a518e01c8139ad96480e0cc5f31036a9d">trySplit</a>() {</div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.trySplit();</div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;        }</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160; </div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;        @Override</div>
+<div class="line"><a name="l00343"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a75a563df7b8fc99947814024262953c6">  343</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../d7/d51/a35261.html#a75a563df7b8fc99947814024262953c6">estimateSize</a>() {</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.estimateSize();</div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;        }</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160; </div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;        @Override</div>
+<div class="line"><a name="l00348"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a4e5d8fa9f8577e29a0cbf32bee901997">  348</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../d7/d51/a35261.html#a4e5d8fa9f8577e29a0cbf32bee901997">getExactSizeIfKnown</a>() {</div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.getExactSizeIfKnown();</div>
+<div class="line"><a name="l00350"></a><span class="lineno">  350</span>&#160;        }</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160; </div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;        @Override</div>
+<div class="line"><a name="l00353"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a39c190c7637f4d41a5e60d7f5d30eba2">  353</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d7/d51/a35261.html#a39c190c7637f4d41a5e60d7f5d30eba2">characteristics</a>() {</div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.characteristics();</div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;        }</div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160; </div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;        @Override</div>
+<div class="line"><a name="l00358"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#affd76c24901a0a79649226f2bc8bc44a">  358</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d7/d51/a35261.html#affd76c24901a0a79649226f2bc8bc44a">hasCharacteristics</a>(<span class="keywordtype">int</span> <a class="code" href="../../d7/d51/a35261.html#a39c190c7637f4d41a5e60d7f5d30eba2">characteristics</a>) {</div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.hasCharacteristics(<a class="code" href="../../d7/d51/a35261.html#a39c190c7637f4d41a5e60d7f5d30eba2">characteristics</a>);</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;        }</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160; </div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;        @Override</div>
+<div class="line"><a name="l00363"></a><span class="lineno"><a class="line" href="../../d7/d51/a35261.html#a7856e028a24de60b59ba69105971b3e8">  363</a></span>&#160;        <span class="keyword">public</span> Comparator&lt;? super Long&gt; <a class="code" href="../../d7/d51/a35261.html#a7856e028a24de60b59ba69105971b3e8">getComparator</a>() {</div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">spliterator</a>.getComparator();</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160;        }</div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160; </div>
+<div class="line"><a name="l00367"></a><span class="lineno">  367</span>&#160;    }</div>
+<div class="line"><a name="l00368"></a><span class="lineno">  368</span>&#160;}</div>
+<div class="ttc" id="aa35229_html"><div class="ttname"><a href="../../dd/d99/a35229.html">org.keycloak.utils.ClosingDoubleStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00042">ClosingDoubleStream.java:42</a></div></div>
+<div class="ttc" id="aa35241_html"><div class="ttname"><a href="../../dc/dd4/a35241.html">org.keycloak.utils.ClosingIntStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dad/a10301_source.html#l00043">ClosingIntStream.java:43</a></div></div>
+<div class="ttc" id="aa35253_html"><div class="ttname"><a href="../../d5/d17/a35253.html">org.keycloak.utils.ClosingLongStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00043">ClosingLongStream.java:43</a></div></div>
+<div class="ttc" id="aa35253_html_a01c1d919786f5d278e4c0f057337ff6b"><div class="ttname"><a href="../../d5/d17/a35253.html#a01c1d919786f5d278e4c0f057337ff6b">org.keycloak.utils.ClosingLongStream.collect</a></div><div class="ttdeci">public&lt; R &gt; R collect(Supplier&lt; R &gt; supplier, ObjLongConsumer&lt; R &gt; accumulator, BiConsumer&lt; R, R &gt; combiner)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00140">ClosingLongStream.java:140</a></div></div>
+<div class="ttc" id="aa35253_html_a0b509bcd67a9569c17f4fd4457d765a9"><div class="ttname"><a href="../../d5/d17/a35253.html#a0b509bcd67a9569c17f4fd4457d765a9">org.keycloak.utils.ClosingLongStream.min</a></div><div class="ttdeci">OptionalLong min()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00154">ClosingLongStream.java:154</a></div></div>
+<div class="ttc" id="aa35253_html_a1cfc026c899128dada5a28517776d4e3"><div class="ttname"><a href="../../d5/d17/a35253.html#a1cfc026c899128dada5a28517776d4e3">org.keycloak.utils.ClosingLongStream.peek</a></div><div class="ttdeci">LongStream peek(LongConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00092">ClosingLongStream.java:92</a></div></div>
+<div class="ttc" id="aa35253_html_a21a3ffe2233e88ca8f3ab4028ded1ec7"><div class="ttname"><a href="../../d5/d17/a35253.html#a21a3ffe2233e88ca8f3ab4028ded1ec7">org.keycloak.utils.ClosingLongStream.allMatch</a></div><div class="ttdeci">boolean allMatch(LongPredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00196">ClosingLongStream.java:196</a></div></div>
+<div class="ttc" id="aa35253_html_a2b38044eb089787c232b288fbd020de3"><div class="ttname"><a href="../../d5/d17/a35253.html#a2b38044eb089787c232b288fbd020de3">org.keycloak.utils.ClosingLongStream.anyMatch</a></div><div class="ttdeci">boolean anyMatch(LongPredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00189">ClosingLongStream.java:189</a></div></div>
+<div class="ttc" id="aa35253_html_a32d0e60dfb990b50a61cef59c271634d"><div class="ttname"><a href="../../d5/d17/a35253.html#a32d0e60dfb990b50a61cef59c271634d">org.keycloak.utils.ClosingLongStream.asDoubleStream</a></div><div class="ttdeci">DoubleStream asDoubleStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00224">ClosingLongStream.java:224</a></div></div>
+<div class="ttc" id="aa35253_html_a3d4ca29381549875d2f8471bf7eff722"><div class="ttname"><a href="../../d5/d17/a35253.html#a3d4ca29381549875d2f8471bf7eff722">org.keycloak.utils.ClosingLongStream.average</a></div><div class="ttdeci">OptionalDouble average()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00175">ClosingLongStream.java:175</a></div></div>
+<div class="ttc" id="aa35253_html_a3e03960d401157a6f011bcecfd3b7ee4"><div class="ttname"><a href="../../d5/d17/a35253.html#a3e03960d401157a6f011bcecfd3b7ee4">org.keycloak.utils.ClosingLongStream.flatMap</a></div><div class="ttdeci">LongStream flatMap(LongFunction&lt;? extends LongStream &gt; mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00077">ClosingLongStream.java:77</a></div></div>
+<div class="ttc" id="aa35253_html_a4690ed9ef891f687df16f3f4e113639e"><div class="ttname"><a href="../../d5/d17/a35253.html#a4690ed9ef891f687df16f3f4e113639e">org.keycloak.utils.ClosingLongStream.filter</a></div><div class="ttdeci">LongStream filter(LongPredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00052">ClosingLongStream.java:52</a></div></div>
+<div class="ttc" id="aa35253_html_a58aa412d16b6e4451c8c48aa357e1a38"><div class="ttname"><a href="../../d5/d17/a35253.html#a58aa412d16b6e4451c8c48aa357e1a38">org.keycloak.utils.ClosingLongStream.distinct</a></div><div class="ttdeci">LongStream distinct()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00082">ClosingLongStream.java:82</a></div></div>
+<div class="ttc" id="aa35253_html_a5aac4822dc3a68a93bf6975affe7ac3d"><div class="ttname"><a href="../../d5/d17/a35253.html#a5aac4822dc3a68a93bf6975affe7ac3d">org.keycloak.utils.ClosingLongStream.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00256">ClosingLongStream.java:256</a></div></div>
+<div class="ttc" id="aa35253_html_a5b5e0f88bfb96fc7315bbe5e12dd0c61"><div class="ttname"><a href="../../d5/d17/a35253.html#a5b5e0f88bfb96fc7315bbe5e12dd0c61">org.keycloak.utils.ClosingLongStream.ClosingLongStream</a></div><div class="ttdeci">ClosingLongStream(LongStream delegate)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00047">ClosingLongStream.java:47</a></div></div>
+<div class="ttc" id="aa35253_html_a60d547f65e039aa8799954f964d1b81a"><div class="ttname"><a href="../../d5/d17/a35253.html#a60d547f65e039aa8799954f964d1b81a">org.keycloak.utils.ClosingLongStream.isParallel</a></div><div class="ttdeci">boolean isParallel()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00271">ClosingLongStream.java:271</a></div></div>
+<div class="ttc" id="aa35253_html_a630953daf2337b650c8fee61c4b6c479"><div class="ttname"><a href="../../d5/d17/a35253.html#a630953daf2337b650c8fee61c4b6c479">org.keycloak.utils.ClosingLongStream.skip</a></div><div class="ttdeci">LongStream skip(long n)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00102">ClosingLongStream.java:102</a></div></div>
+<div class="ttc" id="aa35253_html_a701bbe40c78e9d3a5c2be66ea869f319"><div class="ttname"><a href="../../d5/d17/a35253.html#a701bbe40c78e9d3a5c2be66ea869f319">org.keycloak.utils.ClosingLongStream.mapToDouble</a></div><div class="ttdeci">DoubleStream mapToDouble(LongToDoubleFunction mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00072">ClosingLongStream.java:72</a></div></div>
+<div class="ttc" id="aa35253_html_a708bd5e55bf4f07bfe0bd808972a6154"><div class="ttname"><a href="../../d5/d17/a35253.html#a708bd5e55bf4f07bfe0bd808972a6154">org.keycloak.utils.ClosingLongStream.delegate</a></div><div class="ttdeci">final LongStream delegate</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00045">ClosingLongStream.java:45</a></div></div>
+<div class="ttc" id="aa35253_html_a74f899ac30207875fa9f69cb7671879f"><div class="ttname"><a href="../../d5/d17/a35253.html#a74f899ac30207875fa9f69cb7671879f">org.keycloak.utils.ClosingLongStream.onClose</a></div><div class="ttdeci">LongStream onClose(Runnable closeHandler)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00251">ClosingLongStream.java:251</a></div></div>
+<div class="ttc" id="aa35253_html_a76f5c3fb32a7e2b8ad0b3f24d76d87df"><div class="ttname"><a href="../../d5/d17/a35253.html#a76f5c3fb32a7e2b8ad0b3f24d76d87df">org.keycloak.utils.ClosingLongStream.unordered</a></div><div class="ttdeci">LongStream unordered()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00246">ClosingLongStream.java:246</a></div></div>
+<div class="ttc" id="aa35253_html_a77452b6b356bb20c32be29595f260df6"><div class="ttname"><a href="../../d5/d17/a35253.html#a77452b6b356bb20c32be29595f260df6">org.keycloak.utils.ClosingLongStream.sequential</a></div><div class="ttdeci">LongStream sequential()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00236">ClosingLongStream.java:236</a></div></div>
+<div class="ttc" id="aa35253_html_a79a7f1a28001b0b79cbb90798f07300b"><div class="ttname"><a href="../../d5/d17/a35253.html#a79a7f1a28001b0b79cbb90798f07300b">org.keycloak.utils.ClosingLongStream.forEachOrdered</a></div><div class="ttdeci">void forEachOrdered(LongConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00113">ClosingLongStream.java:113</a></div></div>
+<div class="ttc" id="aa35253_html_a7e89711003b8917c892889e535d258c3"><div class="ttname"><a href="../../d5/d17/a35253.html#a7e89711003b8917c892889e535d258c3">org.keycloak.utils.ClosingLongStream.findFirst</a></div><div class="ttdeci">OptionalLong findFirst()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00210">ClosingLongStream.java:210</a></div></div>
+<div class="ttc" id="aa35253_html_a81cf0aa2e490cbb0863c08a70dceb29a"><div class="ttname"><a href="../../d5/d17/a35253.html#a81cf0aa2e490cbb0863c08a70dceb29a">org.keycloak.utils.ClosingLongStream.toArray</a></div><div class="ttdeci">long[] toArray()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00119">ClosingLongStream.java:119</a></div></div>
+<div class="ttc" id="aa35253_html_a83cb96ba7ccd2af797c6759554d13b13"><div class="ttname"><a href="../../d5/d17/a35253.html#a83cb96ba7ccd2af797c6759554d13b13">org.keycloak.utils.ClosingLongStream.map</a></div><div class="ttdeci">LongStream map(LongUnaryOperator mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00057">ClosingLongStream.java:57</a></div></div>
+<div class="ttc" id="aa35253_html_a843add1c16f3abe0e2b757cc39ea4214"><div class="ttname"><a href="../../d5/d17/a35253.html#a843add1c16f3abe0e2b757cc39ea4214">org.keycloak.utils.ClosingLongStream.reduce</a></div><div class="ttdeci">long reduce(long identity, LongBinaryOperator op)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00126">ClosingLongStream.java:126</a></div></div>
+<div class="ttc" id="aa35253_html_a8b49caba0d8f866ff530edf0af819a0b"><div class="ttname"><a href="../../d5/d17/a35253.html#a8b49caba0d8f866ff530edf0af819a0b">org.keycloak.utils.ClosingLongStream.sorted</a></div><div class="ttdeci">LongStream sorted()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00087">ClosingLongStream.java:87</a></div></div>
+<div class="ttc" id="aa35253_html_a9099eed78a57663c64829f2aa49ad9a3"><div class="ttname"><a href="../../d5/d17/a35253.html#a9099eed78a57663c64829f2aa49ad9a3">org.keycloak.utils.ClosingLongStream.spliterator</a></div><div class="ttdeci">Spliterator.OfLong spliterator()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00266">ClosingLongStream.java:266</a></div></div>
+<div class="ttc" id="aa35253_html_aa1fc68b0004af35bec3ac9ea7161fddc"><div class="ttname"><a href="../../d5/d17/a35253.html#aa1fc68b0004af35bec3ac9ea7161fddc">org.keycloak.utils.ClosingLongStream.findAny</a></div><div class="ttdeci">OptionalLong findAny()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00217">ClosingLongStream.java:217</a></div></div>
+<div class="ttc" id="aa35253_html_aa7cf254fcc90460377534d5debecc125"><div class="ttname"><a href="../../d5/d17/a35253.html#aa7cf254fcc90460377534d5debecc125">org.keycloak.utils.ClosingLongStream.noneMatch</a></div><div class="ttdeci">boolean noneMatch(LongPredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00203">ClosingLongStream.java:203</a></div></div>
+<div class="ttc" id="aa35253_html_ab3de47470149ac006a6f4e76b8d4d218"><div class="ttname"><a href="../../d5/d17/a35253.html#ab3de47470149ac006a6f4e76b8d4d218">org.keycloak.utils.ClosingLongStream.reduce</a></div><div class="ttdeci">OptionalLong reduce(LongBinaryOperator op)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00133">ClosingLongStream.java:133</a></div></div>
+<div class="ttc" id="aa35253_html_ab6a5bd0023324bd135998c393678ef02"><div class="ttname"><a href="../../d5/d17/a35253.html#ab6a5bd0023324bd135998c393678ef02">org.keycloak.utils.ClosingLongStream.boxed</a></div><div class="ttdeci">Stream&lt; Long &gt; boxed()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00231">ClosingLongStream.java:231</a></div></div>
+<div class="ttc" id="aa35253_html_aba25805a09163a702d7b550c10f912c7"><div class="ttname"><a href="../../d5/d17/a35253.html#aba25805a09163a702d7b550c10f912c7">org.keycloak.utils.ClosingLongStream.mapToInt</a></div><div class="ttdeci">IntStream mapToInt(LongToIntFunction mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00067">ClosingLongStream.java:67</a></div></div>
+<div class="ttc" id="aa35253_html_ac4458ccc2fa737d73644d4029116fd00"><div class="ttname"><a href="../../d5/d17/a35253.html#ac4458ccc2fa737d73644d4029116fd00">org.keycloak.utils.ClosingLongStream.parallel</a></div><div class="ttdeci">LongStream parallel()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00241">ClosingLongStream.java:241</a></div></div>
+<div class="ttc" id="aa35253_html_ac53178e4ce441a3ff90ee232253f16a4"><div class="ttname"><a href="../../d5/d17/a35253.html#ac53178e4ce441a3ff90ee232253f16a4">org.keycloak.utils.ClosingLongStream.iterator</a></div><div class="ttdeci">PrimitiveIterator.OfLong iterator()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00261">ClosingLongStream.java:261</a></div></div>
+<div class="ttc" id="aa35253_html_accf0af74b8c6b7df5539b14ae30146e1"><div class="ttname"><a href="../../d5/d17/a35253.html#accf0af74b8c6b7df5539b14ae30146e1">org.keycloak.utils.ClosingLongStream.sum</a></div><div class="ttdeci">long sum()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00147">ClosingLongStream.java:147</a></div></div>
+<div class="ttc" id="aa35253_html_ad70185a755e3dff62e5c8a99eaa7a5b8"><div class="ttname"><a href="../../d5/d17/a35253.html#ad70185a755e3dff62e5c8a99eaa7a5b8">org.keycloak.utils.ClosingLongStream.max</a></div><div class="ttdeci">OptionalLong max()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00161">ClosingLongStream.java:161</a></div></div>
+<div class="ttc" id="aa35253_html_add5db7af548c5131500c96a511ce798b"><div class="ttname"><a href="../../d5/d17/a35253.html#add5db7af548c5131500c96a511ce798b">org.keycloak.utils.ClosingLongStream.summaryStatistics</a></div><div class="ttdeci">LongSummaryStatistics summaryStatistics()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00182">ClosingLongStream.java:182</a></div></div>
+<div class="ttc" id="aa35253_html_adeecbed6f13e7fede3d088c1eb68a64e"><div class="ttname"><a href="../../d5/d17/a35253.html#adeecbed6f13e7fede3d088c1eb68a64e">org.keycloak.utils.ClosingLongStream.forEach</a></div><div class="ttdeci">void forEach(LongConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00107">ClosingLongStream.java:107</a></div></div>
+<div class="ttc" id="aa35253_html_aee4a575d39e39402a7c7508001ffa110"><div class="ttname"><a href="../../d5/d17/a35253.html#aee4a575d39e39402a7c7508001ffa110">org.keycloak.utils.ClosingLongStream.count</a></div><div class="ttdeci">long count()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00168">ClosingLongStream.java:168</a></div></div>
+<div class="ttc" id="aa35253_html_af76303fe688e0deef914576521669768"><div class="ttname"><a href="../../d5/d17/a35253.html#af76303fe688e0deef914576521669768">org.keycloak.utils.ClosingLongStream.mapToObj</a></div><div class="ttdeci">public&lt; U &gt; Stream&lt; U &gt; mapToObj(LongFunction&lt;? extends U &gt; mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00062">ClosingLongStream.java:62</a></div></div>
+<div class="ttc" id="aa35253_html_af9d96cca32e0c39167ba48bb058cf918"><div class="ttname"><a href="../../d5/d17/a35253.html#af9d96cca32e0c39167ba48bb058cf918">org.keycloak.utils.ClosingLongStream.limit</a></div><div class="ttdeci">LongStream limit(long maxSize)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00097">ClosingLongStream.java:97</a></div></div>
+<div class="ttc" id="aa35257_html"><div class="ttname"><a href="../../d9/df4/a35257.html">org.keycloak.utils.ClosingLongStream.ClosingIterator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00275">ClosingLongStream.java:275</a></div></div>
+<div class="ttc" id="aa35257_html_a1cc403e6422a18f0f565b571d17144bb"><div class="ttname"><a href="../../d9/df4/a35257.html#a1cc403e6422a18f0f565b571d17144bb">org.keycloak.utils.ClosingLongStream.ClosingIterator.iterator</a></div><div class="ttdeci">final PrimitiveIterator.OfLong iterator</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00277">ClosingLongStream.java:277</a></div></div>
+<div class="ttc" id="aa35257_html_a33b763730b8284e62b637f80e22e8a20"><div class="ttname"><a href="../../d9/df4/a35257.html#a33b763730b8284e62b637f80e22e8a20">org.keycloak.utils.ClosingLongStream.ClosingIterator.ClosingIterator</a></div><div class="ttdeci">ClosingIterator(PrimitiveIterator.OfLong iterator)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00279">ClosingLongStream.java:279</a></div></div>
+<div class="ttc" id="aa35257_html_a41dd1903cdd0584434c9f1860b9e97e5"><div class="ttname"><a href="../../d9/df4/a35257.html#a41dd1903cdd0584434c9f1860b9e97e5">org.keycloak.utils.ClosingLongStream.ClosingIterator.next</a></div><div class="ttdeci">Long next()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00293">ClosingLongStream.java:293</a></div></div>
+<div class="ttc" id="aa35257_html_a807d10d1e071c802aaa405c95dca806d"><div class="ttname"><a href="../../d9/df4/a35257.html#a807d10d1e071c802aaa405c95dca806d">org.keycloak.utils.ClosingLongStream.ClosingIterator.hasNext</a></div><div class="ttdeci">boolean hasNext()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00284">ClosingLongStream.java:284</a></div></div>
+<div class="ttc" id="aa35257_html_aa1c2732207e273afdca06807e8a789bf"><div class="ttname"><a href="../../d9/df4/a35257.html#aa1c2732207e273afdca06807e8a789bf">org.keycloak.utils.ClosingLongStream.ClosingIterator.nextLong</a></div><div class="ttdeci">long nextLong()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00309">ClosingLongStream.java:309</a></div></div>
+<div class="ttc" id="aa35257_html_ad29717df0dee40e7904e575d7b69bda1"><div class="ttname"><a href="../../d9/df4/a35257.html#ad29717df0dee40e7904e575d7b69bda1">org.keycloak.utils.ClosingLongStream.ClosingIterator.forEachRemaining</a></div><div class="ttdeci">void forEachRemaining(LongConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00303">ClosingLongStream.java:303</a></div></div>
+<div class="ttc" id="aa35261_html"><div class="ttname"><a href="../../d7/d51/a35261.html">org.keycloak.utils.ClosingLongStream.ClosingSpliterator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00314">ClosingLongStream.java:314</a></div></div>
+<div class="ttc" id="aa35261_html_a2009ccec14993123f13b4d9ac4c3c827"><div class="ttname"><a href="../../d7/d51/a35261.html#a2009ccec14993123f13b4d9ac4c3c827">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.forEachRemaining</a></div><div class="ttdeci">void forEachRemaining(LongConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00332">ClosingLongStream.java:332</a></div></div>
+<div class="ttc" id="aa35261_html_a281a53626c310c0ecf0186dbc9a27bf9"><div class="ttname"><a href="../../d7/d51/a35261.html#a281a53626c310c0ecf0186dbc9a27bf9">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.ClosingSpliterator</a></div><div class="ttdeci">ClosingSpliterator(Spliterator.OfLong spliterator)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00318">ClosingLongStream.java:318</a></div></div>
+<div class="ttc" id="aa35261_html_a39c190c7637f4d41a5e60d7f5d30eba2"><div class="ttname"><a href="../../d7/d51/a35261.html#a39c190c7637f4d41a5e60d7f5d30eba2">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.characteristics</a></div><div class="ttdeci">int characteristics()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00353">ClosingLongStream.java:353</a></div></div>
+<div class="ttc" id="aa35261_html_a4e5d8fa9f8577e29a0cbf32bee901997"><div class="ttname"><a href="../../d7/d51/a35261.html#a4e5d8fa9f8577e29a0cbf32bee901997">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.getExactSizeIfKnown</a></div><div class="ttdeci">long getExactSizeIfKnown()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00348">ClosingLongStream.java:348</a></div></div>
+<div class="ttc" id="aa35261_html_a518e01c8139ad96480e0cc5f31036a9d"><div class="ttname"><a href="../../d7/d51/a35261.html#a518e01c8139ad96480e0cc5f31036a9d">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.trySplit</a></div><div class="ttdeci">Spliterator.OfLong trySplit()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00338">ClosingLongStream.java:338</a></div></div>
+<div class="ttc" id="aa35261_html_a75a563df7b8fc99947814024262953c6"><div class="ttname"><a href="../../d7/d51/a35261.html#a75a563df7b8fc99947814024262953c6">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.estimateSize</a></div><div class="ttdeci">long estimateSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00343">ClosingLongStream.java:343</a></div></div>
+<div class="ttc" id="aa35261_html_a7856e028a24de60b59ba69105971b3e8"><div class="ttname"><a href="../../d7/d51/a35261.html#a7856e028a24de60b59ba69105971b3e8">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.getComparator</a></div><div class="ttdeci">Comparator&lt;? super Long &gt; getComparator()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00363">ClosingLongStream.java:363</a></div></div>
+<div class="ttc" id="aa35261_html_a8d0b5f064d1bfeeceed8c7d3ed2abf8c"><div class="ttname"><a href="../../d7/d51/a35261.html#a8d0b5f064d1bfeeceed8c7d3ed2abf8c">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.tryAdvance</a></div><div class="ttdeci">boolean tryAdvance(LongConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00323">ClosingLongStream.java:323</a></div></div>
+<div class="ttc" id="aa35261_html_af0e9071a3122abf0b0af008147873f1d"><div class="ttname"><a href="../../d7/d51/a35261.html#af0e9071a3122abf0b0af008147873f1d">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.spliterator</a></div><div class="ttdeci">final Spliterator.OfLong spliterator</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00316">ClosingLongStream.java:316</a></div></div>
+<div class="ttc" id="aa35261_html_affd76c24901a0a79649226f2bc8bc44a"><div class="ttname"><a href="../../d7/d51/a35261.html#affd76c24901a0a79649226f2bc8bc44a">org.keycloak.utils.ClosingLongStream.ClosingSpliterator.hasCharacteristics</a></div><div class="ttdeci">boolean hasCharacteristics(int characteristics)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00358">ClosingLongStream.java:358</a></div></div>
+<div class="ttc" id="aa35265_html"><div class="ttname"><a href="../../db/dca/a35265.html">org.keycloak.utils.ClosingStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/da3/a10307_source.html#l00043">ClosingStream.java:43</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_ac95e74c3a80938b2ace9c87d90b9511.html">utils</a></li><li class="navelem"><a class="el" href="../../dc/d36/a10304.html">ClosingLongStream.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

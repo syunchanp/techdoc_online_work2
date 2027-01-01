@@ -1,0 +1,196 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oidc/utils/LogoutUtil.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('da/d88/a13007_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">LogoutUtil.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../da/d88/a13007.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oidc.utils;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KeycloakUriBuilder;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.forms.login.LoginFormsProvider;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.SystemClientUtil;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.OIDCLoginProtocol;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.services.messages.Messages;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.AuthenticationSessionModel;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d3/ded/a39469.html">   39</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d3/ded/a39469.html">LogoutUtil</a> {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d3/ded/a39469.html#a792f48670d69a19dea81705b7902185a">   41</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Response <a class="code" href="../../d3/ded/a39469.html#a792f48670d69a19dea81705b7902185a">sendResponseAfterLogoutFinished</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> logoutSession) {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        String redirectUri = logoutSession.<a class="code" href="../../df/d6d/a32461.html#adbc724c3e0ef6c06e2888ef404069a32">getAuthNote</a>(<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a0e1af2902a113a3f43e604469dcf76c6">LOGOUT_REDIRECT_URI</a>);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        URI finalRedirectUri = <a class="code" href="../../d3/ded/a39469.html#a05e8d1891279126909bdcdf49b77b821">getRedirectUriWithAttachedState</a>(redirectUri, logoutSession);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../d9/d60/a39241.html">OIDCAdvancedConfigWrapper</a> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a> = <a class="code" href="../../d9/d60/a39241.html">OIDCAdvancedConfigWrapper</a>.<a class="code" href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">fromClientModel</a>(logoutSession.<a class="code" href="../../dd/d86/a32469.html#a27f03cd518aa86d7b27987b3a67925e7">getClient</a>());</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <a class="code" href="../../d4/ddd/a33797.html">LoginFormsProvider</a> loginFormsProvider = session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d4/ddd/a33797.html">LoginFormsProvider</a>.class);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keywordflow">if</span> (finalRedirectUri != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.isLogoutConfirmationEnabled()) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                <span class="keywordflow">return</span> Response.status(302).location(finalRedirectUri).build();</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            loginFormsProvider.<a class="code" href="../../d4/ddd/a33797.html#a38eb0c04d5091fefc03a1d2dec336916">setAttribute</a>(<span class="stringliteral">&quot;pageRedirectUri&quot;</span>, finalRedirectUri.toString());</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <a class="code" href="../../d2/d07/a34297.html">SystemClientUtil</a>.<a class="code" href="../../d2/d07/a34297.html#a9086a804d983166bd13309869818fc8d">checkSkipLink</a>(session, logoutSession);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">return</span> loginFormsProvider</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                .<a class="code" href="../../d4/ddd/a33797.html#a3ce051aec5c4264ae211ef3bce8daa6a">setSuccess</a>(<a class="code" href="../../d6/d61/a41061.html">Messages</a>.<a class="code" href="../../d6/d61/a41061.html#a7e541cadd84679a49f0557e4f8517a14">SUCCESS_LOGOUT</a>)</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;                .<a class="code" href="../../d4/ddd/a33797.html#a69aac1dfcb56e8a1e931ff80e8deaecc">setDetachedAuthSession</a>()</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;                .<a class="code" href="../../d4/ddd/a33797.html#a6d65ff7cc3b89c72f32ee415d84d2c88">createInfoPage</a>();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d3/ded/a39469.html#a05e8d1891279126909bdcdf49b77b821">   63</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> URI <a class="code" href="../../d3/ded/a39469.html#a05e8d1891279126909bdcdf49b77b821">getRedirectUriWithAttachedState</a>(String redirectUri, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> logoutSession) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">if</span> (redirectUri == <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        String state = logoutSession.<a class="code" href="../../df/d6d/a32461.html#adbc724c3e0ef6c06e2888ef404069a32">getAuthNote</a>(<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#a0467776826405cb79c809997eece3702">LOGOUT_STATE_PARAM</a>);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <a class="code" href="../../d1/de4/a20001.html">KeycloakUriBuilder</a> uriBuilder = <a class="code" href="../../d1/de4/a20001.html">KeycloakUriBuilder</a>.<a class="code" href="../../d1/de4/a20001.html#ac855f09e1c69d0606b038eee2fa5628a">fromUri</a>(redirectUri, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">if</span> (state != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            uriBuilder.<a class="code" href="../../d1/de4/a20001.html#a6e7d66b280c5ad575349f56e98119cc0">removeQueryParamByDecodedName</a>(<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#afe0d6274311db92d39bc06f1af55c583">STATE_PARAM</a>);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            uriBuilder.<a class="code" href="../../d1/de4/a20001.html#a34f5431f3a5f00a83c45ddcce9601fa2">queryParam</a>(<a class="code" href="../../d7/d03/a39265.html">OIDCLoginProtocol</a>.<a class="code" href="../../d7/d03/a39265.html#afe0d6274311db92d39bc06f1af55c583">STATE_PARAM</a>, state);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">return</span> uriBuilder.<a class="code" href="../../d1/de4/a20001.html#abdb9b714c77e10438d8327b85cdb83ff">build</a>();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa20001_html"><div class="ttname"><a href="../../d1/de4/a20001.html">org.keycloak.common.util.KeycloakUriBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00035">KeycloakUriBuilder.java:35</a></div></div>
+<div class="ttc" id="aa20001_html_a34f5431f3a5f00a83c45ddcce9601fa2"><div class="ttname"><a href="../../d1/de4/a20001.html#a34f5431f3a5f00a83c45ddcce9601fa2">org.keycloak.common.util.KeycloakUriBuilder.queryParam</a></div><div class="ttdeci">KeycloakUriBuilder queryParam(String name, Object... values)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00722">KeycloakUriBuilder.java:722</a></div></div>
+<div class="ttc" id="aa20001_html_a6e7d66b280c5ad575349f56e98119cc0"><div class="ttname"><a href="../../d1/de4/a20001.html#a6e7d66b280c5ad575349f56e98119cc0">org.keycloak.common.util.KeycloakUriBuilder.removeQueryParamByDecodedName</a></div><div class="ttdeci">KeycloakUriBuilder removeQueryParamByDecodedName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00852">KeycloakUriBuilder.java:852</a></div></div>
+<div class="ttc" id="aa20001_html_abdb9b714c77e10438d8327b85cdb83ff"><div class="ttname"><a href="../../d1/de4/a20001.html#abdb9b714c77e10438d8327b85cdb83ff">org.keycloak.common.util.KeycloakUriBuilder.build</a></div><div class="ttdeci">URI build(Object... values)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00661">KeycloakUriBuilder.java:661</a></div></div>
+<div class="ttc" id="aa20001_html_ac855f09e1c69d0606b038eee2fa5628a"><div class="ttname"><a href="../../d1/de4/a20001.html#ac855f09e1c69d0606b038eee2fa5628a">org.keycloak.common.util.KeycloakUriBuilder.fromUri</a></div><div class="ttdeci">static KeycloakUriBuilder fromUri(URI uri)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00050">KeycloakUriBuilder.java:50</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa32461_html"><div class="ttname"><a href="../../df/d6d/a32461.html">org.keycloak.sessions.AuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dc2/a08393_source.html#l00032">AuthenticationSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32461_html_adbc724c3e0ef6c06e2888ef404069a32"><div class="ttname"><a href="../../df/d6d/a32461.html#adbc724c3e0ef6c06e2888ef404069a32">org.keycloak.sessions.AuthenticationSessionModel.getAuthNote</a></div><div class="ttdeci">String getAuthNote(String name)</div></div>
+<div class="ttc" id="aa32469_html_a27f03cd518aa86d7b27987b3a67925e7"><div class="ttname"><a href="../../dd/d86/a32469.html#a27f03cd518aa86d7b27987b3a67925e7">org.keycloak.sessions.CommonClientSessionModel.getClient</a></div><div class="ttdeci">ClientModel getClient()</div></div>
+<div class="ttc" id="aa33797_html"><div class="ttname"><a href="../../d4/ddd/a33797.html">org.keycloak.forms.login.LoginFormsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d78/a09305_source.html#l00038">LoginFormsProvider.java:38</a></div></div>
+<div class="ttc" id="aa33797_html_a38eb0c04d5091fefc03a1d2dec336916"><div class="ttname"><a href="../../d4/ddd/a33797.html#a38eb0c04d5091fefc03a1d2dec336916">org.keycloak.forms.login.LoginFormsProvider.setAttribute</a></div><div class="ttdeci">LoginFormsProvider setAttribute(String name, Object value)</div></div>
+<div class="ttc" id="aa33797_html_a3ce051aec5c4264ae211ef3bce8daa6a"><div class="ttname"><a href="../../d4/ddd/a33797.html#a3ce051aec5c4264ae211ef3bce8daa6a">org.keycloak.forms.login.LoginFormsProvider.setSuccess</a></div><div class="ttdeci">LoginFormsProvider setSuccess(String message, Object ... parameters)</div></div>
+<div class="ttc" id="aa33797_html_a69aac1dfcb56e8a1e931ff80e8deaecc"><div class="ttname"><a href="../../d4/ddd/a33797.html#a69aac1dfcb56e8a1e931ff80e8deaecc">org.keycloak.forms.login.LoginFormsProvider.setDetachedAuthSession</a></div><div class="ttdeci">LoginFormsProvider setDetachedAuthSession()</div></div>
+<div class="ttc" id="aa33797_html_a6d65ff7cc3b89c72f32ee415d84d2c88"><div class="ttname"><a href="../../d4/ddd/a33797.html#a6d65ff7cc3b89c72f32ee415d84d2c88">org.keycloak.forms.login.LoginFormsProvider.createInfoPage</a></div><div class="ttdeci">Response createInfoPage()</div></div>
+<div class="ttc" id="aa34297_html"><div class="ttname"><a href="../../d2/d07/a34297.html">org.keycloak.models.utils.SystemClientUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d85/a09656_source.html#l00034">SystemClientUtil.java:34</a></div></div>
+<div class="ttc" id="aa34297_html_a9086a804d983166bd13309869818fc8d"><div class="ttname"><a href="../../d2/d07/a34297.html#a9086a804d983166bd13309869818fc8d">org.keycloak.models.utils.SystemClientUtil.checkSkipLink</a></div><div class="ttdeci">static void checkSkipLink(KeycloakSession session, AuthenticationSessionModel authSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d85/a09656_source.html#l00069">SystemClientUtil.java:69</a></div></div>
+<div class="ttc" id="aa39241_html"><div class="ttname"><a href="../../d9/d60/a39241.html">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00040">OIDCAdvancedConfigWrapper.java:40</a></div></div>
+<div class="ttc" id="aa39241_html_a46713a508142904278ec3bcbfdd8c97a"><div class="ttname"><a href="../../d9/d60/a39241.html#a46713a508142904278ec3bcbfdd8c97a">org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper.fromClientModel</a></div><div class="ttdeci">static OIDCAdvancedConfigWrapper fromClientModel(ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d02/a12860_source.html#l00048">OIDCAdvancedConfigWrapper.java:48</a></div></div>
+<div class="ttc" id="aa39265_html"><div class="ttname"><a href="../../d7/d03/a39265.html">org.keycloak.protocol.oidc.OIDCLoginProtocol</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00086">OIDCLoginProtocol.java:86</a></div></div>
+<div class="ttc" id="aa39265_html_a0467776826405cb79c809997eece3702"><div class="ttname"><a href="../../d7/d03/a39265.html#a0467776826405cb79c809997eece3702">org.keycloak.protocol.oidc.OIDCLoginProtocol.LOGOUT_STATE_PARAM</a></div><div class="ttdeci">static final String LOGOUT_STATE_PARAM</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00109">OIDCLoginProtocol.java:109</a></div></div>
+<div class="ttc" id="aa39265_html_a0e1af2902a113a3f43e604469dcf76c6"><div class="ttname"><a href="../../d7/d03/a39265.html#a0e1af2902a113a3f43e604469dcf76c6">org.keycloak.protocol.oidc.OIDCLoginProtocol.LOGOUT_REDIRECT_URI</a></div><div class="ttdeci">static final String LOGOUT_REDIRECT_URI</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00110">OIDCLoginProtocol.java:110</a></div></div>
+<div class="ttc" id="aa39265_html_afe0d6274311db92d39bc06f1af55c583"><div class="ttname"><a href="../../d7/d03/a39265.html#afe0d6274311db92d39bc06f1af55c583">org.keycloak.protocol.oidc.OIDCLoginProtocol.STATE_PARAM</a></div><div class="ttdeci">static final String STATE_PARAM</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d4f/a12872_source.html#l00089">OIDCLoginProtocol.java:89</a></div></div>
+<div class="ttc" id="aa39469_html"><div class="ttname"><a href="../../d3/ded/a39469.html">org.keycloak.protocol.oidc.utils.LogoutUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d88/a13007_source.html#l00039">LogoutUtil.java:39</a></div></div>
+<div class="ttc" id="aa39469_html_a05e8d1891279126909bdcdf49b77b821"><div class="ttname"><a href="../../d3/ded/a39469.html#a05e8d1891279126909bdcdf49b77b821">org.keycloak.protocol.oidc.utils.LogoutUtil.getRedirectUriWithAttachedState</a></div><div class="ttdeci">static URI getRedirectUriWithAttachedState(String redirectUri, AuthenticationSessionModel logoutSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d88/a13007_source.html#l00063">LogoutUtil.java:63</a></div></div>
+<div class="ttc" id="aa39469_html_a792f48670d69a19dea81705b7902185a"><div class="ttname"><a href="../../d3/ded/a39469.html#a792f48670d69a19dea81705b7902185a">org.keycloak.protocol.oidc.utils.LogoutUtil.sendResponseAfterLogoutFinished</a></div><div class="ttdeci">static Response sendResponseAfterLogoutFinished(KeycloakSession session, AuthenticationSessionModel logoutSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d88/a13007_source.html#l00041">LogoutUtil.java:41</a></div></div>
+<div class="ttc" id="aa41061_html"><div class="ttname"><a href="../../d6/d61/a41061.html">org.keycloak.services.messages.Messages</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d38/a69317_source.html#l00022">Messages.java:22</a></div></div>
+<div class="ttc" id="aa41061_html_a7e541cadd84679a49f0557e4f8517a14"><div class="ttname"><a href="../../d6/d61/a41061.html#a7e541cadd84679a49f0557e4f8517a14">org.keycloak.services.messages.Messages.SUCCESS_LOGOUT</a></div><div class="ttdeci">static final String SUCCESS_LOGOUT</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d38/a69317_source.html#l00294">Messages.java:294</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_70998d9a93277817864baa2b0f464f62.html">oidc</a></li><li class="navelem"><a class="el" href="../../dir_8124448b997c0c33f1d8009982076812.html">utils</a></li><li class="navelem"><a class="el" href="../../da/d88/a13007.html">LogoutUtil.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

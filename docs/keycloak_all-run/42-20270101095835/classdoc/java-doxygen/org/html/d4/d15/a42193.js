@@ -1,0 +1,26 @@
+var a42193 =
+[
+    [ "HostnameV2Provider", "d4/d15/a42193.html#afe22200466aaa2db58d0f851d7a2fe72", null ],
+    [ "close", "d4/d15/a42193.html#a151a99fc1bfb0445646b944be6d279dd", null ],
+    [ "getAdminUriBuilder", "d4/d15/a42193.html#ac3ceea92d41a181f17e8cede6cb5d8af", null ],
+    [ "getBaseUri", "d4/d15/a42193.html#ab1904a1b08a4bbc3a5dadaafb506d41e", null ],
+    [ "getContextPath", "d4/d15/a42193.html#a99633cb928cd95286da92bc32b0e2166", null ],
+    [ "getContextPath", "d4/d15/a42193.html#a4e6cdbd7d3bf025c8d725aed1b25e2e0", null ],
+    [ "getFrontUriBuilder", "d4/d15/a42193.html#afdd14bf058b8ad2ecbb8a3cf5126bb39", null ],
+    [ "getHostname", "d4/d15/a42193.html#a9805e156681343dbe696501fb691ef63", null ],
+    [ "getHostname", "d4/d15/a42193.html#a1a6f43bbed94a671e46230e1a00ad1ee", null ],
+    [ "getPort", "d4/d15/a42193.html#a8fc85d7b19c02032a8c9349939c10164", null ],
+    [ "getPort", "d4/d15/a42193.html#a14065cae3d9e7ee7fefe047f344625d2", null ],
+    [ "getRealmFrontUriBuilder", "d4/d15/a42193.html#acb80a6c1c477cb73090645b18805c27d", null ],
+    [ "getScheme", "d4/d15/a42193.html#a153645d7eeecbcdb191181f03ce6bccf", null ],
+    [ "getScheme", "d4/d15/a42193.html#a770a709922af97e735216bfc1d2e3cf3", null ],
+    [ "isFrontendRequest", "d4/d15/a42193.html#a0ae31eba029e46fe6d0e621234caabb6", null ],
+    [ "normalizedPort", "d4/d15/a42193.html#a7a22da07000f7136ff69bb688e728025", null ],
+    [ "adminUrl", "d4/d15/a42193.html#a5c82b9cb5ae6f770a78ad85d0c99304e", null ],
+    [ "backchannelDynamic", "d4/d15/a42193.html#a7132b837a21dd225c344831155378acc", null ],
+    [ "defaultUrlType", "d4/d15/a42193.html#a31d0cae548957bedcee43d85b6c9718b", null ],
+    [ "hostname", "d4/d15/a42193.html#a33cd15d66d123d99448f353b6a5f6590", null ],
+    [ "hostnameUrl", "d4/d15/a42193.html#a88f982b47f8f75d9d3d1e0dc63a807f2", null ],
+    [ "logger", "d4/d15/a42193.html#a8af2ec31fb4659adb5eb8ae2d36ce8f0", null ],
+    [ "session", "d4/d15/a42193.html#a0de0f05edaddad4d72341eaf3251d0e2", null ]
+];

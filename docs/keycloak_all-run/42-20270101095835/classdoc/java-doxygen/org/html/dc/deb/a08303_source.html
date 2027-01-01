@@ -1,0 +1,189 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi/src/main/java/org/keycloak/models/utils/RecoveryAuthnCodesUtils.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/deb/a08303_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RecoveryAuthnCodesUtils.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/deb/a08303.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.utils;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.security.MessageDigest;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.function.Supplier;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.SecretGenerator;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.credential.CredentialModel;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.JavaAlgorithm;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.crypto.HashUtils;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html">   23</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d3/da9/a32329.html">RecoveryAuthnCodesUtils</a> {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#a0defc944b61373e7acdd3e479ced5aac">   25</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d3/da9/a32329.html#a0defc944b61373e7acdd3e479ced5aac">logger</a> = Logger.getLogger(<a class="code" href="../../d3/da9/a32329.html">RecoveryAuthnCodesUtils</a>.class);</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#aeee069aa1ed528da2105bc15132457ef">   27</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/da9/a32329.html#aeee069aa1ed528da2105bc15132457ef">QUANTITY_OF_CODES_TO_GENERATE</a> = 12;</div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#a72dc582245c7fbf9e358fc64bc40fadd">   28</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/da9/a32329.html#a72dc582245c7fbf9e358fc64bc40fadd">CODE_LENGTH</a> = 12;</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#a4cbfa96ff7764b97235b7b1b89e4c2bd">   29</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">char</span>[] <a class="code" href="../../d3/da9/a32329.html#a4cbfa96ff7764b97235b7b1b89e4c2bd">UPPERNUM</a> = <span class="stringliteral">&quot;ABCDEFGHIJKLMNPQRSTUVWXYZ123456789&quot;</span>.toCharArray();</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#afaccf09f7f6ab428dbf70888ee4d2a0d">   30</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <a class="code" href="../../df/d54/a20097.html">SecretGenerator</a> <a class="code" href="../../d3/da9/a32329.html#afaccf09f7f6ab428dbf70888ee4d2a0d">SECRET_GENERATOR</a> = <a class="code" href="../../df/d54/a20097.html">SecretGenerator</a>.<a class="code" href="../../df/d54/a20097.html#ac0472ea07b8ff9fee52117c7cab473b0">getInstance</a>();</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#ae93bf135d3eb6a9e041b70f0a02d5815">   31</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d3/da9/a32329.html#ae93bf135d3eb6a9e041b70f0a02d5815">NOM_ALGORITHM_TO_HASH</a> = <a class="code" href="../../d8/dff/a20229.html">JavaAlgorithm</a>.<a class="code" href="../../d8/dff/a20229.html#a8d8482e2ae70d3ef5a24766e3790b2ae">SHA512</a>;</div>
+<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#a9551c7c9a8380efb4af18dd6a6a9ef70">   32</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d3/da9/a32329.html#a9551c7c9a8380efb4af18dd6a6a9ef70">RECOVERY_AUTHN_CODES_INPUT_DEFAULT_ERROR_MESSAGE</a> = <span class="stringliteral">&quot;recovery-codes-error-invalid&quot;</span>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#ac1c198a2c7ae013608af3d8b5459a8ae">   33</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d3/da9/a32329.html#ac1c198a2c7ae013608af3d8b5459a8ae">FIELD_RECOVERY_CODE_IN_BROWSER_FLOW</a> = <span class="stringliteral">&quot;recoveryCodeInput&quot;</span>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#aa79e489b8937a2befba4009a748db059">   35</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../d3/da9/a32329.html#aa79e489b8937a2befba4009a748db059">hashRawCode</a>(String rawGeneratedCode) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        Objects.requireNonNull(rawGeneratedCode, <span class="stringliteral">&quot;rawGeneratedCode cannot be null&quot;</span>);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="comment">// If we allow the algorithm to be truly configurable, we should make sure that it works</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="comment">// with both `SHA-512` as well as `RS512` (which was used in the versions prior to 26.2)</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d9d/a20441.html">HashUtils</a>.<a class="code" href="../../d6/d9d/a20441.html#a6710ee7f17c3490891c396a97fad9751">hash</a>(<a class="code" href="../../d3/da9/a32329.html#ae93bf135d3eb6a9e041b70f0a02d5815">NOM_ALGORITHM_TO_HASH</a>, rawGeneratedCode.getBytes(StandardCharsets.UTF_8));</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#a1da8dc852c10a0db02b45cc8ccf1b172">   42</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/da9/a32329.html#a1da8dc852c10a0db02b45cc8ccf1b172">verifyRecoveryCodeInput</a>(String rawInputRecoveryCode, String hashedSavedRecoveryCode) {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordtype">byte</span>[] hashedInputBackupCode = <a class="code" href="../../d3/da9/a32329.html#aa79e489b8937a2befba4009a748db059">hashRawCode</a>(rawInputRecoveryCode);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordtype">byte</span>[] savedCode = Base64.getMimeDecoder().decode(hashedSavedRecoveryCode);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            <span class="keywordflow">return</span> MessageDigest.isEqual(hashedInputBackupCode, savedCode);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        } <span class="keywordflow">catch</span> (IllegalArgumentException iae) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            <a class="code" href="../../d3/da9/a32329.html#a0defc944b61373e7acdd3e479ced5aac">logger</a>.warnf(iae, <span class="stringliteral">&quot;Error when decoding saved recovery code&quot;</span>);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    }</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#a7543c2ea0fd01af7ca5b51bec7a915db">   53</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> List&lt;String&gt; <a class="code" href="../../d3/da9/a32329.html#a7543c2ea0fd01af7ca5b51bec7a915db">generateRawCodes</a>() {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        Supplier&lt;String&gt; code = () -&gt; <a class="code" href="../../d3/da9/a32329.html#afaccf09f7f6ab428dbf70888ee4d2a0d">SECRET_GENERATOR</a>.<a class="code" href="../../df/d54/a20097.html#a2959c1461f0900afbedfa771cf1bafa0">randomString</a>(<a class="code" href="../../d3/da9/a32329.html#a72dc582245c7fbf9e358fc64bc40fadd">CODE_LENGTH</a>,<a class="code" href="../../d3/da9/a32329.html#a4cbfa96ff7764b97235b7b1b89e4c2bd">UPPERNUM</a>);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">return</span> Stream.generate(code).limit(<a class="code" href="../../d3/da9/a32329.html#aeee069aa1ed528da2105bc15132457ef">QUANTITY_OF_CODES_TO_GENERATE</a>).collect(Collectors.toList());</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../d3/da9/a32329.html#ae6aeff9537f963274ad5b14e4b570314">   64</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Optional&lt;CredentialModel&gt; <a class="code" href="../../d3/da9/a32329.html#ae6aeff9537f963274ad5b14e4b570314">getCredential</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> user.<a class="code" href="../../d2/d1d/a32277.html#a8f47503172a05a0b81d29a1d7bca49b9">credentialManager</a>()</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                .<a class="code" href="../../d8/df5/a32241.html#af6deb3a30434127e8cf3f14dfb914793">getFederatedCredentialsStream</a>()</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                .filter(c -&gt; <a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a>.<a class="code" href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">TYPE</a>.equals(c.getType()))</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                .findFirst()</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                .or(() -&gt; user.<a class="code" href="../../d2/d1d/a32277.html#a8f47503172a05a0b81d29a1d7bca49b9">credentialManager</a>().<a class="code" href="../../d8/df5/a32241.html#af1b1c1c7693f450a71ad24ee2ea2d38e">getStoredCredentialsByTypeStream</a>(<a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a>.<a class="code" href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">TYPE</a>).findFirst());</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;}</div>
+<div class="ttc" id="aa20097_html"><div class="ttname"><a href="../../df/d54/a20097.html">org.keycloak.common.util.SecretGenerator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00008">SecretGenerator.java:8</a></div></div>
+<div class="ttc" id="aa20097_html_a2959c1461f0900afbedfa771cf1bafa0"><div class="ttname"><a href="../../df/d54/a20097.html#a2959c1461f0900afbedfa771cf1bafa0">org.keycloak.common.util.SecretGenerator.randomString</a></div><div class="ttdeci">String randomString()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00066">SecretGenerator.java:66</a></div></div>
+<div class="ttc" id="aa20097_html_ac0472ea07b8ff9fee52117c7cab473b0"><div class="ttname"><a href="../../df/d54/a20097.html#ac0472ea07b8ff9fee52117c7cab473b0">org.keycloak.common.util.SecretGenerator.getInstance</a></div><div class="ttdeci">static SecretGenerator getInstance()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00039">SecretGenerator.java:39</a></div></div>
+<div class="ttc" id="aa20229_html"><div class="ttname"><a href="../../d8/dff/a20229.html">org.keycloak.crypto.JavaAlgorithm</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db9/a00725_source.html#l00019">JavaAlgorithm.java:19</a></div></div>
+<div class="ttc" id="aa20229_html_a8d8482e2ae70d3ef5a24766e3790b2ae"><div class="ttname"><a href="../../d8/dff/a20229.html#a8d8482e2ae70d3ef5a24766e3790b2ae">org.keycloak.crypto.JavaAlgorithm.SHA512</a></div><div class="ttdeci">static final String SHA512</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db9/a00725_source.html#l00040">JavaAlgorithm.java:40</a></div></div>
+<div class="ttc" id="aa20441_html"><div class="ttname"><a href="../../d6/d9d/a20441.html">org.keycloak.jose.jws.crypto.HashUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d49/a00863_source.html#l00032">HashUtils.java:32</a></div></div>
+<div class="ttc" id="aa20441_html_a6710ee7f17c3490891c396a97fad9751"><div class="ttname"><a href="../../d6/d9d/a20441.html#a6710ee7f17c3490891c396a97fad9751">org.keycloak.jose.jws.crypto.HashUtils.hash</a></div><div class="ttdeci">static byte[] hash(String javaAlgorithmName, byte[] inputBytes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d49/a00863_source.html#l00057">HashUtils.java:57</a></div></div>
+<div class="ttc" id="aa31869_html"><div class="ttname"><a href="../../dc/dc3/a31869.html">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00018">RecoveryAuthnCodesCredentialModel.java:18</a></div></div>
+<div class="ttc" id="aa31869_html_afffe9e1d491f75bf0f28769bf48bd38b"><div class="ttname"><a href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.TYPE</a></div><div class="ttdeci">static final String TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00020">RecoveryAuthnCodesCredentialModel.java:20</a></div></div>
+<div class="ttc" id="aa32241_html_af1b1c1c7693f450a71ad24ee2ea2d38e"><div class="ttname"><a href="../../d8/df5/a32241.html#af1b1c1c7693f450a71ad24ee2ea2d38e">org.keycloak.models.SubjectCredentialManager.getStoredCredentialsByTypeStream</a></div><div class="ttdeci">Stream&lt; CredentialModel &gt; getStoredCredentialsByTypeStream(String type)</div></div>
+<div class="ttc" id="aa32241_html_af6deb3a30434127e8cf3f14dfb914793"><div class="ttname"><a href="../../d8/df5/a32241.html#af6deb3a30434127e8cf3f14dfb914793">org.keycloak.models.SubjectCredentialManager.getFederatedCredentialsStream</a></div><div class="ttdeci">default Stream&lt; CredentialModel &gt; getFederatedCredentialsStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da8/a08261_source.html#l00115">SubjectCredentialManager.java:115</a></div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32277_html_a8f47503172a05a0b81d29a1d7bca49b9"><div class="ttname"><a href="../../d2/d1d/a32277.html#a8f47503172a05a0b81d29a1d7bca49b9">org.keycloak.models.UserModel.credentialManager</a></div><div class="ttdeci">SubjectCredentialManager credentialManager()</div></div>
+<div class="ttc" id="aa32329_html"><div class="ttname"><a href="../../d3/da9/a32329.html">org.keycloak.models.utils.RecoveryAuthnCodesUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00023">RecoveryAuthnCodesUtils.java:23</a></div></div>
+<div class="ttc" id="aa32329_html_a0defc944b61373e7acdd3e479ced5aac"><div class="ttname"><a href="../../d3/da9/a32329.html#a0defc944b61373e7acdd3e479ced5aac">org.keycloak.models.utils.RecoveryAuthnCodesUtils.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00025">RecoveryAuthnCodesUtils.java:25</a></div></div>
+<div class="ttc" id="aa32329_html_a1da8dc852c10a0db02b45cc8ccf1b172"><div class="ttname"><a href="../../d3/da9/a32329.html#a1da8dc852c10a0db02b45cc8ccf1b172">org.keycloak.models.utils.RecoveryAuthnCodesUtils.verifyRecoveryCodeInput</a></div><div class="ttdeci">static boolean verifyRecoveryCodeInput(String rawInputRecoveryCode, String hashedSavedRecoveryCode)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00042">RecoveryAuthnCodesUtils.java:42</a></div></div>
+<div class="ttc" id="aa32329_html_a4cbfa96ff7764b97235b7b1b89e4c2bd"><div class="ttname"><a href="../../d3/da9/a32329.html#a4cbfa96ff7764b97235b7b1b89e4c2bd">org.keycloak.models.utils.RecoveryAuthnCodesUtils.UPPERNUM</a></div><div class="ttdeci">static final char[] UPPERNUM</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00029">RecoveryAuthnCodesUtils.java:29</a></div></div>
+<div class="ttc" id="aa32329_html_a72dc582245c7fbf9e358fc64bc40fadd"><div class="ttname"><a href="../../d3/da9/a32329.html#a72dc582245c7fbf9e358fc64bc40fadd">org.keycloak.models.utils.RecoveryAuthnCodesUtils.CODE_LENGTH</a></div><div class="ttdeci">static final int CODE_LENGTH</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00028">RecoveryAuthnCodesUtils.java:28</a></div></div>
+<div class="ttc" id="aa32329_html_a7543c2ea0fd01af7ca5b51bec7a915db"><div class="ttname"><a href="../../d3/da9/a32329.html#a7543c2ea0fd01af7ca5b51bec7a915db">org.keycloak.models.utils.RecoveryAuthnCodesUtils.generateRawCodes</a></div><div class="ttdeci">static List&lt; String &gt; generateRawCodes()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00053">RecoveryAuthnCodesUtils.java:53</a></div></div>
+<div class="ttc" id="aa32329_html_a9551c7c9a8380efb4af18dd6a6a9ef70"><div class="ttname"><a href="../../d3/da9/a32329.html#a9551c7c9a8380efb4af18dd6a6a9ef70">org.keycloak.models.utils.RecoveryAuthnCodesUtils.RECOVERY_AUTHN_CODES_INPUT_DEFAULT_ERROR_MESSAGE</a></div><div class="ttdeci">static final String RECOVERY_AUTHN_CODES_INPUT_DEFAULT_ERROR_MESSAGE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00032">RecoveryAuthnCodesUtils.java:32</a></div></div>
+<div class="ttc" id="aa32329_html_aa79e489b8937a2befba4009a748db059"><div class="ttname"><a href="../../d3/da9/a32329.html#aa79e489b8937a2befba4009a748db059">org.keycloak.models.utils.RecoveryAuthnCodesUtils.hashRawCode</a></div><div class="ttdeci">static byte[] hashRawCode(String rawGeneratedCode)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00035">RecoveryAuthnCodesUtils.java:35</a></div></div>
+<div class="ttc" id="aa32329_html_ac1c198a2c7ae013608af3d8b5459a8ae"><div class="ttname"><a href="../../d3/da9/a32329.html#ac1c198a2c7ae013608af3d8b5459a8ae">org.keycloak.models.utils.RecoveryAuthnCodesUtils.FIELD_RECOVERY_CODE_IN_BROWSER_FLOW</a></div><div class="ttdeci">static final String FIELD_RECOVERY_CODE_IN_BROWSER_FLOW</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00033">RecoveryAuthnCodesUtils.java:33</a></div></div>
+<div class="ttc" id="aa32329_html_ae6aeff9537f963274ad5b14e4b570314"><div class="ttname"><a href="../../d3/da9/a32329.html#ae6aeff9537f963274ad5b14e4b570314">org.keycloak.models.utils.RecoveryAuthnCodesUtils.getCredential</a></div><div class="ttdeci">static Optional&lt; CredentialModel &gt; getCredential(UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00064">RecoveryAuthnCodesUtils.java:64</a></div></div>
+<div class="ttc" id="aa32329_html_ae93bf135d3eb6a9e041b70f0a02d5815"><div class="ttname"><a href="../../d3/da9/a32329.html#ae93bf135d3eb6a9e041b70f0a02d5815">org.keycloak.models.utils.RecoveryAuthnCodesUtils.NOM_ALGORITHM_TO_HASH</a></div><div class="ttdeci">static final String NOM_ALGORITHM_TO_HASH</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00031">RecoveryAuthnCodesUtils.java:31</a></div></div>
+<div class="ttc" id="aa32329_html_aeee069aa1ed528da2105bc15132457ef"><div class="ttname"><a href="../../d3/da9/a32329.html#aeee069aa1ed528da2105bc15132457ef">org.keycloak.models.utils.RecoveryAuthnCodesUtils.QUANTITY_OF_CODES_TO_GENERATE</a></div><div class="ttdeci">static final int QUANTITY_OF_CODES_TO_GENERATE</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00027">RecoveryAuthnCodesUtils.java:27</a></div></div>
+<div class="ttc" id="aa32329_html_afaccf09f7f6ab428dbf70888ee4d2a0d"><div class="ttname"><a href="../../d3/da9/a32329.html#afaccf09f7f6ab428dbf70888ee4d2a0d">org.keycloak.models.utils.RecoveryAuthnCodesUtils.SECRET_GENERATOR</a></div><div class="ttdeci">static final SecretGenerator SECRET_GENERATOR</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00030">RecoveryAuthnCodesUtils.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4a52a488ee2528e67cc5b398fb6f177e.html">server-spi</a></li><li class="navelem"><a class="el" href="../../dir_ffbeffa064c80b8a96d275095c7676af.html">src</a></li><li class="navelem"><a class="el" href="../../dir_9d46b01819e205ae161bb2600e72d278.html">main</a></li><li class="navelem"><a class="el" href="../../dir_25acf48db6b1ae6cafd7547af0640f14.html">java</a></li><li class="navelem"><a class="el" href="../../dir_76e9f4278e7e4f7be4925cd67c75a3df.html">org</a></li><li class="navelem"><a class="el" href="../../dir_155c3e3537e479b82ad8718e586b504e.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_ce7130f858648d7c14ee434bbde29391.html">models</a></li><li class="navelem"><a class="el" href="../../dir_a163ad71bb5b7453f3c4815f459ba39f.html">utils</a></li><li class="navelem"><a class="el" href="../../dc/deb/a08303.html">RecoveryAuthnCodesUtils.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

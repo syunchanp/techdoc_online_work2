@@ -1,0 +1,285 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/authorization/permission/Permissions.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/dfd/a69626_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">Permissions.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/dfd/a69626.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.permission;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Arrays;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.LinkedHashSet;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.concurrent.atomic.AtomicLong;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.function.Consumer;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.AuthorizationProvider;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.identity.Identity;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.PermissionTicket;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Resource;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Scope;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.ResourceStore;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.StoreFactory;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.AuthorizationRequest;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.AuthorizationRequest.Metadata;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html">   47</a></span>&#160;<span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../db/dfe/a33025.html">Permissions</a> {</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a83f46c4fb199055c4aa276f1b7eb337b">   48</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a> <a class="code" href="../../db/dfe/a33025.html#a83f46c4fb199055c4aa276f1b7eb337b">permission</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> server, <a class="code" href="../../df/d24/a32985.html">Resource</a> resource, <a class="code" href="../../d2/d08/a33001.html">Scope</a> scope) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;       <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a>(resource, <span class="keyword">new</span> ArrayList&lt;&gt;(Arrays.asList(scope)), server);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a05300fb4c21ca8ace6a60496482a6173">   63</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../db/dfe/a33025.html#a05300fb4c21ca8ace6a60496482a6173">all</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, <a class="code" href="../../d6/de9/a32953.html">Identity</a> identity, <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization, <a class="code" href="../../d8/dbb/a20773.html">AuthorizationRequest</a> request, Consumer&lt;ResourcePermission&gt; evaluator) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <a class="code" href="../../d8/d71/a33121.html">StoreFactory</a> storeFactory = authorization.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>();</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <a class="code" href="../../de/dfe/a33113.html">ResourceStore</a> resourceStore = storeFactory.<a class="code" href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">getResourceStore</a>();</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <a class="code" href="../../d6/d34/a20777.html">Metadata</a> metadata = request.<a class="code" href="../../d8/dbb/a20773.html#a8908675ff0f813080ad42917945a7767">getMetadata</a>();</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keyword">final</span> AtomicLong limit;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">if</span> (metadata != <span class="keyword">null</span> &amp;&amp; metadata.<a class="code" href="../../d6/d34/a20777.html#a0d59545690e39018d1d00ea9754e83dd">getLimit</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            limit = <span class="keyword">new</span> AtomicLong(metadata.<a class="code" href="../../d6/d34/a20777.html#a0d59545690e39018d1d00ea9754e83dd">getLimit</a>());</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            limit = <span class="keyword">new</span> AtomicLong(Long.MAX_VALUE);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="comment">// obtain all resources where owner is the resource server</span></div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        resourceStore.<a class="code" href="../../de/dfe/a33113.html#a4cf3438d41ea2af0e6203c04304c7bc8">findByOwner</a>(resourceServer, resourceServer.<a class="code" href="../../d1/d51/a32993.html#a4fc8247674f9e103826627ec7a5cf833">getClientId</a>(), resource -&gt; {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            if (limit.decrementAndGet() &gt;= 0) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                evaluator.accept(createResourcePermissions(resource, resourceServer, resource.getScopes(), authorization, request));</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        });</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="comment">// resource server isn&#39;t current user</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">if</span> (!Objects.equals(resourceServer.getClientId(), identity.getId())) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <span class="comment">// obtain all resources where owner is the current user</span></div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            resourceStore.findByOwner(resourceServer, identity.getId(), resource -&gt; {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                if (limit.decrementAndGet() &gt;= 0) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                    evaluator.accept(createResourcePermissions(resource, resourceServer, resource.getScopes(), authorization, request));</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;            });</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="comment">// obtain all resources granted to the user via permission tickets (uma)</span></div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        List&lt;PermissionTicket&gt; tickets = storeFactory.getPermissionTicketStore().findGranted(resourceServer, identity.getId());</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordflow">if</span> (!tickets.isEmpty()) {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            Map&lt;String, ResourcePermission&gt; userManagedPermissions = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            <span class="keywordflow">for</span> (PermissionTicket ticket : tickets) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                <span class="keywordflow">if</span> (limit.get() &lt; 0) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                ResourcePermission permission = userManagedPermissions.computeIfAbsent(ticket.getResource().getId(),</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                        s -&gt; {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                            limit.decrementAndGet();</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                            ResourcePermission resourcePermission = new ResourcePermission(ticket.getResource(),</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                                    new ArrayList&lt;&gt;(), resourceServer,</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                                    request.getClaims());</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                            resourcePermission.setGranted(true);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                            return resourcePermission;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                        });</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                permission.addScope(ticket.getScope());</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="keywordflow">for</span> (ResourcePermission permission : userManagedPermissions.values()) {</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                evaluator.accept(permission);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            }</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a3b5697652239b174acf7718a7da3e4f2">  121</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a> <a class="code" href="../../db/dfe/a33025.html#a3b5697652239b174acf7718a7da3e4f2">createResourcePermissions</a>(<a class="code" href="../../df/d24/a32985.html">Resource</a> resource,</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, Collection&lt;Scope&gt; requestedScopes,</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;            <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization, <a class="code" href="../../d8/dbb/a20773.html">AuthorizationRequest</a> request) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        Set&lt;Scope&gt; scopes = resolveScopes(resource, resourceServer, requestedScopes, authorization);</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a>(resource, scopes, resourceServer, request.<a class="code" href="../../d8/dbb/a20773.html#a37087ad82c75eceba4920dba77d37e2c">getClaims</a>());</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a0d5e1781f3c676c68d1d725ae66f40d9">  128</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a> <a class="code" href="../../db/dfe/a33025.html#a0d5e1781f3c676c68d1d725ae66f40d9">createResourcePermissions</a>(String resourceType, <a class="code" href="../../df/d24/a32985.html">Resource</a> resource,</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                                                               <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, Collection&lt;Scope&gt; requestedScopes,</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                                                               <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization, <a class="code" href="../../d8/dbb/a20773.html">AuthorizationRequest</a> request) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        Set&lt;Scope&gt; scopes = resolveScopes(resource, resourceServer, requestedScopes, authorization);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d8/df1/a33029.html">ResourcePermission</a>(resourceType, resource, scopes, resourceServer, request.<a class="code" href="../../d8/dbb/a20773.html#a37087ad82c75eceba4920dba77d37e2c">getClaims</a>());</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    </div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a0f35760878ed7a698ee9d737a459e1b0">  135</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Set&lt;Scope&gt; <a class="code" href="../../db/dfe/a33025.html#a0f35760878ed7a698ee9d737a459e1b0">resolveScopes</a>(<a class="code" href="../../df/d24/a32985.html">Resource</a> resource, <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer,</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            Collection&lt;Scope&gt; requestedScopes, <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">if</span> (requestedScopes.isEmpty()) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            <span class="keywordflow">return</span> populateTypedScopes(resource, resourceServer, authorization);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        }</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordflow">return</span> populateTypedScopes(resource, resourceServer, resource.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>(), authorization).stream()</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                .filter(scope -&gt; requestedScopes.contains(scope)).collect(Collectors.toSet());</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;    }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a1c08c7b096d0864e8ad7b9fdc5c39929">  144</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> Set&lt;Scope&gt; <a class="code" href="../../db/dfe/a33025.html#a1c08c7b096d0864e8ad7b9fdc5c39929">populateTypedScopes</a>(<a class="code" href="../../df/d24/a32985.html">Resource</a> resource,</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        <span class="keywordflow">return</span> populateTypedScopes(resource, resourceServer, resource.<a class="code" href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">getScopes</a>(), authorization);</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;    }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno"><a class="line" href="../../db/dfe/a33025.html#a68e72439dd7370ba42897c62c5202f05">  149</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> Set&lt;Scope&gt; <a class="code" href="../../db/dfe/a33025.html#a68e72439dd7370ba42897c62c5202f05">populateTypedScopes</a>(<a class="code" href="../../df/d24/a32985.html">Resource</a> resource, <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, List&lt;Scope&gt; defaultScopes, <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> authorization) {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        String type = resource.<a class="code" href="../../df/d24/a32985.html#a63715a7381fa61699247a521daeed08e">getType</a>();</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="keywordflow">if</span> (type == <span class="keyword">null</span> || resource.<a class="code" href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">getOwner</a>().equals(resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>())) {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> LinkedHashSet&lt;&gt;(defaultScopes);</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        Set&lt;Scope&gt; scopes = <span class="keyword">new</span> LinkedHashSet&lt;&gt;(defaultScopes);</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <span class="comment">// check if there is a typed resource whose scopes are inherited by the resource being requested. In this case, we assume that parent resource</span></div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        <span class="comment">// is owned by the resource server itself</span></div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        <a class="code" href="../../d8/d71/a33121.html">StoreFactory</a> storeFactory = authorization.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>();</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        <a class="code" href="../../de/dfe/a33113.html">ResourceStore</a> resourceStore = storeFactory.<a class="code" href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">getResourceStore</a>();</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        resourceStore.<a class="code" href="../../de/dfe/a33113.html#a6481f91fe4614b0c98e49b36e8489a1c">findByType</a>(resourceServer, type, resource1 -&gt; {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;            <span class="keywordflow">for</span> (<a class="code" href="../../d2/d08/a33001.html">Scope</a> typeScope : resource1.getScopes()) {</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;                if (!scopes.contains(typeScope)) {</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;                    scopes.add(typeScope);</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;                }</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;            }</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        });</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160; </div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <span class="keywordflow">return</span> scopes;</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;    }</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;}</div>
+<div class="ttc" id="aa20773_html"><div class="ttname"><a href="../../d8/dbb/a20773.html">org.keycloak.representations.idm.authorization.AuthorizationRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00031">AuthorizationRequest.java:31</a></div></div>
+<div class="ttc" id="aa20773_html_a37087ad82c75eceba4920dba77d37e2c"><div class="ttname"><a href="../../d8/dbb/a20773.html#a37087ad82c75eceba4920dba77d37e2c">org.keycloak.representations.idm.authorization.AuthorizationRequest.getClaims</a></div><div class="ttdeci">Map&lt; String, List&lt; String &gt; &gt; getClaims()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00143">AuthorizationRequest.java:143</a></div></div>
+<div class="ttc" id="aa20773_html_a8908675ff0f813080ad42917945a7767"><div class="ttname"><a href="../../d8/dbb/a20773.html#a8908675ff0f813080ad42917945a7767">org.keycloak.representations.idm.authorization.AuthorizationRequest.getMetadata</a></div><div class="ttdeci">Metadata getMetadata()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00119">AuthorizationRequest.java:119</a></div></div>
+<div class="ttc" id="aa20777_html"><div class="ttname"><a href="../../d6/d34/a20777.html">org.keycloak.representations.idm.authorization.AuthorizationRequest.Metadata</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00185">AuthorizationRequest.java:185</a></div></div>
+<div class="ttc" id="aa20777_html_a0d59545690e39018d1d00ea9754e83dd"><div class="ttname"><a href="../../d6/d34/a20777.html#a0d59545690e39018d1d00ea9754e83dd">org.keycloak.representations.idm.authorization.AuthorizationRequest.Metadata.getLimit</a></div><div class="ttdeci">Integer getLimit()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d67/a01070_source.html#l00204">AuthorizationRequest.java:204</a></div></div>
+<div class="ttc" id="aa32889_html"><div class="ttname"><a href="../../d0/dfc/a32889.html">org.keycloak.authorization.AuthorizationProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00078">AuthorizationProvider.java:78</a></div></div>
+<div class="ttc" id="aa32889_html_aa88be8d9f8eca8f4d120e4c4af11c638"><div class="ttname"><a href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">org.keycloak.authorization.AuthorizationProvider.getStoreFactory</a></div><div class="ttdeci">StoreFactory getStoreFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00109">AuthorizationProvider.java:109</a></div></div>
+<div class="ttc" id="aa32953_html"><div class="ttname"><a href="../../d6/de9/a32953.html">org.keycloak.authorization.identity.Identity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d44/a08720_source.html#l00031">Identity.java:31</a></div></div>
+<div class="ttc" id="aa32985_html"><div class="ttname"><a href="../../df/d24/a32985.html">org.keycloak.authorization.model.Resource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00030">Resource.java:30</a></div></div>
+<div class="ttc" id="aa32985_html_a4075dc3ef7cf7059ee60f80a614d897f"><div class="ttname"><a href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">org.keycloak.authorization.model.Resource.getOwner</a></div><div class="ttdeci">String getOwner()</div></div>
+<div class="ttc" id="aa32985_html_a63715a7381fa61699247a521daeed08e"><div class="ttname"><a href="../../df/d24/a32985.html#a63715a7381fa61699247a521daeed08e">org.keycloak.authorization.model.Resource.getType</a></div><div class="ttdeci">String getType()</div></div>
+<div class="ttc" id="aa32985_html_ad3489e66f97dd8822a97d95b1546644d"><div class="ttname"><a href="../../df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d">org.keycloak.authorization.model.Resource.getScopes</a></div><div class="ttdeci">List&lt; Scope &gt; getScopes()</div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32993_html_a4fc8247674f9e103826627ec7a5cf833"><div class="ttname"><a href="../../d1/d51/a32993.html#a4fc8247674f9e103826627ec7a5cf833">org.keycloak.authorization.model.ResourceServer.getClientId</a></div><div class="ttdeci">String getClientId()</div></div>
+<div class="ttc" id="aa32993_html_ac70f6dde86f20e2260ed2df0c4e2c611"><div class="ttname"><a href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">org.keycloak.authorization.model.ResourceServer.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa33001_html"><div class="ttname"><a href="../../d2/d08/a33001.html">org.keycloak.authorization.model.Scope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d45/a08747_source.html#l00027">Scope.java:27</a></div></div>
+<div class="ttc" id="aa33025_html"><div class="ttname"><a href="../../db/dfe/a33025.html">org.keycloak.authorization.permission.Permissions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00047">Permissions.java:47</a></div></div>
+<div class="ttc" id="aa33025_html_a05300fb4c21ca8ace6a60496482a6173"><div class="ttname"><a href="../../db/dfe/a33025.html#a05300fb4c21ca8ace6a60496482a6173">org.keycloak.authorization.permission.Permissions.all</a></div><div class="ttdeci">static void all(ResourceServer resourceServer, Identity identity, AuthorizationProvider authorization, AuthorizationRequest request, Consumer&lt; ResourcePermission &gt; evaluator)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00063">Permissions.java:63</a></div></div>
+<div class="ttc" id="aa33025_html_a0d5e1781f3c676c68d1d725ae66f40d9"><div class="ttname"><a href="../../db/dfe/a33025.html#a0d5e1781f3c676c68d1d725ae66f40d9">org.keycloak.authorization.permission.Permissions.createResourcePermissions</a></div><div class="ttdeci">static ResourcePermission createResourcePermissions(String resourceType, Resource resource, ResourceServer resourceServer, Collection&lt; Scope &gt; requestedScopes, AuthorizationProvider authorization, AuthorizationRequest request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00128">Permissions.java:128</a></div></div>
+<div class="ttc" id="aa33025_html_a0f35760878ed7a698ee9d737a459e1b0"><div class="ttname"><a href="../../db/dfe/a33025.html#a0f35760878ed7a698ee9d737a459e1b0">org.keycloak.authorization.permission.Permissions.resolveScopes</a></div><div class="ttdeci">static Set&lt; Scope &gt; resolveScopes(Resource resource, ResourceServer resourceServer, Collection&lt; Scope &gt; requestedScopes, AuthorizationProvider authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00135">Permissions.java:135</a></div></div>
+<div class="ttc" id="aa33025_html_a1c08c7b096d0864e8ad7b9fdc5c39929"><div class="ttname"><a href="../../db/dfe/a33025.html#a1c08c7b096d0864e8ad7b9fdc5c39929">org.keycloak.authorization.permission.Permissions.populateTypedScopes</a></div><div class="ttdeci">static Set&lt; Scope &gt; populateTypedScopes(Resource resource, ResourceServer resourceServer, AuthorizationProvider authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00144">Permissions.java:144</a></div></div>
+<div class="ttc" id="aa33025_html_a3b5697652239b174acf7718a7da3e4f2"><div class="ttname"><a href="../../db/dfe/a33025.html#a3b5697652239b174acf7718a7da3e4f2">org.keycloak.authorization.permission.Permissions.createResourcePermissions</a></div><div class="ttdeci">static ResourcePermission createResourcePermissions(Resource resource, ResourceServer resourceServer, Collection&lt; Scope &gt; requestedScopes, AuthorizationProvider authorization, AuthorizationRequest request)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00121">Permissions.java:121</a></div></div>
+<div class="ttc" id="aa33025_html_a68e72439dd7370ba42897c62c5202f05"><div class="ttname"><a href="../../db/dfe/a33025.html#a68e72439dd7370ba42897c62c5202f05">org.keycloak.authorization.permission.Permissions.populateTypedScopes</a></div><div class="ttdeci">static Set&lt; Scope &gt; populateTypedScopes(Resource resource, ResourceServer resourceServer, List&lt; Scope &gt; defaultScopes, AuthorizationProvider authorization)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00149">Permissions.java:149</a></div></div>
+<div class="ttc" id="aa33025_html_a83f46c4fb199055c4aa276f1b7eb337b"><div class="ttname"><a href="../../db/dfe/a33025.html#a83f46c4fb199055c4aa276f1b7eb337b">org.keycloak.authorization.permission.Permissions.permission</a></div><div class="ttdeci">static ResourcePermission permission(ResourceServer server, Resource resource, Scope scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a69626_source.html#l00048">Permissions.java:48</a></div></div>
+<div class="ttc" id="aa33029_html"><div class="ttname"><a href="../../d8/df1/a33029.html">org.keycloak.authorization.permission.ResourcePermission</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d61/a08762_source.html#l00039">ResourcePermission.java:39</a></div></div>
+<div class="ttc" id="aa33113_html"><div class="ttname"><a href="../../de/dfe/a33113.html">org.keycloak.authorization.store.ResourceStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00035">ResourceStore.java:35</a></div></div>
+<div class="ttc" id="aa33113_html_a4cf3438d41ea2af0e6203c04304c7bc8"><div class="ttname"><a href="../../de/dfe/a33113.html#a4cf3438d41ea2af0e6203c04304c7bc8">org.keycloak.authorization.store.ResourceStore.findByOwner</a></div><div class="ttdeci">default List&lt; Resource &gt; findByOwner(ResourceServer resourceServer, String ownerId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00083">ResourceStore.java:83</a></div></div>
+<div class="ttc" id="aa33113_html_a6481f91fe4614b0c98e49b36e8489a1c"><div class="ttname"><a href="../../de/dfe/a33113.html#a6481f91fe4614b0c98e49b36e8489a1c">org.keycloak.authorization.store.ResourceStore.findByType</a></div><div class="ttdeci">default List&lt; Resource &gt; findByType(ResourceServer resourceServer, String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00164">ResourceStore.java:164</a></div></div>
+<div class="ttc" id="aa33121_html"><div class="ttname"><a href="../../d8/d71/a33121.html">org.keycloak.authorization.store.StoreFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6e/a08828_source.html#l00031">StoreFactory.java:31</a></div></div>
+<div class="ttc" id="aa33121_html_a4f75b686e05a04ccf90192e0416f94ab"><div class="ttname"><a href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">org.keycloak.authorization.store.StoreFactory.getResourceStore</a></div><div class="ttdeci">ResourceStore getResourceStore()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_a4199b08a4b88f5840a57e7c36ecdd13.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_04ce63882da7de97786c6097683c95e9.html">permission</a></li><li class="navelem"><a class="el" href="../../d9/dfd/a69626.html">Permissions.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

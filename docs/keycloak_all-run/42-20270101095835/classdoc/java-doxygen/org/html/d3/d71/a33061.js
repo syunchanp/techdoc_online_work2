@@ -1,0 +1,27 @@
+var a33061 =
+[
+    [ "PermissionTicketAwareDecisionResultCollector", "d3/d71/a33061.html#a9b815b275229e24c07867ef5e271614e", null ],
+    [ "createPermission", "d3/d71/a33061.html#a9b60beef97c785f3ea0c04aa9a865fc7", null ],
+    [ "grantPermission", "d3/d71/a33061.html#accda61aa12929c8ab7f3300abc8cf9a8", null ],
+    [ "isEvaluated", "d3/d71/a33061.html#a28fe9ebdf1e67030af23265605bac8f6", null ],
+    [ "isGranted", "d3/d71/a33061.html#a6d5a38209161d5314c3c92d20416bb20", null ],
+    [ "isGrantingAccessToResource", "d3/d71/a33061.html#aa9abe071950900b6b562e5be755594a0", null ],
+    [ "isResourcePermission", "d3/d71/a33061.html#a149b4eef0ebcaf86ff83c9e7492e72ad", null ],
+    [ "isScopePermission", "d3/d71/a33061.html#ab44821f1ccc1e4d57aacc38fa9fb04cb", null ],
+    [ "onComplete", "d3/d71/a33061.html#a5c7dfe92e36bec78abc8d153b62f94e1", null ],
+    [ "onComplete", "d3/d71/a33061.html#ab3589f73b2f03340dc8c0034685f6cb9", null ],
+    [ "onComplete", "d3/d71/a33061.html#a531d03d4945ec7853809c4010420a78a", null ],
+    [ "onComplete", "d3/d71/a33061.html#ab0776bd845ec498f590cc04f7aa1ad12", null ],
+    [ "onDecision", "d3/d71/a33061.html#aa1d3c92abb58c19b5272c37bd302819f", null ],
+    [ "onDecision", "d3/d71/a33061.html#a4ca248fb820b4ddc8a2908190ac27c6d", null ],
+    [ "onError", "d3/d71/a33061.html#a225e063a9a2c9772a85d8c49334cb91d", null ],
+    [ "onGrant", "d3/d71/a33061.html#a4d9a2a38f1450c763b6c5d0c0bc7f975", null ],
+    [ "results", "d3/d71/a33061.html#aac0af5ca6db9b1f3f17fababe48840a6", null ],
+    [ "authorization", "d3/d71/a33061.html#ad0021f0f1d5f70abb5530a78b44c0ed5", null ],
+    [ "authorizationProvider", "d3/d71/a33061.html#a8ecbca57981982cb3918f86eb10595e3", null ],
+    [ "identity", "d3/d71/a33061.html#a051550f2369a3de44b81c6baac87cdbf", null ],
+    [ "permissions", "d3/d71/a33061.html#a2e4992d530cb71a092bf82c286026be3", null ],
+    [ "request", "d3/d71/a33061.html#a5493d891c7a2c1abb0898ccca525e298", null ],
+    [ "resourceServer", "d3/d71/a33061.html#a0824267dcff05402eaa2a97467ff34fd", null ],
+    [ "ticket", "d3/d71/a33061.html#aa6c29b86cfec866d1ee1baa67ab96c71", null ]
+];

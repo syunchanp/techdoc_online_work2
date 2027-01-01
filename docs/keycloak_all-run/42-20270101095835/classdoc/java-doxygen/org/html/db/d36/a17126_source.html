@@ -1,0 +1,268 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/util/saml/SamlBackchannelLogoutReceiver.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('db/d36/a17126_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SamlBackchannelLogoutReceiver.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../db/d36/a17126.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.testsuite.util.saml;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160; </div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.io.OutputStream;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.net.InetAddress;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.net.InetSocketAddress;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.security.PrivateKey;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.security.PublicKey;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.HttpHeaders;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KeyUtils;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.dom.saml.v2.protocol.LogoutRequestType;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.dom.saml.v2.protocol.StatusResponseType;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.saml.JaxrsSAML2BindingBuilder;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.saml.SamlConfigAttributes;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.saml.profile.util.Soap;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.ClientRepresentation;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.saml.SAML2LogoutResponseBuilder;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.saml.SignatureAlgorithm;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.saml.processing.api.saml.v2.response.SAML2Response;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.saml.processing.core.saml.v2.common.SAMLDocumentHolder;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> com.sun.net.httpserver.HttpExchange;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> com.sun.net.httpserver.HttpHandler;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> com.sun.net.httpserver.HttpServer;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.w3c.dom.Document;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html">   30</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d1/dda/a46365.html">SamlBackchannelLogoutReceiver</a> <span class="keyword">implements</span> AutoCloseable {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">   32</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> HttpServer <a class="code" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">server</a>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">   33</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d4/d2b/a30917.html">LogoutRequestType</a> <a class="code" href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">logoutRequest</a>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#af110220628762982a095dca912261634">   34</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d1/dda/a46365.html#af110220628762982a095dca912261634">url</a>;</div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d3/d3f/a20989.html">ClientRepresentation</a> <a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>;</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#a8f5fcb02b382de112041c7f386c37b9c">   36</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> PublicKey <a class="code" href="../../d1/dda/a46365.html#a8f5fcb02b382de112041c7f386c37b9c">publicKey</a>;</div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#aac59c0bb86941e11bff28adea6691ecc">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> PrivateKey <a class="code" href="../../d1/dda/a46365.html#aac59c0bb86941e11bff28adea6691ecc">privateKey</a>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#a242465c4b86bead7d4f9ae53fc784bcb">   39</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/dda/a46365.html#a242465c4b86bead7d4f9ae53fc784bcb">SamlBackchannelLogoutReceiver</a>(<span class="keywordtype">int</span> port, <a class="code" href="../../d3/d3f/a20989.html">ClientRepresentation</a> <a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>, String publicKeyStr, String privateKeyStr) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        this.samlClient = <a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <a class="code" href="../../d1/dda/a46365.html#a8f5fcb02b382de112041c7f386c37b9c">publicKey</a> = publicKeyStr == <span class="keyword">null</span> ? null : org.keycloak.testsuite.util.KeyUtils.publicKeyFromString(publicKeyStr);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <a class="code" href="../../d1/dda/a46365.html#aac59c0bb86941e11bff28adea6691ecc">privateKey</a> = privateKeyStr == <span class="keyword">null</span> ? null : org.keycloak.testsuite.util.KeyUtils.privateKeyFromString(privateKeyStr);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            InetSocketAddress address = <span class="keyword">new</span> InetSocketAddress(InetAddress.getByName(<span class="stringliteral">&quot;localhost&quot;</span>), port);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <a class="code" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">server</a> = HttpServer.create(address, 0);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            this.url = <span class="stringliteral">&quot;http://&quot;</span> + address.getHostString() + <span class="stringliteral">&quot;:&quot;</span> + port;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Cannot create http server&quot;</span>, e);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <a class="code" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">server</a>.createContext(<span class="stringliteral">&quot;/&quot;</span>, <span class="keyword">new</span> <a class="code" href="../../d1/dda/a46365.html">SamlBackchannelLogoutReceiver</a>.<a class="code" href="../../dc/d1e/a46369.html">SamlBackchannelLogoutHandler</a>());</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <a class="code" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">server</a>.setExecutor(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <a class="code" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">server</a>.start();</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#ac5d1fb3f63fbb03bba772fdb315cc737">   56</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/dda/a46365.html#ac5d1fb3f63fbb03bba772fdb315cc737">SamlBackchannelLogoutReceiver</a>(<span class="keywordtype">int</span> port, <a class="code" href="../../d3/d3f/a20989.html">ClientRepresentation</a> <a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keyword">this</span>(port, <a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>, <span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#a7f4d3b4430327c9bd66b6f9f9c482f6e">   60</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d1/dda/a46365.html#a7f4d3b4430327c9bd66b6f9f9c482f6e">getUrl</a>() {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d1/dda/a46365.html#af110220628762982a095dca912261634">url</a>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#abedea927e3801c248907ebcfacbc4c1b">   64</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d1/dda/a46365.html#abedea927e3801c248907ebcfacbc4c1b">isLogoutRequestReceived</a>() {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">logoutRequest</a> != <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#a0ed77f024d31c0dbfa2354e2f6605065">   68</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/d2b/a30917.html">LogoutRequestType</a> <a class="code" href="../../d1/dda/a46365.html#a0ed77f024d31c0dbfa2354e2f6605065">getLogoutRequest</a>() {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">logoutRequest</a>;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    @Override</div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#ab7b8f361ca90d24e2532715e3621abaf">   73</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/dda/a46365.html#ab7b8f361ca90d24e2532715e3621abaf">close</a>() throws Exception {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <a class="code" href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">server</a>.stop(0);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../dc/d1e/a46369.html">   77</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../dc/d1e/a46369.html">SamlBackchannelLogoutHandler</a> <span class="keyword">implements</span> HttpHandler {</div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../dc/d1e/a46369.html#adf4105a3c83c1d29528fb50b53d22b09">   78</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d1e/a46369.html#adf4105a3c83c1d29528fb50b53d22b09">handle</a>(HttpExchange t) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                t.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, <span class="stringliteral">&quot;text/xml&quot;</span>);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                t.sendResponseHeaders(200, 0);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                Document request = <a class="code" href="../../dc/d0f/a39729.html">Soap</a>.<a class="code" href="../../dc/d0f/a39729.html#adb6ca0e9b3109dd4f1903b8129f4add9">extractSoapMessage</a>(t.getRequestBody());</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                <a class="code" href="../../db/de6/a29853.html">SAMLDocumentHolder</a> samlDoc = <a class="code" href="../../df/d01/a29481.html">SAML2Response</a>.<a class="code" href="../../df/d01/a29481.html#a8b6b180e2717375bc454e2e93f301556">getSAML2ObjectFromDocument</a>(request);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                <span class="keywordflow">if</span> (!(samlDoc.<a class="code" href="../../db/de6/a29853.html#af73795729495debe3f1e23861e673ff0">getSamlObject</a>() instanceof <a class="code" href="../../d4/d2b/a30917.html">LogoutRequestType</a>)) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;SamlBackchannelLogoutReceiver received a message that was not LogoutRequestType&quot;</span>);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                <a class="code" href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">logoutRequest</a> = (<a class="code" href="../../d4/d2b/a30917.html">LogoutRequestType</a>) samlDoc.<a class="code" href="../../db/de6/a29853.html#af73795729495debe3f1e23861e673ff0">getSamlObject</a>();</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                <a class="code" href="../../d3/d2f/a30965.html">StatusResponseType</a> logoutResponse = <span class="keyword">new</span> <a class="code" href="../../d3/d8f/a30041.html">SAML2LogoutResponseBuilder</a>()</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                        .<a class="code" href="../../d3/d8f/a30041.html#ae69f6eafaa3f803e3417de93b7cdab82">issuer</a>(<a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>.<a class="code" href="../../d3/d3f/a20989.html#a93b10bcd2c070302b471b766a9d7667c">getClientId</a>())</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                        .logoutRequestID(<a class="code" href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">logoutRequest</a>.<a class="code" href="../../d9/d57/a30117.html#af8d3539b32918a18d03a3f42e6aafd01">getID</a>())</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                        .buildModel();</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                <a class="code" href="../../d3/d01/a39597.html">JaxrsSAML2BindingBuilder</a> soapBinding = <span class="keyword">new</span> <a class="code" href="../../d3/d01/a39597.html">JaxrsSAML2BindingBuilder</a>(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../d1/dda/a46365.html#aa4f5dc01a9e57f34d5f0b00c55543806">requiresClientSignature</a>(<a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>)) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                    soapBinding.<a class="code" href="../../db/dda/a29381.html#a8d058e4c613d76384fc3b72279289460">signatureAlgorithm</a>(<a class="code" href="../../d1/dda/a46365.html#ad041f5bc2cdd72f3dc7dd5ab3f0e5c91">getSignatureAlgorithm</a>(<a class="code" href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">samlClient</a>))</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                            .signWith(<a class="code" href="../../d1/d58/a20013.html">KeyUtils</a>.<a class="code" href="../../d1/d58/a20013.html#ac49fa7f96eb6f73dd36cd2c8ffec7e09">createKeyId</a>(<a class="code" href="../../d1/dda/a46365.html#aac59c0bb86941e11bff28adea6691ecc">privateKey</a>), <a class="code" href="../../d1/dda/a46365.html#aac59c0bb86941e11bff28adea6691ecc">privateKey</a>, <a class="code" href="../../d1/dda/a46365.html#a8f5fcb02b382de112041c7f386c37b9c">publicKey</a>, <span class="keyword">null</span>)</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                            .signDocument();</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                Document doc = soapBinding.<a class="code" href="../../d3/d01/a39597.html#a6b9448a313e3314e9fdd1d9201602d01">soapBinding</a>(<a class="code" href="../../df/d01/a29481.html">SAML2Response</a>.<a class="code" href="../../df/d01/a29481.html#a6b6a981b16d04da5398bc4f80f1d75e7">convert</a>(logoutResponse)).<a class="code" href="../../df/d1b/a29393.html#a14df0901fde27917c8335c6ae8f26e62">getDocument</a>();</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                <span class="comment">// send logout response</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                OutputStream os = t.getResponseBody();</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                os.write(<a class="code" href="../../dc/d0f/a39729.html">Soap</a>.<a class="code" href="../../dc/d0f/a39729.html#a0ab6bd7fafc1800ca6b84738a9ed458d">createMessage</a>().<a class="code" href="../../d1/d84/a39733.html#a5bc7dba3d255eb666f87db058c761be7">addToBody</a>(doc).<a class="code" href="../../d1/d84/a39733.html#a704acf44756390290b0618e3f615e308">getBytes</a>());</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                os.close();</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            } <span class="keywordflow">catch</span> (Exception ex) {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                t.sendResponseHeaders(500, 0);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            }</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#ad041f5bc2cdd72f3dc7dd5ab3f0e5c91">  111</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d3/dd8/a30069.html">SignatureAlgorithm</a> <a class="code" href="../../d1/dda/a46365.html#ad041f5bc2cdd72f3dc7dd5ab3f0e5c91">getSignatureAlgorithm</a>(<a class="code" href="../../d3/d3f/a20989.html">ClientRepresentation</a> client) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        String alg = client.<a class="code" href="../../d3/d3f/a20989.html#ad07f67c297f2c2f1fee01fc4c191745d">getAttributes</a>().get(<a class="code" href="../../dc/d75/a17856.html#d9/db1/a39749">SamlConfigAttributes</a>.<a class="code" href="../../dc/d75/a17856.html#a5aa3c946a83d0c24dfde92070d22f4c2">SAML_SIGNATURE_ALGORITHM</a>);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">if</span> (alg != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <a class="code" href="../../d3/dd8/a30069.html">SignatureAlgorithm</a> algorithm = <a class="code" href="../../d3/dd8/a30069.html">SignatureAlgorithm</a>.valueOf(alg);</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="keywordflow">if</span> (algorithm != <span class="keyword">null</span>)</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                <span class="keywordflow">return</span> algorithm;</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        }</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/dd8/a30069.html">SignatureAlgorithm</a>.<a class="code" href="../../d3/dd8/a30069.html#a01d27611e74a7dddcc8283dc9f5505b0">RSA_SHA256</a>;</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../d1/dda/a46365.html#aa4f5dc01a9e57f34d5f0b00c55543806">  121</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d1/dda/a46365.html#aa4f5dc01a9e57f34d5f0b00c55543806">requiresClientSignature</a>(<a class="code" href="../../d3/d3f/a20989.html">ClientRepresentation</a> client) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;true&quot;</span>.equals(client.<a class="code" href="../../d3/d3f/a20989.html#ad07f67c297f2c2f1fee01fc4c191745d">getAttributes</a>().get(<a class="code" href="../../dc/d75/a17856.html#d9/db1/a39749">SamlConfigAttributes</a>.<a class="code" href="../../dc/d75/a17856.html#a690ae902c825b295f9b254b05e1a5dbe">SAML_CLIENT_SIGNATURE_ATTRIBUTE</a>));</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;}</div>
+<div class="ttc" id="aa17856_html_a5aa3c946a83d0c24dfde92070d22f4c2"><div class="ttname"><a href="../../dc/d75/a17856.html#a5aa3c946a83d0c24dfde92070d22f4c2">org.keycloak.protocol.saml.SamlConfigAttributes.SAML_SIGNATURE_ALGORITHM</a></div><div class="ttdeci">String SAML_SIGNATURE_ALGORITHM</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dfd/a13169_source.html#l00029">SamlConfigAttributes.java:29</a></div></div>
+<div class="ttc" id="aa17856_html_a690ae902c825b295f9b254b05e1a5dbe"><div class="ttname"><a href="../../dc/d75/a17856.html#a690ae902c825b295f9b254b05e1a5dbe">org.keycloak.protocol.saml.SamlConfigAttributes.SAML_CLIENT_SIGNATURE_ATTRIBUTE</a></div><div class="ttdeci">String SAML_CLIENT_SIGNATURE_ATTRIBUTE</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dfd/a13169_source.html#l00041">SamlConfigAttributes.java:41</a></div></div>
+<div class="ttc" id="aa17856_html_d9/db1/a39749"><div class="ttname"><a href="../../dc/d75/a17856.html#d9/db1/a39749">org.keycloak.protocol.saml.SamlConfigAttributes</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dfd/a13169_source.html#l00026">SamlConfigAttributes.java:26</a></div></div>
+<div class="ttc" id="aa20013_html"><div class="ttname"><a href="../../d1/d58/a20013.html">org.keycloak.common.util.KeyUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dc0/a68648_source.html#l00040">KeyUtils.java:40</a></div></div>
+<div class="ttc" id="aa20013_html_ac49fa7f96eb6f73dd36cd2c8ffec7e09"><div class="ttname"><a href="../../d1/d58/a20013.html#ac49fa7f96eb6f73dd36cd2c8ffec7e09">org.keycloak.common.util.KeyUtils.createKeyId</a></div><div class="ttdeci">static String createKeyId(Key key)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dc0/a68648_source.html#l00098">KeyUtils.java:98</a></div></div>
+<div class="ttc" id="aa20989_html"><div class="ttname"><a href="../../d3/d3f/a20989.html">org.keycloak.representations.idm.ClientRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00029">ClientRepresentation.java:29</a></div></div>
+<div class="ttc" id="aa20989_html_a93b10bcd2c070302b471b766a9d7667c"><div class="ttname"><a href="../../d3/d3f/a20989.html#a93b10bcd2c070302b471b766a9d7667c">org.keycloak.representations.idm.ClientRepresentation.getClientId</a></div><div class="ttdeci">String getClientId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00117">ClientRepresentation.java:117</a></div></div>
+<div class="ttc" id="aa20989_html_ad07f67c297f2c2f1fee01fc4c191745d"><div class="ttname"><a href="../../d3/d3f/a20989.html#ad07f67c297f2c2f1fee01fc4c191745d">org.keycloak.representations.idm.ClientRepresentation.getAttributes</a></div><div class="ttdeci">Map&lt; String, String &gt; getAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00323">ClientRepresentation.java:323</a></div></div>
+<div class="ttc" id="aa29381_html_a8d058e4c613d76384fc3b72279289460"><div class="ttname"><a href="../../db/dda/a29381.html#a8d058e4c613d76384fc3b72279289460">org.keycloak.saml.BaseSAML2BindingBuilder.signatureAlgorithm</a></div><div class="ttdeci">SignatureAlgorithm signatureAlgorithm</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/da1/a06569_source.html#l00069">BaseSAML2BindingBuilder.java:69</a></div></div>
+<div class="ttc" id="aa29393_html_a14df0901fde27917c8335c6ae8f26e62"><div class="ttname"><a href="../../df/d1b/a29393.html#a14df0901fde27917c8335c6ae8f26e62">org.keycloak.saml.BaseSAML2BindingBuilder.BaseSoapBindingBuilder.getDocument</a></div><div class="ttdeci">Document getDocument()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/da1/a06569_source.html#l00279">BaseSAML2BindingBuilder.java:279</a></div></div>
+<div class="ttc" id="aa29481_html"><div class="ttname"><a href="../../df/d01/a29481.html">org.keycloak.saml.processing.api.saml.v2.response.SAML2Response</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4c/a06623_source.html#l00086">SAML2Response.java:86</a></div></div>
+<div class="ttc" id="aa29481_html_a6b6a981b16d04da5398bc4f80f1d75e7"><div class="ttname"><a href="../../df/d01/a29481.html#a6b6a981b16d04da5398bc4f80f1d75e7">org.keycloak.saml.processing.api.saml.v2.response.SAML2Response.convert</a></div><div class="ttdeci">Document convert(EncryptedElementType encryptedElementType)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4c/a06623_source.html#l00421">SAML2Response.java:421</a></div></div>
+<div class="ttc" id="aa29481_html_a8b6b180e2717375bc454e2e93f301556"><div class="ttname"><a href="../../df/d01/a29481.html#a8b6b180e2717375bc454e2e93f301556">org.keycloak.saml.processing.api.saml.v2.response.SAML2Response.getSAML2ObjectFromDocument</a></div><div class="ttdeci">static SAMLDocumentHolder getSAML2ObjectFromDocument(Document samlDocument)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4c/a06623_source.html#l00404">SAML2Response.java:404</a></div></div>
+<div class="ttc" id="aa29853_html"><div class="ttname"><a href="../../db/de6/a29853.html">org.keycloak.saml.processing.core.saml.v2.common.SAMLDocumentHolder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d93/a06887_source.html#l00031">SAMLDocumentHolder.java:31</a></div></div>
+<div class="ttc" id="aa29853_html_af73795729495debe3f1e23861e673ff0"><div class="ttname"><a href="../../db/de6/a29853.html#af73795729495debe3f1e23861e673ff0">org.keycloak.saml.processing.core.saml.v2.common.SAMLDocumentHolder.getSamlObject</a></div><div class="ttdeci">SAML2Object getSamlObject()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d93/a06887_source.html#l00049">SAMLDocumentHolder.java:49</a></div></div>
+<div class="ttc" id="aa30041_html"><div class="ttname"><a href="../../d3/d8f/a30041.html">org.keycloak.saml.SAML2LogoutResponseBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d1b/a07007_source.html#l00042">SAML2LogoutResponseBuilder.java:42</a></div></div>
+<div class="ttc" id="aa30041_html_ae69f6eafaa3f803e3417de93b7cdab82"><div class="ttname"><a href="../../d3/d8f/a30041.html#ae69f6eafaa3f803e3417de93b7cdab82">org.keycloak.saml.SAML2LogoutResponseBuilder.issuer</a></div><div class="ttdeci">NameIDType issuer</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d1b/a07007_source.html#l00046">SAML2LogoutResponseBuilder.java:46</a></div></div>
+<div class="ttc" id="aa30069_html"><div class="ttname"><a href="../../d3/dd8/a30069.html">org.keycloak.saml.SignatureAlgorithm</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d20/a07025_source.html#l00028">SignatureAlgorithm.java:28</a></div></div>
+<div class="ttc" id="aa30069_html_a01d27611e74a7dddcc8283dc9f5505b0"><div class="ttname"><a href="../../d3/dd8/a30069.html#a01d27611e74a7dddcc8283dc9f5505b0">org.keycloak.saml.SignatureAlgorithm.RSA_SHA256</a></div><div class="ttdeci">RSA_SHA256</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d20/a07025_source.html#l00030">SignatureAlgorithm.java:30</a></div></div>
+<div class="ttc" id="aa30117_html_af8d3539b32918a18d03a3f42e6aafd01"><div class="ttname"><a href="../../d9/d57/a30117.html#af8d3539b32918a18d03a3f42e6aafd01">org.keycloak.dom.saml.common.CommonRequestAbstractType.getID</a></div><div class="ttdeci">String getID()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d15/a07052_source.html#l00048">CommonRequestAbstractType.java:48</a></div></div>
+<div class="ttc" id="aa30917_html"><div class="ttname"><a href="../../d4/d2b/a30917.html">org.keycloak.dom.saml.v2.protocol.LogoutRequestType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d83/a07514_source.html#l00054">LogoutRequestType.java:54</a></div></div>
+<div class="ttc" id="aa30965_html"><div class="ttname"><a href="../../d3/d2f/a30965.html">org.keycloak.dom.saml.v2.protocol.StatusResponseType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d94/a07544_source.html#l00053">StatusResponseType.java:53</a></div></div>
+<div class="ttc" id="aa39597_html"><div class="ttname"><a href="../../d3/d01/a39597.html">org.keycloak.protocol.saml.JaxrsSAML2BindingBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dd3/a13082_source.html#l00042">JaxrsSAML2BindingBuilder.java:42</a></div></div>
+<div class="ttc" id="aa39597_html_a6b9448a313e3314e9fdd1d9201602d01"><div class="ttname"><a href="../../d3/d01/a39597.html#a6b9448a313e3314e9fdd1d9201602d01">org.keycloak.protocol.saml.JaxrsSAML2BindingBuilder.soapBinding</a></div><div class="ttdeci">SoapBindingBuilder soapBinding(Document document)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dd3/a13082_source.html#l00128">JaxrsSAML2BindingBuilder.java:128</a></div></div>
+<div class="ttc" id="aa39729_html"><div class="ttname"><a href="../../dc/d0f/a39729.html">org.keycloak.protocol.saml.profile.util.Soap</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d96/a13160_source.html#l00063">Soap.java:63</a></div></div>
+<div class="ttc" id="aa39729_html_a0ab6bd7fafc1800ca6b84738a9ed458d"><div class="ttname"><a href="../../dc/d0f/a39729.html#a0ab6bd7fafc1800ca6b84738a9ed458d">org.keycloak.protocol.saml.profile.util.Soap.createMessage</a></div><div class="ttdeci">static SoapMessageBuilder createMessage()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d96/a13160_source.html#l00069">Soap.java:69</a></div></div>
+<div class="ttc" id="aa39729_html_adb6ca0e9b3109dd4f1903b8129f4add9"><div class="ttname"><a href="../../dc/d0f/a39729.html#adb6ca0e9b3109dd4f1903b8129f4add9">org.keycloak.protocol.saml.profile.util.Soap.extractSoapMessage</a></div><div class="ttdeci">static Document extractSoapMessage(InputStream inputStream)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d96/a13160_source.html#l00099">Soap.java:99</a></div></div>
+<div class="ttc" id="aa39733_html_a5bc7dba3d255eb666f87db058c761be7"><div class="ttname"><a href="../../d1/d84/a39733.html#a5bc7dba3d255eb666f87db058c761be7">org.keycloak.protocol.saml.profile.util.Soap.SoapMessageBuilder.addToBody</a></div><div class="ttdeci">SoapMessageBuilder addToBody(Document document)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d96/a13160_source.html#l00157">Soap.java:157</a></div></div>
+<div class="ttc" id="aa39733_html_a704acf44756390290b0618e3f615e308"><div class="ttname"><a href="../../d1/d84/a39733.html#a704acf44756390290b0618e3f615e308">org.keycloak.protocol.saml.profile.util.Soap.SoapMessageBuilder.getBytes</a></div><div class="ttdeci">byte[] getBytes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d96/a13160_source.html#l00196">Soap.java:196</a></div></div>
+<div class="ttc" id="aa46365_html"><div class="ttname"><a href="../../d1/dda/a46365.html">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00030">SamlBackchannelLogoutReceiver.java:30</a></div></div>
+<div class="ttc" id="aa46365_html_a0ed77f024d31c0dbfa2354e2f6605065"><div class="ttname"><a href="../../d1/dda/a46365.html#a0ed77f024d31c0dbfa2354e2f6605065">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.getLogoutRequest</a></div><div class="ttdeci">LogoutRequestType getLogoutRequest()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00068">SamlBackchannelLogoutReceiver.java:68</a></div></div>
+<div class="ttc" id="aa46365_html_a242465c4b86bead7d4f9ae53fc784bcb"><div class="ttname"><a href="../../d1/dda/a46365.html#a242465c4b86bead7d4f9ae53fc784bcb">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.SamlBackchannelLogoutReceiver</a></div><div class="ttdeci">SamlBackchannelLogoutReceiver(int port, ClientRepresentation samlClient, String publicKeyStr, String privateKeyStr)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00039">SamlBackchannelLogoutReceiver.java:39</a></div></div>
+<div class="ttc" id="aa46365_html_a371de36208b56c5e1d19ec3b27dd4ca4"><div class="ttname"><a href="../../d1/dda/a46365.html#a371de36208b56c5e1d19ec3b27dd4ca4">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.samlClient</a></div><div class="ttdeci">final ClientRepresentation samlClient</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00035">SamlBackchannelLogoutReceiver.java:35</a></div></div>
+<div class="ttc" id="aa46365_html_a7f4d3b4430327c9bd66b6f9f9c482f6e"><div class="ttname"><a href="../../d1/dda/a46365.html#a7f4d3b4430327c9bd66b6f9f9c482f6e">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.getUrl</a></div><div class="ttdeci">String getUrl()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00060">SamlBackchannelLogoutReceiver.java:60</a></div></div>
+<div class="ttc" id="aa46365_html_a8f5fcb02b382de112041c7f386c37b9c"><div class="ttname"><a href="../../d1/dda/a46365.html#a8f5fcb02b382de112041c7f386c37b9c">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.publicKey</a></div><div class="ttdeci">final PublicKey publicKey</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00036">SamlBackchannelLogoutReceiver.java:36</a></div></div>
+<div class="ttc" id="aa46365_html_a8f7d4182140bd6e811bb065c68199f77"><div class="ttname"><a href="../../d1/dda/a46365.html#a8f7d4182140bd6e811bb065c68199f77">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.logoutRequest</a></div><div class="ttdeci">LogoutRequestType logoutRequest</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00033">SamlBackchannelLogoutReceiver.java:33</a></div></div>
+<div class="ttc" id="aa46365_html_aa4f5dc01a9e57f34d5f0b00c55543806"><div class="ttname"><a href="../../d1/dda/a46365.html#aa4f5dc01a9e57f34d5f0b00c55543806">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.requiresClientSignature</a></div><div class="ttdeci">boolean requiresClientSignature(ClientRepresentation client)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00121">SamlBackchannelLogoutReceiver.java:121</a></div></div>
+<div class="ttc" id="aa46365_html_aac59c0bb86941e11bff28adea6691ecc"><div class="ttname"><a href="../../d1/dda/a46365.html#aac59c0bb86941e11bff28adea6691ecc">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.privateKey</a></div><div class="ttdeci">final PrivateKey privateKey</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00037">SamlBackchannelLogoutReceiver.java:37</a></div></div>
+<div class="ttc" id="aa46365_html_ab7b8f361ca90d24e2532715e3621abaf"><div class="ttname"><a href="../../d1/dda/a46365.html#ab7b8f361ca90d24e2532715e3621abaf">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00073">SamlBackchannelLogoutReceiver.java:73</a></div></div>
+<div class="ttc" id="aa46365_html_abedea927e3801c248907ebcfacbc4c1b"><div class="ttname"><a href="../../d1/dda/a46365.html#abedea927e3801c248907ebcfacbc4c1b">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.isLogoutRequestReceived</a></div><div class="ttdeci">boolean isLogoutRequestReceived()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00064">SamlBackchannelLogoutReceiver.java:64</a></div></div>
+<div class="ttc" id="aa46365_html_ac5d1fb3f63fbb03bba772fdb315cc737"><div class="ttname"><a href="../../d1/dda/a46365.html#ac5d1fb3f63fbb03bba772fdb315cc737">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.SamlBackchannelLogoutReceiver</a></div><div class="ttdeci">SamlBackchannelLogoutReceiver(int port, ClientRepresentation samlClient)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00056">SamlBackchannelLogoutReceiver.java:56</a></div></div>
+<div class="ttc" id="aa46365_html_ad041f5bc2cdd72f3dc7dd5ab3f0e5c91"><div class="ttname"><a href="../../d1/dda/a46365.html#ad041f5bc2cdd72f3dc7dd5ab3f0e5c91">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.getSignatureAlgorithm</a></div><div class="ttdeci">SignatureAlgorithm getSignatureAlgorithm(ClientRepresentation client)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00111">SamlBackchannelLogoutReceiver.java:111</a></div></div>
+<div class="ttc" id="aa46365_html_af110220628762982a095dca912261634"><div class="ttname"><a href="../../d1/dda/a46365.html#af110220628762982a095dca912261634">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.url</a></div><div class="ttdeci">final String url</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00034">SamlBackchannelLogoutReceiver.java:34</a></div></div>
+<div class="ttc" id="aa46365_html_afb0ac487ea26cb2cfd462b371cf6e71d"><div class="ttname"><a href="../../d1/dda/a46365.html#afb0ac487ea26cb2cfd462b371cf6e71d">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.server</a></div><div class="ttdeci">final HttpServer server</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00032">SamlBackchannelLogoutReceiver.java:32</a></div></div>
+<div class="ttc" id="aa46369_html"><div class="ttname"><a href="../../dc/d1e/a46369.html">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.SamlBackchannelLogoutHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00077">SamlBackchannelLogoutReceiver.java:77</a></div></div>
+<div class="ttc" id="aa46369_html_adf4105a3c83c1d29528fb50b53d22b09"><div class="ttname"><a href="../../dc/d1e/a46369.html#adf4105a3c83c1d29528fb50b53d22b09">org.keycloak.testsuite.util.saml.SamlBackchannelLogoutReceiver.SamlBackchannelLogoutHandler.handle</a></div><div class="ttdeci">void handle(HttpExchange t)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d36/a17126_source.html#l00078">SamlBackchannelLogoutReceiver.java:78</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_9149c22d61f827031fb74d99d3cec555.html">testsuite</a></li><li class="navelem"><a class="el" href="../../dir_ae29c5f5b1c9a9cb40bf86cbcfbc187b.html">integration-arquillian</a></li><li class="navelem"><a class="el" href="../../dir_3b5449a832eb9f82331055b5e96ffeca.html">tests</a></li><li class="navelem"><a class="el" href="../../dir_ef2f20540924432d7b0f1ead1659ea4a.html">base</a></li><li class="navelem"><a class="el" href="../../dir_e97f9d7ffccb2068b385f43fc6a1b0e8.html">src</a></li><li class="navelem"><a class="el" href="../../dir_715af5bda4bfdbe00ea4bc0067d9f5b3.html">main</a></li><li class="navelem"><a class="el" href="../../dir_967861e01cadc820e25e4c11f5fce372.html">java</a></li><li class="navelem"><a class="el" href="../../dir_96172deda9115670dc05abbf38ec99c0.html">org</a></li><li class="navelem"><a class="el" href="../../dir_45e30c2667bd38fdc0be9fd7eeee8e4b.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4eb16b737e92a151cba31b7dda608cfd.html">testsuite</a></li><li class="navelem"><a class="el" href="../../dir_0ab88df1ee4fbdb37ac7f3b66bd83f6c.html">util</a></li><li class="navelem"><a class="el" href="../../dir_e11b22511a35d7d92ab4ac46043537b7.html">saml</a></li><li class="navelem"><a class="el" href="../../db/d36/a17126.html">SamlBackchannelLogoutReceiver.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

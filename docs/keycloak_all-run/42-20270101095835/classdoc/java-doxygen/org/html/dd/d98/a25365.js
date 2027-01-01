@@ -1,0 +1,25 @@
+var a25365 =
+[
+    [ "InfinispanAuthenticationSessionProvider", "dd/d98/a25365.html#add4ef8a551eb9b8461256066b4972baf", null ],
+    [ "close", "dd/d98/a25365.html#ab14cf3d2ee5d5810837bc8ee069501f7", null ],
+    [ "createRootAuthenticationSession", "dd/d98/a25365.html#a163ac793754839304c73cb0bf8515476", null ],
+    [ "createRootAuthenticationSession", "dd/d98/a25365.html#abc6eb01cfd7c9c65441a566b9c4cb168", null ],
+    [ "getCache", "dd/d98/a25365.html#aa45a163a47b46c9c6798b26afbb2a22e", null ],
+    [ "getRootAuthenticationSession", "dd/d98/a25365.html#a213b589527592aafb2dde466b2aa54b4", null ],
+    [ "getRootAuthenticationSessionEntity", "dd/d98/a25365.html#aecac013a13748784da3da5e7fc87854d", null ],
+    [ "getRootAuthSessionTransaction", "dd/d98/a25365.html#a051db5e337919f78258d934c059a721d", null ],
+    [ "migrate", "dd/d98/a25365.html#a78fa9737a885765409faed4a477d6164", null ],
+    [ "onClientRemoved", "dd/d98/a25365.html#a100a46b21567e22afcd1b1149dbba4f3", null ],
+    [ "onRealmRemoved", "dd/d98/a25365.html#aec805101deb82f232c29790763a37c9b", null ],
+    [ "onRealmRemovedEvent", "dd/d98/a25365.html#af71a62b97c8a5a228e72d150c8b64908", null ],
+    [ "removeAllExpired", "dd/d98/a25365.html#a972294bada9caf713a12b01294ff57e2", null ],
+    [ "removeExpired", "dd/d98/a25365.html#a591972e9b408541d15e34246f277f80f", null ],
+    [ "removeRootAuthenticationSession", "dd/d98/a25365.html#aa1deaa03093315099d13edd47d16d94f", null ],
+    [ "removeRootAuthenticationSession", "dd/d98/a25365.html#a18164c0ed08e34b54e919a6103e43f84", null ],
+    [ "updateNonlocalSessionAuthNotes", "dd/d98/a25365.html#a06906c7a8a99f6f6fcf45cb6e9645c77", null ],
+    [ "wrap", "dd/d98/a25365.html#a75e7a833758cacc752de0d618d17eccd", null ],
+    [ "authSessionsLimit", "dd/d98/a25365.html#a1036f96459e94860283049f32f12e562", null ],
+    [ "clusterEventsSenderTx", "dd/d98/a25365.html#a081e107a54b083d6f83c80668989d56c", null ],
+    [ "session", "dd/d98/a25365.html#a77d3f93ad305f32fdff3d35255282b34", null ],
+    [ "sessionTx", "dd/d98/a25365.html#ad6be8e3731822c61ed939fe93023cec7", null ]
+];

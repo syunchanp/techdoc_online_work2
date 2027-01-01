@@ -1,0 +1,426 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authentication/authenticators/browser/ConditionalOtpFormAuthenticator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/d4e/a10538_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ConditionalOtpFormAuthenticator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/d4e/a10538.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.authentication.authenticators.browser;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MultivaluedMap;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authentication.AuthenticationFlowContext;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.http.HttpRequest;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.AuthenticatorConfigModel;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.AuthenticationSessionModel;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.OtpDecision.ABSTAIN;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.OtpDecision.SHOW_OTP;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.OtpDecision.SKIP_OTP;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.utils.KeycloakModelUtils.getRoleFromString;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html">   88</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d9/d3e/a35649.html">ConditionalOtpFormAuthenticator</a> <span class="keyword">extends</span> <a class="code" href="../../d5/dd4/a35681.html">OTPFormAuthenticator</a> {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#ad01bff298edbbe650b6a1b7f5156ad8d">   90</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#ad01bff298edbbe650b6a1b7f5156ad8d">SKIP</a> = <span class="stringliteral">&quot;skip&quot;</span>;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#ac6818c1bcefecd7644fb8f64b5d39717">   92</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#ac6818c1bcefecd7644fb8f64b5d39717">FORCE</a> = <span class="stringliteral">&quot;force&quot;</span>;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160; </div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a250b7757ef10af9aabb1cfb9d0e3b622">   94</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#a250b7757ef10af9aabb1cfb9d0e3b622">OTP_CONTROL_USER_ATTRIBUTE</a> = <span class="stringliteral">&quot;otpControlAttribute&quot;</span>;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a656d3c6b4c6cfc5e554d0c97b236b5c7">   96</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#a656d3c6b4c6cfc5e554d0c97b236b5c7">SKIP_OTP_ROLE</a> = <span class="stringliteral">&quot;skipOtpRole&quot;</span>;</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a960c24d45b125348371810054a781192">   98</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#a960c24d45b125348371810054a781192">FORCE_OTP_ROLE</a> = <span class="stringliteral">&quot;forceOtpRole&quot;</span>;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a359b0803a6e770f57a728c2f834e261d">  100</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#a359b0803a6e770f57a728c2f834e261d">SKIP_OTP_FOR_HTTP_HEADER</a> = <span class="stringliteral">&quot;noOtpRequiredForHeaderPattern&quot;</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a8fc15f367d0dfe0179fec63b0c02c6fe">  102</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#a8fc15f367d0dfe0179fec63b0c02c6fe">FORCE_OTP_FOR_HTTP_HEADER</a> = <span class="stringliteral">&quot;forceOtpForHeaderPattern&quot;</span>;</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">  104</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">DEFAULT_OTP_OUTCOME</a> = <span class="stringliteral">&quot;defaultOtpOutcome&quot;</span>;</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html">  106</a></span>&#160;    <span class="keyword">enum</span> <a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> {</div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a35eb6dd16aa9a87eadee064b3f14bb47">  107</a></span>&#160;        SKIP_OTP, <a class="code" href="../../d9/d3e/a35649.html#a35eb6dd16aa9a87eadee064b3f14bb47">SHOW_OTP</a>, ABSTAIN</div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#abf0550280596db0f5deba5996bcbf191">  108</a></span>&#160;    }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#af0fa0c7c3b8753b61239a51d745dad81">  110</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#af0fa0c7c3b8753b61239a51d745dad81">proxyConfigured</a>;</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    @Override</div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a30cb6397c7dd2ff2e1249bdf6fdee9a8">  113</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d3e/a35649.html#a30cb6397c7dd2ff2e1249bdf6fdee9a8">authenticate</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <a class="code" href="../../d1/d71/a31737.html">AuthenticatorConfigModel</a> model = context.<a class="code" href="../../d4/d06/a32721.html#a073c6d9f7b95ddaa28e37c0e1c3ada88">getAuthenticatorConfig</a>();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        Map&lt;String, String&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a> = model != <span class="keyword">null</span>? model.<a class="code" href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">getConfig</a>() : Collections.emptyMap();</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#ac157c62a72668513e9bbbfcc60aecccc">voteForUserOtpControlAttribute</a>(context.<a class="code" href="../../dc/dbd/a32737.html#a7212191c82d94ac98b8b0a1a05e65603">getUser</a>(), <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>), context)) {</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#ad38081a0d76d60e5a17279c574ea1b80">voteForUserRole</a>(context.<a class="code" href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">getSession</a>(), context.<a class="code" href="../../d4/d06/a32721.html#ab902420f687b577ef263258524b9772b">getRealm</a>(), context.<a class="code" href="../../dc/dbd/a32737.html#a7212191c82d94ac98b8b0a1a05e65603">getUser</a>(), <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>), context)) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#aaec201c21ebfb0c2a40af88a556d34a6">voteForHttpHeaderMatchesPattern</a>(context.<a class="code" href="../../d4/d06/a32721.html#a1795245f4ba21377c08f18a04e0f619a">getHttpRequest</a>(), <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>), context)) {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#af3b7efa6c7a8860c91307ae176fe9e46">voteForDefaultFallback</a>(<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>), context)) {</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        <a class="code" href="../../d9/d3e/a35649.html#a8d868335e32b12a2c648234d103bd3c9">showOtpForm</a>(context);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#af3b7efa6c7a8860c91307ae176fe9e46">  135</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> <a class="code" href="../../d9/d3e/a35649.html#af3b7efa6c7a8860c91307ae176fe9e46">voteForDefaultFallback</a>(Map&lt;String, String&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">DEFAULT_OTP_OUTCOME</a>)) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        }</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160; </div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <span class="keywordflow">return</span> <span class="keywordflow">switch</span> (<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">DEFAULT_OTP_OUTCOME</a>)) {</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            <span class="keywordflow">case</span> <a class="code" href="../../d9/d3e/a35649.html#ad01bff298edbbe650b6a1b7f5156ad8d">SKIP</a> -&gt; SKIP_OTP;</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            <span class="keywordflow">case</span> <a class="code" href="../../d9/d3e/a35649.html#ac6818c1bcefecd7644fb8f64b5d39717">FORCE</a> -&gt; SHOW_OTP;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;            <span class="keywordflow">default</span> -&gt; ABSTAIN;</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        };</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">  148</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> state, <a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <span class="keywordflow">return</span> <span class="keywordflow">switch</span> (state) {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            <span class="keywordflow">case</span> SHOW_OTP -&gt; {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                <a class="code" href="../../d9/d3e/a35649.html#a8d868335e32b12a2c648234d103bd3c9">showOtpForm</a>(context);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;                yield <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;            }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            <span class="keywordflow">case</span> SKIP_OTP -&gt; {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;                context.<a class="code" href="../../d4/d06/a32721.html#af25b01903cda859e36321009782484e5">success</a>();</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;                yield <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            <span class="keywordflow">default</span> -&gt; <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        };</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;    }</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160; </div>
+<div class="line"><a name="l00162"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a4efe4242d01466a095929c26d78f3b57">  162</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#a4efe4242d01466a095929c26d78f3b57">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> state) {</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        <span class="keywordflow">return</span> state == SHOW_OTP;</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    }</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160; </div>
+<div class="line"><a name="l00166"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a8d868335e32b12a2c648234d103bd3c9">  166</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d3e/a35649.html#a8d868335e32b12a2c648234d103bd3c9">showOtpForm</a>(<a class="code" href="../../dc/dbd/a32737.html">AuthenticationFlowContext</a> context) {</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        super.authenticate(context);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;    }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#ac157c62a72668513e9bbbfcc60aecccc">  170</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> <a class="code" href="../../d9/d3e/a35649.html#ac157c62a72668513e9bbbfcc60aecccc">voteForUserOtpControlAttribute</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user, Map&lt;String, String&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160; </div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a250b7757ef10af9aabb1cfb9d0e3b622">OTP_CONTROL_USER_ATTRIBUTE</a>)) {</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;            <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        }</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160; </div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        String attributeName = <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a250b7757ef10af9aabb1cfb9d0e3b622">OTP_CONTROL_USER_ATTRIBUTE</a>);</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        <span class="keywordflow">if</span> (attributeName == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;            <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        }</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160; </div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        <span class="keywordflow">return</span> user.<a class="code" href="../../d2/d1d/a32277.html#a415b6f78cbfde50f948983c86c002db7">getAttributeStream</a>(attributeName)</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;                .findFirst()</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;                .map(s -&gt; <span class="keywordflow">switch</span> (s.trim()) {</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;                    case SKIP -&gt; SKIP_OTP;</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;                    case FORCE -&gt; SHOW_OTP;</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;                    default -&gt; ABSTAIN;</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;                }).orElse(ABSTAIN);</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;    }</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160; </div>
+<div class="line"><a name="l00190"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#aaec201c21ebfb0c2a40af88a556d34a6">  190</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> <a class="code" href="../../d9/d3e/a35649.html#aaec201c21ebfb0c2a40af88a556d34a6">voteForHttpHeaderMatchesPattern</a>(<a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> httpRequest, Map&lt;String, String&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160; </div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a8fc15f367d0dfe0179fec63b0c02c6fe">FORCE_OTP_FOR_HTTP_HEADER</a>) &amp;&amp; !<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a359b0803a6e770f57a728c2f834e261d">SKIP_OTP_FOR_HTTP_HEADER</a>)) {</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        }</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        <span class="comment">// Only do the skip-OTP rule when the request arrives via a trusted proxy. Protects against injected X-Forwarded-Host (or any matching header)</span></div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="comment">// Inverted to allow white-lists, e.g. for specifying trusted remote hosts: X-Forwarded-Host: (1.2.3.4|1.2.3.5)</span></div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#af0fa0c7c3b8753b61239a51d745dad81">proxyConfigured</a> &amp;&amp; httpRequest.<a class="code" href="../../d0/d08/a31649.html#a7343155ecce61e2ea02feaededec4d60">isProxyTrusted</a>() &amp;&amp; <a class="code" href="../../d9/d3e/a35649.html#ad9318233655e28949bd296912ee726cc">containsMatchingRequestHeader</a>(</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;                httpRequest.<a class="code" href="../../d0/d08/a31649.html#a882a54614a02f80316a6d7480ef10b48">getHttpHeaders</a>().getRequestHeaders(), <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a359b0803a6e770f57a728c2f834e261d">SKIP_OTP_FOR_HTTP_HEADER</a>))) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;            <span class="keywordflow">return</span> SKIP_OTP;</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;        }</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160; </div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        <span class="comment">// FORCE is conservative — safe to evaluate regardless of proxy trust.</span></div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#ad9318233655e28949bd296912ee726cc">containsMatchingRequestHeader</a>(httpRequest.<a class="code" href="../../d0/d08/a31649.html#a882a54614a02f80316a6d7480ef10b48">getHttpHeaders</a>().getRequestHeaders(), <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a8fc15f367d0dfe0179fec63b0c02c6fe">FORCE_OTP_FOR_HTTP_HEADER</a>))) {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;            <span class="keywordflow">return</span> SHOW_OTP;</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;        }</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160; </div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;    }</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160; </div>
+<div class="line"><a name="l00210"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#ad9318233655e28949bd296912ee726cc">  210</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#ad9318233655e28949bd296912ee726cc">containsMatchingRequestHeader</a>(MultivaluedMap&lt;String, String&gt; requestHeaders, String headerPattern) {</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        <span class="keywordflow">if</span> (headerPattern == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;        }</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160; </div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        <span class="comment">//TODO cache RequestHeader Patterns</span></div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;        <span class="comment">//TODO how to deal with pattern syntax exceptions?</span></div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;        <span class="comment">// need CASE_INSENSITIVE flag so that we also have matches when the underlying container use a different case than what</span></div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        <span class="comment">// is usually expected (e.g.: vertx)</span></div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;        Pattern pattern = Pattern.compile(headerPattern, Pattern.DOTALL | Pattern.CASE_INSENSITIVE);</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        <span class="keywordflow">for</span> (Map.Entry&lt;String, List&lt;String&gt;&gt; entry : requestHeaders.entrySet()) {</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160; </div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;            String key = entry.getKey();</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160; </div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;            <span class="keywordflow">for</span> (String value : entry.getValue()) {</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160; </div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;                String headerEntry = key.trim() + <span class="stringliteral">&quot;: &quot;</span> + value.trim();</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160; </div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;                <span class="keywordflow">if</span> (pattern.matcher(headerEntry).matches()) {</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;                }</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;            }</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        }</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160; </div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;    }</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160; </div>
+<div class="line"><a name="l00239"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#ad38081a0d76d60e5a17279c574ea1b80">  239</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/d3e/a35649.html#d4/d6e/a35653">OtpDecision</a> <a class="code" href="../../d9/d3e/a35649.html#ad38081a0d76d60e5a17279c574ea1b80">voteForUserRole</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user, Map&lt;String, String&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160; </div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a656d3c6b4c6cfc5e554d0c97b236b5c7">SKIP_OTP_ROLE</a>) &amp;&amp; !<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a960c24d45b125348371810054a781192">FORCE_OTP_ROLE</a>)) {</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;            <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        }</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160; </div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#ae3e2a10c11872158d0de3e9a998a922f">userHasRole</a>(session, realm, user, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a656d3c6b4c6cfc5e554d0c97b236b5c7">SKIP_OTP_ROLE</a>))) {</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;            <span class="keywordflow">return</span> SKIP_OTP;</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;        }</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160; </div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#ae3e2a10c11872158d0de3e9a998a922f">userHasRole</a>(session, realm, user, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a960c24d45b125348371810054a781192">FORCE_OTP_ROLE</a>))) {</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;            <span class="keywordflow">return</span> SHOW_OTP;</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;        }</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160; </div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;        <span class="keywordflow">return</span> ABSTAIN;</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;    }</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160; </div>
+<div class="line"><a name="l00256"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#ae3e2a10c11872158d0de3e9a998a922f">  256</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#ae3e2a10c11872158d0de3e9a998a922f">userHasRole</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user, String roleName) {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160; </div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        <span class="keywordflow">if</span> (roleName == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;        }</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160; </div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        <a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role = getRoleFromString(session, realm, roleName);</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;        <span class="keywordflow">if</span> (role != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;            <span class="keywordflow">return</span> user.<a class="code" href="../../d4/de1/a32193.html#a15fd40c23581886836977bf9bb785c72">hasRole</a>(role);</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;        }</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;    }</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160; </div>
+<div class="line"><a name="l00269"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a6334581a47a3fdf308b80bf7c09c2172">  269</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#a6334581a47a3fdf308b80bf7c09c2172">isOTPRequired</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;        <a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> httpRequest = session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a36d207f8e03d4acd66f9dcd38b9212ba">getHttpRequest</a>();</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;        List&lt;Map&lt;String,String&gt;&gt; configs = realm.<a class="code" href="../../d9/d0e/a32137.html#aee0d2df95999b926a556c75aa6f26351">getAuthenticatorConfigsStream</a>().map(<a class="code" href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">AuthenticatorConfigModel::getConfig</a>)</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;                .filter(<a class="code" href="../../d9/d3e/a35649.html#a37387ddc33da3e2b67c57794685e59e3">ConditionalOtpFormAuthenticator::containsConditionalOtpConfig</a>)</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;                .toList();</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        <span class="keywordflow">if</span> (configs.isEmpty()) {</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;            <span class="comment">// no configuration at all means it is configured</span></div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        }</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;        <span class="keywordflow">return</span> configs.stream().anyMatch(<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a> -&gt; {</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#ac157c62a72668513e9bbbfcc60aecccc">voteForUserOtpControlAttribute</a>(user, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>))) {</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;            }</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#ad38081a0d76d60e5a17279c574ea1b80">voteForUserRole</a>(session, realm, user, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>))) {</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;            }</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">tryConcludeBasedOn</a>(<a class="code" href="../../d9/d3e/a35649.html#aaec201c21ebfb0c2a40af88a556d34a6">voteForHttpHeaderMatchesPattern</a>(httpRequest, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>))) {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;            }</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">DEFAULT_OTP_OUTCOME</a>) != <span class="keyword">null</span></div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;                    &amp;&amp; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<a class="code" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">DEFAULT_OTP_OUTCOME</a>).equals(<a class="code" href="../../d9/d3e/a35649.html#ac6818c1bcefecd7644fb8f64b5d39717">FORCE</a>)</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;                    &amp;&amp; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.size() &lt;= 1) {</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;                return true;</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;            }</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d9/d3e/a35649.html#ac157c62a72668513e9bbbfcc60aecccc">voteForUserOtpControlAttribute</a>(user, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) == ABSTAIN</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;                &amp;&amp; <a class="code" href="../../d9/d3e/a35649.html#ad38081a0d76d60e5a17279c574ea1b80">voteForUserRole</a>(session, realm, user, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) == ABSTAIN</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;                &amp;&amp; <a class="code" href="../../d9/d3e/a35649.html#aaec201c21ebfb0c2a40af88a556d34a6">voteForHttpHeaderMatchesPattern</a>(httpRequest, <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) == ABSTAIN</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;                &amp;&amp; (<a class="code" href="../../d9/d3e/a35649.html#af3b7efa6c7a8860c91307ae176fe9e46">voteForDefaultFallback</a>(<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) == SHOW_OTP || <a class="code" href="../../d9/d3e/a35649.html#af3b7efa6c7a8860c91307ae176fe9e46">voteForDefaultFallback</a>(<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) == ABSTAIN);</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;        });</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;    }</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160; </div>
+<div class="line"><a name="l00300"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a37387ddc33da3e2b67c57794685e59e3">  300</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#a37387ddc33da3e2b67c57794685e59e3">containsConditionalOtpConfig</a>(Map&lt;?,?&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a250b7757ef10af9aabb1cfb9d0e3b622">OTP_CONTROL_USER_ATTRIBUTE</a>)</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;            || <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a656d3c6b4c6cfc5e554d0c97b236b5c7">SKIP_OTP_ROLE</a>)</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;            || <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a960c24d45b125348371810054a781192">FORCE_OTP_ROLE</a>)</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;            || <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a359b0803a6e770f57a728c2f834e261d">SKIP_OTP_FOR_HTTP_HEADER</a>)</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;            || <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a8fc15f367d0dfe0179fec63b0c02c6fe">FORCE_OTP_FOR_HTTP_HEADER</a>)</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;            || <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.containsKey(<a class="code" href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">DEFAULT_OTP_OUTCOME</a>);</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;    }</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160; </div>
+<div class="line"><a name="l00309"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#a03eb1ef64bec945a0d7d34c0b85a1a43">  309</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d3e/a35649.html#a03eb1ef64bec945a0d7d34c0b85a1a43">setProxyConfigured</a>(<span class="keywordtype">boolean</span> <a class="code" href="../../d9/d3e/a35649.html#af0fa0c7c3b8753b61239a51d745dad81">proxyConfigured</a>) {</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;        this.proxyConfigured = <a class="code" href="../../d9/d3e/a35649.html#af0fa0c7c3b8753b61239a51d745dad81">proxyConfigured</a>;</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;    }</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160; </div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;    @Override</div>
+<div class="line"><a name="l00314"></a><span class="lineno"><a class="line" href="../../d9/d3e/a35649.html#aad31f0dbe6950cf8fff76f7da04d87f6">  314</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/d3e/a35649.html#aad31f0dbe6950cf8fff76f7da04d87f6">setRequiredActions</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;        <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> authenticationSession = session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a662dbdeb35aa5cc3235f7bdb835391b7">getAuthenticationSession</a>();</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/d3e/a35649.html#a6334581a47a3fdf308b80bf7c09c2172">isOTPRequired</a>(session, realm, user) &amp;&amp; !authenticationSession.<a class="code" href="../../df/d6d/a32461.html#a45463aa98d404d95295c61c862d95997">getRequiredActions</a>().contains(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#d3/de5/a32289">RequiredAction</a>.<a class="code" href="../../d2/d1d/a32277.html#a88327ae6eb98861064312fbbdfcbe172">CONFIGURE_TOTP</a>.name())) {</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;            authenticationSession.<a class="code" href="../../df/d6d/a32461.html#affd18e4007f890450c0e3c73e326e075">addRequiredAction</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#d3/de5/a32289">RequiredAction</a>.<a class="code" href="../../d2/d1d/a32277.html#a88327ae6eb98861064312fbbdfcbe172">CONFIGURE_TOTP</a>);</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;        }</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;    }</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa31649_html"><div class="ttname"><a href="../../d0/d08/a31649.html">org.keycloak.http.HttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d71/a07970_source.html#l00033">HttpRequest.java:33</a></div></div>
+<div class="ttc" id="aa31649_html_a7343155ecce61e2ea02feaededec4d60"><div class="ttname"><a href="../../d0/d08/a31649.html#a7343155ecce61e2ea02feaededec4d60">org.keycloak.http.HttpRequest.isProxyTrusted</a></div><div class="ttdeci">boolean isProxyTrusted()</div></div>
+<div class="ttc" id="aa31649_html_a882a54614a02f80316a6d7480ef10b48"><div class="ttname"><a href="../../d0/d08/a31649.html#a882a54614a02f80316a6d7480ef10b48">org.keycloak.http.HttpRequest.getHttpHeaders</a></div><div class="ttdeci">HttpHeaders getHttpHeaders()</div></div>
+<div class="ttc" id="aa31737_html"><div class="ttname"><a href="../../d1/d71/a31737.html">org.keycloak.models.AuthenticatorConfigModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4f/a08024_source.html#l00029">AuthenticatorConfigModel.java:29</a></div></div>
+<div class="ttc" id="aa31737_html_a7195ca893eae868df68c5eed3f4a1c43"><div class="ttname"><a href="../../d1/d71/a31737.html#a7195ca893eae868df68c5eed3f4a1c43">org.keycloak.models.AuthenticatorConfigModel.getConfig</a></div><div class="ttdeci">Map&lt; String, String &gt; getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4f/a08024_source.html#l00054">AuthenticatorConfigModel.java:54</a></div></div>
+<div class="ttc" id="aa31985_html_a36d207f8e03d4acd66f9dcd38b9212ba"><div class="ttname"><a href="../../dc/d54/a31985.html#a36d207f8e03d4acd66f9dcd38b9212ba">org.keycloak.models.KeycloakContext.getHttpRequest</a></div><div class="ttdeci">HttpRequest getHttpRequest()</div></div>
+<div class="ttc" id="aa31985_html_a662dbdeb35aa5cc3235f7bdb835391b7"><div class="ttname"><a href="../../dc/d54/a31985.html#a662dbdeb35aa5cc3235f7bdb835391b7">org.keycloak.models.KeycloakContext.getAuthenticationSession</a></div><div class="ttdeci">AuthenticationSessionModel getAuthenticationSession()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_aee0d2df95999b926a556c75aa6f26351"><div class="ttname"><a href="../../d9/d0e/a32137.html#aee0d2df95999b926a556c75aa6f26351">org.keycloak.models.RealmModel.getAuthenticatorConfigsStream</a></div><div class="ttdeci">Stream&lt; AuthenticatorConfigModel &gt; getAuthenticatorConfigsStream()</div></div>
+<div class="ttc" id="aa32193_html_a15fd40c23581886836977bf9bb785c72"><div class="ttname"><a href="../../d4/de1/a32193.html#a15fd40c23581886836977bf9bb785c72">org.keycloak.models.RoleMapperModel.hasRole</a></div><div class="ttdeci">boolean hasRole(RoleModel role)</div></div>
+<div class="ttc" id="aa32197_html"><div class="ttname"><a href="../../d4/d13/a32197.html">org.keycloak.models.RoleModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00030">RoleModel.java:30</a></div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32277_html_a415b6f78cbfde50f948983c86c002db7"><div class="ttname"><a href="../../d2/d1d/a32277.html#a415b6f78cbfde50f948983c86c002db7">org.keycloak.models.UserModel.getAttributeStream</a></div><div class="ttdeci">Stream&lt; String &gt; getAttributeStream(final String name)</div></div>
+<div class="ttc" id="aa32277_html_a88327ae6eb98861064312fbbdfcbe172"><div class="ttname"><a href="../../d2/d1d/a32277.html#a88327ae6eb98861064312fbbdfcbe172">org.keycloak.models.UserModel.RequiredAction.CONFIGURE_TOTP</a></div><div class="ttdeci">CONFIGURE_TOTP</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00253">UserModel.java:253</a></div></div>
+<div class="ttc" id="aa32277_html_d3/de5/a32289"><div class="ttname"><a href="../../d2/d1d/a32277.html#d3/de5/a32289">org.keycloak.models.UserModel.RequiredAction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00250">UserModel.java:250</a></div></div>
+<div class="ttc" id="aa32461_html"><div class="ttname"><a href="../../df/d6d/a32461.html">org.keycloak.sessions.AuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dc2/a08393_source.html#l00032">AuthenticationSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32461_html_a45463aa98d404d95295c61c862d95997"><div class="ttname"><a href="../../df/d6d/a32461.html#a45463aa98d404d95295c61c862d95997">org.keycloak.sessions.AuthenticationSessionModel.getRequiredActions</a></div><div class="ttdeci">Set&lt; String &gt; getRequiredActions()</div></div>
+<div class="ttc" id="aa32461_html_affd18e4007f890450c0e3c73e326e075"><div class="ttname"><a href="../../df/d6d/a32461.html#affd18e4007f890450c0e3c73e326e075">org.keycloak.sessions.AuthenticationSessionModel.addRequiredAction</a></div><div class="ttdeci">void addRequiredAction(String action)</div></div>
+<div class="ttc" id="aa32721_html_a073c6d9f7b95ddaa28e37c0e1c3ada88"><div class="ttname"><a href="../../d4/d06/a32721.html#a073c6d9f7b95ddaa28e37c0e1c3ada88">org.keycloak.authentication.AbstractAuthenticationFlowContext.getAuthenticatorConfig</a></div><div class="ttdeci">AuthenticatorConfigModel getAuthenticatorConfig()</div></div>
+<div class="ttc" id="aa32721_html_a1795245f4ba21377c08f18a04e0f619a"><div class="ttname"><a href="../../d4/d06/a32721.html#a1795245f4ba21377c08f18a04e0f619a">org.keycloak.authentication.AbstractAuthenticationFlowContext.getHttpRequest</a></div><div class="ttdeci">HttpRequest getHttpRequest()</div></div>
+<div class="ttc" id="aa32721_html_aad94b1d89515c1daa64b0daa68b2b3ee"><div class="ttname"><a href="../../d4/d06/a32721.html#aad94b1d89515c1daa64b0daa68b2b3ee">org.keycloak.authentication.AbstractAuthenticationFlowContext.getSession</a></div><div class="ttdeci">KeycloakSession getSession()</div></div>
+<div class="ttc" id="aa32721_html_ab902420f687b577ef263258524b9772b"><div class="ttname"><a href="../../d4/d06/a32721.html#ab902420f687b577ef263258524b9772b">org.keycloak.authentication.AbstractAuthenticationFlowContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa32721_html_af25b01903cda859e36321009782484e5"><div class="ttname"><a href="../../d4/d06/a32721.html#af25b01903cda859e36321009782484e5">org.keycloak.authentication.AbstractAuthenticationFlowContext.success</a></div><div class="ttdeci">void success()</div></div>
+<div class="ttc" id="aa32737_html"><div class="ttname"><a href="../../dc/dbd/a32737.html">org.keycloak.authentication.AuthenticationFlowContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dce/a08579_source.html#l00037">AuthenticationFlowContext.java:37</a></div></div>
+<div class="ttc" id="aa32737_html_a7212191c82d94ac98b8b0a1a05e65603"><div class="ttname"><a href="../../dc/dbd/a32737.html#a7212191c82d94ac98b8b0a1a05e65603">org.keycloak.authentication.AuthenticationFlowContext.getUser</a></div><div class="ttdeci">UserModel getUser()</div></div>
+<div class="ttc" id="aa35649_html"><div class="ttname"><a href="../../d9/d3e/a35649.html">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00088">ConditionalOtpFormAuthenticator.java:88</a></div></div>
+<div class="ttc" id="aa35649_html_a03eb1ef64bec945a0d7d34c0b85a1a43"><div class="ttname"><a href="../../d9/d3e/a35649.html#a03eb1ef64bec945a0d7d34c0b85a1a43">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.setProxyConfigured</a></div><div class="ttdeci">void setProxyConfigured(boolean proxyConfigured)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00309">ConditionalOtpFormAuthenticator.java:309</a></div></div>
+<div class="ttc" id="aa35649_html_a250b7757ef10af9aabb1cfb9d0e3b622"><div class="ttname"><a href="../../d9/d3e/a35649.html#a250b7757ef10af9aabb1cfb9d0e3b622">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.OTP_CONTROL_USER_ATTRIBUTE</a></div><div class="ttdeci">static final String OTP_CONTROL_USER_ATTRIBUTE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00094">ConditionalOtpFormAuthenticator.java:94</a></div></div>
+<div class="ttc" id="aa35649_html_a2adef233d430ce52ffd0c389256e54bf"><div class="ttname"><a href="../../d9/d3e/a35649.html#a2adef233d430ce52ffd0c389256e54bf">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.DEFAULT_OTP_OUTCOME</a></div><div class="ttdeci">static final String DEFAULT_OTP_OUTCOME</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00104">ConditionalOtpFormAuthenticator.java:104</a></div></div>
+<div class="ttc" id="aa35649_html_a30cb6397c7dd2ff2e1249bdf6fdee9a8"><div class="ttname"><a href="../../d9/d3e/a35649.html#a30cb6397c7dd2ff2e1249bdf6fdee9a8">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.authenticate</a></div><div class="ttdeci">void authenticate(AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00113">ConditionalOtpFormAuthenticator.java:113</a></div></div>
+<div class="ttc" id="aa35649_html_a359b0803a6e770f57a728c2f834e261d"><div class="ttname"><a href="../../d9/d3e/a35649.html#a359b0803a6e770f57a728c2f834e261d">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.SKIP_OTP_FOR_HTTP_HEADER</a></div><div class="ttdeci">static final String SKIP_OTP_FOR_HTTP_HEADER</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00100">ConditionalOtpFormAuthenticator.java:100</a></div></div>
+<div class="ttc" id="aa35649_html_a35eb6dd16aa9a87eadee064b3f14bb47"><div class="ttname"><a href="../../d9/d3e/a35649.html#a35eb6dd16aa9a87eadee064b3f14bb47">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.OtpDecision.SHOW_OTP</a></div><div class="ttdeci">SHOW_OTP</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00107">ConditionalOtpFormAuthenticator.java:107</a></div></div>
+<div class="ttc" id="aa35649_html_a37387ddc33da3e2b67c57794685e59e3"><div class="ttname"><a href="../../d9/d3e/a35649.html#a37387ddc33da3e2b67c57794685e59e3">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.containsConditionalOtpConfig</a></div><div class="ttdeci">static boolean containsConditionalOtpConfig(Map&lt;?,?&gt; config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00300">ConditionalOtpFormAuthenticator.java:300</a></div></div>
+<div class="ttc" id="aa35649_html_a43def293e7e5d9300ae80d74ad04b90e"><div class="ttname"><a href="../../d9/d3e/a35649.html#a43def293e7e5d9300ae80d74ad04b90e">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.tryConcludeBasedOn</a></div><div class="ttdeci">boolean tryConcludeBasedOn(OtpDecision state, AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00148">ConditionalOtpFormAuthenticator.java:148</a></div></div>
+<div class="ttc" id="aa35649_html_a4efe4242d01466a095929c26d78f3b57"><div class="ttname"><a href="../../d9/d3e/a35649.html#a4efe4242d01466a095929c26d78f3b57">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.tryConcludeBasedOn</a></div><div class="ttdeci">static boolean tryConcludeBasedOn(OtpDecision state)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00162">ConditionalOtpFormAuthenticator.java:162</a></div></div>
+<div class="ttc" id="aa35649_html_a6334581a47a3fdf308b80bf7c09c2172"><div class="ttname"><a href="../../d9/d3e/a35649.html#a6334581a47a3fdf308b80bf7c09c2172">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.isOTPRequired</a></div><div class="ttdeci">boolean isOTPRequired(KeycloakSession session, RealmModel realm, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00269">ConditionalOtpFormAuthenticator.java:269</a></div></div>
+<div class="ttc" id="aa35649_html_a656d3c6b4c6cfc5e554d0c97b236b5c7"><div class="ttname"><a href="../../d9/d3e/a35649.html#a656d3c6b4c6cfc5e554d0c97b236b5c7">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.SKIP_OTP_ROLE</a></div><div class="ttdeci">static final String SKIP_OTP_ROLE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00096">ConditionalOtpFormAuthenticator.java:96</a></div></div>
+<div class="ttc" id="aa35649_html_a8d868335e32b12a2c648234d103bd3c9"><div class="ttname"><a href="../../d9/d3e/a35649.html#a8d868335e32b12a2c648234d103bd3c9">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.showOtpForm</a></div><div class="ttdeci">void showOtpForm(AuthenticationFlowContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00166">ConditionalOtpFormAuthenticator.java:166</a></div></div>
+<div class="ttc" id="aa35649_html_a8fc15f367d0dfe0179fec63b0c02c6fe"><div class="ttname"><a href="../../d9/d3e/a35649.html#a8fc15f367d0dfe0179fec63b0c02c6fe">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.FORCE_OTP_FOR_HTTP_HEADER</a></div><div class="ttdeci">static final String FORCE_OTP_FOR_HTTP_HEADER</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00102">ConditionalOtpFormAuthenticator.java:102</a></div></div>
+<div class="ttc" id="aa35649_html_a960c24d45b125348371810054a781192"><div class="ttname"><a href="../../d9/d3e/a35649.html#a960c24d45b125348371810054a781192">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.FORCE_OTP_ROLE</a></div><div class="ttdeci">static final String FORCE_OTP_ROLE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00098">ConditionalOtpFormAuthenticator.java:98</a></div></div>
+<div class="ttc" id="aa35649_html_aad31f0dbe6950cf8fff76f7da04d87f6"><div class="ttname"><a href="../../d9/d3e/a35649.html#aad31f0dbe6950cf8fff76f7da04d87f6">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.setRequiredActions</a></div><div class="ttdeci">void setRequiredActions(KeycloakSession session, RealmModel realm, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00314">ConditionalOtpFormAuthenticator.java:314</a></div></div>
+<div class="ttc" id="aa35649_html_aaec201c21ebfb0c2a40af88a556d34a6"><div class="ttname"><a href="../../d9/d3e/a35649.html#aaec201c21ebfb0c2a40af88a556d34a6">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.voteForHttpHeaderMatchesPattern</a></div><div class="ttdeci">OtpDecision voteForHttpHeaderMatchesPattern(HttpRequest httpRequest, Map&lt; String, String &gt; config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00190">ConditionalOtpFormAuthenticator.java:190</a></div></div>
+<div class="ttc" id="aa35649_html_ac157c62a72668513e9bbbfcc60aecccc"><div class="ttname"><a href="../../d9/d3e/a35649.html#ac157c62a72668513e9bbbfcc60aecccc">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.voteForUserOtpControlAttribute</a></div><div class="ttdeci">OtpDecision voteForUserOtpControlAttribute(UserModel user, Map&lt; String, String &gt; config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00170">ConditionalOtpFormAuthenticator.java:170</a></div></div>
+<div class="ttc" id="aa35649_html_ac6818c1bcefecd7644fb8f64b5d39717"><div class="ttname"><a href="../../d9/d3e/a35649.html#ac6818c1bcefecd7644fb8f64b5d39717">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.FORCE</a></div><div class="ttdeci">static final String FORCE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00092">ConditionalOtpFormAuthenticator.java:92</a></div></div>
+<div class="ttc" id="aa35649_html_ad01bff298edbbe650b6a1b7f5156ad8d"><div class="ttname"><a href="../../d9/d3e/a35649.html#ad01bff298edbbe650b6a1b7f5156ad8d">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.SKIP</a></div><div class="ttdeci">static final String SKIP</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00090">ConditionalOtpFormAuthenticator.java:90</a></div></div>
+<div class="ttc" id="aa35649_html_ad38081a0d76d60e5a17279c574ea1b80"><div class="ttname"><a href="../../d9/d3e/a35649.html#ad38081a0d76d60e5a17279c574ea1b80">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.voteForUserRole</a></div><div class="ttdeci">OtpDecision voteForUserRole(KeycloakSession session, RealmModel realm, UserModel user, Map&lt; String, String &gt; config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00239">ConditionalOtpFormAuthenticator.java:239</a></div></div>
+<div class="ttc" id="aa35649_html_ad9318233655e28949bd296912ee726cc"><div class="ttname"><a href="../../d9/d3e/a35649.html#ad9318233655e28949bd296912ee726cc">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.containsMatchingRequestHeader</a></div><div class="ttdeci">boolean containsMatchingRequestHeader(MultivaluedMap&lt; String, String &gt; requestHeaders, String headerPattern)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00210">ConditionalOtpFormAuthenticator.java:210</a></div></div>
+<div class="ttc" id="aa35649_html_ae3e2a10c11872158d0de3e9a998a922f"><div class="ttname"><a href="../../d9/d3e/a35649.html#ae3e2a10c11872158d0de3e9a998a922f">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.userHasRole</a></div><div class="ttdeci">boolean userHasRole(KeycloakSession session, RealmModel realm, UserModel user, String roleName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00256">ConditionalOtpFormAuthenticator.java:256</a></div></div>
+<div class="ttc" id="aa35649_html_af0fa0c7c3b8753b61239a51d745dad81"><div class="ttname"><a href="../../d9/d3e/a35649.html#af0fa0c7c3b8753b61239a51d745dad81">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.proxyConfigured</a></div><div class="ttdeci">boolean proxyConfigured</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00110">ConditionalOtpFormAuthenticator.java:110</a></div></div>
+<div class="ttc" id="aa35649_html_af3b7efa6c7a8860c91307ae176fe9e46"><div class="ttname"><a href="../../d9/d3e/a35649.html#af3b7efa6c7a8860c91307ae176fe9e46">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.voteForDefaultFallback</a></div><div class="ttdeci">OtpDecision voteForDefaultFallback(Map&lt; String, String &gt; config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00135">ConditionalOtpFormAuthenticator.java:135</a></div></div>
+<div class="ttc" id="aa35649_html_d4/d6e/a35653"><div class="ttname"><a href="../../d9/d3e/a35649.html#d4/d6e/a35653">org.keycloak.authentication.authenticators.browser.ConditionalOtpFormAuthenticator.OtpDecision</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4e/a10538_source.html#l00106">ConditionalOtpFormAuthenticator.java:106</a></div></div>
+<div class="ttc" id="aa35681_html"><div class="ttname"><a href="../../d5/dd4/a35681.html">org.keycloak.authentication.authenticators.browser.OTPFormAuthenticator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1a/a10559_source.html#l00052">OTPFormAuthenticator.java:52</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9b6f2af71f292973a0027c826f706ef6.html">authentication</a></li><li class="navelem"><a class="el" href="../../dir_60bb2a16b5264e7b4257050cd7ccb61b.html">authenticators</a></li><li class="navelem"><a class="el" href="../../dir_041accc2900576288adbdb37837c528e.html">browser</a></li><li class="navelem"><a class="el" href="../../d5/d4e/a10538.html">ConditionalOtpFormAuthenticator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

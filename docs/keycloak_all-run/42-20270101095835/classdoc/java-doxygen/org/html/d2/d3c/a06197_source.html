@@ -1,0 +1,252 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/storage/database/jpa/AbstractJpaConnectionProviderFactory.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d2/d3c/a06197_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AbstractJpaConnectionProviderFactory.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d2/d3c/a06197.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2021 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d3/d2b/a17674.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.quarkus.runtime.storage.database.jpa;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.lang.annotation.Annotation;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.sql.Connection;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.sql.SQLException;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.enterprise.inject.Instance;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> jakarta.persistence.EntityManager;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> jakarta.persistence.EntityManagerFactory;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> jakarta.persistence.FlushModeType;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> jakarta.persistence.SynchronizationType;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.Config;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.config.DatabaseOptions;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.connections.jpa.DefaultJpaConnectionProvider;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.connections.jpa.JpaConnectionProvider;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.connections.jpa.JpaConnectionProviderFactory;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.connections.jpa.support.EntityManagerProxy;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.quarkus.runtime.configuration.Configuration;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> io.quarkus.arc.Arc;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> io.quarkus.hibernate.orm.PersistenceUnit;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> liquibase.GlobalConfiguration;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> org.hibernate.internal.SessionFactoryImpl;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html">   47</a></span>&#160;<span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../dd/dfb/a28785.html">AbstractJpaConnectionProviderFactory</a> <span class="keyword">implements</span> <a class="code" href="../../dd/d0c/a25861.html">JpaConnectionProviderFactory</a> {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a344d1194d2abe658e187fb58159087b6">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Logger <a class="code" href="../../dd/dfb/a28785.html#a344d1194d2abe658e187fb58159087b6">logger</a> = Logger.getLogger(getClass());</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a96ec4be3e2cc80ce8bebb5c11508e398">   51</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d5/d7c/a20169.html">Config</a>.<a class="code" href="../../dc/d22/a20185.html">Scope</a> <a class="code" href="../../dd/dfb/a28785.html#a96ec4be3e2cc80ce8bebb5c11508e398">config</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">   52</a></span>&#160;    <span class="keyword">protected</span> EntityManagerFactory <a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    @Override</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a155f9091a5e2c93895dba693be690190">   55</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/d9d/a25857.html">JpaConnectionProvider</a> <a class="code" href="../../dd/dfb/a28785.html#a155f9091a5e2c93895dba693be690190">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../de/d79/a25825.html">DefaultJpaConnectionProvider</a>(<a class="code" href="../../dd/dfb/a28785.html#ab2364cfd22099241dfeb2d2b7f8a2834">createEntityManager</a>(<a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a>, session, <span class="keyword">true</span>));</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    @Override</div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a66865effdc478a105bc366a33596e7ea">   60</a></span>&#160;    <span class="keyword">public</span> Connection <a class="code" href="../../dd/dfb/a28785.html#a66865effdc478a105bc366a33596e7ea">getConnection</a>() {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        SessionFactoryImpl <a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a> = this.entityManagerFactory.unwrap(SessionFactoryImpl.class);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a>.getJdbcServices().getBootstrapJdbcConnectionAccess().obtainConnection();</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        } <span class="keywordflow">catch</span> (SQLException cause) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to obtain JDBC connection&quot;</span>, cause);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    @Override</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a793c1ca899f4fbeedc49bf2fd19be679">   71</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../dd/dfb/a28785.html#a793c1ca899f4fbeedc49bf2fd19be679">getSchema</a>() {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        String schema = <a class="code" href="../../d2/d62/a28413.html">Configuration</a>.<a class="code" href="../../d2/d62/a28413.html#a9dbdf2ffc4d938285ae165236cc39d38">getConfigValue</a>(<a class="code" href="../../d8/dd0/a28057.html">DatabaseOptions</a>.<a class="code" href="../../d8/dd0/a28057.html#ad2cffb6c4f591d57ef671ff618fd23c5">DB_SCHEMA</a>).getValue();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">if</span> (schema != <span class="keyword">null</span> &amp;&amp; schema.contains(<span class="stringliteral">&quot;-&quot;</span>) &amp;&amp; ! Boolean.parseBoolean(System.getProperty(GlobalConfiguration.PRESERVE_SCHEMA_CASE.getKey()))) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            System.setProperty(GlobalConfiguration.PRESERVE_SCHEMA_CASE.getKey(), <span class="stringliteral">&quot;true&quot;</span>);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <a class="code" href="../../dd/dfb/a28785.html#a344d1194d2abe658e187fb58159087b6">logger</a>.warnf(<span class="stringliteral">&quot;The passed schema &#39;%s&#39; contains a dash. Setting liquibase config option PRESERVE_SCHEMA_CASE to true. See https://github.com/keycloak/keycloak/issues/20870 for more information.&quot;</span>, schema);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">return</span> schema;</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    @Override</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#abadf58f219b952858f597974bb55138b">   81</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/dfb/a28785.html#abadf58f219b952858f597974bb55138b">init</a>(<a class="code" href="../../d5/d7c/a20169.html">Config</a>.<a class="code" href="../../dc/d22/a20185.html">Scope</a> <a class="code" href="../../dd/dfb/a28785.html#a96ec4be3e2cc80ce8bebb5c11508e398">config</a>) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        this.<a class="code" href="../../dd/dfb/a28785.html#a96ec4be3e2cc80ce8bebb5c11508e398">config</a> = <a class="code" href="../../dd/dfb/a28785.html#a96ec4be3e2cc80ce8bebb5c11508e398">config</a>;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    @Override</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#a21a1f7fbe0de3ce6840b871e15b76806">   86</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/dfb/a28785.html#a21a1f7fbe0de3ce6840b871e15b76806">postInit</a>(<a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a> = <a class="code" href="../../dd/dfb/a28785.html#aef7495ae9ba707b88921b484270ef245">getEntityManagerFactory</a>();</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#acfffa7c2833adec2c0d0863eeee61949">   91</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/dfb/a28785.html#acfffa7c2833adec2c0d0863eeee61949">close</a>() {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <a class="code" href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">entityManagerFactory</a>.close();</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#aef7495ae9ba707b88921b484270ef245">   97</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">abstract</span> EntityManagerFactory <a class="code" href="../../dd/dfb/a28785.html#aef7495ae9ba707b88921b484270ef245">getEntityManagerFactory</a>();</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#ab8aa627d93865f397fa74e0ac382ae21">   99</a></span>&#160;    <span class="keyword">protected</span> Optional&lt;EntityManagerFactory&gt; <a class="code" href="../../dd/dfb/a28785.html#ab8aa627d93865f397fa74e0ac382ae21">getEntityManagerFactory</a>(String unitName) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        Instance&lt;EntityManagerFactory&gt; instance = Arc.container().select(EntityManagerFactory.class, <span class="keyword">new</span> PersistenceUnit() {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            @Override</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="keyword">public</span> Class&lt;? extends Annotation&gt; annotationType() {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                <span class="keywordflow">return</span> PersistenceUnit.class;</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            @Override</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="keyword">public</span> String value() {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                <span class="keywordflow">return</span> unitName;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        });</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">if</span> (instance.isResolvable()) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">return</span> Optional.of(instance.get());</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">return</span> Optional.empty();</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="../../dd/dfb/a28785.html#ab2364cfd22099241dfeb2d2b7f8a2834">  120</a></span>&#160;    <span class="keyword">protected</span> EntityManager <a class="code" href="../../dd/dfb/a28785.html#ab2364cfd22099241dfeb2d2b7f8a2834">createEntityManager</a>(EntityManagerFactory emf, <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <span class="keywordtype">boolean</span> sessionManaged) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        EntityManager entityManager = <a class="code" href="../../dd/d50/a33441.html">EntityManagerProxy</a>.<a class="code" href="../../dd/d50/a33441.html#adfdedac224855b4c8bd081374129cfe1">create</a>(session, emf.createEntityManager(SynchronizationType.SYNCHRONIZED), sessionManaged);</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        entityManager.setFlushMode(FlushModeType.AUTO);</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <span class="keywordflow">return</span> entityManager;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;}</div>
+<div class="ttc" id="aa04103_html_af5c3d7b585da2535689e8dd7757f07ff"><div class="ttname"><a href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a></div><div class="ttdeci">final UpdaterFactory&lt; K, V, T &gt; factory</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d1c/a04103_source.html#l00056">RemoteChangeLogTransaction.java:56</a></div></div>
+<div class="ttc" id="aa20169_html"><div class="ttname"><a href="../../d5/d7c/a20169.html">org.keycloak.Config</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00034">Config.java:34</a></div></div>
+<div class="ttc" id="aa20185_html"><div class="ttname"><a href="../../dc/d22/a20185.html">org.keycloak.Config.Scope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00167">Config.java:167</a></div></div>
+<div class="ttc" id="aa25825_html"><div class="ttname"><a href="../../de/d79/a25825.html">org.keycloak.connections.jpa.DefaultJpaConnectionProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d12/a04298_source.html#l00027">DefaultJpaConnectionProvider.java:27</a></div></div>
+<div class="ttc" id="aa25857_html"><div class="ttname"><a href="../../d1/d9d/a25857.html">org.keycloak.connections.jpa.JpaConnectionProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dc3/a04319_source.html#l00027">JpaConnectionProvider.java:27</a></div></div>
+<div class="ttc" id="aa25861_html"><div class="ttname"><a href="../../dd/d0c/a25861.html">org.keycloak.connections.jpa.JpaConnectionProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d25/a04322_source.html#l00027">JpaConnectionProviderFactory.java:27</a></div></div>
+<div class="ttc" id="aa28057_html"><div class="ttname"><a href="../../d8/dd0/a28057.html">org.keycloak.config.DatabaseOptions</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a05744_source.html#l00016">DatabaseOptions.java:16</a></div></div>
+<div class="ttc" id="aa28057_html_ad2cffb6c4f591d57ef671ff618fd23c5"><div class="ttname"><a href="../../d8/dd0/a28057.html#ad2cffb6c4f591d57ef671ff618fd23c5">org.keycloak.config.DatabaseOptions.DB_SCHEMA</a></div><div class="ttdeci">static final Option&lt; String &gt; DB_SCHEMA</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a05744_source.html#l00076">DatabaseOptions.java:76</a></div></div>
+<div class="ttc" id="aa28413_html"><div class="ttname"><a href="../../d2/d62/a28413.html">org.keycloak.quarkus.runtime.configuration.Configuration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/dbf/a68594_source.html#l00038">Configuration.java:38</a></div></div>
+<div class="ttc" id="aa28413_html_a9dbdf2ffc4d938285ae165236cc39d38"><div class="ttname"><a href="../../d2/d62/a28413.html#a9dbdf2ffc4d938285ae165236cc39d38">org.keycloak.quarkus.runtime.configuration.Configuration.getConfigValue</a></div><div class="ttdeci">static ConfigValue getConfigValue(Option&lt;?&gt; option)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/dbf/a68594_source.html#l00136">Configuration.java:136</a></div></div>
+<div class="ttc" id="aa28785_html"><div class="ttname"><a href="../../dd/dfb/a28785.html">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00047">AbstractJpaConnectionProviderFactory.java:47</a></div></div>
+<div class="ttc" id="aa28785_html_a155f9091a5e2c93895dba693be690190"><div class="ttname"><a href="../../dd/dfb/a28785.html#a155f9091a5e2c93895dba693be690190">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.create</a></div><div class="ttdeci">JpaConnectionProvider create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00055">AbstractJpaConnectionProviderFactory.java:55</a></div></div>
+<div class="ttc" id="aa28785_html_a21a1f7fbe0de3ce6840b871e15b76806"><div class="ttname"><a href="../../dd/dfb/a28785.html#a21a1f7fbe0de3ce6840b871e15b76806">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.postInit</a></div><div class="ttdeci">void postInit(KeycloakSessionFactory factory)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00086">AbstractJpaConnectionProviderFactory.java:86</a></div></div>
+<div class="ttc" id="aa28785_html_a344d1194d2abe658e187fb58159087b6"><div class="ttname"><a href="../../dd/dfb/a28785.html#a344d1194d2abe658e187fb58159087b6">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.logger</a></div><div class="ttdeci">final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00049">AbstractJpaConnectionProviderFactory.java:49</a></div></div>
+<div class="ttc" id="aa28785_html_a4836f5638d57d8315b69473847dd0a0a"><div class="ttname"><a href="../../dd/dfb/a28785.html#a4836f5638d57d8315b69473847dd0a0a">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.entityManagerFactory</a></div><div class="ttdeci">EntityManagerFactory entityManagerFactory</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00052">AbstractJpaConnectionProviderFactory.java:52</a></div></div>
+<div class="ttc" id="aa28785_html_a66865effdc478a105bc366a33596e7ea"><div class="ttname"><a href="../../dd/dfb/a28785.html#a66865effdc478a105bc366a33596e7ea">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.getConnection</a></div><div class="ttdeci">Connection getConnection()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00060">AbstractJpaConnectionProviderFactory.java:60</a></div></div>
+<div class="ttc" id="aa28785_html_a793c1ca899f4fbeedc49bf2fd19be679"><div class="ttname"><a href="../../dd/dfb/a28785.html#a793c1ca899f4fbeedc49bf2fd19be679">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.getSchema</a></div><div class="ttdeci">String getSchema()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00071">AbstractJpaConnectionProviderFactory.java:71</a></div></div>
+<div class="ttc" id="aa28785_html_a96ec4be3e2cc80ce8bebb5c11508e398"><div class="ttname"><a href="../../dd/dfb/a28785.html#a96ec4be3e2cc80ce8bebb5c11508e398">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.config</a></div><div class="ttdeci">Config.Scope config</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00051">AbstractJpaConnectionProviderFactory.java:51</a></div></div>
+<div class="ttc" id="aa28785_html_ab2364cfd22099241dfeb2d2b7f8a2834"><div class="ttname"><a href="../../dd/dfb/a28785.html#ab2364cfd22099241dfeb2d2b7f8a2834">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.createEntityManager</a></div><div class="ttdeci">EntityManager createEntityManager(EntityManagerFactory emf, KeycloakSession session, boolean sessionManaged)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00120">AbstractJpaConnectionProviderFactory.java:120</a></div></div>
+<div class="ttc" id="aa28785_html_ab8aa627d93865f397fa74e0ac382ae21"><div class="ttname"><a href="../../dd/dfb/a28785.html#ab8aa627d93865f397fa74e0ac382ae21">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.getEntityManagerFactory</a></div><div class="ttdeci">Optional&lt; EntityManagerFactory &gt; getEntityManagerFactory(String unitName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00099">AbstractJpaConnectionProviderFactory.java:99</a></div></div>
+<div class="ttc" id="aa28785_html_abadf58f219b952858f597974bb55138b"><div class="ttname"><a href="../../dd/dfb/a28785.html#abadf58f219b952858f597974bb55138b">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.init</a></div><div class="ttdeci">void init(Config.Scope config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00081">AbstractJpaConnectionProviderFactory.java:81</a></div></div>
+<div class="ttc" id="aa28785_html_acfffa7c2833adec2c0d0863eeee61949"><div class="ttname"><a href="../../dd/dfb/a28785.html#acfffa7c2833adec2c0d0863eeee61949">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d3c/a06197_source.html#l00091">AbstractJpaConnectionProviderFactory.java:91</a></div></div>
+<div class="ttc" id="aa28785_html_aef7495ae9ba707b88921b484270ef245"><div class="ttname"><a href="../../dd/dfb/a28785.html#aef7495ae9ba707b88921b484270ef245">org.keycloak.quarkus.runtime.storage.database.jpa.AbstractJpaConnectionProviderFactory.getEntityManagerFactory</a></div><div class="ttdeci">abstract EntityManagerFactory getEntityManagerFactory()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa33441_html"><div class="ttname"><a href="../../dd/d50/a33441.html">org.keycloak.connections.jpa.support.EntityManagerProxy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00047">EntityManagerProxy.java:47</a></div></div>
+<div class="ttc" id="aa33441_html_adfdedac224855b4c8bd081374129cfe1"><div class="ttname"><a href="../../dd/d50/a33441.html#adfdedac224855b4c8bd081374129cfe1">org.keycloak.connections.jpa.support.EntityManagerProxy.create</a></div><div class="ttdeci">static EntityManager create(KeycloakSession session, EntityManager em, boolean sessionManaged)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/de4/a09056_source.html#l00058">EntityManagerProxy.java:58</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_01e266224c8f275b9e96d5adcbb98480.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_ddf6a2cebce05d657ab0f1f3da182468.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_098a676f28a271387e8d6b8c9996a230.html">src</a></li><li class="navelem"><a class="el" href="../../dir_af3e9461ebcbc897e69f45975fb97eae.html">main</a></li><li class="navelem"><a class="el" href="../../dir_bedc5972b45a61c7a12e282394313d8b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_59389b1dc2a860ea61112ef47b622dcb.html">org</a></li><li class="navelem"><a class="el" href="../../dir_f6b520834dd43e64cc3363586a2516f9.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_927b2a357d27cef717277aeba728830c.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_6d788dda0178892bdf951814f7de7b81.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_a1f15a47c4e87c9b3d36f04e9d8f4683.html">storage</a></li><li class="navelem"><a class="el" href="../../dir_e9e76f93290399133186f0507c1a3f8e.html">database</a></li><li class="navelem"><a class="el" href="../../dir_1ae68602c76c1b894eade1589f523fc0.html">jpa</a></li><li class="navelem"><a class="el" href="../../d2/d3c/a06197.html">AbstractJpaConnectionProviderFactory.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

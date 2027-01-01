@@ -1,0 +1,187 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/sssd/src/main/java/org/freedesktop/dbus/connections/IncomingMessageThread.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d14/a02183_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">IncomingMessageThread.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d14/a02183.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.freedesktop.dbus.connections;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.concurrent.RejectedExecutionException;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.exceptions.DBusException;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.exceptions.IllegalThreadPoolStateException;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.interfaces.FatalException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.messages.Message;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.slf4j.Logger;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.slf4j.LoggerFactory;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html">   14</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d2/d2f/a22645.html">IncomingMessageThread</a> <span class="keyword">extends</span> Thread {</div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html#a8fff0135b8dab7c7ea18a95b7b47d0fb">   15</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Logger             <a class="code" href="../../d2/d2f/a22645.html#a8fff0135b8dab7c7ea18a95b7b47d0fb">logger</a> = LoggerFactory.getLogger(getClass());</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">   17</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="keywordtype">boolean</span>         <a class="code" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">terminate</a>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">   18</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../de/db7/a22577.html">AbstractConnection</a> <a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html#ae3a9ba5af56e72e190e55e2dc816f379">   20</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d2f/a22645.html#ae3a9ba5af56e72e190e55e2dc816f379">IncomingMessageThread</a>(<a class="code" href="../../de/db7/a22577.html">AbstractConnection</a> _connection, <a class="code" href="../../df/d87/a22581.html">BusAddress</a> _busAddress) {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        Objects.requireNonNull(_connection);</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        <a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a> = _connection;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        setName(<span class="stringliteral">&quot;DBusConnection [listener=&quot;</span> + _busAddress.<a class="code" href="../../df/d87/a22581.html#a05526c97773ce3ef84f643fb3551ef35">isListeningSocket</a>() + <span class="stringliteral">&quot;]&quot;</span>);</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        setDaemon(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    }</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html#ae3a81647e471e128ff987c3b242449a1">   27</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d2f/a22645.html#ae3a81647e471e128ff987c3b242449a1">terminate</a>() {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        <a class="code" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">terminate</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;        interrupt();</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;    }</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;    @Override</div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../d2/d2f/a22645.html#adae9769faf810822e87ca78db3be58ef">   33</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d2f/a22645.html#adae9769faf810822e87ca78db3be58ef">run</a>() {</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <a class="code" href="../../dc/d75/a22997.html">Message</a> msg;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        <span class="keywordflow">while</span> (!<a class="code" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">terminate</a>) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;            msg = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;            <span class="comment">// read from the wire</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                <span class="comment">// this blocks on outgoing being non-empty or a message being available.</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;                msg = <a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a>.<a class="code" href="../../de/db7/a22577.html#ac3d77bcc163c0bd16cc078343117832a">readIncoming</a>();</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;                <span class="keywordflow">if</span> (msg != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;                    <a class="code" href="../../d2/d2f/a22645.html#a8fff0135b8dab7c7ea18a95b7b47d0fb">logger</a>.trace(<span class="stringliteral">&quot;Got Incoming Message: {}&quot;</span>, msg);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                    <a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a>.<a class="code" href="../../de/db7/a22577.html#adfd34fd20d97316c612c29d38d218403">handleMessage</a>(msg);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;                }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            } <span class="keywordflow">catch</span> (<a class="code" href="../../d9/d1b/a22813.html">DBusException</a> | RejectedExecutionException | <a class="code" href="../../d6/db7/a22825.html">IllegalThreadPoolStateException</a> _ex) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                <span class="keywordflow">if</span> (_ex instanceof <a class="code" href="../../d0/d06/a22929.html">FatalException</a>) {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;                    <span class="keywordflow">if</span> (<a class="code" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">terminate</a>) { <span class="comment">// requested termination, ignore failures</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                        <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                    }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;                    <a class="code" href="../../d2/d2f/a22645.html#a8fff0135b8dab7c7ea18a95b7b47d0fb">logger</a>.error(<span class="stringliteral">&quot;FatalException in connection thread&quot;</span>, _ex);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                    <span class="keywordflow">if</span> (<a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a>.<a class="code" href="../../de/db7/a22577.html#a6fdfecfbe73a5e628b6dc2ded5396265">isConnected</a>()) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                        <a class="code" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">terminate</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;                        <span class="keywordflow">if</span> (_ex.getCause() instanceof IOException) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                            <a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a>.<a class="code" href="../../de/db7/a22577.html#ae8f061613eece8974e0e7f60c7086001">internalDisconnect</a>((IOException) _ex.getCause());</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;                        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;                            <a class="code" href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">connection</a>.<a class="code" href="../../de/db7/a22577.html#ae8f061613eece8974e0e7f60c7086001">internalDisconnect</a>(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;                        }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                    }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                    <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;                }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                <span class="keywordflow">if</span> (!<a class="code" href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">terminate</a>) { <span class="comment">// only log exceptions if the connection was not intended to be closed</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                    <a class="code" href="../../d2/d2f/a22645.html#a8fff0135b8dab7c7ea18a95b7b47d0fb">logger</a>.error(<span class="stringliteral">&quot;Exception in connection thread&quot;</span>, _ex);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;}</div>
+<div class="ttc" id="aa22577_html"><div class="ttname"><a href="../../de/db7/a22577.html">org.freedesktop.dbus.connections.AbstractConnection</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/df6/a02138_source.html#l00065">AbstractConnection.java:65</a></div></div>
+<div class="ttc" id="aa22577_html_a6fdfecfbe73a5e628b6dc2ded5396265"><div class="ttname"><a href="../../de/db7/a22577.html#a6fdfecfbe73a5e628b6dc2ded5396265">org.freedesktop.dbus.connections.AbstractConnection.isConnected</a></div><div class="ttdeci">boolean isConnected()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df6/a02138_source.html#l01225">AbstractConnection.java:1225</a></div></div>
+<div class="ttc" id="aa22577_html_ac3d77bcc163c0bd16cc078343117832a"><div class="ttname"><a href="../../de/db7/a22577.html#ac3d77bcc163c0bd16cc078343117832a">org.freedesktop.dbus.connections.AbstractConnection.readIncoming</a></div><div class="ttdeci">Message readIncoming()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df6/a02138_source.html#l01163">AbstractConnection.java:1163</a></div></div>
+<div class="ttc" id="aa22577_html_adfd34fd20d97316c612c29d38d218403"><div class="ttname"><a href="../../de/db7/a22577.html#adfd34fd20d97316c612c29d38d218403">org.freedesktop.dbus.connections.AbstractConnection.handleMessage</a></div><div class="ttdeci">void handleMessage(Message _message)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df6/a02138_source.html#l00773">AbstractConnection.java:773</a></div></div>
+<div class="ttc" id="aa22577_html_ae8f061613eece8974e0e7f60c7086001"><div class="ttname"><a href="../../de/db7/a22577.html#ae8f061613eece8974e0e7f60c7086001">org.freedesktop.dbus.connections.AbstractConnection.internalDisconnect</a></div><div class="ttdeci">final synchronized void internalDisconnect(IOException _connectionError)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df6/a02138_source.html#l00592">AbstractConnection.java:592</a></div></div>
+<div class="ttc" id="aa22581_html"><div class="ttname"><a href="../../df/d87/a22581.html">org.freedesktop.dbus.connections.BusAddress</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d88/a02141_source.html#l00018">BusAddress.java:18</a></div></div>
+<div class="ttc" id="aa22581_html_a05526c97773ce3ef84f643fb3551ef35"><div class="ttname"><a href="../../df/d87/a22581.html#a05526c97773ce3ef84f643fb3551ef35">org.freedesktop.dbus.connections.BusAddress.isListeningSocket</a></div><div class="ttdeci">boolean isListeningSocket()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d88/a02141_source.html#l00156">BusAddress.java:156</a></div></div>
+<div class="ttc" id="aa22645_html"><div class="ttname"><a href="../../d2/d2f/a22645.html">org.freedesktop.dbus.connections.IncomingMessageThread</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00014">IncomingMessageThread.java:14</a></div></div>
+<div class="ttc" id="aa22645_html_a311ad63a0ccf4b7ea4c11c05d42e043f"><div class="ttname"><a href="../../d2/d2f/a22645.html#a311ad63a0ccf4b7ea4c11c05d42e043f">org.freedesktop.dbus.connections.IncomingMessageThread.connection</a></div><div class="ttdeci">final AbstractConnection connection</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00018">IncomingMessageThread.java:18</a></div></div>
+<div class="ttc" id="aa22645_html_a497c958964977ab598b9c6553d336c3a"><div class="ttname"><a href="../../d2/d2f/a22645.html#a497c958964977ab598b9c6553d336c3a">org.freedesktop.dbus.connections.IncomingMessageThread.terminate</a></div><div class="ttdeci">volatile boolean terminate</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00017">IncomingMessageThread.java:17</a></div></div>
+<div class="ttc" id="aa22645_html_a8fff0135b8dab7c7ea18a95b7b47d0fb"><div class="ttname"><a href="../../d2/d2f/a22645.html#a8fff0135b8dab7c7ea18a95b7b47d0fb">org.freedesktop.dbus.connections.IncomingMessageThread.logger</a></div><div class="ttdeci">final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00015">IncomingMessageThread.java:15</a></div></div>
+<div class="ttc" id="aa22645_html_adae9769faf810822e87ca78db3be58ef"><div class="ttname"><a href="../../d2/d2f/a22645.html#adae9769faf810822e87ca78db3be58ef">org.freedesktop.dbus.connections.IncomingMessageThread.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00033">IncomingMessageThread.java:33</a></div></div>
+<div class="ttc" id="aa22645_html_ae3a81647e471e128ff987c3b242449a1"><div class="ttname"><a href="../../d2/d2f/a22645.html#ae3a81647e471e128ff987c3b242449a1">org.freedesktop.dbus.connections.IncomingMessageThread.terminate</a></div><div class="ttdeci">void terminate()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00027">IncomingMessageThread.java:27</a></div></div>
+<div class="ttc" id="aa22645_html_ae3a9ba5af56e72e190e55e2dc816f379"><div class="ttname"><a href="../../d2/d2f/a22645.html#ae3a9ba5af56e72e190e55e2dc816f379">org.freedesktop.dbus.connections.IncomingMessageThread.IncomingMessageThread</a></div><div class="ttdeci">IncomingMessageThread(AbstractConnection _connection, BusAddress _busAddress)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d14/a02183_source.html#l00020">IncomingMessageThread.java:20</a></div></div>
+<div class="ttc" id="aa22813_html"><div class="ttname"><a href="../../d9/d1b/a22813.html">org.freedesktop.dbus.exceptions.DBusException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d49/a02282_source.html#l00006">DBusException.java:6</a></div></div>
+<div class="ttc" id="aa22825_html"><div class="ttname"><a href="../../d6/db7/a22825.html">org.freedesktop.dbus.exceptions.IllegalThreadPoolStateException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3b/a02291_source.html#l00009">IllegalThreadPoolStateException.java:9</a></div></div>
+<div class="ttc" id="aa22929_html"><div class="ttname"><a href="../../d0/d06/a22929.html">org.freedesktop.dbus.interfaces.FatalException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d26/a02357_source.html#l00003">FatalException.java:3</a></div></div>
+<div class="ttc" id="aa22997_html"><div class="ttname"><a href="../../dc/d75/a22997.html">org.freedesktop.dbus.messages.Message</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dff/a02390_source.html#l00041">Message.java:41</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_48bac6adef24e0593ca9b4abefbb8537.html">sssd</a></li><li class="navelem"><a class="el" href="../../dir_eff962838734152f5ad5ce0db8ca66c4.html">src</a></li><li class="navelem"><a class="el" href="../../dir_f4893792a7e5e16f82608876ad569916.html">main</a></li><li class="navelem"><a class="el" href="../../dir_28c3593747e9791c5959417909d59929.html">java</a></li><li class="navelem"><a class="el" href="../../dir_c98d006a03b633a2bf3fd942c301e9b6.html">org</a></li><li class="navelem"><a class="el" href="../../dir_4c31f1c76642e7799e3fe472f59620a4.html">freedesktop</a></li><li class="navelem"><a class="el" href="../../dir_ebc46aafca4e2fca1a328881ba6c888f.html">dbus</a></li><li class="navelem"><a class="el" href="../../dir_d73463ffef41176ae68da4d880027611.html">connections</a></li><li class="navelem"><a class="el" href="../../df/d14/a02183.html">IncomingMessageThread.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

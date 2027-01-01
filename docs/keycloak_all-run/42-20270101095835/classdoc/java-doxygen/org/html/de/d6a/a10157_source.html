@@ -1,0 +1,486 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/storage/adapter/AbstractInMemoryUserAdapter.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d6a/a10157_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AbstractInMemoryUserAdapter.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d6a/a10157.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.storage.adapter;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.MultivaluedHashMap;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Time;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.GroupModel;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModelDefaultMethods;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.KeycloakModelUtils;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.RoleUtils;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ReadOnlyException;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.storage.StorageId;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html">   44</a></span>&#160;<span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../d9/df9/a35029.html">AbstractInMemoryUserAdapter</a> <span class="keyword">extends</span> <a class="code" href="../../d4/d52/a34129.html">UserModelDefaultMethods</a> {</div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a9a5fa2fd6fa467741121e754ea056541">   45</a></span>&#160;    <span class="keyword">private</span> Long <a class="code" href="../../d9/df9/a35029.html#a9a5fa2fd6fa467741121e754ea056541">createdTimestamp</a> = <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#aa7474157856803b1be97dc664bd2e933">currentTimeMillis</a>();</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#af0a169f77005f8f161c5cb12fe5bb2e5">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#af0a169f77005f8f161c5cb12fe5bb2e5">emailVerified</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a6a7177ebbabe61ef316ca5e64bfc1ed7">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#a6a7177ebbabe61ef316ca5e64bfc1ed7">enabled</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a04dc829966b50103e31accf3adec1a4b">   49</a></span>&#160;    <span class="keyword">private</span> Set&lt;String&gt; <a class="code" href="../../d9/df9/a35029.html#a04dc829966b50103e31accf3adec1a4b">roleIds</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">   50</a></span>&#160;    <span class="keyword">private</span> Set&lt;String&gt; <a class="code" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">groupIds</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">   52</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../df/d24/a20025.html">MultivaluedHashMap&lt;String, String&gt;</a> <a class="code" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">attributes</a> = <span class="keyword">new</span> <a class="code" href="../../df/d24/a20025.html">MultivaluedHashMap&lt;&gt;</a>();</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">   53</a></span>&#160;    <span class="keyword">private</span> Set&lt;String&gt; <a class="code" href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">requiredActions</a> = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a20ad98c8b603501fbc591db281b58d84">   54</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d9/df9/a35029.html#a20ad98c8b603501fbc591db281b58d84">federationLink</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a0d6937c0f0e7231f3051de642707b882">   55</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d9/df9/a35029.html#a0d6937c0f0e7231f3051de642707b882">serviceAccountClientLink</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#adca76134f0638729c00d5a57983b2655">   57</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d9/df9/a35029.html#adca76134f0638729c00d5a57983b2655">session</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#aac7deb4e142adb01370d132333f4d99b">   58</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../d9/df9/a35029.html#aac7deb4e142adb01370d132333f4d99b">realm</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a6a743ce0b7e7d08cd04671ca29455e59">   59</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../d9/df9/a35029.html#a6a743ce0b7e7d08cd04671ca29455e59">id</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ae0c6c3ea5e1ef1bd6d64d5573cd67cea">   60</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#ae0c6c3ea5e1ef1bd6d64d5573cd67cea">readonly</a>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a9b754f5c346fb4be57dc866d1aa0ce12">   62</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d9/df9/a35029.html#a9b754f5c346fb4be57dc866d1aa0ce12">AbstractInMemoryUserAdapter</a>() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a3634b972319613618f79192dacc18290">   65</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d9/df9/a35029.html#a3634b972319613618f79192dacc18290">AbstractInMemoryUserAdapter</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d9/df9/a35029.html#adca76134f0638729c00d5a57983b2655">session</a>, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../d9/df9/a35029.html#aac7deb4e142adb01370d132333f4d99b">realm</a>, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        this.session = <a class="code" href="../../d9/df9/a35029.html#adca76134f0638729c00d5a57983b2655">session</a>;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        this.realm = <a class="code" href="../../d9/df9/a35029.html#aac7deb4e142adb01370d132333f4d99b">realm</a>;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        this.<span class="keywordtype">id</span> = <a class="code" href="../../d9/df9/a35029.html#a6a743ce0b7e7d08cd04671ca29455e59">id</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    @Override</div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a2938bf3d87c2badd425dafbaafb6665d">   72</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/df9/a35029.html#a2938bf3d87c2badd425dafbaafb6665d">getUsername</a>() {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#aae7677419212ae5e8838b4515a7e77f5">getFirstAttribute</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#ab1f47839eac19f12aaf3d2fe7d7b0f01">USERNAME</a>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    @Override</div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ab62fe3c6fa9dd60a7fb0075a8cbd057b">   77</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#ab62fe3c6fa9dd60a7fb0075a8cbd057b">setUsername</a>(String username) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        username = username==<span class="keyword">null</span> ? null : username.toLowerCase();</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a023c5ee27ff7a0afa89d44388a020512">setSingleAttribute</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#ab1f47839eac19f12aaf3d2fe7d7b0f01">USERNAME</a>, username);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a230481bf563c1362751fa6d518cc9484">   82</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a230481bf563c1362751fa6d518cc9484">addDefaults</a>() {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        this.<a class="code" href="../../d9/df9/a35029.html#a2af460a3fab18d7c37d6b558c43c667c">grantRole</a>(realm.<a class="code" href="../../d9/d0e/a32137.html#a8dcb245fce3f05940d45cbc212f16aea">getDefaultRole</a>());</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#aac7deb4e142adb01370d132333f4d99b">realm</a>.<a class="code" href="../../d9/d0e/a32137.html#aa1e106189f56373729e2b6fc82779f41">getDefaultGroupsStream</a>().forEach(this::joinGroup);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a8b996c832b04d8df695f906d783ed69e">   88</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a8b996c832b04d8df695f906d783ed69e">setReadonly</a>(<span class="keywordtype">boolean</span> flag) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#ae0c6c3ea5e1ef1bd6d64d5573cd67cea">readonly</a> = flag;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">   92</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>() {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/df9/a35029.html#ae0c6c3ea5e1ef1bd6d64d5573cd67cea">readonly</a>) <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d6/d5a/a32497.html">ReadOnlyException</a>(<span class="stringliteral">&quot;In-memory user model is not writable&quot;</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    @Override</div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a5620c9f191a30787024759b8f8c3c99e">   97</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/df9/a35029.html#a5620c9f191a30787024759b8f8c3c99e">getId</a>() {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a6a743ce0b7e7d08cd04671ca29455e59">id</a>;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    }</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;    @Override</div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a455b1dd37ab7a6f2cb77fade567e1bd6">  102</a></span>&#160;    <span class="keyword">public</span> Long <a class="code" href="../../d9/df9/a35029.html#a455b1dd37ab7a6f2cb77fade567e1bd6">getCreatedTimestamp</a>() {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a9a5fa2fd6fa467741121e754ea056541">createdTimestamp</a>;</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    @Override</div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a04a1e5babe5bee653335009ba68f3704">  107</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a04a1e5babe5bee653335009ba68f3704">setCreatedTimestamp</a>(Long timestamp) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        this.createdTimestamp = timestamp;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    @Override</div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ad9686c903ec28dfefab337110e9ba612">  113</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#ad9686c903ec28dfefab337110e9ba612">isEnabled</a>() {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a6a7177ebbabe61ef316ca5e64bfc1ed7">enabled</a>;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    @Override</div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ad60e700bcf59cc376972669a95417116">  118</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#ad60e700bcf59cc376972669a95417116">setEnabled</a>(<span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#a6a7177ebbabe61ef316ca5e64bfc1ed7">enabled</a>) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        this.enabled = <a class="code" href="../../d9/df9/a35029.html#a6a7177ebbabe61ef316ca5e64bfc1ed7">enabled</a>;</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    @Override</div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a023c5ee27ff7a0afa89d44388a020512">  125</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a023c5ee27ff7a0afa89d44388a020512">setSingleAttribute</a>(String name, String value) {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#ab1f47839eac19f12aaf3d2fe7d7b0f01">USERNAME</a>.equals(name) || <a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#a5cb5ecfcbb79dcb2369675d36a746488">EMAIL</a>.equals(name)) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            value = <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#ae8930bbfd16a9d72121d9ebdd6c8a537">toLowerCaseSafe</a>(value);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">attributes</a>.putSingle(name, value);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    @Override</div>
+<div class="line"><a name="l00135"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ae58ee2afa7f811491814e5c9f47983e0">  135</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#ae58ee2afa7f811491814e5c9f47983e0">setAttribute</a>(String name, List&lt;String&gt; values) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#ab1f47839eac19f12aaf3d2fe7d7b0f01">USERNAME</a>.equals(name) || <a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#a5cb5ecfcbb79dcb2369675d36a746488">EMAIL</a>.equals(name)) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            String lowerCasedFirstValue = <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#ae8930bbfd16a9d72121d9ebdd6c8a537">toLowerCaseSafe</a>((values != <span class="keyword">null</span> &amp;&amp; values.size() &gt; 0) ? values.get(0) : <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            <span class="keywordflow">if</span> (lowerCasedFirstValue != <span class="keyword">null</span>) values.set(0, lowerCasedFirstValue);</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">attributes</a>.put(name, values);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;    @Override</div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a32264280e3a98900b62cb4b65f0f9e89">  146</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a32264280e3a98900b62cb4b65f0f9e89">removeAttribute</a>(String name) {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">attributes</a>.remove(name);</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;    }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;    @Override</div>
+<div class="line"><a name="l00153"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#aae7677419212ae5e8838b4515a7e77f5">  153</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/df9/a35029.html#aae7677419212ae5e8838b4515a7e77f5">getFirstAttribute</a>(String name) {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">attributes</a>.getFirst(name);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;    }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    @Override</div>
+<div class="line"><a name="l00158"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ab97e13e3ebf7585b96a680fdadb0ea93">  158</a></span>&#160;    <span class="keyword">public</span> Stream&lt;String&gt; <a class="code" href="../../d9/df9/a35029.html#ab97e13e3ebf7585b96a680fdadb0ea93">getAttributeStream</a>(String name) {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        List&lt;String&gt; value = this.attributes.get(name);</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        <span class="keywordflow">return</span> value != <span class="keyword">null</span> ? value.stream() : Stream.empty();</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;    }</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160; </div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;    @Override</div>
+<div class="line"><a name="l00164"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a44e8efb25197cca23740bfe844eb3376">  164</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, List&lt;String&gt;&gt; <a class="code" href="../../d9/df9/a35029.html#a44e8efb25197cca23740bfe844eb3376">getAttributes</a>() {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">attributes</a>;</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;    }</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160; </div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;    @Override</div>
+<div class="line"><a name="l00169"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#af0d74092a78ccc3b053e3c5b80fb7e1f">  169</a></span>&#160;    <span class="keyword">public</span> Stream&lt;String&gt; <a class="code" href="../../d9/df9/a35029.html#af0d74092a78ccc3b053e3c5b80fb7e1f">getRequiredActionsStream</a>() {</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <span class="keywordflow">return</span> this.requiredActions.stream();</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;    }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;    @Override</div>
+<div class="line"><a name="l00174"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a79f07087c20839b1ecacc7ad18f9a37c">  174</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a79f07087c20839b1ecacc7ad18f9a37c">addRequiredAction</a>(String action) {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">requiredActions</a>.add(action);</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160; </div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160; </div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    @Override</div>
+<div class="line"><a name="l00181"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a0f46f52944fde3aa1d03307475b4866c">  181</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a0f46f52944fde3aa1d03307475b4866c">removeRequiredAction</a>(String action) {</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">requiredActions</a>.remove(action);</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160; </div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;    }</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160; </div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;    @Override</div>
+<div class="line"><a name="l00188"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ae97da567e4bafbf4dd206b0183611312">  188</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#ae97da567e4bafbf4dd206b0183611312">addRequiredAction</a>(<a class="code" href="../../d2/d1d/a32277.html#d3/de5/a32289">RequiredAction</a> action) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">requiredActions</a>.add(action.name());</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160; </div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;    }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160; </div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;    @Override</div>
+<div class="line"><a name="l00195"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ac3501974766eb7ea8f57227081e39ed6">  195</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#ac3501974766eb7ea8f57227081e39ed6">removeRequiredAction</a>(<a class="code" href="../../d2/d1d/a32277.html#d3/de5/a32289">RequiredAction</a> action) {</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">requiredActions</a>.remove(action.name());</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;    }</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;    @Override</div>
+<div class="line"><a name="l00201"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a31890dbe25997173d333d93fe70c60d0">  201</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#a31890dbe25997173d333d93fe70c60d0">isEmailVerified</a>() {</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#af0a169f77005f8f161c5cb12fe5bb2e5">emailVerified</a>;</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;    }</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160; </div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;    @Override</div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#aa0a7d0221f7c8b88bb83f94d6fc47ec7">  206</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#aa0a7d0221f7c8b88bb83f94d6fc47ec7">setEmailVerified</a>(<span class="keywordtype">boolean</span> verified) {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        this.emailVerified = verified;</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160; </div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;    }</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;    @Override</div>
+<div class="line"><a name="l00213"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#aa01d0f40f65ca13dcd5f919597954594">  213</a></span>&#160;    <span class="keyword">public</span> Stream&lt;GroupModel&gt; <a class="code" href="../../d9/df9/a35029.html#aa01d0f40f65ca13dcd5f919597954594">getGroupsStream</a>() {</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">groupIds</a>.stream().map(realm::getGroupById);</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;    }</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160; </div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;    @Override</div>
+<div class="line"><a name="l00218"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#aa4da6e1166269207335c0fa14fc9b618">  218</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#aa4da6e1166269207335c0fa14fc9b618">joinGroup</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group) {</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">groupIds</a>.add(group.<a class="code" href="../../d2/d3c/a31901.html#ada569153c789fe4b860aa9f56d1768b6">getId</a>());</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;    }</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160; </div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;    @Override</div>
+<div class="line"><a name="l00225"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#acd8282b7a9a3fafcd5be07b0ae2ed9dc">  225</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#acd8282b7a9a3fafcd5be07b0ae2ed9dc">leaveGroup</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group) {</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">groupIds</a>.remove(group.<a class="code" href="../../d2/d3c/a31901.html#ada569153c789fe4b860aa9f56d1768b6">getId</a>());</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160; </div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;    }</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160; </div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;    @Override</div>
+<div class="line"><a name="l00232"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ae7f80ec8a60a054f10127d9499cb79c0">  232</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#ae7f80ec8a60a054f10127d9499cb79c0">isMemberOf</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group) {</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">groupIds</a> == <span class="keyword">null</span>) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">groupIds</a>.contains(group.<a class="code" href="../../d2/d3c/a31901.html#ada569153c789fe4b860aa9f56d1768b6">getId</a>())) <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d7/d26/a32333.html">RoleUtils</a>.<a class="code" href="../../d7/d26/a32333.html#a132b452f05b35257cd068349e2f547b0">isMember</a>(<a class="code" href="../../d9/df9/a35029.html#aa01d0f40f65ca13dcd5f919597954594">getGroupsStream</a>(), group);</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;    }</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160; </div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;    @Override</div>
+<div class="line"><a name="l00239"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ad2f23ab1a92bdce1f7ad38e3bf9cb70b">  239</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/df9/a35029.html#ad2f23ab1a92bdce1f7ad38e3bf9cb70b">getFederationLink</a>() {</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;        <span class="keywordflow">return</span> Optional.ofNullable(<a class="code" href="../../d9/df9/a35029.html#a20ad98c8b603501fbc591db281b58d84">federationLink</a>).orElse(<a class="code" href="../../d5/de1/a32509.html">StorageId</a>.<a class="code" href="../../d5/de1/a32509.html#a2d95d267ae7577aa86e588e52601c79e">providerId</a>(<a class="code" href="../../d9/df9/a35029.html#a5620c9f191a30787024759b8f8c3c99e">getId</a>()));</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;    }</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160; </div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;    @Override</div>
+<div class="line"><a name="l00244"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a79a8eb4f32aaff10f53ee3eb29463d92">  244</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a79a8eb4f32aaff10f53ee3eb29463d92">setFederationLink</a>(String link) {</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;        this.federationLink = link;</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160; </div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;    }</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160; </div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;    @Override</div>
+<div class="line"><a name="l00251"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ad34f175a7e041f770ac9876b6c5aabb9">  251</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/df9/a35029.html#ad34f175a7e041f770ac9876b6c5aabb9">getServiceAccountClientLink</a>() {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a0d6937c0f0e7231f3051de642707b882">serviceAccountClientLink</a>;</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;    }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160; </div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;    @Override</div>
+<div class="line"><a name="l00256"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a77b5f5d96516b472cbf402780c439ccc">  256</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a77b5f5d96516b472cbf402780c439ccc">setServiceAccountClientLink</a>(String clientInternalId) {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">checkReadonly</a>();</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        this.serviceAccountClientLink = clientInternalId;</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160; </div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;    }</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160; </div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;    @Override</div>
+<div class="line"><a name="l00263"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a25e275ec631ce456f5c3b004142b9dc7">  263</a></span>&#160;    <span class="keyword">public</span> Stream&lt;RoleModel&gt; <a class="code" href="../../d9/df9/a35029.html#a25e275ec631ce456f5c3b004142b9dc7">getRealmRoleMappingsStream</a>() {</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#acda12f3780cc2674b131762d62b332c4">getRoleMappingsStream</a>().filter(<a class="code" href="../../d7/d26/a32333.html#a28c4b17af9d8146be26c8ef2a1fde117">RoleUtils::isRealmRole</a>);</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;    }</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160; </div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;    @Override</div>
+<div class="line"><a name="l00268"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a72132e810f9e12e4bba91219de17cec3">  268</a></span>&#160;    <span class="keyword">public</span> Stream&lt;RoleModel&gt; <a class="code" href="../../d9/df9/a35029.html#a72132e810f9e12e4bba91219de17cec3">getClientRoleMappingsStream</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> app) {</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#acda12f3780cc2674b131762d62b332c4">getRoleMappingsStream</a>().filter(r -&gt; <a class="code" href="../../d7/d26/a32333.html">RoleUtils</a>.<a class="code" href="../../d7/d26/a32333.html#a8dc3529057ef6acd7480088ec0cf0e26">isClientRole</a>(r, app));</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;    }</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160; </div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;    @Override</div>
+<div class="line"><a name="l00273"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a75a4d6264361b3f99e928089099b60e3">  273</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#a75a4d6264361b3f99e928089099b60e3">hasRole</a>(<a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role) {</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d7/d26/a32333.html">RoleUtils</a>.<a class="code" href="../../d7/d26/a32333.html#a62497bf72ba7be5829fbd217198c2c03">hasRole</a>(<a class="code" href="../../d9/df9/a35029.html#acda12f3780cc2674b131762d62b332c4">getRoleMappingsStream</a>(), role)</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;                || <a class="code" href="../../d7/d26/a32333.html">RoleUtils</a>.<a class="code" href="../../d7/d26/a32333.html#a08e9febe0050e8821a11eebc3a6ceb61">hasRoleFromGroup</a>(<a class="code" href="../../d9/df9/a35029.html#aa01d0f40f65ca13dcd5f919597954594">getGroupsStream</a>(), role, <span class="keyword">true</span>);</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160;    }</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160; </div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;    @Override</div>
+<div class="line"><a name="l00279"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#a2af460a3fab18d7c37d6b558c43c667c">  279</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#a2af460a3fab18d7c37d6b558c43c667c">grantRole</a>(<a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role) {</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a04dc829966b50103e31accf3adec1a4b">roleIds</a>.add(role.<a class="code" href="../../d4/d13/a32197.html#a4753ea2bca6289b7026c4eeca169338f">getId</a>());</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160; </div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;    }</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;    @Override</div>
+<div class="line"><a name="l00285"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#acda12f3780cc2674b131762d62b332c4">  285</a></span>&#160;    <span class="keyword">public</span> Stream&lt;RoleModel&gt; <a class="code" href="../../d9/df9/a35029.html#acda12f3780cc2674b131762d62b332c4">getRoleMappingsStream</a>() {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a04dc829966b50103e31accf3adec1a4b">roleIds</a>.stream().map(realm::getRoleById);</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;    }</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160; </div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;    @Override</div>
+<div class="line"><a name="l00290"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#ac8285cbc1959bba93f6428e280df420f">  290</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/df9/a35029.html#ac8285cbc1959bba93f6428e280df420f">deleteRoleMapping</a>(<a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role) {</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;        <a class="code" href="../../d9/df9/a35029.html#a04dc829966b50103e31accf3adec1a4b">roleIds</a>.remove(role.<a class="code" href="../../d4/d13/a32197.html#a4753ea2bca6289b7026c4eeca169338f">getId</a>());</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160; </div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;    }</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160; </div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;    @Override</div>
+<div class="line"><a name="l00296"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#acb373d934a1a26383c45742f5f8f5a3d">  296</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/df9/a35029.html#acb373d934a1a26383c45742f5f8f5a3d">equals</a>(Object o) {</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;        <span class="keywordflow">if</span> (<span class="keyword">this</span> == o) <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;        <span class="keywordflow">if</span> (o == <span class="keyword">null</span> || !(o instanceof <a class="code" href="../../d2/d1d/a32277.html">UserModel</a>)) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160; </div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> that = (<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>) o;</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;        <span class="keywordflow">return</span> that.<a class="code" href="../../d9/d41/a32041.html#a3fe4108f6be63f672bcc2d037c651117">getId</a>().equals(<a class="code" href="../../d9/df9/a35029.html#a5620c9f191a30787024759b8f8c3c99e">getId</a>());</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;    }</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160; </div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;    @Override</div>
+<div class="line"><a name="l00305"></a><span class="lineno"><a class="line" href="../../d9/df9/a35029.html#adb3643fda897a91dbf30f1107d3c7251">  305</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d9/df9/a35029.html#adb3643fda897a91dbf30f1107d3c7251">hashCode</a>() {</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/df9/a35029.html#a5620c9f191a30787024759b8f8c3c99e">getId</a>().hashCode();</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;    }</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;}</div>
+<div class="ttc" id="aa20025_html"><div class="ttname"><a href="../../df/d24/a20025.html">org.keycloak.common.util.MultivaluedHashMap</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d80/a00614_source.html#l00029">MultivaluedHashMap.java:30</a></div></div>
+<div class="ttc" id="aa20137_html"><div class="ttname"><a href="../../d4/d32/a20137.html">org.keycloak.common.util.Time</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00025">Time.java:25</a></div></div>
+<div class="ttc" id="aa20137_html_aa7474157856803b1be97dc664bd2e933"><div class="ttname"><a href="../../d4/d32/a20137.html#aa7474157856803b1be97dc664bd2e933">org.keycloak.common.util.Time.currentTimeMillis</a></div><div class="ttdeci">static long currentTimeMillis()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00041">Time.java:41</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31901_html"><div class="ttname"><a href="../../d2/d3c/a31901.html">org.keycloak.models.GroupModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d0d/a08108_source.html#l00031">GroupModel.java:31</a></div></div>
+<div class="ttc" id="aa31901_html_ada569153c789fe4b860aa9f56d1768b6"><div class="ttname"><a href="../../d2/d3c/a31901.html#ada569153c789fe4b860aa9f56d1768b6">org.keycloak.models.GroupModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32041_html_a3fe4108f6be63f672bcc2d037c651117"><div class="ttname"><a href="../../d9/d41/a32041.html#a3fe4108f6be63f672bcc2d037c651117">org.keycloak.models.Model.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_a8dcb245fce3f05940d45cbc212f16aea"><div class="ttname"><a href="../../d9/d0e/a32137.html#a8dcb245fce3f05940d45cbc212f16aea">org.keycloak.models.RealmModel.getDefaultRole</a></div><div class="ttdeci">RoleModel getDefaultRole()</div></div>
+<div class="ttc" id="aa32137_html_aa1e106189f56373729e2b6fc82779f41"><div class="ttname"><a href="../../d9/d0e/a32137.html#aa1e106189f56373729e2b6fc82779f41">org.keycloak.models.RealmModel.getDefaultGroupsStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getDefaultGroupsStream()</div></div>
+<div class="ttc" id="aa32197_html"><div class="ttname"><a href="../../d4/d13/a32197.html">org.keycloak.models.RoleModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00030">RoleModel.java:30</a></div></div>
+<div class="ttc" id="aa32197_html_a4753ea2bca6289b7026c4eeca169338f"><div class="ttname"><a href="../../d4/d13/a32197.html#a4753ea2bca6289b7026c4eeca169338f">org.keycloak.models.RoleModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32277_html_a5cb5ecfcbb79dcb2369675d36a746488"><div class="ttname"><a href="../../d2/d1d/a32277.html#a5cb5ecfcbb79dcb2369675d36a746488">org.keycloak.models.UserModel.EMAIL</a></div><div class="ttdeci">String EMAIL</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00038">UserModel.java:38</a></div></div>
+<div class="ttc" id="aa32277_html_ab1f47839eac19f12aaf3d2fe7d7b0f01"><div class="ttname"><a href="../../d2/d1d/a32277.html#ab1f47839eac19f12aaf3d2fe7d7b0f01">org.keycloak.models.UserModel.USERNAME</a></div><div class="ttdeci">String USERNAME</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00035">UserModel.java:35</a></div></div>
+<div class="ttc" id="aa32277_html_d3/de5/a32289"><div class="ttname"><a href="../../d2/d1d/a32277.html#d3/de5/a32289">org.keycloak.models.UserModel.RequiredAction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00250">UserModel.java:250</a></div></div>
+<div class="ttc" id="aa32333_html"><div class="ttname"><a href="../../d7/d26/a32333.html">org.keycloak.models.utils.RoleUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d02/a08306_source.html#l00039">RoleUtils.java:39</a></div></div>
+<div class="ttc" id="aa32333_html_a08e9febe0050e8821a11eebc3a6ceb61"><div class="ttname"><a href="../../d7/d26/a32333.html#a08e9febe0050e8821a11eebc3a6ceb61">org.keycloak.models.utils.RoleUtils.hasRoleFromGroup</a></div><div class="ttdeci">static boolean hasRoleFromGroup(GroupModel group, RoleModel targetRole, boolean checkParentGroup)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d02/a08306_source.html#l00103">RoleUtils.java:103</a></div></div>
+<div class="ttc" id="aa32333_html_a132b452f05b35257cd068349e2f547b0"><div class="ttname"><a href="../../d7/d26/a32333.html#a132b452f05b35257cd068349e2f547b0">org.keycloak.models.utils.RoleUtils.isMember</a></div><div class="ttdeci">static boolean isMember(Stream&lt; GroupModel &gt; groups, GroupModel targetGroup)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d02/a08306_source.html#l00047">RoleUtils.java:47</a></div></div>
+<div class="ttc" id="aa32333_html_a28c4b17af9d8146be26c8ef2a1fde117"><div class="ttname"><a href="../../d7/d26/a32333.html#a28c4b17af9d8146be26c8ef2a1fde117">org.keycloak.models.utils.RoleUtils.isRealmRole</a></div><div class="ttdeci">static boolean isRealmRole(RoleModel r)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d02/a08306_source.html#l00222">RoleUtils.java:222</a></div></div>
+<div class="ttc" id="aa32333_html_a62497bf72ba7be5829fbd217198c2c03"><div class="ttname"><a href="../../d7/d26/a32333.html#a62497bf72ba7be5829fbd217198c2c03">org.keycloak.models.utils.RoleUtils.hasRole</a></div><div class="ttdeci">static boolean hasRole(Set&lt; RoleModel &gt; roles, RoleModel targetRole)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d02/a08306_source.html#l00077">RoleUtils.java:77</a></div></div>
+<div class="ttc" id="aa32333_html_a8dc3529057ef6acd7480088ec0cf0e26"><div class="ttname"><a href="../../d7/d26/a32333.html#a8dc3529057ef6acd7480088ec0cf0e26">org.keycloak.models.utils.RoleUtils.isClientRole</a></div><div class="ttdeci">static boolean isClientRole(RoleModel r, ClientModel c)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d02/a08306_source.html#l00234">RoleUtils.java:234</a></div></div>
+<div class="ttc" id="aa32497_html"><div class="ttname"><a href="../../d6/d5a/a32497.html">org.keycloak.storage.ReadOnlyException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d1b/a08414_source.html#l00025">ReadOnlyException.java:25</a></div></div>
+<div class="ttc" id="aa32509_html"><div class="ttname"><a href="../../d5/de1/a32509.html">org.keycloak.storage.StorageId</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dc0/a08423_source.html#l00030">StorageId.java:30</a></div></div>
+<div class="ttc" id="aa32509_html_a2d95d267ae7577aa86e588e52601c79e"><div class="ttname"><a href="../../d5/de1/a32509.html#a2d95d267ae7577aa86e588e52601c79e">org.keycloak.storage.StorageId.providerId</a></div><div class="ttdeci">final String providerId</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dc0/a08423_source.html#l00031">StorageId.java:31</a></div></div>
+<div class="ttc" id="aa34129_html"><div class="ttname"><a href="../../d4/d52/a34129.html">org.keycloak.models.UserModelDefaultMethods</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d53/a09542_source.html#l00024">UserModelDefaultMethods.java:24</a></div></div>
+<div class="ttc" id="aa34189_html"><div class="ttname"><a href="../../da/da8/a34189.html">org.keycloak.models.utils.KeycloakModelUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00111">KeycloakModelUtils.java:111</a></div></div>
+<div class="ttc" id="aa34189_html_ae8930bbfd16a9d72121d9ebdd6c8a537"><div class="ttname"><a href="../../da/da8/a34189.html#ae8930bbfd16a9d72121d9ebdd6c8a537">org.keycloak.models.utils.KeycloakModelUtils.toLowerCaseSafe</a></div><div class="ttdeci">static String toLowerCaseSafe(String str)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00642">KeycloakModelUtils.java:642</a></div></div>
+<div class="ttc" id="aa35029_html"><div class="ttname"><a href="../../d9/df9/a35029.html">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00044">AbstractInMemoryUserAdapter.java:44</a></div></div>
+<div class="ttc" id="aa35029_html_a023c5ee27ff7a0afa89d44388a020512"><div class="ttname"><a href="../../d9/df9/a35029.html#a023c5ee27ff7a0afa89d44388a020512">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setSingleAttribute</a></div><div class="ttdeci">void setSingleAttribute(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00125">AbstractInMemoryUserAdapter.java:125</a></div></div>
+<div class="ttc" id="aa35029_html_a04a1e5babe5bee653335009ba68f3704"><div class="ttname"><a href="../../d9/df9/a35029.html#a04a1e5babe5bee653335009ba68f3704">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setCreatedTimestamp</a></div><div class="ttdeci">void setCreatedTimestamp(Long timestamp)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00107">AbstractInMemoryUserAdapter.java:107</a></div></div>
+<div class="ttc" id="aa35029_html_a04dc829966b50103e31accf3adec1a4b"><div class="ttname"><a href="../../d9/df9/a35029.html#a04dc829966b50103e31accf3adec1a4b">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.roleIds</a></div><div class="ttdeci">Set&lt; String &gt; roleIds</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00049">AbstractInMemoryUserAdapter.java:49</a></div></div>
+<div class="ttc" id="aa35029_html_a0d6937c0f0e7231f3051de642707b882"><div class="ttname"><a href="../../d9/df9/a35029.html#a0d6937c0f0e7231f3051de642707b882">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.serviceAccountClientLink</a></div><div class="ttdeci">String serviceAccountClientLink</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00055">AbstractInMemoryUserAdapter.java:55</a></div></div>
+<div class="ttc" id="aa35029_html_a0f46f52944fde3aa1d03307475b4866c"><div class="ttname"><a href="../../d9/df9/a35029.html#a0f46f52944fde3aa1d03307475b4866c">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.removeRequiredAction</a></div><div class="ttdeci">void removeRequiredAction(String action)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00181">AbstractInMemoryUserAdapter.java:181</a></div></div>
+<div class="ttc" id="aa35029_html_a20ad98c8b603501fbc591db281b58d84"><div class="ttname"><a href="../../d9/df9/a35029.html#a20ad98c8b603501fbc591db281b58d84">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.federationLink</a></div><div class="ttdeci">String federationLink</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00054">AbstractInMemoryUserAdapter.java:54</a></div></div>
+<div class="ttc" id="aa35029_html_a230481bf563c1362751fa6d518cc9484"><div class="ttname"><a href="../../d9/df9/a35029.html#a230481bf563c1362751fa6d518cc9484">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.addDefaults</a></div><div class="ttdeci">void addDefaults()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00082">AbstractInMemoryUserAdapter.java:82</a></div></div>
+<div class="ttc" id="aa35029_html_a25e275ec631ce456f5c3b004142b9dc7"><div class="ttname"><a href="../../d9/df9/a35029.html#a25e275ec631ce456f5c3b004142b9dc7">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getRealmRoleMappingsStream</a></div><div class="ttdeci">Stream&lt; RoleModel &gt; getRealmRoleMappingsStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00263">AbstractInMemoryUserAdapter.java:263</a></div></div>
+<div class="ttc" id="aa35029_html_a2938bf3d87c2badd425dafbaafb6665d"><div class="ttname"><a href="../../d9/df9/a35029.html#a2938bf3d87c2badd425dafbaafb6665d">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getUsername</a></div><div class="ttdeci">String getUsername()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00072">AbstractInMemoryUserAdapter.java:72</a></div></div>
+<div class="ttc" id="aa35029_html_a2af460a3fab18d7c37d6b558c43c667c"><div class="ttname"><a href="../../d9/df9/a35029.html#a2af460a3fab18d7c37d6b558c43c667c">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.grantRole</a></div><div class="ttdeci">void grantRole(RoleModel role)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00279">AbstractInMemoryUserAdapter.java:279</a></div></div>
+<div class="ttc" id="aa35029_html_a31890dbe25997173d333d93fe70c60d0"><div class="ttname"><a href="../../d9/df9/a35029.html#a31890dbe25997173d333d93fe70c60d0">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.isEmailVerified</a></div><div class="ttdeci">boolean isEmailVerified()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00201">AbstractInMemoryUserAdapter.java:201</a></div></div>
+<div class="ttc" id="aa35029_html_a32264280e3a98900b62cb4b65f0f9e89"><div class="ttname"><a href="../../d9/df9/a35029.html#a32264280e3a98900b62cb4b65f0f9e89">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.removeAttribute</a></div><div class="ttdeci">void removeAttribute(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00146">AbstractInMemoryUserAdapter.java:146</a></div></div>
+<div class="ttc" id="aa35029_html_a3634b972319613618f79192dacc18290"><div class="ttname"><a href="../../d9/df9/a35029.html#a3634b972319613618f79192dacc18290">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.AbstractInMemoryUserAdapter</a></div><div class="ttdeci">AbstractInMemoryUserAdapter(KeycloakSession session, RealmModel realm, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00065">AbstractInMemoryUserAdapter.java:65</a></div></div>
+<div class="ttc" id="aa35029_html_a4026a0194186f97c181e3730b552738f"><div class="ttname"><a href="../../d9/df9/a35029.html#a4026a0194186f97c181e3730b552738f">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.checkReadonly</a></div><div class="ttdeci">void checkReadonly()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00092">AbstractInMemoryUserAdapter.java:92</a></div></div>
+<div class="ttc" id="aa35029_html_a44e8efb25197cca23740bfe844eb3376"><div class="ttname"><a href="../../d9/df9/a35029.html#a44e8efb25197cca23740bfe844eb3376">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getAttributes</a></div><div class="ttdeci">Map&lt; String, List&lt; String &gt; &gt; getAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00164">AbstractInMemoryUserAdapter.java:164</a></div></div>
+<div class="ttc" id="aa35029_html_a455b1dd37ab7a6f2cb77fade567e1bd6"><div class="ttname"><a href="../../d9/df9/a35029.html#a455b1dd37ab7a6f2cb77fade567e1bd6">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getCreatedTimestamp</a></div><div class="ttdeci">Long getCreatedTimestamp()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00102">AbstractInMemoryUserAdapter.java:102</a></div></div>
+<div class="ttc" id="aa35029_html_a5620c9f191a30787024759b8f8c3c99e"><div class="ttname"><a href="../../d9/df9/a35029.html#a5620c9f191a30787024759b8f8c3c99e">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00097">AbstractInMemoryUserAdapter.java:97</a></div></div>
+<div class="ttc" id="aa35029_html_a592c238251e283d431fd9d7b1b4e97d5"><div class="ttname"><a href="../../d9/df9/a35029.html#a592c238251e283d431fd9d7b1b4e97d5">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.groupIds</a></div><div class="ttdeci">Set&lt; String &gt; groupIds</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00050">AbstractInMemoryUserAdapter.java:50</a></div></div>
+<div class="ttc" id="aa35029_html_a6a7177ebbabe61ef316ca5e64bfc1ed7"><div class="ttname"><a href="../../d9/df9/a35029.html#a6a7177ebbabe61ef316ca5e64bfc1ed7">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.enabled</a></div><div class="ttdeci">boolean enabled</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00047">AbstractInMemoryUserAdapter.java:47</a></div></div>
+<div class="ttc" id="aa35029_html_a6a743ce0b7e7d08cd04671ca29455e59"><div class="ttname"><a href="../../d9/df9/a35029.html#a6a743ce0b7e7d08cd04671ca29455e59">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.id</a></div><div class="ttdeci">String id</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00059">AbstractInMemoryUserAdapter.java:59</a></div></div>
+<div class="ttc" id="aa35029_html_a72132e810f9e12e4bba91219de17cec3"><div class="ttname"><a href="../../d9/df9/a35029.html#a72132e810f9e12e4bba91219de17cec3">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getClientRoleMappingsStream</a></div><div class="ttdeci">Stream&lt; RoleModel &gt; getClientRoleMappingsStream(ClientModel app)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00268">AbstractInMemoryUserAdapter.java:268</a></div></div>
+<div class="ttc" id="aa35029_html_a75a4d6264361b3f99e928089099b60e3"><div class="ttname"><a href="../../d9/df9/a35029.html#a75a4d6264361b3f99e928089099b60e3">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.hasRole</a></div><div class="ttdeci">boolean hasRole(RoleModel role)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00273">AbstractInMemoryUserAdapter.java:273</a></div></div>
+<div class="ttc" id="aa35029_html_a77b5f5d96516b472cbf402780c439ccc"><div class="ttname"><a href="../../d9/df9/a35029.html#a77b5f5d96516b472cbf402780c439ccc">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setServiceAccountClientLink</a></div><div class="ttdeci">void setServiceAccountClientLink(String clientInternalId)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00256">AbstractInMemoryUserAdapter.java:256</a></div></div>
+<div class="ttc" id="aa35029_html_a79a8eb4f32aaff10f53ee3eb29463d92"><div class="ttname"><a href="../../d9/df9/a35029.html#a79a8eb4f32aaff10f53ee3eb29463d92">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setFederationLink</a></div><div class="ttdeci">void setFederationLink(String link)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00244">AbstractInMemoryUserAdapter.java:244</a></div></div>
+<div class="ttc" id="aa35029_html_a79f07087c20839b1ecacc7ad18f9a37c"><div class="ttname"><a href="../../d9/df9/a35029.html#a79f07087c20839b1ecacc7ad18f9a37c">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.addRequiredAction</a></div><div class="ttdeci">void addRequiredAction(String action)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00174">AbstractInMemoryUserAdapter.java:174</a></div></div>
+<div class="ttc" id="aa35029_html_a8b996c832b04d8df695f906d783ed69e"><div class="ttname"><a href="../../d9/df9/a35029.html#a8b996c832b04d8df695f906d783ed69e">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setReadonly</a></div><div class="ttdeci">void setReadonly(boolean flag)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00088">AbstractInMemoryUserAdapter.java:88</a></div></div>
+<div class="ttc" id="aa35029_html_a9a5fa2fd6fa467741121e754ea056541"><div class="ttname"><a href="../../d9/df9/a35029.html#a9a5fa2fd6fa467741121e754ea056541">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.createdTimestamp</a></div><div class="ttdeci">Long createdTimestamp</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00045">AbstractInMemoryUserAdapter.java:45</a></div></div>
+<div class="ttc" id="aa35029_html_a9b754f5c346fb4be57dc866d1aa0ce12"><div class="ttname"><a href="../../d9/df9/a35029.html#a9b754f5c346fb4be57dc866d1aa0ce12">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.AbstractInMemoryUserAdapter</a></div><div class="ttdeci">AbstractInMemoryUserAdapter()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00062">AbstractInMemoryUserAdapter.java:62</a></div></div>
+<div class="ttc" id="aa35029_html_a9c7b427ffb2fa7d39b0f3209139f5f89"><div class="ttname"><a href="../../d9/df9/a35029.html#a9c7b427ffb2fa7d39b0f3209139f5f89">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.attributes</a></div><div class="ttdeci">MultivaluedHashMap&lt; String, String &gt; attributes</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00052">AbstractInMemoryUserAdapter.java:52</a></div></div>
+<div class="ttc" id="aa35029_html_aa01d0f40f65ca13dcd5f919597954594"><div class="ttname"><a href="../../d9/df9/a35029.html#aa01d0f40f65ca13dcd5f919597954594">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getGroupsStream</a></div><div class="ttdeci">Stream&lt; GroupModel &gt; getGroupsStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00213">AbstractInMemoryUserAdapter.java:213</a></div></div>
+<div class="ttc" id="aa35029_html_aa09e432e928c6f4d48ff5a8b45afdbf9"><div class="ttname"><a href="../../d9/df9/a35029.html#aa09e432e928c6f4d48ff5a8b45afdbf9">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.requiredActions</a></div><div class="ttdeci">Set&lt; String &gt; requiredActions</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00053">AbstractInMemoryUserAdapter.java:53</a></div></div>
+<div class="ttc" id="aa35029_html_aa0a7d0221f7c8b88bb83f94d6fc47ec7"><div class="ttname"><a href="../../d9/df9/a35029.html#aa0a7d0221f7c8b88bb83f94d6fc47ec7">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setEmailVerified</a></div><div class="ttdeci">void setEmailVerified(boolean verified)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00206">AbstractInMemoryUserAdapter.java:206</a></div></div>
+<div class="ttc" id="aa35029_html_aa4da6e1166269207335c0fa14fc9b618"><div class="ttname"><a href="../../d9/df9/a35029.html#aa4da6e1166269207335c0fa14fc9b618">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.joinGroup</a></div><div class="ttdeci">void joinGroup(GroupModel group)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00218">AbstractInMemoryUserAdapter.java:218</a></div></div>
+<div class="ttc" id="aa35029_html_aac7deb4e142adb01370d132333f4d99b"><div class="ttname"><a href="../../d9/df9/a35029.html#aac7deb4e142adb01370d132333f4d99b">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.realm</a></div><div class="ttdeci">RealmModel realm</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00058">AbstractInMemoryUserAdapter.java:58</a></div></div>
+<div class="ttc" id="aa35029_html_aae7677419212ae5e8838b4515a7e77f5"><div class="ttname"><a href="../../d9/df9/a35029.html#aae7677419212ae5e8838b4515a7e77f5">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getFirstAttribute</a></div><div class="ttdeci">String getFirstAttribute(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00153">AbstractInMemoryUserAdapter.java:153</a></div></div>
+<div class="ttc" id="aa35029_html_ab62fe3c6fa9dd60a7fb0075a8cbd057b"><div class="ttname"><a href="../../d9/df9/a35029.html#ab62fe3c6fa9dd60a7fb0075a8cbd057b">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setUsername</a></div><div class="ttdeci">void setUsername(String username)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00077">AbstractInMemoryUserAdapter.java:77</a></div></div>
+<div class="ttc" id="aa35029_html_ab97e13e3ebf7585b96a680fdadb0ea93"><div class="ttname"><a href="../../d9/df9/a35029.html#ab97e13e3ebf7585b96a680fdadb0ea93">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getAttributeStream</a></div><div class="ttdeci">Stream&lt; String &gt; getAttributeStream(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00158">AbstractInMemoryUserAdapter.java:158</a></div></div>
+<div class="ttc" id="aa35029_html_ac3501974766eb7ea8f57227081e39ed6"><div class="ttname"><a href="../../d9/df9/a35029.html#ac3501974766eb7ea8f57227081e39ed6">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.removeRequiredAction</a></div><div class="ttdeci">void removeRequiredAction(RequiredAction action)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00195">AbstractInMemoryUserAdapter.java:195</a></div></div>
+<div class="ttc" id="aa35029_html_ac8285cbc1959bba93f6428e280df420f"><div class="ttname"><a href="../../d9/df9/a35029.html#ac8285cbc1959bba93f6428e280df420f">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.deleteRoleMapping</a></div><div class="ttdeci">void deleteRoleMapping(RoleModel role)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00290">AbstractInMemoryUserAdapter.java:290</a></div></div>
+<div class="ttc" id="aa35029_html_acb373d934a1a26383c45742f5f8f5a3d"><div class="ttname"><a href="../../d9/df9/a35029.html#acb373d934a1a26383c45742f5f8f5a3d">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.equals</a></div><div class="ttdeci">boolean equals(Object o)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00296">AbstractInMemoryUserAdapter.java:296</a></div></div>
+<div class="ttc" id="aa35029_html_acd8282b7a9a3fafcd5be07b0ae2ed9dc"><div class="ttname"><a href="../../d9/df9/a35029.html#acd8282b7a9a3fafcd5be07b0ae2ed9dc">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.leaveGroup</a></div><div class="ttdeci">void leaveGroup(GroupModel group)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00225">AbstractInMemoryUserAdapter.java:225</a></div></div>
+<div class="ttc" id="aa35029_html_acda12f3780cc2674b131762d62b332c4"><div class="ttname"><a href="../../d9/df9/a35029.html#acda12f3780cc2674b131762d62b332c4">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getRoleMappingsStream</a></div><div class="ttdeci">Stream&lt; RoleModel &gt; getRoleMappingsStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00285">AbstractInMemoryUserAdapter.java:285</a></div></div>
+<div class="ttc" id="aa35029_html_ad2f23ab1a92bdce1f7ad38e3bf9cb70b"><div class="ttname"><a href="../../d9/df9/a35029.html#ad2f23ab1a92bdce1f7ad38e3bf9cb70b">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getFederationLink</a></div><div class="ttdeci">String getFederationLink()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00239">AbstractInMemoryUserAdapter.java:239</a></div></div>
+<div class="ttc" id="aa35029_html_ad34f175a7e041f770ac9876b6c5aabb9"><div class="ttname"><a href="../../d9/df9/a35029.html#ad34f175a7e041f770ac9876b6c5aabb9">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getServiceAccountClientLink</a></div><div class="ttdeci">String getServiceAccountClientLink()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00251">AbstractInMemoryUserAdapter.java:251</a></div></div>
+<div class="ttc" id="aa35029_html_ad60e700bcf59cc376972669a95417116"><div class="ttname"><a href="../../d9/df9/a35029.html#ad60e700bcf59cc376972669a95417116">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setEnabled</a></div><div class="ttdeci">void setEnabled(boolean enabled)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00118">AbstractInMemoryUserAdapter.java:118</a></div></div>
+<div class="ttc" id="aa35029_html_ad9686c903ec28dfefab337110e9ba612"><div class="ttname"><a href="../../d9/df9/a35029.html#ad9686c903ec28dfefab337110e9ba612">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.isEnabled</a></div><div class="ttdeci">boolean isEnabled()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00113">AbstractInMemoryUserAdapter.java:113</a></div></div>
+<div class="ttc" id="aa35029_html_adb3643fda897a91dbf30f1107d3c7251"><div class="ttname"><a href="../../d9/df9/a35029.html#adb3643fda897a91dbf30f1107d3c7251">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.hashCode</a></div><div class="ttdeci">int hashCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00305">AbstractInMemoryUserAdapter.java:305</a></div></div>
+<div class="ttc" id="aa35029_html_adca76134f0638729c00d5a57983b2655"><div class="ttname"><a href="../../d9/df9/a35029.html#adca76134f0638729c00d5a57983b2655">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.session</a></div><div class="ttdeci">KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00057">AbstractInMemoryUserAdapter.java:57</a></div></div>
+<div class="ttc" id="aa35029_html_ae0c6c3ea5e1ef1bd6d64d5573cd67cea"><div class="ttname"><a href="../../d9/df9/a35029.html#ae0c6c3ea5e1ef1bd6d64d5573cd67cea">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.readonly</a></div><div class="ttdeci">boolean readonly</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00060">AbstractInMemoryUserAdapter.java:60</a></div></div>
+<div class="ttc" id="aa35029_html_ae58ee2afa7f811491814e5c9f47983e0"><div class="ttname"><a href="../../d9/df9/a35029.html#ae58ee2afa7f811491814e5c9f47983e0">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.setAttribute</a></div><div class="ttdeci">void setAttribute(String name, List&lt; String &gt; values)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00135">AbstractInMemoryUserAdapter.java:135</a></div></div>
+<div class="ttc" id="aa35029_html_ae7f80ec8a60a054f10127d9499cb79c0"><div class="ttname"><a href="../../d9/df9/a35029.html#ae7f80ec8a60a054f10127d9499cb79c0">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.isMemberOf</a></div><div class="ttdeci">boolean isMemberOf(GroupModel group)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00232">AbstractInMemoryUserAdapter.java:232</a></div></div>
+<div class="ttc" id="aa35029_html_ae97da567e4bafbf4dd206b0183611312"><div class="ttname"><a href="../../d9/df9/a35029.html#ae97da567e4bafbf4dd206b0183611312">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.addRequiredAction</a></div><div class="ttdeci">void addRequiredAction(RequiredAction action)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00188">AbstractInMemoryUserAdapter.java:188</a></div></div>
+<div class="ttc" id="aa35029_html_af0a169f77005f8f161c5cb12fe5bb2e5"><div class="ttname"><a href="../../d9/df9/a35029.html#af0a169f77005f8f161c5cb12fe5bb2e5">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.emailVerified</a></div><div class="ttdeci">boolean emailVerified</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00046">AbstractInMemoryUserAdapter.java:46</a></div></div>
+<div class="ttc" id="aa35029_html_af0d74092a78ccc3b053e3c5b80fb7e1f"><div class="ttname"><a href="../../d9/df9/a35029.html#af0d74092a78ccc3b053e3c5b80fb7e1f">org.keycloak.storage.adapter.AbstractInMemoryUserAdapter.getRequiredActionsStream</a></div><div class="ttdeci">Stream&lt; String &gt; getRequiredActionsStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6a/a10157_source.html#l00169">AbstractInMemoryUserAdapter.java:169</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_d33ec78865d284f182f21a651f9a2620.html">storage</a></li><li class="navelem"><a class="el" href="../../dir_4b7a6223bd75e5bc2fc8e0470c558acb.html">adapter</a></li><li class="navelem"><a class="el" href="../../de/d6a/a10157.html">AbstractInMemoryUserAdapter.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

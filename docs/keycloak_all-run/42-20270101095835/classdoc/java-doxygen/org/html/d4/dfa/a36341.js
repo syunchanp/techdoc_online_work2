@@ -1,0 +1,26 @@
+var a36341 =
+[
+    [ "ResourceSetService", "d4/dfa/a36341.html#ad6b4edbdd71b9a19c3fc5b1da5b5c176", null ],
+    [ "audit", "d4/dfa/a36341.html#a0f519bbeb42c98a63770ce1064535df9", null ],
+    [ "audit", "d4/dfa/a36341.html#a0997d4dbf6c5f940290d445f64699655", null ],
+    [ "create", "d4/dfa/a36341.html#a50f9c2a328e714d3904c8b4df63ce837", null ],
+    [ "createPost", "d4/dfa/a36341.html#ad5adf23b6bc914e2cd05bdb49f04ea5c", null ],
+    [ "delete", "d4/dfa/a36341.html#a07dd523928444dc82407713e5c942119", null ],
+    [ "find", "d4/dfa/a36341.html#a41a79c0b8abd9162ad1c9b1b3c51e0f2", null ],
+    [ "find", "d4/dfa/a36341.html#a24263aab675f9cb4cbeea7f69677574f", null ],
+    [ "find", "d4/dfa/a36341.html#a39b126a282e543aa8c4fb9d7281ba25f", null ],
+    [ "findById", "d4/dfa/a36341.html#a4188b98fd09748dc962a697cff7bb814", null ],
+    [ "findById", "d4/dfa/a36341.html#a9128c1d50b153d8a713e478394eb2ce3", null ],
+    [ "getAttributes", "d4/dfa/a36341.html#a9309cffc7c326acd54b32e7849abb72a", null ],
+    [ "getPermissions", "d4/dfa/a36341.html#ab574a1828bd87c5aee1735eb3aff8dbc", null ],
+    [ "getResource", "d4/dfa/a36341.html#a7b5050dcd245df8c4625bef278ade832", null ],
+    [ "getScopes", "d4/dfa/a36341.html#a3ee1cc44545974503f4ca7f3bf2f9711", null ],
+    [ "requireManage", "d4/dfa/a36341.html#a45465cf1c27883aa6f1f40e78825aba8", null ],
+    [ "requireView", "d4/dfa/a36341.html#acdc4422e75a6c8ec00082fa350631821", null ],
+    [ "update", "d4/dfa/a36341.html#a3f032fe2ec7d4e8cf8c74b9b7b2622f0", null ],
+    [ "adminEvent", "d4/dfa/a36341.html#a87def06493be64b451314661ecb8cef2", null ],
+    [ "auth", "d4/dfa/a36341.html#a1ec517d6aa26723849e1e39572acbd0f", null ],
+    [ "authorization", "d4/dfa/a36341.html#a648ab30726f214f1196996ea639a12c6", null ],
+    [ "resourceServer", "d4/dfa/a36341.html#a54dbafd56bbc617351847520ed9aa431", null ],
+    [ "session", "d4/dfa/a36341.html#aeb0866b63f5776235e39a12906e39b89", null ]
+];

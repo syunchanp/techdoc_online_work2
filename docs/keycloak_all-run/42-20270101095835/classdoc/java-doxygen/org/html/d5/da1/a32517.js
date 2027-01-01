@@ -1,0 +1,27 @@
+var a32517 =
+[
+    [ "add", "d5/da1/a32517.html#a4f78f17bad7c58c7baf8ff592c14e3d4", null ],
+    [ "empty", "d5/da1/a32517.html#a17e33959628dc269ff0af7c0d4b1943d", null ],
+    [ "getAdded", "d5/da1/a32517.html#aa84ff7f5c662a8975640f15f2c46c775", null ],
+    [ "getFailed", "d5/da1/a32517.html#ab216e5bc82a8c2d515e53157161600ba", null ],
+    [ "getRemoved", "d5/da1/a32517.html#a35567c9f0603c95835c9ffb32d849159", null ],
+    [ "getStatus", "d5/da1/a32517.html#a1a62aa3edd5884a4eacf3d9fcb02358a", null ],
+    [ "getUpdated", "d5/da1/a32517.html#ac8c2191b359225ec5a4da11be911ba5e", null ],
+    [ "ignored", "d5/da1/a32517.html#af1b01f3cad5488191c3c473ce9832d92", null ],
+    [ "increaseAdded", "d5/da1/a32517.html#ad80fe377a12dc57a55935846e365a0cd", null ],
+    [ "increaseFailed", "d5/da1/a32517.html#a0ebb54b14bd903525d585fc32d18bb96", null ],
+    [ "increaseRemoved", "d5/da1/a32517.html#ae46ba1cc46cc4410de2e1472e0a55208", null ],
+    [ "increaseUpdated", "d5/da1/a32517.html#a2518a4a4d7fae38f035298aa07722284", null ],
+    [ "isIgnored", "d5/da1/a32517.html#ad578d7606c163ddacfaa0b34dc01c3ad", null ],
+    [ "setAdded", "d5/da1/a32517.html#af6ee2d6e9a914ef3208112410ffc641b", null ],
+    [ "setFailed", "d5/da1/a32517.html#a10f70d4ac424ca3088098da900e9ad04", null ],
+    [ "setIgnored", "d5/da1/a32517.html#a03a871ffa98682ca2232c25a7a29a048", null ],
+    [ "setRemoved", "d5/da1/a32517.html#adc83f53cbb2d1f40830a5bed67fc8348", null ],
+    [ "setUpdated", "d5/da1/a32517.html#a31ebcd3e4aea9a05f123d681714aacd9", null ],
+    [ "toString", "d5/da1/a32517.html#a62af7f1e3fc027a7c4368af30542bb6e", null ],
+    [ "added", "d5/da1/a32517.html#a4e56a879a0a074f75eb3924b67001869", null ],
+    [ "failed", "d5/da1/a32517.html#a16122fdf6ccc1daeab65eafd38dab660", null ],
+    [ "ignored", "d5/da1/a32517.html#a9d61a764ecab9e743de97c30f62bfcaa", null ],
+    [ "removed", "d5/da1/a32517.html#a7ba4e437de1e994b8d958d6c1be0a864", null ],
+    [ "updated", "d5/da1/a32517.html#adc76962b043a0baf4a2fd592ba48ece1", null ]
+];

@@ -1,0 +1,25 @@
+var a25205 =
+[
+    [ "SessionEntityWrapper", "d6/dd6/a25205.html#a10bacce287781e6eb67357581342c889", null ],
+    [ "SessionEntityWrapper", "d6/dd6/a25205.html#a105a5565d5e7303656078a04802b0472", null ],
+    [ "SessionEntityWrapper", "d6/dd6/a25205.html#a17805d444e5f63ebd76e013db4a0b850", null ],
+    [ "SessionEntityWrapper", "d6/dd6/a25205.html#aaf32cd783acf3ddce097b1044603547d", null ],
+    [ "create", "d6/dd6/a25205.html#a5abdaad6f6236dc447d2cca4ca1b7690", null ],
+    [ "equals", "d6/dd6/a25205.html#a0faa25cb1a1420a6482d1ab44eb695a4", null ],
+    [ "forTransport", "d6/dd6/a25205.html#ad1a9ec802e769e69c8c8ac9ad150e29d", null ],
+    [ "forTransport", "d6/dd6/a25205.html#abd33012059322d8b7ac1f3358ba82284", null ],
+    [ "getClientIfNeeded", "d6/dd6/a25205.html#a1df838752c2c1605f9d7d0ef7cde0ccd", null ],
+    [ "getEntity", "d6/dd6/a25205.html#a213b6e75d12850383c0b79f4994785a3", null ],
+    [ "getEntityPS", "d6/dd6/a25205.html#aa894da64cd6b93ba8f4b11fa1db6de5e", null ],
+    [ "getLocalMetadata", "d6/dd6/a25205.html#a5e72a92d3f26a0fa1fd436e6fc625511", null ],
+    [ "getLocalMetadataNote", "d6/dd6/a25205.html#a56267f16016c1fbe3e1a6863ce6b6dca", null ],
+    [ "getLocalMetadataNoteInt", "d6/dd6/a25205.html#af09a100e1f6d0de4ce2d0ac60d3700b1", null ],
+    [ "getVersion", "d6/dd6/a25205.html#aa6dfb3c539557ecd52a84a1af243fcc2", null ],
+    [ "hashCode", "d6/dd6/a25205.html#ab8557ec051af284714788e61d1a1397d", null ],
+    [ "isForTransport", "d6/dd6/a25205.html#a8fca631d640cc25e735e0c24d11386c9", null ],
+    [ "putLocalMetadataNoteInt", "d6/dd6/a25205.html#ac0f1d8b663297f6b42ab9484f403934b", null ],
+    [ "toString", "d6/dd6/a25205.html#aafc269a47dbd788fc2e9ed290c65b522", null ],
+    [ "entity", "d6/dd6/a25205.html#abdbe10c77eaa10bfe9d3ccbc2583b2ac", null ],
+    [ "localMetadata", "d6/dd6/a25205.html#aacd7c361e5eae9ed2b7ec509770b3dab", null ],
+    [ "version", "d6/dd6/a25205.html#a304667b7d7b41ff39fc1be53c5f02d17", null ]
+];

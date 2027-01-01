@@ -1,0 +1,26 @@
+var a24601 =
+[
+    [ "PermissionTicketAdapter", "d4/dae/a24601.html#a9798988b4f84ded405e716b3fa1ae87c", null ],
+    [ "getCacheTimestamp", "d4/dae/a24601.html#a37485fd7181087362f1cfda9b4acba81", null ],
+    [ "getCreatedTimestamp", "d4/dae/a24601.html#a816065b4657686b5f343b63567ea0ad9", null ],
+    [ "getDelegateForUpdate", "d4/dae/a24601.html#aa5afbaf18896437705bb5388d0c3af50", null ],
+    [ "getGrantedTimestamp", "d4/dae/a24601.html#acd055f4a9250008c81c8d9bfd3462a99", null ],
+    [ "getId", "d4/dae/a24601.html#a262c63a0bf3249c071d28ddbfa67c4b3", null ],
+    [ "getOwner", "d4/dae/a24601.html#a866966e26b2d7ee2fe65cee4d1c36656", null ],
+    [ "getPolicy", "d4/dae/a24601.html#a04b33f2703d5dbcd0a0d8a36353d498c", null ],
+    [ "getRequester", "d4/dae/a24601.html#a6668d5e65084dde26960db5d0f5babd3", null ],
+    [ "getResource", "d4/dae/a24601.html#a2449a0d56881a1e00d7186d8d96612c2", null ],
+    [ "getResourceServer", "d4/dae/a24601.html#af35111265e1c2341bad5964d803e8f8d", null ],
+    [ "getScope", "d4/dae/a24601.html#a9014d5c78dc5dbfc384b2c844bb78519", null ],
+    [ "hashCode", "d4/dae/a24601.html#ad858db36fc01d27d0e17b71aae6d958f", null ],
+    [ "invalidate", "d4/dae/a24601.html#a36db697310d6e3e7351095971e6d5a6b", null ],
+    [ "invalidateFlag", "d4/dae/a24601.html#ab0c5253d3b5d7227de8c0dca069907fc", null ],
+    [ "isGranted", "d4/dae/a24601.html#a86b7b60f19274374917f4b415aeac4ff", null ],
+    [ "isUpdated", "d4/dae/a24601.html#a5cf9ac33ee71d3ebff3b3ae7bf11439e", null ],
+    [ "setGrantedTimestamp", "d4/dae/a24601.html#a8067cecd14bc8fd20acb2d59763719be", null ],
+    [ "setPolicy", "d4/dae/a24601.html#a229a4ba635ce6a8e05fba65cfb669edc", null ],
+    [ "cached", "d4/dae/a24601.html#a012f77c96455da20167dcc840331d530", null ],
+    [ "cacheSession", "d4/dae/a24601.html#a36c9da40ea0ed71ec67c1dbf2f4c5916", null ],
+    [ "invalidated", "d4/dae/a24601.html#af271924f2586c6b49a0175bf0d42f0c7", null ],
+    [ "updated", "d4/dae/a24601.html#aa6825c980fe579c29789d9440311497e", null ]
+];

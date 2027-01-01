@@ -1,0 +1,516 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/utils/ClosingDoubleStream.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/d5b/a10298_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ClosingDoubleStream.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/d5b/a10298.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2021 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.utils;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.Comparator;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.DoubleSummaryStatistics;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.OptionalDouble;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.PrimitiveIterator;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Spliterator;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.function.BiConsumer;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.function.DoubleBinaryOperator;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.function.DoubleConsumer;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.function.DoubleFunction;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.function.DoublePredicate;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.function.DoubleToIntFunction;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.function.DoubleToLongFunction;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> java.util.function.DoubleUnaryOperator;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> java.util.function.ObjDoubleConsumer;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> java.util.function.Supplier;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> java.util.stream.DoubleStream;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> java.util.stream.IntStream;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> java.util.stream.LongStream;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html">   42</a></span>&#160;<span class="keyword">class </span><a class="code" href="../../dd/d99/a35229.html">ClosingDoubleStream</a> <span class="keyword">implements</span> DoubleStream {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">   46</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(DoubleStream <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        this.delegate = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    @Override</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#acb4483d352f5e658df008bad111fccc4">   51</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#acb4483d352f5e658df008bad111fccc4">filter</a>(DoublePredicate predicate) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.filter(predicate));</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    @Override</div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a5d87989a76b2437eca0bde35cb1ff621">   56</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a5d87989a76b2437eca0bde35cb1ff621">map</a>(DoubleUnaryOperator mapper) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.map(mapper));</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    @Override</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a2039e280019f6afa6c87aeca75004d5e">   61</a></span>&#160;    public &lt;U&gt; Stream&lt;U&gt; <a class="code" href="../../dd/d99/a35229.html#a2039e280019f6afa6c87aeca75004d5e">mapToObj</a>(DoubleFunction&lt;? extends U&gt; mapper) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/dca/a35265.html">ClosingStream&lt;&gt;</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.mapToObj(mapper));</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    @Override</div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#ad6f4cf4c2329f1b42b8566c995b570f0">   66</a></span>&#160;    <span class="keyword">public</span> IntStream <a class="code" href="../../dd/d99/a35229.html#ad6f4cf4c2329f1b42b8566c995b570f0">mapToInt</a>(DoubleToIntFunction mapper) {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/dd4/a35241.html">ClosingIntStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.mapToInt(mapper));</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    @Override</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#af48583479d1b86137c4e2d261c8564fb">   71</a></span>&#160;    <span class="keyword">public</span> LongStream <a class="code" href="../../dd/d99/a35229.html#af48583479d1b86137c4e2d261c8564fb">mapToLong</a>(DoubleToLongFunction mapper) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d17/a35253.html">ClosingLongStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.mapToLong(mapper));</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    @Override</div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a6a608f6091783594502c3283d55c44ed">   76</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a6a608f6091783594502c3283d55c44ed">flatMap</a>(DoubleFunction&lt;? extends DoubleStream&gt; mapper) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.flatMap(mapper));</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    @Override</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a448a5a46d1dcc3b6fdea4165302395d3">   81</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a448a5a46d1dcc3b6fdea4165302395d3">distinct</a>() {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.distinct());</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    @Override</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a8b19da80115121e1c077b4bef981eb2e">   86</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a8b19da80115121e1c077b4bef981eb2e">sorted</a>() {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.sorted());</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a3060a34e8c02675f33ac429cac1a84fb">   91</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a3060a34e8c02675f33ac429cac1a84fb">peek</a>(DoubleConsumer action) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.peek(action));</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    }</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    @Override</div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a092171011bc5b72e9c0c97a270da3df2">   96</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a092171011bc5b72e9c0c97a270da3df2">limit</a>(<span class="keywordtype">long</span> maxSize) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.limit(maxSize));</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    @Override</div>
+<div class="line"><a name="l00101"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a2781fdd25a39d87f935e06503c0eb994">  101</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a2781fdd25a39d87f935e06503c0eb994">skip</a>(<span class="keywordtype">long</span> n) {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.skip(n));</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    @Override</div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a4bf08db70d9754b7d5f8d2ca67c9bc55">  106</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d99/a35229.html#a4bf08db70d9754b7d5f8d2ca67c9bc55">forEach</a>(DoubleConsumer action) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.forEach(action);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    @Override</div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#ad7cdd3b1bf2eaafc6c87391e1b15fffc">  112</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d99/a35229.html#ad7cdd3b1bf2eaafc6c87391e1b15fffc">forEachOrdered</a>(DoubleConsumer action) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.forEachOrdered(action);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    @Override</div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a5b81660cb0a99521d5f745933f1caac1">  118</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">double</span>[] <a class="code" href="../../dd/d99/a35229.html#a5b81660cb0a99521d5f745933f1caac1">toArray</a>() {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <span class="keywordtype">double</span>[] result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.toArray();</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    @Override</div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a354f61a0130d8561a01806434fadfb06">  125</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">double</span> <a class="code" href="../../dd/d99/a35229.html#a354f61a0130d8561a01806434fadfb06">reduce</a>(<span class="keywordtype">double</span> identity, DoubleBinaryOperator op) {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keywordtype">double</span> result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.reduce(identity, op);</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;    @Override</div>
+<div class="line"><a name="l00132"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a78761628232c6085f804581c9d3999e6">  132</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../dd/d99/a35229.html#a78761628232c6085f804581c9d3999e6">reduce</a>(DoubleBinaryOperator op) {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        OptionalDouble result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.reduce(op);</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    @Override</div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#acb4322d2f714dd677e25caae361120c3">  139</a></span>&#160;    public &lt;R&gt; R <a class="code" href="../../dd/d99/a35229.html#acb4322d2f714dd677e25caae361120c3">collect</a>(Supplier&lt;R&gt; supplier, ObjDoubleConsumer&lt;R&gt; accumulator, BiConsumer&lt;R, R&gt; combiner) {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        R result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.collect(supplier, accumulator, combiner);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;    @Override</div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#ad79445c89743fb16f1bd5dc0fd0a7267">  146</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">double</span> <a class="code" href="../../dd/d99/a35229.html#ad79445c89743fb16f1bd5dc0fd0a7267">sum</a>() {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <span class="keywordtype">double</span> result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.sum();</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;    }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;    @Override</div>
+<div class="line"><a name="l00153"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a9fe57aef921d59e961c431a749ea6fed">  153</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../dd/d99/a35229.html#a9fe57aef921d59e961c431a749ea6fed">min</a>() {</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        OptionalDouble result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.min();</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160; </div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;    @Override</div>
+<div class="line"><a name="l00160"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a333f1991da3e48c84ce0a35a201fa76b">  160</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../dd/d99/a35229.html#a333f1991da3e48c84ce0a35a201fa76b">max</a>() {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        OptionalDouble result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.max();</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    }</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160; </div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;    @Override</div>
+<div class="line"><a name="l00167"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a329832599595c57b398b907b79360dc1">  167</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../dd/d99/a35229.html#a329832599595c57b398b907b79360dc1">count</a>() {</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        <span class="keywordtype">long</span> result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.count();</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;    }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;    @Override</div>
+<div class="line"><a name="l00174"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a1e0bfac5f633062a004d6bcb3435ac26">  174</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../dd/d99/a35229.html#a1e0bfac5f633062a004d6bcb3435ac26">average</a>() {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;        OptionalDouble result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.average();</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;    }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160; </div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    @Override</div>
+<div class="line"><a name="l00181"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a1a676e63715e0ffa4c639ab91fca74c8">  181</a></span>&#160;    <span class="keyword">public</span> DoubleSummaryStatistics <a class="code" href="../../dd/d99/a35229.html#a1a676e63715e0ffa4c639ab91fca74c8">summaryStatistics</a>() {</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        DoubleSummaryStatistics result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.summaryStatistics();</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;    }</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160; </div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;    @Override</div>
+<div class="line"><a name="l00188"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a01b6a96868282d24af0906c502797b92">  188</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d99/a35229.html#a01b6a96868282d24af0906c502797b92">anyMatch</a>(DoublePredicate predicate) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        <span class="keywordtype">boolean</span> result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.anyMatch(predicate);</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;    }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160; </div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;    @Override</div>
+<div class="line"><a name="l00195"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a8e6cdd8cd463ba259987b2422222796b">  195</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d99/a35229.html#a8e6cdd8cd463ba259987b2422222796b">allMatch</a>(DoublePredicate predicate) {</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="keywordtype">boolean</span> result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.allMatch(predicate);</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;    }</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160; </div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;    @Override</div>
+<div class="line"><a name="l00202"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a93b9a7ef7e7e376f5d236bc1b26a2c53">  202</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d99/a35229.html#a93b9a7ef7e7e376f5d236bc1b26a2c53">noneMatch</a>(DoublePredicate predicate) {</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        <span class="keywordtype">boolean</span> result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.noneMatch(predicate);</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;    }</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160; </div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;    @Override</div>
+<div class="line"><a name="l00209"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a101cb6029f3059db7472b58ef735d291">  209</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../dd/d99/a35229.html#a101cb6029f3059db7472b58ef735d291">findFirst</a>() {</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        OptionalDouble result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.findFirst();</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;    }</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160; </div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;    @Override</div>
+<div class="line"><a name="l00216"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#afd03d4781cbf2e7620323244d234e286">  216</a></span>&#160;    <span class="keyword">public</span> OptionalDouble <a class="code" href="../../dd/d99/a35229.html#afd03d4781cbf2e7620323244d234e286">findAny</a>() {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;        OptionalDouble result = <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.findAny();</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;    }</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;    @Override</div>
+<div class="line"><a name="l00223"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#ac83d0f90ccf87300c5c398c627cb5251">  223</a></span>&#160;    <span class="keyword">public</span> Stream&lt;Double&gt; <a class="code" href="../../dd/d99/a35229.html#ac83d0f90ccf87300c5c398c627cb5251">boxed</a>() {</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../db/dca/a35265.html">ClosingStream&lt;&gt;</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.boxed());</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;    }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;    @Override</div>
+<div class="line"><a name="l00228"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a83ec2bda3e60486f11ef883c93676013">  228</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a83ec2bda3e60486f11ef883c93676013">sequential</a>() {</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.sequential());</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;    }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;    @Override</div>
+<div class="line"><a name="l00233"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a3890780111658a5ba0aa927f32d72590">  233</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a3890780111658a5ba0aa927f32d72590">parallel</a>() {</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.parallel());</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;    }</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160; </div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;    @Override</div>
+<div class="line"><a name="l00238"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a296e8a0ab81c87449c306339573f471c">  238</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a296e8a0ab81c87449c306339573f471c">unordered</a>() {</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.unordered());</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    }</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160; </div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;    @Override</div>
+<div class="line"><a name="l00243"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a912a339560a976ac32e5b4a9d85cb106">  243</a></span>&#160;    <span class="keyword">public</span> DoubleStream <a class="code" href="../../dd/d99/a35229.html#a912a339560a976ac32e5b4a9d85cb106">onClose</a>(Runnable closeHandler) {</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">ClosingDoubleStream</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.onClose(closeHandler));</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;    }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;    @Override</div>
+<div class="line"><a name="l00248"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">  248</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>() {</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;        <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.close();</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;    }</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160; </div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;    @Override</div>
+<div class="line"><a name="l00253"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a93d87ef0c250df0807355deb5f305244">  253</a></span>&#160;    <span class="keyword">public</span> PrimitiveIterator.OfDouble <a class="code" href="../../dd/d99/a35229.html#a93d87ef0c250df0807355deb5f305244">iterator</a>() {</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d0c/a35233.html">ClosingIterator</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.iterator());</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;    }</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160; </div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;    @Override</div>
+<div class="line"><a name="l00258"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#aee14fea0de094daaae3dbf9b69d95585">  258</a></span>&#160;    <span class="keyword">public</span> Spliterator.OfDouble <a class="code" href="../../dd/d99/a35229.html#aee14fea0de094daaae3dbf9b69d95585">spliterator</a>() {</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d8d/a35237.html">ClosingSpliterator</a>(<a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.spliterator());</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;    }</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160; </div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;    @Override</div>
+<div class="line"><a name="l00263"></a><span class="lineno"><a class="line" href="../../dd/d99/a35229.html#a5e5cd123904fa95534a49cf5912d2a6d">  263</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/d99/a35229.html#a5e5cd123904fa95534a49cf5912d2a6d">isParallel</a>() {</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">delegate</a>.isParallel();</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;    }</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160; </div>
+<div class="line"><a name="l00267"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html">  267</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../dc/d0c/a35233.html">ClosingIterator</a> <span class="keyword">implements</span> PrimitiveIterator.OfDouble {</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160; </div>
+<div class="line"><a name="l00269"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">  269</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> PrimitiveIterator.OfDouble <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>;</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160; </div>
+<div class="line"><a name="l00271"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#a8d436e911b314a480160c838ab6aea33">  271</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../dc/d0c/a35233.html#a8d436e911b314a480160c838ab6aea33">ClosingIterator</a>(PrimitiveIterator.OfDouble <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>) {</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;            this.<a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a> = <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>;</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;        }</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160; </div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;        @Override</div>
+<div class="line"><a name="l00276"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#a1bd5f2536e0ffaef185d35ecbeaf4eed">  276</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d0c/a35233.html#a1bd5f2536e0ffaef185d35ecbeaf4eed">hasNext</a>() {</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;            <span class="keyword">final</span> <span class="keywordtype">boolean</span> res = <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>.hasNext();</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;            <span class="keywordflow">if</span> (! res) {</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;                <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;            }</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;            <span class="keywordflow">return</span> res;</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;        }</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;        @Override</div>
+<div class="line"><a name="l00285"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#a8e30e762f598ec6c4020d5e02d967b32">  285</a></span>&#160;        <span class="keyword">public</span> Double <a class="code" href="../../dc/d0c/a35233.html#a8e30e762f598ec6c4020d5e02d967b32">next</a>() {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>.next();</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        }</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160; </div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;        @Override</div>
+<div class="line"><a name="l00290"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#a73f09b48ba3d5ef6156b7a833bc48c0c">  290</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <span class="keyword">remove</span>() {</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;            <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>.remove();</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;        }</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160; </div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;        @Override</div>
+<div class="line"><a name="l00295"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#adff60b725a0b1076b54d7f722e9df15f">  295</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d0c/a35233.html#adff60b725a0b1076b54d7f722e9df15f">forEachRemaining</a>(DoubleConsumer action) {</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;            <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>.forEachRemaining(action);</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;            <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;        }</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160; </div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        @Override</div>
+<div class="line"><a name="l00301"></a><span class="lineno"><a class="line" href="../../dc/d0c/a35233.html#aba7fef751201e33bb1dad0d99226ae93">  301</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">double</span> <a class="code" href="../../dc/d0c/a35233.html#aba7fef751201e33bb1dad0d99226ae93">nextDouble</a>() {</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">iterator</a>.nextDouble();</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;        }</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;    }</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160; </div>
+<div class="line"><a name="l00306"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html">  306</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">class </span><a class="code" href="../../dc/d8d/a35237.html">ClosingSpliterator</a> <span class="keyword">implements</span> Spliterator.OfDouble {</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160; </div>
+<div class="line"><a name="l00308"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">  308</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> Spliterator.OfDouble <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>;</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160; </div>
+<div class="line"><a name="l00310"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#aed8290b3934efdca53964ff180ae39b5">  310</a></span>&#160;        <span class="keyword">public</span> <a class="code" href="../../dc/d8d/a35237.html#aed8290b3934efdca53964ff180ae39b5">ClosingSpliterator</a>(Spliterator.OfDouble <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>) {</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;            this.<a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a> = <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>;</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;        }</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160; </div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;        @Override</div>
+<div class="line"><a name="l00315"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#a11841f35d323dff1b3e1b9a372e74b1c">  315</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d8d/a35237.html#a11841f35d323dff1b3e1b9a372e74b1c">tryAdvance</a>(DoubleConsumer action) {</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;            <span class="keyword">final</span> <span class="keywordtype">boolean</span> res = <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.tryAdvance(action);</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;            <span class="keywordflow">if</span> (! res) {</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;                <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;            }</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;            <span class="keywordflow">return</span> res;</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;        }</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160; </div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;        @Override</div>
+<div class="line"><a name="l00324"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#ac5860a4c9adf2e97ae0b4c4d5022fb81">  324</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d8d/a35237.html#ac5860a4c9adf2e97ae0b4c4d5022fb81">forEachRemaining</a>(DoubleConsumer action) {</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.forEachRemaining(action);</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;            <a class="code" href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">close</a>();</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;        }</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160; </div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;        @Override</div>
+<div class="line"><a name="l00330"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#a98aa2ef7a917de44800dfbe054eaee9d">  330</a></span>&#160;        <span class="keyword">public</span> Spliterator.OfDouble <a class="code" href="../../dc/d8d/a35237.html#a98aa2ef7a917de44800dfbe054eaee9d">trySplit</a>() {</div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.trySplit();</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;        }</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160; </div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;        @Override</div>
+<div class="line"><a name="l00335"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#acf7587d1c5048e0bba508d045bdf5b17">  335</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../dc/d8d/a35237.html#acf7587d1c5048e0bba508d045bdf5b17">estimateSize</a>() {</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.estimateSize();</div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;        }</div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160; </div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;        @Override</div>
+<div class="line"><a name="l00340"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#ae773f41a51a87304ed9afeaaf753d5ee">  340</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">long</span> <a class="code" href="../../dc/d8d/a35237.html#ae773f41a51a87304ed9afeaaf753d5ee">getExactSizeIfKnown</a>() {</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.getExactSizeIfKnown();</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;        }</div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160; </div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;        @Override</div>
+<div class="line"><a name="l00345"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#a2168b16212bb89e651af2627be2f6fd4">  345</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../dc/d8d/a35237.html#a2168b16212bb89e651af2627be2f6fd4">characteristics</a>() {</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.characteristics();</div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;        }</div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160; </div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;        @Override</div>
+<div class="line"><a name="l00350"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#a8633d3f9a35cb0eaed24b1646b158171">  350</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d8d/a35237.html#a8633d3f9a35cb0eaed24b1646b158171">hasCharacteristics</a>(<span class="keywordtype">int</span> <a class="code" href="../../dc/d8d/a35237.html#a2168b16212bb89e651af2627be2f6fd4">characteristics</a>) {</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.hasCharacteristics(<a class="code" href="../../dc/d8d/a35237.html#a2168b16212bb89e651af2627be2f6fd4">characteristics</a>);</div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;        }</div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160; </div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;        @Override</div>
+<div class="line"><a name="l00355"></a><span class="lineno"><a class="line" href="../../dc/d8d/a35237.html#a553a21a7d20d0ee0e39715f16e7aefee">  355</a></span>&#160;        <span class="keyword">public</span> Comparator&lt;? super Double&gt; <a class="code" href="../../dc/d8d/a35237.html#a553a21a7d20d0ee0e39715f16e7aefee">getComparator</a>() {</div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">spliterator</a>.getComparator();</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;        }</div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160; </div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;    }</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;}</div>
+<div class="ttc" id="aa35229_html"><div class="ttname"><a href="../../dd/d99/a35229.html">org.keycloak.utils.ClosingDoubleStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00042">ClosingDoubleStream.java:42</a></div></div>
+<div class="ttc" id="aa35229_html_a01b6a96868282d24af0906c502797b92"><div class="ttname"><a href="../../dd/d99/a35229.html#a01b6a96868282d24af0906c502797b92">org.keycloak.utils.ClosingDoubleStream.anyMatch</a></div><div class="ttdeci">boolean anyMatch(DoublePredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00188">ClosingDoubleStream.java:188</a></div></div>
+<div class="ttc" id="aa35229_html_a092171011bc5b72e9c0c97a270da3df2"><div class="ttname"><a href="../../dd/d99/a35229.html#a092171011bc5b72e9c0c97a270da3df2">org.keycloak.utils.ClosingDoubleStream.limit</a></div><div class="ttdeci">DoubleStream limit(long maxSize)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00096">ClosingDoubleStream.java:96</a></div></div>
+<div class="ttc" id="aa35229_html_a101cb6029f3059db7472b58ef735d291"><div class="ttname"><a href="../../dd/d99/a35229.html#a101cb6029f3059db7472b58ef735d291">org.keycloak.utils.ClosingDoubleStream.findFirst</a></div><div class="ttdeci">OptionalDouble findFirst()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00209">ClosingDoubleStream.java:209</a></div></div>
+<div class="ttc" id="aa35229_html_a1a676e63715e0ffa4c639ab91fca74c8"><div class="ttname"><a href="../../dd/d99/a35229.html#a1a676e63715e0ffa4c639ab91fca74c8">org.keycloak.utils.ClosingDoubleStream.summaryStatistics</a></div><div class="ttdeci">DoubleSummaryStatistics summaryStatistics()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00181">ClosingDoubleStream.java:181</a></div></div>
+<div class="ttc" id="aa35229_html_a1e0bfac5f633062a004d6bcb3435ac26"><div class="ttname"><a href="../../dd/d99/a35229.html#a1e0bfac5f633062a004d6bcb3435ac26">org.keycloak.utils.ClosingDoubleStream.average</a></div><div class="ttdeci">OptionalDouble average()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00174">ClosingDoubleStream.java:174</a></div></div>
+<div class="ttc" id="aa35229_html_a2039e280019f6afa6c87aeca75004d5e"><div class="ttname"><a href="../../dd/d99/a35229.html#a2039e280019f6afa6c87aeca75004d5e">org.keycloak.utils.ClosingDoubleStream.mapToObj</a></div><div class="ttdeci">public&lt; U &gt; Stream&lt; U &gt; mapToObj(DoubleFunction&lt;? extends U &gt; mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00061">ClosingDoubleStream.java:61</a></div></div>
+<div class="ttc" id="aa35229_html_a2781fdd25a39d87f935e06503c0eb994"><div class="ttname"><a href="../../dd/d99/a35229.html#a2781fdd25a39d87f935e06503c0eb994">org.keycloak.utils.ClosingDoubleStream.skip</a></div><div class="ttdeci">DoubleStream skip(long n)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00101">ClosingDoubleStream.java:101</a></div></div>
+<div class="ttc" id="aa35229_html_a296e8a0ab81c87449c306339573f471c"><div class="ttname"><a href="../../dd/d99/a35229.html#a296e8a0ab81c87449c306339573f471c">org.keycloak.utils.ClosingDoubleStream.unordered</a></div><div class="ttdeci">DoubleStream unordered()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00238">ClosingDoubleStream.java:238</a></div></div>
+<div class="ttc" id="aa35229_html_a3060a34e8c02675f33ac429cac1a84fb"><div class="ttname"><a href="../../dd/d99/a35229.html#a3060a34e8c02675f33ac429cac1a84fb">org.keycloak.utils.ClosingDoubleStream.peek</a></div><div class="ttdeci">DoubleStream peek(DoubleConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00091">ClosingDoubleStream.java:91</a></div></div>
+<div class="ttc" id="aa35229_html_a329832599595c57b398b907b79360dc1"><div class="ttname"><a href="../../dd/d99/a35229.html#a329832599595c57b398b907b79360dc1">org.keycloak.utils.ClosingDoubleStream.count</a></div><div class="ttdeci">long count()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00167">ClosingDoubleStream.java:167</a></div></div>
+<div class="ttc" id="aa35229_html_a333f1991da3e48c84ce0a35a201fa76b"><div class="ttname"><a href="../../dd/d99/a35229.html#a333f1991da3e48c84ce0a35a201fa76b">org.keycloak.utils.ClosingDoubleStream.max</a></div><div class="ttdeci">OptionalDouble max()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00160">ClosingDoubleStream.java:160</a></div></div>
+<div class="ttc" id="aa35229_html_a354f61a0130d8561a01806434fadfb06"><div class="ttname"><a href="../../dd/d99/a35229.html#a354f61a0130d8561a01806434fadfb06">org.keycloak.utils.ClosingDoubleStream.reduce</a></div><div class="ttdeci">double reduce(double identity, DoubleBinaryOperator op)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00125">ClosingDoubleStream.java:125</a></div></div>
+<div class="ttc" id="aa35229_html_a3890780111658a5ba0aa927f32d72590"><div class="ttname"><a href="../../dd/d99/a35229.html#a3890780111658a5ba0aa927f32d72590">org.keycloak.utils.ClosingDoubleStream.parallel</a></div><div class="ttdeci">DoubleStream parallel()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00233">ClosingDoubleStream.java:233</a></div></div>
+<div class="ttc" id="aa35229_html_a448a5a46d1dcc3b6fdea4165302395d3"><div class="ttname"><a href="../../dd/d99/a35229.html#a448a5a46d1dcc3b6fdea4165302395d3">org.keycloak.utils.ClosingDoubleStream.distinct</a></div><div class="ttdeci">DoubleStream distinct()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00081">ClosingDoubleStream.java:81</a></div></div>
+<div class="ttc" id="aa35229_html_a4bf08db70d9754b7d5f8d2ca67c9bc55"><div class="ttname"><a href="../../dd/d99/a35229.html#a4bf08db70d9754b7d5f8d2ca67c9bc55">org.keycloak.utils.ClosingDoubleStream.forEach</a></div><div class="ttdeci">void forEach(DoubleConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00106">ClosingDoubleStream.java:106</a></div></div>
+<div class="ttc" id="aa35229_html_a5b81660cb0a99521d5f745933f1caac1"><div class="ttname"><a href="../../dd/d99/a35229.html#a5b81660cb0a99521d5f745933f1caac1">org.keycloak.utils.ClosingDoubleStream.toArray</a></div><div class="ttdeci">double[] toArray()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00118">ClosingDoubleStream.java:118</a></div></div>
+<div class="ttc" id="aa35229_html_a5d87989a76b2437eca0bde35cb1ff621"><div class="ttname"><a href="../../dd/d99/a35229.html#a5d87989a76b2437eca0bde35cb1ff621">org.keycloak.utils.ClosingDoubleStream.map</a></div><div class="ttdeci">DoubleStream map(DoubleUnaryOperator mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00056">ClosingDoubleStream.java:56</a></div></div>
+<div class="ttc" id="aa35229_html_a5e5cd123904fa95534a49cf5912d2a6d"><div class="ttname"><a href="../../dd/d99/a35229.html#a5e5cd123904fa95534a49cf5912d2a6d">org.keycloak.utils.ClosingDoubleStream.isParallel</a></div><div class="ttdeci">boolean isParallel()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00263">ClosingDoubleStream.java:263</a></div></div>
+<div class="ttc" id="aa35229_html_a6a608f6091783594502c3283d55c44ed"><div class="ttname"><a href="../../dd/d99/a35229.html#a6a608f6091783594502c3283d55c44ed">org.keycloak.utils.ClosingDoubleStream.flatMap</a></div><div class="ttdeci">DoubleStream flatMap(DoubleFunction&lt;? extends DoubleStream &gt; mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00076">ClosingDoubleStream.java:76</a></div></div>
+<div class="ttc" id="aa35229_html_a701bd36546d8240520239010a7f61051"><div class="ttname"><a href="../../dd/d99/a35229.html#a701bd36546d8240520239010a7f61051">org.keycloak.utils.ClosingDoubleStream.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00248">ClosingDoubleStream.java:248</a></div></div>
+<div class="ttc" id="aa35229_html_a78761628232c6085f804581c9d3999e6"><div class="ttname"><a href="../../dd/d99/a35229.html#a78761628232c6085f804581c9d3999e6">org.keycloak.utils.ClosingDoubleStream.reduce</a></div><div class="ttdeci">OptionalDouble reduce(DoubleBinaryOperator op)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00132">ClosingDoubleStream.java:132</a></div></div>
+<div class="ttc" id="aa35229_html_a83ec2bda3e60486f11ef883c93676013"><div class="ttname"><a href="../../dd/d99/a35229.html#a83ec2bda3e60486f11ef883c93676013">org.keycloak.utils.ClosingDoubleStream.sequential</a></div><div class="ttdeci">DoubleStream sequential()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00228">ClosingDoubleStream.java:228</a></div></div>
+<div class="ttc" id="aa35229_html_a8b19da80115121e1c077b4bef981eb2e"><div class="ttname"><a href="../../dd/d99/a35229.html#a8b19da80115121e1c077b4bef981eb2e">org.keycloak.utils.ClosingDoubleStream.sorted</a></div><div class="ttdeci">DoubleStream sorted()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00086">ClosingDoubleStream.java:86</a></div></div>
+<div class="ttc" id="aa35229_html_a8d6cd4d400044da88494d8c841883f55"><div class="ttname"><a href="../../dd/d99/a35229.html#a8d6cd4d400044da88494d8c841883f55">org.keycloak.utils.ClosingDoubleStream.ClosingDoubleStream</a></div><div class="ttdeci">ClosingDoubleStream(DoubleStream delegate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00046">ClosingDoubleStream.java:46</a></div></div>
+<div class="ttc" id="aa35229_html_a8e6cdd8cd463ba259987b2422222796b"><div class="ttname"><a href="../../dd/d99/a35229.html#a8e6cdd8cd463ba259987b2422222796b">org.keycloak.utils.ClosingDoubleStream.allMatch</a></div><div class="ttdeci">boolean allMatch(DoublePredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00195">ClosingDoubleStream.java:195</a></div></div>
+<div class="ttc" id="aa35229_html_a912a339560a976ac32e5b4a9d85cb106"><div class="ttname"><a href="../../dd/d99/a35229.html#a912a339560a976ac32e5b4a9d85cb106">org.keycloak.utils.ClosingDoubleStream.onClose</a></div><div class="ttdeci">DoubleStream onClose(Runnable closeHandler)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00243">ClosingDoubleStream.java:243</a></div></div>
+<div class="ttc" id="aa35229_html_a93b9a7ef7e7e376f5d236bc1b26a2c53"><div class="ttname"><a href="../../dd/d99/a35229.html#a93b9a7ef7e7e376f5d236bc1b26a2c53">org.keycloak.utils.ClosingDoubleStream.noneMatch</a></div><div class="ttdeci">boolean noneMatch(DoublePredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00202">ClosingDoubleStream.java:202</a></div></div>
+<div class="ttc" id="aa35229_html_a93d87ef0c250df0807355deb5f305244"><div class="ttname"><a href="../../dd/d99/a35229.html#a93d87ef0c250df0807355deb5f305244">org.keycloak.utils.ClosingDoubleStream.iterator</a></div><div class="ttdeci">PrimitiveIterator.OfDouble iterator()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00253">ClosingDoubleStream.java:253</a></div></div>
+<div class="ttc" id="aa35229_html_a9fe57aef921d59e961c431a749ea6fed"><div class="ttname"><a href="../../dd/d99/a35229.html#a9fe57aef921d59e961c431a749ea6fed">org.keycloak.utils.ClosingDoubleStream.min</a></div><div class="ttdeci">OptionalDouble min()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00153">ClosingDoubleStream.java:153</a></div></div>
+<div class="ttc" id="aa35229_html_ac83d0f90ccf87300c5c398c627cb5251"><div class="ttname"><a href="../../dd/d99/a35229.html#ac83d0f90ccf87300c5c398c627cb5251">org.keycloak.utils.ClosingDoubleStream.boxed</a></div><div class="ttdeci">Stream&lt; Double &gt; boxed()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00223">ClosingDoubleStream.java:223</a></div></div>
+<div class="ttc" id="aa35229_html_acb4322d2f714dd677e25caae361120c3"><div class="ttname"><a href="../../dd/d99/a35229.html#acb4322d2f714dd677e25caae361120c3">org.keycloak.utils.ClosingDoubleStream.collect</a></div><div class="ttdeci">public&lt; R &gt; R collect(Supplier&lt; R &gt; supplier, ObjDoubleConsumer&lt; R &gt; accumulator, BiConsumer&lt; R, R &gt; combiner)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00139">ClosingDoubleStream.java:139</a></div></div>
+<div class="ttc" id="aa35229_html_acb4483d352f5e658df008bad111fccc4"><div class="ttname"><a href="../../dd/d99/a35229.html#acb4483d352f5e658df008bad111fccc4">org.keycloak.utils.ClosingDoubleStream.filter</a></div><div class="ttdeci">DoubleStream filter(DoublePredicate predicate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00051">ClosingDoubleStream.java:51</a></div></div>
+<div class="ttc" id="aa35229_html_ad6f4cf4c2329f1b42b8566c995b570f0"><div class="ttname"><a href="../../dd/d99/a35229.html#ad6f4cf4c2329f1b42b8566c995b570f0">org.keycloak.utils.ClosingDoubleStream.mapToInt</a></div><div class="ttdeci">IntStream mapToInt(DoubleToIntFunction mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00066">ClosingDoubleStream.java:66</a></div></div>
+<div class="ttc" id="aa35229_html_ad79445c89743fb16f1bd5dc0fd0a7267"><div class="ttname"><a href="../../dd/d99/a35229.html#ad79445c89743fb16f1bd5dc0fd0a7267">org.keycloak.utils.ClosingDoubleStream.sum</a></div><div class="ttdeci">double sum()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00146">ClosingDoubleStream.java:146</a></div></div>
+<div class="ttc" id="aa35229_html_ad7cdd3b1bf2eaafc6c87391e1b15fffc"><div class="ttname"><a href="../../dd/d99/a35229.html#ad7cdd3b1bf2eaafc6c87391e1b15fffc">org.keycloak.utils.ClosingDoubleStream.forEachOrdered</a></div><div class="ttdeci">void forEachOrdered(DoubleConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00112">ClosingDoubleStream.java:112</a></div></div>
+<div class="ttc" id="aa35229_html_aee14fea0de094daaae3dbf9b69d95585"><div class="ttname"><a href="../../dd/d99/a35229.html#aee14fea0de094daaae3dbf9b69d95585">org.keycloak.utils.ClosingDoubleStream.spliterator</a></div><div class="ttdeci">Spliterator.OfDouble spliterator()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00258">ClosingDoubleStream.java:258</a></div></div>
+<div class="ttc" id="aa35229_html_af48583479d1b86137c4e2d261c8564fb"><div class="ttname"><a href="../../dd/d99/a35229.html#af48583479d1b86137c4e2d261c8564fb">org.keycloak.utils.ClosingDoubleStream.mapToLong</a></div><div class="ttdeci">LongStream mapToLong(DoubleToLongFunction mapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00071">ClosingDoubleStream.java:71</a></div></div>
+<div class="ttc" id="aa35229_html_afd03d4781cbf2e7620323244d234e286"><div class="ttname"><a href="../../dd/d99/a35229.html#afd03d4781cbf2e7620323244d234e286">org.keycloak.utils.ClosingDoubleStream.findAny</a></div><div class="ttdeci">OptionalDouble findAny()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00216">ClosingDoubleStream.java:216</a></div></div>
+<div class="ttc" id="aa35229_html_aff8c2d93287ce2b6e5d74b064754f225"><div class="ttname"><a href="../../dd/d99/a35229.html#aff8c2d93287ce2b6e5d74b064754f225">org.keycloak.utils.ClosingDoubleStream.delegate</a></div><div class="ttdeci">final DoubleStream delegate</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00044">ClosingDoubleStream.java:44</a></div></div>
+<div class="ttc" id="aa35233_html"><div class="ttname"><a href="../../dc/d0c/a35233.html">org.keycloak.utils.ClosingDoubleStream.ClosingIterator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00267">ClosingDoubleStream.java:267</a></div></div>
+<div class="ttc" id="aa35233_html_a1bd5f2536e0ffaef185d35ecbeaf4eed"><div class="ttname"><a href="../../dc/d0c/a35233.html#a1bd5f2536e0ffaef185d35ecbeaf4eed">org.keycloak.utils.ClosingDoubleStream.ClosingIterator.hasNext</a></div><div class="ttdeci">boolean hasNext()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00276">ClosingDoubleStream.java:276</a></div></div>
+<div class="ttc" id="aa35233_html_a8d436e911b314a480160c838ab6aea33"><div class="ttname"><a href="../../dc/d0c/a35233.html#a8d436e911b314a480160c838ab6aea33">org.keycloak.utils.ClosingDoubleStream.ClosingIterator.ClosingIterator</a></div><div class="ttdeci">ClosingIterator(PrimitiveIterator.OfDouble iterator)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00271">ClosingDoubleStream.java:271</a></div></div>
+<div class="ttc" id="aa35233_html_a8e30e762f598ec6c4020d5e02d967b32"><div class="ttname"><a href="../../dc/d0c/a35233.html#a8e30e762f598ec6c4020d5e02d967b32">org.keycloak.utils.ClosingDoubleStream.ClosingIterator.next</a></div><div class="ttdeci">Double next()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00285">ClosingDoubleStream.java:285</a></div></div>
+<div class="ttc" id="aa35233_html_ab2897d26651b5ffeb64b839cfd4ee11b"><div class="ttname"><a href="../../dc/d0c/a35233.html#ab2897d26651b5ffeb64b839cfd4ee11b">org.keycloak.utils.ClosingDoubleStream.ClosingIterator.iterator</a></div><div class="ttdeci">final PrimitiveIterator.OfDouble iterator</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00269">ClosingDoubleStream.java:269</a></div></div>
+<div class="ttc" id="aa35233_html_aba7fef751201e33bb1dad0d99226ae93"><div class="ttname"><a href="../../dc/d0c/a35233.html#aba7fef751201e33bb1dad0d99226ae93">org.keycloak.utils.ClosingDoubleStream.ClosingIterator.nextDouble</a></div><div class="ttdeci">double nextDouble()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00301">ClosingDoubleStream.java:301</a></div></div>
+<div class="ttc" id="aa35233_html_adff60b725a0b1076b54d7f722e9df15f"><div class="ttname"><a href="../../dc/d0c/a35233.html#adff60b725a0b1076b54d7f722e9df15f">org.keycloak.utils.ClosingDoubleStream.ClosingIterator.forEachRemaining</a></div><div class="ttdeci">void forEachRemaining(DoubleConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00295">ClosingDoubleStream.java:295</a></div></div>
+<div class="ttc" id="aa35237_html"><div class="ttname"><a href="../../dc/d8d/a35237.html">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00306">ClosingDoubleStream.java:306</a></div></div>
+<div class="ttc" id="aa35237_html_a0aa508c28060a424e5fbaf0a5def4764"><div class="ttname"><a href="../../dc/d8d/a35237.html#a0aa508c28060a424e5fbaf0a5def4764">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.spliterator</a></div><div class="ttdeci">final Spliterator.OfDouble spliterator</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00308">ClosingDoubleStream.java:308</a></div></div>
+<div class="ttc" id="aa35237_html_a11841f35d323dff1b3e1b9a372e74b1c"><div class="ttname"><a href="../../dc/d8d/a35237.html#a11841f35d323dff1b3e1b9a372e74b1c">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.tryAdvance</a></div><div class="ttdeci">boolean tryAdvance(DoubleConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00315">ClosingDoubleStream.java:315</a></div></div>
+<div class="ttc" id="aa35237_html_a2168b16212bb89e651af2627be2f6fd4"><div class="ttname"><a href="../../dc/d8d/a35237.html#a2168b16212bb89e651af2627be2f6fd4">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.characteristics</a></div><div class="ttdeci">int characteristics()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00345">ClosingDoubleStream.java:345</a></div></div>
+<div class="ttc" id="aa35237_html_a553a21a7d20d0ee0e39715f16e7aefee"><div class="ttname"><a href="../../dc/d8d/a35237.html#a553a21a7d20d0ee0e39715f16e7aefee">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.getComparator</a></div><div class="ttdeci">Comparator&lt;? super Double &gt; getComparator()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00355">ClosingDoubleStream.java:355</a></div></div>
+<div class="ttc" id="aa35237_html_a8633d3f9a35cb0eaed24b1646b158171"><div class="ttname"><a href="../../dc/d8d/a35237.html#a8633d3f9a35cb0eaed24b1646b158171">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.hasCharacteristics</a></div><div class="ttdeci">boolean hasCharacteristics(int characteristics)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00350">ClosingDoubleStream.java:350</a></div></div>
+<div class="ttc" id="aa35237_html_a98aa2ef7a917de44800dfbe054eaee9d"><div class="ttname"><a href="../../dc/d8d/a35237.html#a98aa2ef7a917de44800dfbe054eaee9d">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.trySplit</a></div><div class="ttdeci">Spliterator.OfDouble trySplit()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00330">ClosingDoubleStream.java:330</a></div></div>
+<div class="ttc" id="aa35237_html_ac5860a4c9adf2e97ae0b4c4d5022fb81"><div class="ttname"><a href="../../dc/d8d/a35237.html#ac5860a4c9adf2e97ae0b4c4d5022fb81">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.forEachRemaining</a></div><div class="ttdeci">void forEachRemaining(DoubleConsumer action)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00324">ClosingDoubleStream.java:324</a></div></div>
+<div class="ttc" id="aa35237_html_acf7587d1c5048e0bba508d045bdf5b17"><div class="ttname"><a href="../../dc/d8d/a35237.html#acf7587d1c5048e0bba508d045bdf5b17">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.estimateSize</a></div><div class="ttdeci">long estimateSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00335">ClosingDoubleStream.java:335</a></div></div>
+<div class="ttc" id="aa35237_html_ae773f41a51a87304ed9afeaaf753d5ee"><div class="ttname"><a href="../../dc/d8d/a35237.html#ae773f41a51a87304ed9afeaaf753d5ee">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.getExactSizeIfKnown</a></div><div class="ttdeci">long getExactSizeIfKnown()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00340">ClosingDoubleStream.java:340</a></div></div>
+<div class="ttc" id="aa35237_html_aed8290b3934efdca53964ff180ae39b5"><div class="ttname"><a href="../../dc/d8d/a35237.html#aed8290b3934efdca53964ff180ae39b5">org.keycloak.utils.ClosingDoubleStream.ClosingSpliterator.ClosingSpliterator</a></div><div class="ttdeci">ClosingSpliterator(Spliterator.OfDouble spliterator)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d5b/a10298_source.html#l00310">ClosingDoubleStream.java:310</a></div></div>
+<div class="ttc" id="aa35241_html"><div class="ttname"><a href="../../dc/dd4/a35241.html">org.keycloak.utils.ClosingIntStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dad/a10301_source.html#l00043">ClosingIntStream.java:43</a></div></div>
+<div class="ttc" id="aa35253_html"><div class="ttname"><a href="../../d5/d17/a35253.html">org.keycloak.utils.ClosingLongStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d36/a10304_source.html#l00043">ClosingLongStream.java:43</a></div></div>
+<div class="ttc" id="aa35265_html"><div class="ttname"><a href="../../db/dca/a35265.html">org.keycloak.utils.ClosingStream</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/da3/a10307_source.html#l00043">ClosingStream.java:43</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_ac95e74c3a80938b2ace9c87d90b9511.html">utils</a></li><li class="navelem"><a class="el" href="../../d5/d5b/a10298.html">ClosingDoubleStream.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

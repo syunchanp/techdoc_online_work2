@@ -1,0 +1,250 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/utils/RoleResolveUtil.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/de8/a14675_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RoleResolveUtil.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/de8/a14675.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2017 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.utils;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientSessionContext;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AccessToken;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html">   35</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d1/dd4/a42373.html">RoleResolveUtil</a> {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a3c22d147abe3e093065f54e16272357d">   37</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/dd4/a42373.html#a3c22d147abe3e093065f54e16272357d">RESOLVED_ROLES_ATTR</a> = <span class="stringliteral">&quot;RESOLVED_ROLES&quot;</span>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a9ead9c3d36edb5028fc3d770bad0262e">   50</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a> <a class="code" href="../../d1/dd4/a42373.html#a9ead9c3d36edb5028fc3d770bad0262e">getResolvedRealmRoles</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d0/dec/a31809.html">ClientSessionContext</a> clientSessionCtx, <span class="keywordtype">boolean</span> createIfMissing) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> rolesToken = <a class="code" href="../../d1/dd4/a42373.html#a03163804811451eeb2751d9af0ce9b21">getAndCacheResolvedRoles</a>(session, clientSessionCtx);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a> access = rolesToken.<a class="code" href="../../d9/d10/a20545.html#aab09aec2fb5c744f22931ebb38bbcdc4">getRealmAccess</a>();</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <span class="keywordflow">if</span> (access == <span class="keyword">null</span> &amp;&amp; createIfMissing) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            access = <span class="keyword">new</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a>();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            rolesToken.<a class="code" href="../../d9/d10/a20545.html#ad3525d3d7ad90beea102169a402c37ae">setRealmAccess</a>(access);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">return</span> access;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a75af67b47103d668c9ac81de812ae5ee">   73</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a> <a class="code" href="../../d1/dd4/a42373.html#a75af67b47103d668c9ac81de812ae5ee">getResolvedClientRoles</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d0/dec/a31809.html">ClientSessionContext</a> clientSessionCtx, String clientId, <span class="keywordtype">boolean</span> createIfMissing) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> rolesToken = <a class="code" href="../../d1/dd4/a42373.html#a03163804811451eeb2751d9af0ce9b21">getAndCacheResolvedRoles</a>(session, clientSessionCtx);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a> access = rolesToken.<a class="code" href="../../d9/d10/a20545.html#a9c2353ca448faf5ae2405034c2607579">getResourceAccess</a>(clientId);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">if</span> (access == <span class="keyword">null</span> &amp;&amp; createIfMissing) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d1/dd4/a42373.html#a92c697dd5ee3931f5dd5cce2d22e55d4">isUnknownOrDisabledClient</a>(session, clientId)) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                <span class="comment">// Return an object detached from the token, so that the roles added by the caller are neither added</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                <span class="comment">// to the token nor resolved as an audience</span></div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a>();</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            access = rolesToken.<a class="code" href="../../d9/d10/a20545.html#adeb49e897a053bbe4bf92b460916857c">addAccess</a>(clientId);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <span class="keywordflow">return</span> access;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a219d044f36a3bf982ff46f249cd4b218">   99</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Map&lt;String, <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a>&gt; <a class="code" href="../../d1/dd4/a42373.html#a219d044f36a3bf982ff46f249cd4b218">getAllResolvedClientRoles</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d0/dec/a31809.html">ClientSessionContext</a> clientSessionCtx) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d1/dd4/a42373.html#a03163804811451eeb2751d9af0ce9b21">getAndCacheResolvedRoles</a>(session, clientSessionCtx).<a class="code" href="../../d9/d10/a20545.html#a9c2353ca448faf5ae2405034c2607579">getResourceAccess</a>();</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;    }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a03163804811451eeb2751d9af0ce9b21">  103</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> <a class="code" href="../../d1/dd4/a42373.html#a03163804811451eeb2751d9af0ce9b21">getAndCacheResolvedRoles</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d0/dec/a31809.html">ClientSessionContext</a> clientSessionCtx) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client = clientSessionCtx.<a class="code" href="../../d0/dec/a31809.html#ade9d4acc90372cc0195a9538f754eb7c">getClientSession</a>().<a class="code" href="../../dd/d86/a32469.html#a27f03cd518aa86d7b27987b3a67925e7">getClient</a>();</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        String resolvedRolesAttrName = <a class="code" href="../../d1/dd4/a42373.html#a3c22d147abe3e093065f54e16272357d">RESOLVED_ROLES_ATTR</a> + <span class="stringliteral">&quot;:&quot;</span> + clientSessionCtx.<a class="code" href="../../d0/dec/a31809.html#ade9d4acc90372cc0195a9538f754eb7c">getClientSession</a>().<a class="code" href="../../d8/dfe/a31709.html#a791a45529b8baba1fdb5ac21453dfc56">getUserSession</a>().<a class="code" href="../../d6/d3f/a32297.html#af939e997f7dfd272b559a0efae5f55df">getId</a>() + <span class="stringliteral">&quot;:&quot;</span> + client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> token = session.<a class="code" href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">getAttribute</a>(resolvedRolesAttrName, <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.class);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        <span class="keywordflow">if</span> (token == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <a class="code" href="../../d9/d10/a20545.html">AccessToken</a> finalToken = <span class="keyword">new</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>();</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;            clientSessionCtx.<a class="code" href="../../d0/dec/a31809.html#a611cda6ebc5bb766a3a7b9154bd72f19">getRolesStream</a>().forEach(role -&gt; <a class="code" href="../../d1/dd4/a42373.html#a6b1108e090e5a1c56c8b4de29608888d">addToToken</a>(finalToken, role));</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            token = finalToken;</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            session.<a class="code" href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">setAttribute</a>(resolvedRolesAttrName, token);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="keywordflow">return</span> token;</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a92c697dd5ee3931f5dd5cce2d22e55d4">  118</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d1/dd4/a42373.html#a92c697dd5ee3931f5dd5cce2d22e55d4">isUnknownOrDisabledClient</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, String clientId) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm = session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">getRealm</a>();</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client = session.<a class="code" href="../../dd/dde/a31989.html#aa0abdacb5a2dce4ee0dc38023f15a1ed">clients</a>().<a class="code" href="../../d0/d95/a32485.html#afcb0c89d5459c9a44a05821922a6b65d">getClientByClientId</a>(realm, clientId);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> client == <span class="keyword">null</span> || !client.<a class="code" href="../../d4/d9a/a31761.html#a1319c75a987e0836bf6b226176e11a13">isEnabled</a>();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../d1/dd4/a42373.html#a6b1108e090e5a1c56c8b4de29608888d">  124</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/dd4/a42373.html#a6b1108e090e5a1c56c8b4de29608888d">addToToken</a>(<a class="code" href="../../d9/d10/a20545.html">AccessToken</a> token, <a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a> access = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keywordflow">if</span> (role.<a class="code" href="../../d4/d13/a32197.html#aefd4f5ec94db747032a5860d47a31a3b">getContainer</a>() instanceof <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a>) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            access = token.<a class="code" href="../../d9/d10/a20545.html#aab09aec2fb5c744f22931ebb38bbcdc4">getRealmAccess</a>();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            <span class="keywordflow">if</span> (token.<a class="code" href="../../d9/d10/a20545.html#aab09aec2fb5c744f22931ebb38bbcdc4">getRealmAccess</a>() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                access = <span class="keyword">new</span> <a class="code" href="../../d9/d10/a20545.html">AccessToken</a>.<a class="code" href="../../d7/da7/a20549.html">Access</a>();</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                token.<a class="code" href="../../d9/d10/a20545.html#ad3525d3d7ad90beea102169a402c37ae">setRealmAccess</a>(access);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (token.<a class="code" href="../../d9/d10/a20545.html#aab09aec2fb5c744f22931ebb38bbcdc4">getRealmAccess</a>().<a class="code" href="../../d7/da7/a20549.html#a653a7711c7f9c4e9d28ffd37e7a54abf">getRoles</a>() != <span class="keyword">null</span> &amp;&amp; token.<a class="code" href="../../d9/d10/a20545.html#aab09aec2fb5c744f22931ebb38bbcdc4">getRealmAccess</a>().<a class="code" href="../../d7/da7/a20549.html#abb2b39b8de4482b90864a691a97e0f72">isUserInRole</a>(role.<a class="code" href="../../d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2">getName</a>()))</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> app = (<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a>) role.<a class="code" href="../../d4/d13/a32197.html#aefd4f5ec94db747032a5860d47a31a3b">getContainer</a>();</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            <span class="keywordflow">if</span> (app == <span class="keyword">null</span> || !app.<a class="code" href="../../d4/d9a/a31761.html#a1319c75a987e0836bf6b226176e11a13">isEnabled</a>()) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            access = token.<a class="code" href="../../d9/d10/a20545.html#a9c2353ca448faf5ae2405034c2607579">getResourceAccess</a>(app.<a class="code" href="../../d4/d9a/a31761.html#a6a70ff1de0319065c0275c0e7b1f9734">getClientId</a>());</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            <span class="keywordflow">if</span> (access == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                access = token.<a class="code" href="../../d9/d10/a20545.html#adeb49e897a053bbe4bf92b460916857c">addAccess</a>(app.<a class="code" href="../../d4/d9a/a31761.html#a6a70ff1de0319065c0275c0e7b1f9734">getClientId</a>());</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                <span class="keywordflow">if</span> (app.<a class="code" href="../../d4/d9a/a31761.html#add5dc691305f3b060b94148055d46500">isSurrogateAuthRequired</a>()) access.<a class="code" href="../../d7/da7/a20549.html#aff7206a3818ea61cc484f8cbf06cb195">verifyCaller</a>(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (access.isUserInRole(role.<a class="code" href="../../d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2">getName</a>())) <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        }</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        access.addRole(role.<a class="code" href="../../d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2">getName</a>());</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;    }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;}</div>
+<div class="ttc" id="aa20545_html"><div class="ttname"><a href="../../d9/d10/a20545.html">org.keycloak.representations.AccessToken</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00040">AccessToken.java:40</a></div></div>
+<div class="ttc" id="aa20545_html_a9c2353ca448faf5ae2405034c2607579"><div class="ttname"><a href="../../d9/d10/a20545.html#a9c2353ca448faf5ae2405034c2607579">org.keycloak.representations.AccessToken.getResourceAccess</a></div><div class="ttdeci">Map&lt; String, Access &gt; getResourceAccess()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00162">AccessToken.java:162</a></div></div>
+<div class="ttc" id="aa20545_html_aab09aec2fb5c744f22931ebb38bbcdc4"><div class="ttname"><a href="../../d9/d10/a20545.html#aab09aec2fb5c744f22931ebb38bbcdc4">org.keycloak.representations.AccessToken.getRealmAccess</a></div><div class="ttdeci">Access getRealmAccess()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00243">AccessToken.java:243</a></div></div>
+<div class="ttc" id="aa20545_html_ad3525d3d7ad90beea102169a402c37ae"><div class="ttname"><a href="../../d9/d10/a20545.html#ad3525d3d7ad90beea102169a402c37ae">org.keycloak.representations.AccessToken.setRealmAccess</a></div><div class="ttdeci">void setRealmAccess(Access realmAccess)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00247">AccessToken.java:247</a></div></div>
+<div class="ttc" id="aa20545_html_adeb49e897a053bbe4bf92b460916857c"><div class="ttname"><a href="../../d9/d10/a20545.html#adeb49e897a053bbe4bf92b460916857c">org.keycloak.representations.AccessToken.addAccess</a></div><div class="ttdeci">Access addAccess(String service)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00203">AccessToken.java:203</a></div></div>
+<div class="ttc" id="aa20549_html"><div class="ttname"><a href="../../d7/da7/a20549.html">org.keycloak.representations.AccessToken.Access</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00047">AccessToken.java:47</a></div></div>
+<div class="ttc" id="aa20549_html_a653a7711c7f9c4e9d28ffd37e7a54abf"><div class="ttname"><a href="../../d7/da7/a20549.html#a653a7711c7f9c4e9d28ffd37e7a54abf">org.keycloak.representations.AccessToken.Access.getRoles</a></div><div class="ttdeci">Set&lt; String &gt; getRoles()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00066">AccessToken.java:66</a></div></div>
+<div class="ttc" id="aa20549_html_abb2b39b8de4482b90864a691a97e0f72"><div class="ttname"><a href="../../d7/da7/a20549.html#abb2b39b8de4482b90864a691a97e0f72">org.keycloak.representations.AccessToken.Access.isUserInRole</a></div><div class="ttdeci">boolean isUserInRole(String role)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00076">AccessToken.java:76</a></div></div>
+<div class="ttc" id="aa20549_html_aff7206a3818ea61cc484f8cbf06cb195"><div class="ttname"><a href="../../d7/da7/a20549.html#aff7206a3818ea61cc484f8cbf06cb195">org.keycloak.representations.AccessToken.Access.verifyCaller</a></div><div class="ttdeci">Boolean verifyCaller</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d19/a00935_source.html#l00051">AccessToken.java:51</a></div></div>
+<div class="ttc" id="aa31709_html_a791a45529b8baba1fdb5ac21453dfc56"><div class="ttname"><a href="../../d8/dfe/a31709.html#a791a45529b8baba1fdb5ac21453dfc56">org.keycloak.models.AuthenticatedClientSessionModel.getUserSession</a></div><div class="ttdeci">UserSessionModel getUserSession()</div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_a1319c75a987e0836bf6b226176e11a13"><div class="ttname"><a href="../../d4/d9a/a31761.html#a1319c75a987e0836bf6b226176e11a13">org.keycloak.models.ClientModel.isEnabled</a></div><div class="ttdeci">boolean isEnabled()</div></div>
+<div class="ttc" id="aa31761_html_a6a70ff1de0319065c0275c0e7b1f9734"><div class="ttname"><a href="../../d4/d9a/a31761.html#a6a70ff1de0319065c0275c0e7b1f9734">org.keycloak.models.ClientModel.getClientId</a></div><div class="ttdeci">String getClientId()</div></div>
+<div class="ttc" id="aa31761_html_ad30dc8a80cc2c30d8cdb384a7a46620c"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">org.keycloak.models.ClientModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31761_html_add5dc691305f3b060b94148055d46500"><div class="ttname"><a href="../../d4/d9a/a31761.html#add5dc691305f3b060b94148055d46500">org.keycloak.models.ClientModel.isSurrogateAuthRequired</a></div><div class="ttdeci">boolean isSurrogateAuthRequired()</div></div>
+<div class="ttc" id="aa31809_html"><div class="ttname"><a href="../../d0/dec/a31809.html">org.keycloak.models.ClientSessionContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d5e/a08051_source.html#l00030">ClientSessionContext.java:30</a></div></div>
+<div class="ttc" id="aa31809_html_a611cda6ebc5bb766a3a7b9154bd72f19"><div class="ttname"><a href="../../d0/dec/a31809.html#a611cda6ebc5bb766a3a7b9154bd72f19">org.keycloak.models.ClientSessionContext.getRolesStream</a></div><div class="ttdeci">Stream&lt; RoleModel &gt; getRolesStream()</div></div>
+<div class="ttc" id="aa31809_html_ade9d4acc90372cc0195a9538f754eb7c"><div class="ttname"><a href="../../d0/dec/a31809.html#ade9d4acc90372cc0195a9538f754eb7c">org.keycloak.models.ClientSessionContext.getClientSession</a></div><div class="ttdeci">AuthenticatedClientSessionModel getClientSession()</div></div>
+<div class="ttc" id="aa31985_html_a65f96abac3301140a4a6b6eab3931595"><div class="ttname"><a href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">org.keycloak.models.KeycloakContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a10bb4b24814035ddcf3b2692cfc6bcfa"><div class="ttname"><a href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">org.keycloak.models.KeycloakSession.setAttribute</a></div><div class="ttdeci">void setAttribute(String name, Object value)</div></div>
+<div class="ttc" id="aa31989_html_a8874573770b248e309a9cce1c1779791"><div class="ttname"><a href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">org.keycloak.models.KeycloakSession.getAttribute</a></div><div class="ttdeci">Object getAttribute(String attribute)</div></div>
+<div class="ttc" id="aa31989_html_aa0abdacb5a2dce4ee0dc38023f15a1ed"><div class="ttname"><a href="../../dd/dde/a31989.html#aa0abdacb5a2dce4ee0dc38023f15a1ed">org.keycloak.models.KeycloakSession.clients</a></div><div class="ttdeci">ClientProvider clients()</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32197_html"><div class="ttname"><a href="../../d4/d13/a32197.html">org.keycloak.models.RoleModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00030">RoleModel.java:30</a></div></div>
+<div class="ttc" id="aa32197_html_a9ddadade0573441c49e6ed748f8267b2"><div class="ttname"><a href="../../d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2">org.keycloak.models.RoleModel.getName</a></div><div class="ttdeci">String getName()</div></div>
+<div class="ttc" id="aa32197_html_aefd4f5ec94db747032a5860d47a31a3b"><div class="ttname"><a href="../../d4/d13/a32197.html#aefd4f5ec94db747032a5860d47a31a3b">org.keycloak.models.RoleModel.getContainer</a></div><div class="ttdeci">RoleContainerModel getContainer()</div></div>
+<div class="ttc" id="aa32297_html_af939e997f7dfd272b559a0efae5f55df"><div class="ttname"><a href="../../d6/d3f/a32297.html#af939e997f7dfd272b559a0efae5f55df">org.keycloak.models.UserSessionModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32469_html_a27f03cd518aa86d7b27987b3a67925e7"><div class="ttname"><a href="../../dd/d86/a32469.html#a27f03cd518aa86d7b27987b3a67925e7">org.keycloak.sessions.CommonClientSessionModel.getClient</a></div><div class="ttdeci">ClientModel getClient()</div></div>
+<div class="ttc" id="aa32485_html_afcb0c89d5459c9a44a05821922a6b65d"><div class="ttname"><a href="../../d0/d95/a32485.html#afcb0c89d5459c9a44a05821922a6b65d">org.keycloak.storage.client.ClientLookupProvider.getClientByClientId</a></div><div class="ttdeci">ClientModel getClientByClientId(RealmModel realm, String clientId)</div></div>
+<div class="ttc" id="aa42373_html"><div class="ttname"><a href="../../d1/dd4/a42373.html">org.keycloak.utils.RoleResolveUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00035">RoleResolveUtil.java:35</a></div></div>
+<div class="ttc" id="aa42373_html_a03163804811451eeb2751d9af0ce9b21"><div class="ttname"><a href="../../d1/dd4/a42373.html#a03163804811451eeb2751d9af0ce9b21">org.keycloak.utils.RoleResolveUtil.getAndCacheResolvedRoles</a></div><div class="ttdeci">static AccessToken getAndCacheResolvedRoles(KeycloakSession session, ClientSessionContext clientSessionCtx)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00103">RoleResolveUtil.java:103</a></div></div>
+<div class="ttc" id="aa42373_html_a219d044f36a3bf982ff46f249cd4b218"><div class="ttname"><a href="../../d1/dd4/a42373.html#a219d044f36a3bf982ff46f249cd4b218">org.keycloak.utils.RoleResolveUtil.getAllResolvedClientRoles</a></div><div class="ttdeci">static Map&lt; String, AccessToken.Access &gt; getAllResolvedClientRoles(KeycloakSession session, ClientSessionContext clientSessionCtx)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00099">RoleResolveUtil.java:99</a></div></div>
+<div class="ttc" id="aa42373_html_a3c22d147abe3e093065f54e16272357d"><div class="ttname"><a href="../../d1/dd4/a42373.html#a3c22d147abe3e093065f54e16272357d">org.keycloak.utils.RoleResolveUtil.RESOLVED_ROLES_ATTR</a></div><div class="ttdeci">static final String RESOLVED_ROLES_ATTR</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00037">RoleResolveUtil.java:37</a></div></div>
+<div class="ttc" id="aa42373_html_a6b1108e090e5a1c56c8b4de29608888d"><div class="ttname"><a href="../../d1/dd4/a42373.html#a6b1108e090e5a1c56c8b4de29608888d">org.keycloak.utils.RoleResolveUtil.addToToken</a></div><div class="ttdeci">static void addToToken(AccessToken token, RoleModel role)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00124">RoleResolveUtil.java:124</a></div></div>
+<div class="ttc" id="aa42373_html_a75af67b47103d668c9ac81de812ae5ee"><div class="ttname"><a href="../../d1/dd4/a42373.html#a75af67b47103d668c9ac81de812ae5ee">org.keycloak.utils.RoleResolveUtil.getResolvedClientRoles</a></div><div class="ttdeci">static AccessToken.Access getResolvedClientRoles(KeycloakSession session, ClientSessionContext clientSessionCtx, String clientId, boolean createIfMissing)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00073">RoleResolveUtil.java:73</a></div></div>
+<div class="ttc" id="aa42373_html_a92c697dd5ee3931f5dd5cce2d22e55d4"><div class="ttname"><a href="../../d1/dd4/a42373.html#a92c697dd5ee3931f5dd5cce2d22e55d4">org.keycloak.utils.RoleResolveUtil.isUnknownOrDisabledClient</a></div><div class="ttdeci">static boolean isUnknownOrDisabledClient(KeycloakSession session, String clientId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00118">RoleResolveUtil.java:118</a></div></div>
+<div class="ttc" id="aa42373_html_a9ead9c3d36edb5028fc3d770bad0262e"><div class="ttname"><a href="../../d1/dd4/a42373.html#a9ead9c3d36edb5028fc3d770bad0262e">org.keycloak.utils.RoleResolveUtil.getResolvedRealmRoles</a></div><div class="ttdeci">static AccessToken.Access getResolvedRealmRoles(KeycloakSession session, ClientSessionContext clientSessionCtx, boolean createIfMissing)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/de8/a14675_source.html#l00050">RoleResolveUtil.java:50</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_95cb32d84c2c84ffdcb90ff2a97838e2.html">utils</a></li><li class="navelem"><a class="el" href="../../d0/de8/a14675.html">RoleResolveUtil.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/social/openshift/OpenshiftV4IdentityProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d41/a14399_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">OpenshiftV4IdentityProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d41/a14399.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.social.openshift;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.broker.provider.BrokeredIdentityContext;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.broker.provider.IdentityBrokerException;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.broker.social.SocialIdentityProvider;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.connections.httpclient.HttpClientProvider;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventBuilder;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.http.simple.SimpleHttp;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.JsonNode;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.CloseableHttpResponse;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.apache.http.client.methods.HttpGet;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.apache.http.impl.client.CloseableHttpClient;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html">   28</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../df/d50/a41929.html">OpenshiftV4IdentityProvider</a> <span class="keyword">extends</span> <a class="code" href="../../da/de6/a36481.html">AbstractOAuth2IdentityProvider</a>&lt;OpenshiftV4IdentityProviderConfig&gt; implements <a class="code" href="../../d3/d10/a33285.html">SocialIdentityProvider</a>&lt;OpenshiftV4IdentityProviderConfig&gt; {</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a2c2b73fc8416dafb74e441e95a9d4350">   30</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../df/d50/a41929.html#a2c2b73fc8416dafb74e441e95a9d4350">BASE_URL</a> = <span class="stringliteral">&quot;https://api.preview.openshift.com&quot;</span>;</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a9765cc0b7e732522a7c249e26cdb924e">   31</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../df/d50/a41929.html#a9765cc0b7e732522a7c249e26cdb924e">OPENSHIFT_OAUTH_METADATA_ENDPOINT</a> = <span class="stringliteral">&quot;/.well-known/oauth-authorization-server&quot;</span>;</div>
+<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a64457a8e9ee2bb39c66104c28d230076">   32</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../df/d50/a41929.html#a64457a8e9ee2bb39c66104c28d230076">PROFILE_RESOURCE</a> = <span class="stringliteral">&quot;/apis/user.openshift.io/v1/users/~&quot;</span>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a62792db367f40ee31f285ea8a49e3c32">   33</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../df/d50/a41929.html#a62792db367f40ee31f285ea8a49e3c32">DEFAULT_SCOPE</a> = <span class="stringliteral">&quot;user:info&quot;</span>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a6964cf3c97bdb16bf24997f4f9f8bdf1">   34</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../df/d50/a41929.html#a6964cf3c97bdb16bf24997f4f9f8bdf1">KUBEADM_NAME</a> = <span class="stringliteral">&quot;kube:admin&quot;</span>;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#aa24feb6f0ed3e31e5f0f06f000900299">   36</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d50/a41929.html#aa24feb6f0ed3e31e5f0f06f000900299">OpenshiftV4IdentityProvider</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>, <a class="code" href="../../d4/ddd/a41933.html">OpenshiftV4IdentityProviderConfig</a> <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        super(<a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>, <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="keyword">final</span> String baseUrl = Optional.ofNullable(<a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>.getBaseUrl()).orElse(<a class="code" href="../../df/d50/a41929.html#a2c2b73fc8416dafb74e441e95a9d4350">BASE_URL</a>);</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        Map&lt;String, Object&gt; oauthDescriptor = <a class="code" href="../../df/d50/a41929.html#a3fe57152ab1172e03fe096f981d50463">getAuthJson</a>(<a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>, <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>.getBaseUrl());</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        <a class="code" href="../../da/de6/a36481.html#a33c4592387cf37be2d0634d14ed95833">logger</a>.debugv(<span class="stringliteral">&quot;Openshift v4 OAuth descriptor: {0}&quot;</span>, oauthDescriptor);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>.setAuthorizationUrl((String) oauthDescriptor.get(<span class="stringliteral">&quot;authorization_endpoint&quot;</span>));</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>.setTokenUrl((String) oauthDescriptor.get(<span class="stringliteral">&quot;token_endpoint&quot;</span>));</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <a class="code" href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">config</a>.setUserInfoUrl(baseUrl + <a class="code" href="../../df/d50/a41929.html#a64457a8e9ee2bb39c66104c28d230076">PROFILE_RESOURCE</a>);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    }</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a3fe57152ab1172e03fe096f981d50463">   46</a></span>&#160;    Map&lt;String, Object&gt; <a class="code" href="../../df/d50/a41929.html#a3fe57152ab1172e03fe096f981d50463">getAuthJson</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>, String baseUrl) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        CloseableHttpClient httpClient = <a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../db/d26/a33421.html">HttpClientProvider</a>.class).getHttpClient();</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        HttpGet getRequest = <span class="keyword">new</span> HttpGet(baseUrl + <a class="code" href="../../df/d50/a41929.html#a9765cc0b7e732522a7c249e26cdb924e">OPENSHIFT_OAUTH_METADATA_ENDPOINT</a>);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        getRequest.addHeader(<span class="stringliteral">&quot;accept&quot;</span>, <span class="stringliteral">&quot;application/json&quot;</span>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">try</span> (CloseableHttpResponse response = httpClient.execute(getRequest)) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            <span class="keywordflow">if</span> (response.getStatusLine().getStatusCode() != 200) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed : HTTP error code : &quot;</span> + response.getStatusLine().getStatusCode());</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;            }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> ObjectMapper().readValue(response.getEntity().getContent(), Map.class);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../db/dc7/a33205.html">IdentityBrokerException</a>(<span class="stringliteral">&quot;Could not initialize oAuth metadata&quot;</span>, e);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    @Override</div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a8e24ffa7900ab94aab1768db9fb98c40">   62</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../df/d50/a41929.html#a8e24ffa7900ab94aab1768db9fb98c40">getDefaultScopes</a>() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../df/d50/a41929.html#a62792db367f40ee31f285ea8a49e3c32">DEFAULT_SCOPE</a>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    @Override</div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a64eb77940e0d4bcd6af21159477a558e">   67</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> <a class="code" href="../../df/d50/a41929.html#a64eb77940e0d4bcd6af21159477a558e">doGetFederatedIdentity</a>(String accessToken) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keyword">final</span> JsonNode profile = <a class="code" href="../../df/d50/a41929.html#ae7fd7e7d1a9d735b865f38e7227e0a73">fetchProfile</a>(accessToken);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keyword">final</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> user = <a class="code" href="../../df/d50/a41929.html#ab81a84036c62887424d7cae9195c879d">extractUserContext</a>(profile);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            <a class="code" href="../../dc/dac/a36521.html">AbstractJsonUserAttributeMapper</a>.<a class="code" href="../../dc/dac/a36521.html#a08d3c260ef7f57ae9c6d0adb6a5b2d31">storeUserProfileForMapper</a>(user, profile, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getAlias());</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            <span class="keywordflow">return</span> user;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../db/dc7/a33205.html">IdentityBrokerException</a>(<span class="stringliteral">&quot;Could not obtain user profile from Openshift.&quot;</span>, e);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#ab81a84036c62887424d7cae9195c879d">   78</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> <a class="code" href="../../df/d50/a41929.html#ab81a84036c62887424d7cae9195c879d">extractUserContext</a>(JsonNode profile) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        JsonNode metadata = profile.get(<span class="stringliteral">&quot;metadata&quot;</span>);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <a class="code" href="../../da/de6/a36481.html#a33c4592387cf37be2d0634d14ed95833">logger</a>.debugv(<span class="stringliteral">&quot;extractUserContext: metadata = {0}&quot;</span>, metadata);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keyword">final</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> user = <span class="keyword">new</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a>(</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(metadata, <span class="stringliteral">&quot;uid&quot;</span>) != <span class="keyword">null</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                        ? <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(metadata, <span class="stringliteral">&quot;uid&quot;</span>)</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                        : <a class="code" href="../../df/d50/a41929.html#a5cc38eb72adba83febf3d629baa9049c">tryGetKubeAdmin</a>(metadata)</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        , <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>());</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        user.<a class="code" href="../../dc/d09/a33173.html#af987ff993310c0facf9361d3d0d0fb55">setUsername</a>(<a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(metadata, <span class="stringliteral">&quot;name&quot;</span>));</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        user.<a class="code" href="../../dc/d09/a33173.html#a59feae0d045bfe28af9fd42ced944bdc">setName</a>(<a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(profile, <span class="stringliteral">&quot;fullName&quot;</span>));</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        user.<a class="code" href="../../dc/d09/a33173.html#ae140f77719a2a36abe40f694bc8ffb78">setIdp</a>(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> user;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a5cc38eb72adba83febf3d629baa9049c">   92</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../df/d50/a41929.html#a5cc38eb72adba83febf3d629baa9049c">tryGetKubeAdmin</a>(JsonNode metadata) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        String nameProperty = <a class="code" href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">getJsonProperty</a>(metadata, <span class="stringliteral">&quot;name&quot;</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="keywordflow">if</span>(!<a class="code" href="../../df/d50/a41929.html#a6964cf3c97bdb16bf24997f4f9f8bdf1">KUBEADM_NAME</a>.equals(nameProperty)){</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> nameProperty;</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#ae7fd7e7d1a9d735b865f38e7227e0a73">  100</a></span>&#160;    <span class="keyword">private</span> JsonNode <a class="code" href="../../df/d50/a41929.html#ae7fd7e7d1a9d735b865f38e7227e0a73">fetchProfile</a>(String accessToken) <span class="keywordflow">throws</span> IOException {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a>.<a class="code" href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">create</a>(<a class="code" href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">session</a>).<a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(<a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getUserInfoUrl())</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">header</a>(<span class="stringliteral">&quot;Authorization&quot;</span>, <span class="stringliteral">&quot;Bearer &quot;</span> + accessToken)</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;                .<a class="code" href="../../d4/dd1/a33849.html#a63e93a30c41f5d9c3a991b38b01aecc5">asJson</a>();</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    @Override</div>
+<div class="line"><a name="l00107"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a54caaf96226962300ab782863eceb788">  107</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">boolean</span> <a class="code" href="../../df/d50/a41929.html#a54caaf96226962300ab782863eceb788">supportsExternalExchange</a>() {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;    }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    @Override</div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#ab8d9407c06f8498ed6b778a40583811e">  112</a></span>&#160;    <span class="keyword">protected</span> String <a class="code" href="../../df/d50/a41929.html#ab8d9407c06f8498ed6b778a40583811e">getProfileEndpointForValidation</a>(<a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> event) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getUserInfoUrl();</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    @Override</div>
+<div class="line"><a name="l00117"></a><span class="lineno"><a class="line" href="../../df/d50/a41929.html#a4586d7ca6e3f3e488a8fa1a7673576b9">  117</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> <a class="code" href="../../df/d50/a41929.html#a4586d7ca6e3f3e488a8fa1a7673576b9">extractIdentityFromProfile</a>(<a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> event, JsonNode profile) {</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        <span class="keyword">final</span> <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> user = <a class="code" href="../../df/d50/a41929.html#ab81a84036c62887424d7cae9195c879d">extractUserContext</a>(profile);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <a class="code" href="../../dc/dac/a36521.html">AbstractJsonUserAttributeMapper</a>.<a class="code" href="../../dc/dac/a36521.html#a08d3c260ef7f57ae9c6d0adb6a5b2d31">storeUserProfileForMapper</a>(user, profile, <a class="code" href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">getConfig</a>().getAlias());</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">return</span> user;</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;}</div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa33157_html_a066075a4759e183469c2e90c7eb72b77"><div class="ttname"><a href="../../db/d15/a33157.html#a066075a4759e183469c2e90c7eb72b77">org.keycloak.broker.provider.AbstractIdentityProvider.config</a></div><div class="ttdeci">final C config</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d22/a08855_source.html#l00064">AbstractIdentityProvider.java:64</a></div></div>
+<div class="ttc" id="aa33157_html_acd4843fc9e35b628902f7ba6f87a8c34"><div class="ttname"><a href="../../db/d15/a33157.html#acd4843fc9e35b628902f7ba6f87a8c34">org.keycloak.broker.provider.AbstractIdentityProvider.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d22/a08855_source.html#l00063">AbstractIdentityProvider.java:63</a></div></div>
+<div class="ttc" id="aa33173_html"><div class="ttname"><a href="../../dc/d09/a33173.html">org.keycloak.broker.provider.BrokeredIdentityContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00040">BrokeredIdentityContext.java:40</a></div></div>
+<div class="ttc" id="aa33173_html_a59feae0d045bfe28af9fd42ced944bdc"><div class="ttname"><a href="../../dc/d09/a33173.html#a59feae0d045bfe28af9fd42ced944bdc">org.keycloak.broker.provider.BrokeredIdentityContext.setName</a></div><div class="ttdeci">void setName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00349">BrokeredIdentityContext.java:349</a></div></div>
+<div class="ttc" id="aa33173_html_ae140f77719a2a36abe40f694bc8ffb78"><div class="ttname"><a href="../../dc/d09/a33173.html#ae140f77719a2a36abe40f694bc8ffb78">org.keycloak.broker.provider.BrokeredIdentityContext.setIdp</a></div><div class="ttdeci">void setIdp(UserAuthenticationIdentityProvider&lt;?&gt; idp)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00175">BrokeredIdentityContext.java:175</a></div></div>
+<div class="ttc" id="aa33173_html_af987ff993310c0facf9361d3d0d0fb55"><div class="ttname"><a href="../../dc/d09/a33173.html#af987ff993310c0facf9361d3d0d0fb55">org.keycloak.broker.provider.BrokeredIdentityContext.setUsername</a></div><div class="ttdeci">void setUsername(String username)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00113">BrokeredIdentityContext.java:113</a></div></div>
+<div class="ttc" id="aa33205_html"><div class="ttname"><a href="../../db/dc7/a33205.html">org.keycloak.broker.provider.IdentityBrokerException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/df5/a08888_source.html#l00022">IdentityBrokerException.java:22</a></div></div>
+<div class="ttc" id="aa33285_html"><div class="ttname"><a href="../../d3/d10/a33285.html">org.keycloak.broker.social.SocialIdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dbd/a08942_source.html#l00025">SocialIdentityProvider.java:25</a></div></div>
+<div class="ttc" id="aa33421_html"><div class="ttname"><a href="../../db/d26/a33421.html">org.keycloak.connections.httpclient.HttpClientProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d15/a09044_source.html#l00030">HttpClientProvider.java:30</a></div></div>
+<div class="ttc" id="aa33693_html"><div class="ttname"><a href="../../d4/dcb/a33693.html">org.keycloak.events.EventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00049">EventBuilder.java:49</a></div></div>
+<div class="ttc" id="aa33841_html"><div class="ttname"><a href="../../d6/d03/a33841.html">org.keycloak.http.simple.SimpleHttp</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00011">SimpleHttp.java:11</a></div></div>
+<div class="ttc" id="aa33841_html_a6842e9756523a12d569ad55c9d449632"><div class="ttname"><a href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">org.keycloak.http.simple.SimpleHttp.create</a></div><div class="ttdeci">static SimpleHttp create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00026">SimpleHttp.java:26</a></div></div>
+<div class="ttc" id="aa33841_html_a9fa02682e912f39f8638c84c7f6c76fc"><div class="ttname"><a href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">org.keycloak.http.simple.SimpleHttp.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00054">SimpleHttp.java:54</a></div></div>
+<div class="ttc" id="aa33849_html_a60734736ab02059f77f1bc0260b4693a"><div class="ttname"><a href="../../d4/dd1/a33849.html#a60734736ab02059f77f1bc0260b4693a">org.keycloak.http.simple.SimpleHttpRequest.header</a></div><div class="ttdeci">SimpleHttpRequest header(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00083">SimpleHttpRequest.java:83</a></div></div>
+<div class="ttc" id="aa33849_html_a63e93a30c41f5d9c3a991b38b01aecc5"><div class="ttname"><a href="../../d4/dd1/a33849.html#a63e93a30c41f5d9c3a991b38b01aecc5">org.keycloak.http.simple.SimpleHttpRequest.asJson</a></div><div class="ttdeci">JsonNode asJson()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00168">SimpleHttpRequest.java:168</a></div></div>
+<div class="ttc" id="aa36481_html"><div class="ttname"><a href="../../da/de6/a36481.html">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00120">AbstractOAuth2IdentityProvider.java:120</a></div></div>
+<div class="ttc" id="aa36481_html_a010b720290b63331f6f13698cf83076a"><div class="ttname"><a href="../../da/de6/a36481.html#a010b720290b63331f6f13698cf83076a">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.getJsonProperty</a></div><div class="ttdeci">String getJsonProperty(JsonNode jsonNode, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00610">AbstractOAuth2IdentityProvider.java:610</a></div></div>
+<div class="ttc" id="aa36481_html_a33c4592387cf37be2d0634d14ed95833"><div class="ttname"><a href="../../da/de6/a36481.html#a33c4592387cf37be2d0634d14ed95833">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00121">AbstractOAuth2IdentityProvider.java:121</a></div></div>
+<div class="ttc" id="aa36481_html_aa414da865ca52f01721b78b87993b536"><div class="ttname"><a href="../../da/de6/a36481.html#aa414da865ca52f01721b78b87993b536">org.keycloak.broker.oidc.AbstractOAuth2IdentityProvider.getConfig</a></div><div class="ttdeci">C getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da1/a11027_source.html#l00345">AbstractOAuth2IdentityProvider.java:345</a></div></div>
+<div class="ttc" id="aa36521_html"><div class="ttname"><a href="../../dc/dac/a36521.html">org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d7b/a11048_source.html#l00048">AbstractJsonUserAttributeMapper.java:48</a></div></div>
+<div class="ttc" id="aa36521_html_a08d3c260ef7f57ae9c6d0adb6a5b2d31"><div class="ttname"><a href="../../dc/dac/a36521.html#a08d3c260ef7f57ae9c6d0adb6a5b2d31">org.keycloak.broker.oidc.mappers.AbstractJsonUserAttributeMapper.storeUserProfileForMapper</a></div><div class="ttdeci">static void storeUserProfileForMapper(BrokeredIdentityContext user, JsonNode profile, String provider)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d7b/a11048_source.html#l00101">AbstractJsonUserAttributeMapper.java:101</a></div></div>
+<div class="ttc" id="aa41929_html"><div class="ttname"><a href="../../df/d50/a41929.html">org.keycloak.social.openshift.OpenshiftV4IdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00028">OpenshiftV4IdentityProvider.java:28</a></div></div>
+<div class="ttc" id="aa41929_html_a2c2b73fc8416dafb74e441e95a9d4350"><div class="ttname"><a href="../../df/d50/a41929.html#a2c2b73fc8416dafb74e441e95a9d4350">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.BASE_URL</a></div><div class="ttdeci">static final String BASE_URL</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00030">OpenshiftV4IdentityProvider.java:30</a></div></div>
+<div class="ttc" id="aa41929_html_a3fe57152ab1172e03fe096f981d50463"><div class="ttname"><a href="../../df/d50/a41929.html#a3fe57152ab1172e03fe096f981d50463">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.getAuthJson</a></div><div class="ttdeci">Map&lt; String, Object &gt; getAuthJson(KeycloakSession session, String baseUrl)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00046">OpenshiftV4IdentityProvider.java:46</a></div></div>
+<div class="ttc" id="aa41929_html_a4586d7ca6e3f3e488a8fa1a7673576b9"><div class="ttname"><a href="../../df/d50/a41929.html#a4586d7ca6e3f3e488a8fa1a7673576b9">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.extractIdentityFromProfile</a></div><div class="ttdeci">BrokeredIdentityContext extractIdentityFromProfile(EventBuilder event, JsonNode profile)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00117">OpenshiftV4IdentityProvider.java:117</a></div></div>
+<div class="ttc" id="aa41929_html_a54caaf96226962300ab782863eceb788"><div class="ttname"><a href="../../df/d50/a41929.html#a54caaf96226962300ab782863eceb788">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.supportsExternalExchange</a></div><div class="ttdeci">boolean supportsExternalExchange()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00107">OpenshiftV4IdentityProvider.java:107</a></div></div>
+<div class="ttc" id="aa41929_html_a5cc38eb72adba83febf3d629baa9049c"><div class="ttname"><a href="../../df/d50/a41929.html#a5cc38eb72adba83febf3d629baa9049c">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.tryGetKubeAdmin</a></div><div class="ttdeci">String tryGetKubeAdmin(JsonNode metadata)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00092">OpenshiftV4IdentityProvider.java:92</a></div></div>
+<div class="ttc" id="aa41929_html_a62792db367f40ee31f285ea8a49e3c32"><div class="ttname"><a href="../../df/d50/a41929.html#a62792db367f40ee31f285ea8a49e3c32">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.DEFAULT_SCOPE</a></div><div class="ttdeci">static final String DEFAULT_SCOPE</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00033">OpenshiftV4IdentityProvider.java:33</a></div></div>
+<div class="ttc" id="aa41929_html_a64457a8e9ee2bb39c66104c28d230076"><div class="ttname"><a href="../../df/d50/a41929.html#a64457a8e9ee2bb39c66104c28d230076">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.PROFILE_RESOURCE</a></div><div class="ttdeci">static final String PROFILE_RESOURCE</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00032">OpenshiftV4IdentityProvider.java:32</a></div></div>
+<div class="ttc" id="aa41929_html_a64eb77940e0d4bcd6af21159477a558e"><div class="ttname"><a href="../../df/d50/a41929.html#a64eb77940e0d4bcd6af21159477a558e">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.doGetFederatedIdentity</a></div><div class="ttdeci">BrokeredIdentityContext doGetFederatedIdentity(String accessToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00067">OpenshiftV4IdentityProvider.java:67</a></div></div>
+<div class="ttc" id="aa41929_html_a6964cf3c97bdb16bf24997f4f9f8bdf1"><div class="ttname"><a href="../../df/d50/a41929.html#a6964cf3c97bdb16bf24997f4f9f8bdf1">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.KUBEADM_NAME</a></div><div class="ttdeci">static final String KUBEADM_NAME</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00034">OpenshiftV4IdentityProvider.java:34</a></div></div>
+<div class="ttc" id="aa41929_html_a8e24ffa7900ab94aab1768db9fb98c40"><div class="ttname"><a href="../../df/d50/a41929.html#a8e24ffa7900ab94aab1768db9fb98c40">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.getDefaultScopes</a></div><div class="ttdeci">String getDefaultScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00062">OpenshiftV4IdentityProvider.java:62</a></div></div>
+<div class="ttc" id="aa41929_html_a9765cc0b7e732522a7c249e26cdb924e"><div class="ttname"><a href="../../df/d50/a41929.html#a9765cc0b7e732522a7c249e26cdb924e">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.OPENSHIFT_OAUTH_METADATA_ENDPOINT</a></div><div class="ttdeci">static final String OPENSHIFT_OAUTH_METADATA_ENDPOINT</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00031">OpenshiftV4IdentityProvider.java:31</a></div></div>
+<div class="ttc" id="aa41929_html_aa24feb6f0ed3e31e5f0f06f000900299"><div class="ttname"><a href="../../df/d50/a41929.html#aa24feb6f0ed3e31e5f0f06f000900299">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.OpenshiftV4IdentityProvider</a></div><div class="ttdeci">OpenshiftV4IdentityProvider(KeycloakSession session, OpenshiftV4IdentityProviderConfig config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00036">OpenshiftV4IdentityProvider.java:36</a></div></div>
+<div class="ttc" id="aa41929_html_ab81a84036c62887424d7cae9195c879d"><div class="ttname"><a href="../../df/d50/a41929.html#ab81a84036c62887424d7cae9195c879d">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.extractUserContext</a></div><div class="ttdeci">BrokeredIdentityContext extractUserContext(JsonNode profile)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00078">OpenshiftV4IdentityProvider.java:78</a></div></div>
+<div class="ttc" id="aa41929_html_ab8d9407c06f8498ed6b778a40583811e"><div class="ttname"><a href="../../df/d50/a41929.html#ab8d9407c06f8498ed6b778a40583811e">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.getProfileEndpointForValidation</a></div><div class="ttdeci">String getProfileEndpointForValidation(EventBuilder event)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00112">OpenshiftV4IdentityProvider.java:112</a></div></div>
+<div class="ttc" id="aa41929_html_ae7fd7e7d1a9d735b865f38e7227e0a73"><div class="ttname"><a href="../../df/d50/a41929.html#ae7fd7e7d1a9d735b865f38e7227e0a73">org.keycloak.social.openshift.OpenshiftV4IdentityProvider.fetchProfile</a></div><div class="ttdeci">JsonNode fetchProfile(String accessToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d41/a14399_source.html#l00100">OpenshiftV4IdentityProvider.java:100</a></div></div>
+<div class="ttc" id="aa41933_html"><div class="ttname"><a href="../../d4/ddd/a41933.html">org.keycloak.social.openshift.OpenshiftV4IdentityProviderConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d82/a14402_source.html#l00015">OpenshiftV4IdentityProviderConfig.java:15</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4b579828f203b9c1697c03e694d0bdae.html">social</a></li><li class="navelem"><a class="el" href="../../dir_b6345c30c286c61e1c3162ff963f53c2.html">openshift</a></li><li class="navelem"><a class="el" href="../../d0/d41/a14399.html">OpenshiftV4IdentityProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

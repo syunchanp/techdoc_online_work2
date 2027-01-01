@@ -1,0 +1,227 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oidc/utils/PairwiseSubMapperValidator.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d85/a13028_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PairwiseSubMapperValidator.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d85/a13028.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oidc.utils;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.net.URISyntaxException;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.connections.httpclient.HttpClientProvider;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.ProtocolMapperModel;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.ProtocolMapperConfigException;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.mappers.PairwiseSubMapperHelper;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html">   22</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d1/d2a/a39517.html">PairwiseSubMapperValidator</a> {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#ae1516cc8c979f1608671697709810160">   24</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d2a/a39517.html#ae1516cc8c979f1608671697709810160">PAIRWISE_MALFORMED_CLIENT_REDIRECT_URI</a> = <span class="stringliteral">&quot;pairwiseMalformedClientRedirectURI&quot;</span>;</div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#ac7cc35b08c6c290067fdeeb7db7b98c3">   25</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d2a/a39517.html#ac7cc35b08c6c290067fdeeb7db7b98c3">PAIRWISE_CLIENT_REDIRECT_URIS_MISSING_HOST</a> = <span class="stringliteral">&quot;pairwiseClientRedirectURIsMissingHost&quot;</span>;</div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#abd6fd93df70b69a49d56a2ea62e52d9b">   26</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d2a/a39517.html#abd6fd93df70b69a49d56a2ea62e52d9b">PAIRWISE_CLIENT_REDIRECT_URIS_MULTIPLE_HOSTS</a> = <span class="stringliteral">&quot;pairwiseClientRedirectURIsMultipleHosts&quot;</span>;</div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#add632470ca8350e1b5ef9e73afef184f">   27</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d2a/a39517.html#add632470ca8350e1b5ef9e73afef184f">PAIRWISE_MALFORMED_SECTOR_IDENTIFIER_URI</a> = <span class="stringliteral">&quot;pairwiseMalformedSectorIdentifierURI&quot;</span>;</div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#ad6c5845aef7ab7a8af635d1727c4b454">   28</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d2a/a39517.html#ad6c5845aef7ab7a8af635d1727c4b454">PAIRWISE_FAILED_TO_GET_REDIRECT_URIS</a> = <span class="stringliteral">&quot;pairwiseFailedToGetRedirectURIs&quot;</span>;</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#ac88ba7586d86307e972ed99d83a5754e">   29</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d2a/a39517.html#ac88ba7586d86307e972ed99d83a5754e">PAIRWISE_REDIRECT_URIS_MISMATCH</a> = <span class="stringliteral">&quot;pairwiseRedirectURIsMismatch&quot;</span>;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#a8399eedd4d1188af8d1d999c14901912">   31</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d2a/a39517.html#a8399eedd4d1188af8d1d999c14901912">validate</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, <a class="code" href="../../d2/d4a/a32133.html">ProtocolMapperModel</a> mapperModel) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a> {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        String sectorIdentifierUri = <a class="code" href="../../d1/d32/a39189.html">PairwiseSubMapperHelper</a>.<a class="code" href="../../d1/d32/a39189.html#a034f7bee2dfda78321be577a7c2cbf90">getSectorIdentifierUri</a>(mapperModel);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        String rootUrl = client.getRootUrl();</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        Set&lt;String&gt; redirectUris = client.getRedirectUris();</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <a class="code" href="../../d1/d2a/a39517.html#a8399eedd4d1188af8d1d999c14901912">validate</a>(session, rootUrl, redirectUris, sectorIdentifierUri);</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    }</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#a42076a7b41f20541d9fd897c63f1c6d2">   38</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d2a/a39517.html#a42076a7b41f20541d9fd897c63f1c6d2">validate</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, String rootUrl, Set&lt;String&gt; redirectUris, String sectorIdentifierUri) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a> {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">if</span> (sectorIdentifierUri == <span class="keyword">null</span> || sectorIdentifierUri.isEmpty()) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;            <a class="code" href="../../d1/d2a/a39517.html#a45cab522c50f7dc4ee389afb6ead1c7e">validateClientRedirectUris</a>(rootUrl, redirectUris);</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        }</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <a class="code" href="../../d1/d2a/a39517.html#a4331f35e483111de083d5b6311041949">validateSectorIdentifierUri</a>(sectorIdentifierUri);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../d1/d2a/a39517.html#a4331f35e483111de083d5b6311041949">validateSectorIdentifierUri</a>(session, rootUrl, redirectUris, sectorIdentifierUri);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#a45cab522c50f7dc4ee389afb6ead1c7e">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d2a/a39517.html#a45cab522c50f7dc4ee389afb6ead1c7e">validateClientRedirectUris</a>(String rootUrl, Set&lt;String&gt; redirectUris) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a> {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        Set&lt;String&gt; hosts = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">for</span> (String redirectUri : <a class="code" href="../../d8/d87/a39513.html">PairwiseSubMapperUtils</a>.<a class="code" href="../../d8/d87/a39513.html#a904d870575ab46b5c6fbcddf65cd7ce0">resolveValidRedirectUris</a>(rootUrl, redirectUris)) {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                URI uri = <span class="keyword">new</span> URI(redirectUri);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                hosts.add(uri.getHost());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            } <span class="keywordflow">catch</span> (URISyntaxException e) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Client contained an invalid redirect URI.&quot;</span>,</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                        <a class="code" href="../../d1/d2a/a39517.html#ae1516cc8c979f1608671697709810160">PAIRWISE_MALFORMED_CLIENT_REDIRECT_URI</a>, e);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">if</span> (hosts.isEmpty()) {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Client redirect URIs must contain a valid host component.&quot;</span>,</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;                    <a class="code" href="../../d1/d2a/a39517.html#ac7cc35b08c6c290067fdeeb7db7b98c3">PAIRWISE_CLIENT_REDIRECT_URIS_MISSING_HOST</a>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">if</span> (hosts.size() &gt; 1) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Without a configured Sector Identifier URI, client redirect URIs must not contain multiple host components.&quot;</span>, <a class="code" href="../../d1/d2a/a39517.html#abd6fd93df70b69a49d56a2ea62e52d9b">PAIRWISE_CLIENT_REDIRECT_URIS_MULTIPLE_HOSTS</a>);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#a4331f35e483111de083d5b6311041949">   69</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d2a/a39517.html#a4331f35e483111de083d5b6311041949">validateSectorIdentifierUri</a>(String sectorIdentifierUri) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a> {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        URI uri;</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            uri = <span class="keyword">new</span> URI(sectorIdentifierUri);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        } <span class="keywordflow">catch</span> (URISyntaxException e) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Invalid Sector Identifier URI.&quot;</span>,</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                    <a class="code" href="../../d1/d2a/a39517.html#add632470ca8350e1b5ef9e73afef184f">PAIRWISE_MALFORMED_SECTOR_IDENTIFIER_URI</a>, e);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">if</span> (uri.getScheme() == <span class="keyword">null</span> || uri.getHost() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Invalid Sector Identifier URI.&quot;</span>,</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;                    <a class="code" href="../../d1/d2a/a39517.html#add632470ca8350e1b5ef9e73afef184f">PAIRWISE_MALFORMED_SECTOR_IDENTIFIER_URI</a>);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    }</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#a43b4338f581339624fef720318848369">   83</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/d2a/a39517.html#a43b4338f581339624fef720318848369">validateSectorIdentifierUri</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, String rootUrl, Set&lt;String&gt; redirectUris, String sectorIdentifierUri) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a> {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        Set&lt;String&gt; sectorRedirects = <a class="code" href="../../d1/d2a/a39517.html#a51a9d81e453d3f81a3c1f6d599b5f57d">getSectorRedirects</a>(session, sectorIdentifierUri);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d8/d87/a39513.html">PairwiseSubMapperUtils</a>.<a class="code" href="../../d8/d87/a39513.html#a8b789a6af2d6d2e6fe4b7339b8a72486">matchesRedirects</a>(rootUrl, redirectUris, sectorRedirects)) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Client redirect URIs does not match redirect URIs fetched from the Sector Identifier URI.&quot;</span>,</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                    <a class="code" href="../../d1/d2a/a39517.html#ac88ba7586d86307e972ed99d83a5754e">PAIRWISE_REDIRECT_URIS_MISMATCH</a>);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../d1/d2a/a39517.html#a51a9d81e453d3f81a3c1f6d599b5f57d">   91</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> Set&lt;String&gt; <a class="code" href="../../d1/d2a/a39517.html#a51a9d81e453d3f81a3c1f6d599b5f57d">getSectorRedirects</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, String sectorIdentifierUri) <span class="keywordflow">throws</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a> {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            List&lt;String&gt; sectorRedirects = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                    session.getProvider(<a class="code" href="../../db/d26/a33421.html">HttpClientProvider</a>.class).getString(sectorIdentifierUri),</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                    <a class="code" href="../../df/dec/a39521.html">TypedList</a>.class</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            );</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span> HashSet&lt;&gt;(sectorRedirects);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d9/d39/a34769.html">ProtocolMapperConfigException</a>(<span class="stringliteral">&quot;Failed to get redirect URIs from the Sector Identifier URI.&quot;</span>,</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                    <a class="code" href="../../d1/d2a/a39517.html#ad6c5845aef7ab7a8af635d1727c4b454">PAIRWISE_FAILED_TO_GET_REDIRECT_URIS</a>, e);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../df/dec/a39521.html">  104</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../df/dec/a39521.html">TypedList</a> <span class="keyword">extends</span> ArrayList&lt;String&gt; {}</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;}</div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a8ac1cc54a3c09a3902cee2fea60df43b"><div class="ttname"><a href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">org.keycloak.util.JsonSerialization.readValue</a></div><div class="ttdeci">static&lt; T &gt; T readValue(byte[] bytes, Class&lt; T &gt; type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00108">JsonSerialization.java:108</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32133_html"><div class="ttname"><a href="../../d2/d4a/a32133.html">org.keycloak.models.ProtocolMapperModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d29/a08216_source.html#l00031">ProtocolMapperModel.java:31</a></div></div>
+<div class="ttc" id="aa33421_html"><div class="ttname"><a href="../../db/d26/a33421.html">org.keycloak.connections.httpclient.HttpClientProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d15/a09044_source.html#l00030">HttpClientProvider.java:30</a></div></div>
+<div class="ttc" id="aa34769_html"><div class="ttname"><a href="../../d9/d39/a34769.html">org.keycloak.protocol.ProtocolMapperConfigException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5e/a09962_source.html#l00023">ProtocolMapperConfigException.java:23</a></div></div>
+<div class="ttc" id="aa39189_html"><div class="ttname"><a href="../../d1/d32/a39189.html">org.keycloak.protocol.oidc.mappers.PairwiseSubMapperHelper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d3c/a12824_source.html#l00007">PairwiseSubMapperHelper.java:7</a></div></div>
+<div class="ttc" id="aa39189_html_a034f7bee2dfda78321be577a7c2cbf90"><div class="ttname"><a href="../../d1/d32/a39189.html#a034f7bee2dfda78321be577a7c2cbf90">org.keycloak.protocol.oidc.mappers.PairwiseSubMapperHelper.getSectorIdentifierUri</a></div><div class="ttdeci">static String getSectorIdentifierUri(ProtocolMapperRepresentation mappingModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d3c/a12824_source.html#l00017">PairwiseSubMapperHelper.java:17</a></div></div>
+<div class="ttc" id="aa39513_html"><div class="ttname"><a href="../../d8/d87/a39513.html">org.keycloak.protocol.oidc.utils.PairwiseSubMapperUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d34/a13025_source.html#l00031">PairwiseSubMapperUtils.java:31</a></div></div>
+<div class="ttc" id="aa39513_html_a8b789a6af2d6d2e6fe4b7339b8a72486"><div class="ttname"><a href="../../d8/d87/a39513.html#a8b789a6af2d6d2e6fe4b7339b8a72486">org.keycloak.protocol.oidc.utils.PairwiseSubMapperUtils.matchesRedirects</a></div><div class="ttdeci">static boolean matchesRedirects(String clientRootUrl, Set&lt; String &gt; clientRedirectUris, Set&lt; String &gt; sectorRedirects)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d34/a13025_source.html#l00130">PairwiseSubMapperUtils.java:130</a></div></div>
+<div class="ttc" id="aa39513_html_a904d870575ab46b5c6fbcddf65cd7ce0"><div class="ttname"><a href="../../d8/d87/a39513.html#a904d870575ab46b5c6fbcddf65cd7ce0">org.keycloak.protocol.oidc.utils.PairwiseSubMapperUtils.resolveValidRedirectUris</a></div><div class="ttdeci">static Set&lt; String &gt; resolveValidRedirectUris(String clientRootUrl, Collection&lt; String &gt; clientRedirectUris)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d34/a13025_source.html#l00041">PairwiseSubMapperUtils.java:41</a></div></div>
+<div class="ttc" id="aa39517_html"><div class="ttname"><a href="../../d1/d2a/a39517.html">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00022">PairwiseSubMapperValidator.java:22</a></div></div>
+<div class="ttc" id="aa39517_html_a42076a7b41f20541d9fd897c63f1c6d2"><div class="ttname"><a href="../../d1/d2a/a39517.html#a42076a7b41f20541d9fd897c63f1c6d2">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.validate</a></div><div class="ttdeci">static void validate(KeycloakSession session, String rootUrl, Set&lt; String &gt; redirectUris, String sectorIdentifierUri)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00038">PairwiseSubMapperValidator.java:38</a></div></div>
+<div class="ttc" id="aa39517_html_a4331f35e483111de083d5b6311041949"><div class="ttname"><a href="../../d1/d2a/a39517.html#a4331f35e483111de083d5b6311041949">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.validateSectorIdentifierUri</a></div><div class="ttdeci">static void validateSectorIdentifierUri(String sectorIdentifierUri)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00069">PairwiseSubMapperValidator.java:69</a></div></div>
+<div class="ttc" id="aa39517_html_a43b4338f581339624fef720318848369"><div class="ttname"><a href="../../d1/d2a/a39517.html#a43b4338f581339624fef720318848369">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.validateSectorIdentifierUri</a></div><div class="ttdeci">static void validateSectorIdentifierUri(KeycloakSession session, String rootUrl, Set&lt; String &gt; redirectUris, String sectorIdentifierUri)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00083">PairwiseSubMapperValidator.java:83</a></div></div>
+<div class="ttc" id="aa39517_html_a45cab522c50f7dc4ee389afb6ead1c7e"><div class="ttname"><a href="../../d1/d2a/a39517.html#a45cab522c50f7dc4ee389afb6ead1c7e">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.validateClientRedirectUris</a></div><div class="ttdeci">static void validateClientRedirectUris(String rootUrl, Set&lt; String &gt; redirectUris)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00047">PairwiseSubMapperValidator.java:47</a></div></div>
+<div class="ttc" id="aa39517_html_a51a9d81e453d3f81a3c1f6d599b5f57d"><div class="ttname"><a href="../../d1/d2a/a39517.html#a51a9d81e453d3f81a3c1f6d599b5f57d">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.getSectorRedirects</a></div><div class="ttdeci">static Set&lt; String &gt; getSectorRedirects(KeycloakSession session, String sectorIdentifierUri)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00091">PairwiseSubMapperValidator.java:91</a></div></div>
+<div class="ttc" id="aa39517_html_a8399eedd4d1188af8d1d999c14901912"><div class="ttname"><a href="../../d1/d2a/a39517.html#a8399eedd4d1188af8d1d999c14901912">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.validate</a></div><div class="ttdeci">static void validate(KeycloakSession session, ClientModel client, ProtocolMapperModel mapperModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00031">PairwiseSubMapperValidator.java:31</a></div></div>
+<div class="ttc" id="aa39517_html_abd6fd93df70b69a49d56a2ea62e52d9b"><div class="ttname"><a href="../../d1/d2a/a39517.html#abd6fd93df70b69a49d56a2ea62e52d9b">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.PAIRWISE_CLIENT_REDIRECT_URIS_MULTIPLE_HOSTS</a></div><div class="ttdeci">static final String PAIRWISE_CLIENT_REDIRECT_URIS_MULTIPLE_HOSTS</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00026">PairwiseSubMapperValidator.java:26</a></div></div>
+<div class="ttc" id="aa39517_html_ac7cc35b08c6c290067fdeeb7db7b98c3"><div class="ttname"><a href="../../d1/d2a/a39517.html#ac7cc35b08c6c290067fdeeb7db7b98c3">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.PAIRWISE_CLIENT_REDIRECT_URIS_MISSING_HOST</a></div><div class="ttdeci">static final String PAIRWISE_CLIENT_REDIRECT_URIS_MISSING_HOST</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00025">PairwiseSubMapperValidator.java:25</a></div></div>
+<div class="ttc" id="aa39517_html_ac88ba7586d86307e972ed99d83a5754e"><div class="ttname"><a href="../../d1/d2a/a39517.html#ac88ba7586d86307e972ed99d83a5754e">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.PAIRWISE_REDIRECT_URIS_MISMATCH</a></div><div class="ttdeci">static final String PAIRWISE_REDIRECT_URIS_MISMATCH</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00029">PairwiseSubMapperValidator.java:29</a></div></div>
+<div class="ttc" id="aa39517_html_ad6c5845aef7ab7a8af635d1727c4b454"><div class="ttname"><a href="../../d1/d2a/a39517.html#ad6c5845aef7ab7a8af635d1727c4b454">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.PAIRWISE_FAILED_TO_GET_REDIRECT_URIS</a></div><div class="ttdeci">static final String PAIRWISE_FAILED_TO_GET_REDIRECT_URIS</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00028">PairwiseSubMapperValidator.java:28</a></div></div>
+<div class="ttc" id="aa39517_html_add632470ca8350e1b5ef9e73afef184f"><div class="ttname"><a href="../../d1/d2a/a39517.html#add632470ca8350e1b5ef9e73afef184f">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.PAIRWISE_MALFORMED_SECTOR_IDENTIFIER_URI</a></div><div class="ttdeci">static final String PAIRWISE_MALFORMED_SECTOR_IDENTIFIER_URI</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00027">PairwiseSubMapperValidator.java:27</a></div></div>
+<div class="ttc" id="aa39517_html_ae1516cc8c979f1608671697709810160"><div class="ttname"><a href="../../d1/d2a/a39517.html#ae1516cc8c979f1608671697709810160">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.PAIRWISE_MALFORMED_CLIENT_REDIRECT_URI</a></div><div class="ttdeci">static final String PAIRWISE_MALFORMED_CLIENT_REDIRECT_URI</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00024">PairwiseSubMapperValidator.java:24</a></div></div>
+<div class="ttc" id="aa39521_html"><div class="ttname"><a href="../../df/dec/a39521.html">org.keycloak.protocol.oidc.utils.PairwiseSubMapperValidator.TypedList</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d85/a13028_source.html#l00104">PairwiseSubMapperValidator.java:104</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_70998d9a93277817864baa2b0f464f62.html">oidc</a></li><li class="navelem"><a class="el" href="../../dir_8124448b997c0c33f1d8009982076812.html">utils</a></li><li class="navelem"><a class="el" href="../../df/d85/a13028.html">PairwiseSubMapperValidator.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

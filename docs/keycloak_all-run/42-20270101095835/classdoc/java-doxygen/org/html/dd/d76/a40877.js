@@ -1,0 +1,26 @@
+var a40877 =
+[
+    [ "DefaultKeycloakTransactionManager", "dd/d76/a40877.html#a359b560c2a4e683f6303b1c5e27cdcff", null ],
+    [ "begin", "dd/d76/a40877.html#aee7a650f1d0204bed4d09aea8a8bd42f", null ],
+    [ "commit", "dd/d76/a40877.html#af87388525c090efbb920ba5a4f0234eb", null ],
+    [ "commitWithTracing", "dd/d76/a40877.html#af8da915cf25832a94c7d779feed83a9a", null ],
+    [ "enlist", "dd/d76/a40877.html#a697d0bb729719d0097d299b97d4ea7b8", null ],
+    [ "enlistAfterCompletion", "dd/d76/a40877.html#a66e89ffbcd8045f3f64c3d3b49e326ca", null ],
+    [ "enlistPrepare", "dd/d76/a40877.html#a7f4c5b20937a630dabaa32038ce7ee95", null ],
+    [ "getJTAPolicy", "dd/d76/a40877.html#a4a473bb360a9ab773c8c321e02a49cca", null ],
+    [ "getRollbackOnly", "dd/d76/a40877.html#add0c63e0d58488c413813f4124e5275f", null ],
+    [ "isActive", "dd/d76/a40877.html#a6cd19791fa6e5278543e1ba8fa1d636d", null ],
+    [ "rollback", "dd/d76/a40877.html#a391afe63dc71ac9d43679666886b538d", null ],
+    [ "rollback", "dd/d76/a40877.html#ab12ecdaedea5e0c354d16e89d5fa4152", null ],
+    [ "rollbackWithTracing", "dd/d76/a40877.html#a702fe2ec04eca728a0a54c13224dcc2a", null ],
+    [ "setJTAPolicy", "dd/d76/a40877.html#a4d8f11a7dcd70e1e15bdb04698a28a0b", null ],
+    [ "setRollbackOnly", "dd/d76/a40877.html#a8f15dc6267401c7e42b19ef42b6b457d", null ],
+    [ "active", "dd/d76/a40877.html#acea5d3c0404c29bddfa64b89410e02e2", null ],
+    [ "afterCompletion", "dd/d76/a40877.html#ae7c48694c3a1649d2feb8b12f2905d38", null ],
+    [ "completed", "dd/d76/a40877.html#a8bab99cd72f50bdeb3695edacc5789b2", null ],
+    [ "jtaPolicy", "dd/d76/a40877.html#ac1884e3c54cb9e2553c1fe7908f04e5e", null ],
+    [ "prepare", "dd/d76/a40877.html#a4646b88992bd301bff8fed361e3bd06b", null ],
+    [ "rollback", "dd/d76/a40877.html#a845ca2760e5c30a25bddf5e803c40d22", null ],
+    [ "session", "dd/d76/a40877.html#a9e7f6a926f8ebbe6f07d73bf6a8a105c", null ],
+    [ "transactions", "dd/d76/a40877.html#a611e60d970e519d369036ab8a2739839", null ]
+];

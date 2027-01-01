@@ -1,0 +1,27 @@
+var a46397 =
+[
+    [ "SessionStateChecker", "de/d07/a46397.html#a90184cd0b4533eb4200f1d0e1e394323", null ],
+    [ "consumeClientSession", "de/d07/a46397.html#a6aaf40379a41901cdb735a4bd9607088", null ],
+    [ "consumeUserSession", "de/d07/a46397.html#aefc621b23f3167b6be548a544aba6d8d", null ],
+    [ "expectedAction", "de/d07/a46397.html#ab094c470792499b45c9d62fb857ea1c5", null ],
+    [ "expectedClientSession", "de/d07/a46397.html#aba0b4360393c51fcce4b69cc89affd03", null ],
+    [ "expectedNumberOfClientSessions", "de/d07/a46397.html#a7314d8eeb560c648eb0934061af06d04", null ],
+    [ "expectedState", "de/d07/a46397.html#a691e39002cc3579885c4023d2293925c", null ],
+    [ "expectedUserSession", "de/d07/a46397.html#ac3edd81fedaa90327d3f770047b570e9", null ],
+    [ "mergeConsumers", "de/d07/a46397.html#af732c6cebd7a8b5effc9668eb518dd01", null ],
+    [ "realmName", "de/d07/a46397.html#aad6ba6bcab8a22b9333a5b41cd92e1c8", null ],
+    [ "run", "de/d07/a46397.html#ade494db37ea57edcf837dde3b7ae4afb", null ],
+    [ "run", "de/d07/a46397.html#a26887adb1cd21c27a0dd099fc0c1a57f", null ],
+    [ "setClientSessionProvider", "de/d07/a46397.html#a8c7e587e384f8cf962eb4a22544d6f30", null ],
+    [ "setUserSessionProvider", "de/d07/a46397.html#a74c33ad3a3bca33cd1ae8697d72e8e26", null ],
+    [ "storeUserSessionId", "de/d07/a46397.html#a3413f09eebec428fbed5bdf0ff268767", null ],
+    [ "clientSessionIdProvider", "de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4", null ],
+    [ "consumeClientSession", "de/d07/a46397.html#ab81d9144521494730736ac47e94c255b", null ],
+    [ "consumeUserSession", "de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29", null ],
+    [ "expectedClientSession", "de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d", null ],
+    [ "expectedUserSession", "de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7", null ],
+    [ "realmName", "de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48", null ],
+    [ "server", "de/d07/a46397.html#ab849640c0b930262f03f420a666f1746", null ],
+    [ "userSessionIdProvider", "de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0", null ],
+    [ "userSessionIdStore", "de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb", null ]
+];

@@ -1,0 +1,170 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/services/x509/NginxProxyTrustedClientCertificateLookup.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d4/d2c/a14294_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">NginxProxyTrustedClientCertificateLookup.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d4/d2c/a14294.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.services.x509;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.security.GeneralSecurityException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.security.cert.X509Certificate;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.PemException;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.PemUtils;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.http.HttpRequest;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../dd/db3/a41777.html">   39</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dd/db3/a41777.html">NginxProxyTrustedClientCertificateLookup</a> <span class="keyword">extends</span> <a class="code" href="../../da/d64/a41729.html">AbstractClientCertificateFromHttpHeadersLookup</a> {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../dd/db3/a41777.html#a32fa9834bec5a3e1e71a5ea5ba69096b">   41</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../dd/db3/a41777.html#a32fa9834bec5a3e1e71a5ea5ba69096b">log</a> = Logger.getLogger(<a class="code" href="../../dd/db3/a41777.html">NginxProxyTrustedClientCertificateLookup</a>.class);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../dd/db3/a41777.html#a3f4f4c483082fb3f9b1b0b6cf7e4d1f8">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dd/db3/a41777.html#a3f4f4c483082fb3f9b1b0b6cf7e4d1f8">certIsUrlEncoded</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../dd/db3/a41777.html#abd8ed258f7ddc5958eab67d0b411dde1">   45</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/db3/a41777.html#abd8ed258f7ddc5958eab67d0b411dde1">NginxProxyTrustedClientCertificateLookup</a>(String sslCientCertHttpHeader,</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                                                String <a class="code" href="../../da/d64/a41729.html#ae4ba09cc9d0a9c5dc7a1ff82329b7ae6">sslCertChainHttpHeaderPrefix</a>,</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;                                                <span class="keywordtype">int</span> <a class="code" href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">certificateChainLength</a>,</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;                                                <span class="keywordtype">boolean</span> <a class="code" href="../../dd/db3/a41777.html#a3f4f4c483082fb3f9b1b0b6cf7e4d1f8">certIsUrlEncoded</a>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        super(sslCientCertHttpHeader, <a class="code" href="../../da/d64/a41729.html#ae4ba09cc9d0a9c5dc7a1ff82329b7ae6">sslCertChainHttpHeaderPrefix</a>, <a class="code" href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">certificateChainLength</a>);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        this.certIsUrlEncoded = <a class="code" href="../../dd/db3/a41777.html#a3f4f4c483082fb3f9b1b0b6cf7e4d1f8">certIsUrlEncoded</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    @Override</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dd/db3/a41777.html#a3c03b27eda97fe0723e3eb1cdcc4d72c">   55</a></span>&#160;    <span class="keyword">protected</span> X509Certificate <a class="code" href="../../dd/db3/a41777.html#a3c03b27eda97fe0723e3eb1cdcc4d72c">getCertificateFromHttpHeader</a>(<a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> request, String httpHeader) <span class="keywordflow">throws</span> GeneralSecurityException {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        X509Certificate certificate = super.getCertificateFromHttpHeader(request, httpHeader);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">if</span> (certificate == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        String validCertificateResult = <a class="code" href="../../da/d64/a41729.html#acaf2fc39b4c6a932f763ef3b821d643b">getHeaderValue</a>(request, <span class="stringliteral">&quot;ssl-client-verify&quot;</span>);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="keywordflow">if</span> (<span class="stringliteral">&quot;SUCCESS&quot;</span>.equals(validCertificateResult)) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="keywordflow">return</span> certificate;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <a class="code" href="../../dd/db3/a41777.html#a32fa9834bec5a3e1e71a5ea5ba69096b">log</a>.warn(<span class="stringliteral">&quot;nginx could not verify the certificate: ssl-client-verify: &quot;</span> + validCertificateResult);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160; </div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    @Override</div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../dd/db3/a41777.html#a1642ad418e8f0fd386316666ccc286c1">   70</a></span>&#160;    <span class="keyword">protected</span> X509Certificate <a class="code" href="../../dd/db3/a41777.html#a1642ad418e8f0fd386316666ccc286c1">decodeCertificateFromPem</a>(String pem) <span class="keywordflow">throws</span> <a class="code" href="../../df/d53/a20053.html">PemException</a> {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">if</span> (pem == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <a class="code" href="../../dd/db3/a41777.html#a32fa9834bec5a3e1e71a5ea5ba69096b">log</a>.warn(<span class="stringliteral">&quot;End user TLS Certificate is NULL! &quot;</span>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dd/db3/a41777.html#a3f4f4c483082fb3f9b1b0b6cf7e4d1f8">certIsUrlEncoded</a>) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            pem = java.net.URLDecoder.decode(pem, StandardCharsets.UTF_8);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/daf/a20057.html">PemUtils</a>.<a class="code" href="../../d0/daf/a20057.html#a6dd1783fd325679e099ff4edf2631210">decodeCertificate</a>(pem);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;}</div>
+<div class="ttc" id="aa20053_html"><div class="ttname"><a href="../../df/d53/a20053.html">org.keycloak.common.util.PemException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d10/a00635_source.html#l00023">PemException.java:23</a></div></div>
+<div class="ttc" id="aa20057_html"><div class="ttname"><a href="../../d0/daf/a20057.html">org.keycloak.common.util.PemUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00036">PemUtils.java:36</a></div></div>
+<div class="ttc" id="aa20057_html_a6dd1783fd325679e099ff4edf2631210"><div class="ttname"><a href="../../d0/daf/a20057.html#a6dd1783fd325679e099ff4edf2631210">org.keycloak.common.util.PemUtils.decodeCertificate</a></div><div class="ttdeci">static X509Certificate decodeCertificate(String cert)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00053">PemUtils.java:53</a></div></div>
+<div class="ttc" id="aa31649_html"><div class="ttname"><a href="../../d0/d08/a31649.html">org.keycloak.http.HttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d71/a07970_source.html#l00033">HttpRequest.java:33</a></div></div>
+<div class="ttc" id="aa41729_html"><div class="ttname"><a href="../../da/d64/a41729.html">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00038">AbstractClientCertificateFromHttpHeadersLookup.java:38</a></div></div>
+<div class="ttc" id="aa41729_html_a8b0762e969e5a605c01bfd2cf43043f1"><div class="ttname"><a href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup.certificateChainLength</a></div><div class="ttdeci">final int certificateChainLength</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00044">AbstractClientCertificateFromHttpHeadersLookup.java:44</a></div></div>
+<div class="ttc" id="aa41729_html_acaf2fc39b4c6a932f763ef3b821d643b"><div class="ttname"><a href="../../da/d64/a41729.html#acaf2fc39b4c6a932f763ef3b821d643b">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup.getHeaderValue</a></div><div class="ttdeci">static String getHeaderValue(HttpRequest httpRequest, String headerName)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00067">AbstractClientCertificateFromHttpHeadersLookup.java:67</a></div></div>
+<div class="ttc" id="aa41729_html_ae4ba09cc9d0a9c5dc7a1ff82329b7ae6"><div class="ttname"><a href="../../da/d64/a41729.html#ae4ba09cc9d0a9c5dc7a1ff82329b7ae6">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup.sslCertChainHttpHeaderPrefix</a></div><div class="ttdeci">final String sslCertChainHttpHeaderPrefix</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00043">AbstractClientCertificateFromHttpHeadersLookup.java:43</a></div></div>
+<div class="ttc" id="aa41777_html"><div class="ttname"><a href="../../dd/db3/a41777.html">org.keycloak.services.x509.NginxProxyTrustedClientCertificateLookup</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d2c/a14294_source.html#l00039">NginxProxyTrustedClientCertificateLookup.java:39</a></div></div>
+<div class="ttc" id="aa41777_html_a1642ad418e8f0fd386316666ccc286c1"><div class="ttname"><a href="../../dd/db3/a41777.html#a1642ad418e8f0fd386316666ccc286c1">org.keycloak.services.x509.NginxProxyTrustedClientCertificateLookup.decodeCertificateFromPem</a></div><div class="ttdeci">X509Certificate decodeCertificateFromPem(String pem)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d2c/a14294_source.html#l00070">NginxProxyTrustedClientCertificateLookup.java:70</a></div></div>
+<div class="ttc" id="aa41777_html_a32fa9834bec5a3e1e71a5ea5ba69096b"><div class="ttname"><a href="../../dd/db3/a41777.html#a32fa9834bec5a3e1e71a5ea5ba69096b">org.keycloak.services.x509.NginxProxyTrustedClientCertificateLookup.log</a></div><div class="ttdeci">static final Logger log</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d2c/a14294_source.html#l00041">NginxProxyTrustedClientCertificateLookup.java:41</a></div></div>
+<div class="ttc" id="aa41777_html_a3c03b27eda97fe0723e3eb1cdcc4d72c"><div class="ttname"><a href="../../dd/db3/a41777.html#a3c03b27eda97fe0723e3eb1cdcc4d72c">org.keycloak.services.x509.NginxProxyTrustedClientCertificateLookup.getCertificateFromHttpHeader</a></div><div class="ttdeci">X509Certificate getCertificateFromHttpHeader(HttpRequest request, String httpHeader)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d2c/a14294_source.html#l00055">NginxProxyTrustedClientCertificateLookup.java:55</a></div></div>
+<div class="ttc" id="aa41777_html_a3f4f4c483082fb3f9b1b0b6cf7e4d1f8"><div class="ttname"><a href="../../dd/db3/a41777.html#a3f4f4c483082fb3f9b1b0b6cf7e4d1f8">org.keycloak.services.x509.NginxProxyTrustedClientCertificateLookup.certIsUrlEncoded</a></div><div class="ttdeci">final boolean certIsUrlEncoded</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d2c/a14294_source.html#l00043">NginxProxyTrustedClientCertificateLookup.java:43</a></div></div>
+<div class="ttc" id="aa41777_html_abd8ed258f7ddc5958eab67d0b411dde1"><div class="ttname"><a href="../../dd/db3/a41777.html#abd8ed258f7ddc5958eab67d0b411dde1">org.keycloak.services.x509.NginxProxyTrustedClientCertificateLookup.NginxProxyTrustedClientCertificateLookup</a></div><div class="ttdeci">NginxProxyTrustedClientCertificateLookup(String sslCientCertHttpHeader, String sslCertChainHttpHeaderPrefix, int certificateChainLength, boolean certIsUrlEncoded)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d2c/a14294_source.html#l00045">NginxProxyTrustedClientCertificateLookup.java:45</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_3ae91fb3fe24eb64b0b1816f51653f43.html">services</a></li><li class="navelem"><a class="el" href="../../dir_8ffe679504200d006ecf9d1e66f557ab.html">x509</a></li><li class="navelem"><a class="el" href="../../d4/d2c/a14294.html">NginxProxyTrustedClientCertificateLookup.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

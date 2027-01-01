@@ -1,0 +1,35 @@
+var a31965 =
+[
+    [ "FetchMode", "d2/dda/a31965.html#dd/d7d/a31969", [
+      [ "ALL", "d2/dda/a31965.html#ab6c0ae9a85281320703b02609982fc03", null ],
+      [ "ORG_ONLY", "d2/dda/a31965.html#a3360278e5798f5130634af6c9518ab4d", null ],
+      [ "REALM_ONLY", "d2/dda/a31965.html#a669aaf23d676dc6caaa5db84925f7b79", null ]
+    ] ],
+    [ "LoginFilter", "d7/d15/a31973.html", "d7/d15/a31973" ],
+    [ "close", "d2/dda/a31965.html#af54124805129b5c678758bea0671dce0", null ],
+    [ "count", "d2/dda/a31965.html#a586f9e57aa0f0865fb25abbdf4122872", null ],
+    [ "create", "d2/dda/a31965.html#a70380021cb7f6f89b35bb9a75957e555", null ],
+    [ "createMapper", "d2/dda/a31965.html#ad8611f2d09c351c986a9855c21eb479f", null ],
+    [ "getAllStream", "d2/dda/a31965.html#ad0da8a382759f56f71972955fa75c2c3", null ],
+    [ "getAllStream", "d2/dda/a31965.html#a79b63c09a52ae8b7ede010352d445408", null ],
+    [ "getAllStream", "d2/dda/a31965.html#ac0ca54d8bdf1a26c673951c41f4342ba", null ],
+    [ "getAllStream", "d2/dda/a31965.html#a204acf6f83676aa14a2a185a74ae793b", null ],
+    [ "getByAlias", "d2/dda/a31965.html#a15a5955532da5dca14d8abd258960226", null ],
+    [ "getByFlow", "d2/dda/a31965.html#ab1441ff7887e6166bc0c01eb617633ea", null ],
+    [ "getById", "d2/dda/a31965.html#a2187ff848b2a51a9f253efa301788099", null ],
+    [ "getByIdOrAlias", "d2/dda/a31965.html#acf8324a714a2532e0a27a827655480d5", null ],
+    [ "getByOrganization", "d2/dda/a31965.html#aa827c35222266634cb5e463f447a4ee2", null ],
+    [ "getForLogin", "d2/dda/a31965.html#a3a7734cf1f066c81fc8dc4f227c3534b", null ],
+    [ "getMapperById", "d2/dda/a31965.html#ab88b1ca19bf2370d11fa0756044598cf", null ],
+    [ "getMapperByName", "d2/dda/a31965.html#aa939d1bb325c23965b599ddd22041b4d", null ],
+    [ "getMappersByAliasStream", "d2/dda/a31965.html#a2954bb52e64d7ba1ce2aaccb070e6267", null ],
+    [ "getMappersStream", "d2/dda/a31965.html#aeed3d9b175922f204ca619beb6523969", null ],
+    [ "getMappersStream", "d2/dda/a31965.html#a45a06178f5252fade8d544ba51089e03", null ],
+    [ "isIdentityFederationEnabled", "d2/dda/a31965.html#a88c20b76abcafcfd888d5bbeac6828b2", null ],
+    [ "remove", "d2/dda/a31965.html#aca3f1f128caf65caae58b5317a49d910", null ],
+    [ "removeAll", "d2/dda/a31965.html#ae23e0dc267d03b74b9b5d03e13c45b42", null ],
+    [ "removeAllMappers", "d2/dda/a31965.html#a5e05135eb10a2a911dab1317189de9db", null ],
+    [ "removeMapper", "d2/dda/a31965.html#a1d8f51bda13df0c4b90b74795abf1f5a", null ],
+    [ "update", "d2/dda/a31965.html#aa813c12ffb23b46d32f87cf18daca668", null ],
+    [ "updateMapper", "d2/dda/a31965.html#a0dafbb531fc875c68d4ca24cb29ee871", null ]
+];

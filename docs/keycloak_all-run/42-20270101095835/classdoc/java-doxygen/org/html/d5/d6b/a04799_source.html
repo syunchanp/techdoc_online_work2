@@ -1,0 +1,263 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/jpa/src/main/java/org/keycloak/models/workflow/DefaultWorkflowProviderFactory.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/d6b/a04799_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">DefaultWorkflowProviderFactory.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/d6b/a04799.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.workflow;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.concurrent.ExecutorService;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.Config.Scope;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.DurationConverter;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.component.ComponentModel;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.executors.ExecutorsProvider;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel.RealmRemovedEvent;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.KeycloakModelUtils;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.PostMigrationEvent;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.provider.ProviderConfigProperty;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.provider.ProviderConfigurationBuilder;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.provider.ProviderEvent;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.provider.ProviderEventListener;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html">   20</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../df/dec/a26585.html">DefaultWorkflowProviderFactory</a> <span class="keyword">implements</span> <a class="code" href="../../da/d76/a34425.html">WorkflowProviderFactory</a>&lt;DefaultWorkflowProvider&gt;, <a class="code" href="../../d6/d18/a32413.html">ProviderEventListener</a> {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#ad66168a7cb3687a7ef8f7e0e4d5c0192">   22</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../df/dec/a26585.html#ad66168a7cb3687a7ef8f7e0e4d5c0192">ID</a> = <span class="stringliteral">&quot;default&quot;</span>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a75628a77589f5731fed8bdd014632f0d">   23</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">long</span> <a class="code" href="../../df/dec/a26585.html#a75628a77589f5731fed8bdd014632f0d">DEFAULT_EXECUTOR_TASK_TIMEOUT</a> = 5000L;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a22963d95cf29201aaba7de862f621200">   25</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d2/d54/a34377.html">WorkflowExecutor</a> <a class="code" href="../../df/dec/a26585.html#a22963d95cf29201aaba7de862f621200">executor</a>;</div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a228ebb3d61f88c1b29046fe23ef36f8f">   26</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d4/d16/a26749.html">WorkflowScheduleEventListener</a> <a class="code" href="../../df/dec/a26585.html#a228ebb3d61f88c1b29046fe23ef36f8f">scheduleEventListener</a>;</div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a13af8a33f90833fe2d120d9e1106bce0">   27</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../df/dec/a26585.html#a13af8a33f90833fe2d120d9e1106bce0">blocking</a>;</div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a721cbfecae53fb6051524199719640cb">   28</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">long</span> <a class="code" href="../../df/dec/a26585.html#a721cbfecae53fb6051524199719640cb">taskTimeout</a>;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;    @Override</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#acef152613dcfae89277ce8ded28d1dc0">   31</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../df/dec/a26585.html#acef152613dcfae89277ce8ded28d1dc0">getId</a>() {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../df/dec/a26585.html#ad66168a7cb3687a7ef8f7e0e4d5c0192">ID</a>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;    @Override</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a3bac2d307d24abab96eee11c65604b6d">   36</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/dd1/a26581.html">DefaultWorkflowProvider</a> <a class="code" href="../../df/dec/a26585.html#a3bac2d307d24abab96eee11c65604b6d">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d1/dcf/a31557.html">ComponentModel</a> model) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/dd1/a26581.html">DefaultWorkflowProvider</a>(session, <a class="code" href="../../df/dec/a26585.html#a22963d95cf29201aaba7de862f621200">executor</a>);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    @Override</div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#acfbb5bb8f25750360f5dbd24d5c6fb8a">   41</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/dd1/a26581.html">DefaultWorkflowProvider</a> <a class="code" href="../../df/dec/a26585.html#acfbb5bb8f25750360f5dbd24d5c6fb8a">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/dd1/a26581.html">DefaultWorkflowProvider</a>(session, <a class="code" href="../../df/dec/a26585.html#a22963d95cf29201aaba7de862f621200">executor</a>);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    @Override</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a5d40380ea6df54a5877aa7403674dec1">   46</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/dec/a26585.html#a5d40380ea6df54a5877aa7403674dec1">init</a>(<a class="code" href="../../dc/d22/a20185.html">Scope</a> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <a class="code" href="../../df/dec/a26585.html#a13af8a33f90833fe2d120d9e1106bce0">blocking</a> = <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.getBoolean(<span class="stringliteral">&quot;executorBlocking&quot;</span>, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        String executorTimeoutStr = <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.get(<span class="stringliteral">&quot;executorTaskTimeout&quot;</span>);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <a class="code" href="../../df/dec/a26585.html#a721cbfecae53fb6051524199719640cb">taskTimeout</a> = executorTimeoutStr == <span class="keyword">null</span> ? <a class="code" href="../../df/dec/a26585.html#a75628a77589f5731fed8bdd014632f0d">DEFAULT_EXECUTOR_TASK_TIMEOUT</a> : <a class="code" href="../../d9/d1a/a19945.html">DurationConverter</a>.<a class="code" href="../../d9/d1a/a19945.html#adb1376aa9ed2144044d4c2ad9370cbe3">parseDuration</a>(executorTimeoutStr).toMillis();</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    @Override</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#aa3d67ba4bd0d53cb3bdffe2c46a8f351">   53</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/dec/a26585.html#aa3d67ba4bd0d53cb3bdffe2c46a8f351">postInit</a>(<a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        this.executor = <span class="keyword">new</span> <a class="code" href="../../d2/d54/a34377.html">WorkflowExecutor</a>(<a class="code" href="../../df/dec/a26585.html#ace8c1a809e39a00ba4b68465dd2cd2a6">getTaskExecutor</a>(<a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>), <a class="code" href="../../df/dec/a26585.html#a13af8a33f90833fe2d120d9e1106bce0">blocking</a>, <a class="code" href="../../df/dec/a26585.html#a721cbfecae53fb6051524199719640cb">taskTimeout</a>);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        this.scheduleEventListener = <span class="keyword">new</span> <a class="code" href="../../d4/d16/a26749.html">WorkflowScheduleEventListener</a>(<a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>.register(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>.register(<a class="code" href="../../df/dec/a26585.html#a228ebb3d61f88c1b29046fe23ef36f8f">scheduleEventListener</a>);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    @Override</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a30cb3d59be465aef079f5bc20cffa745">   61</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/dec/a26585.html#a30cb3d59be465aef079f5bc20cffa745">onEvent</a>(<a class="code" href="../../d5/d39/a32409.html">ProviderEvent</a> event) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">if</span> (event instanceof <a class="code" href="../../d4/d51/a34201.html">PostMigrationEvent</a> ev) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a3a9f35fd0fd6ff8fe96c36ef4d4814fc">runJobInTransaction</a>(ev.getFactory(), session -&gt;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                    session.realms().getRealmsStream().forEach(realm -&gt; {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                        session.getContext().setRealm(realm);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                        DefaultWorkflowProvider provider = create(session);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                        try {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                            provider.getWorkflows().forEach(provider::rescheduleWorkflow);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                        } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                            session.getContext().setRealm(null);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                            provider.close();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                        }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                    }));</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (event instanceof <a class="code" href="../../dd/d5d/a32149.html">RealmRemovedEvent</a> ev) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session = ev.getKeycloakSession();</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <a class="code" href="../../dd/dd1/a26581.html">DefaultWorkflowProvider</a> provider = <a class="code" href="../../df/dec/a26585.html#a3bac2d307d24abab96eee11c65604b6d">create</a>(session);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;                provider.<a class="code" href="../../dd/dd1/a26581.html#a9ca46fa9b22ff9c65b173c2d885f0b09">getWorkflows</a>().forEach(provider::cancelScheduledWorkflow);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;                provider.<a class="code" href="../../dd/dd1/a26581.html#a4c4df08e9dd8988c30ee042ac86580be">close</a>();</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a816b28abb7216a7a44880e085a97d22b">   88</a></span>&#160;    <a class="code" href="../../d4/d16/a26749.html">WorkflowScheduleEventListener</a> <a class="code" href="../../df/dec/a26585.html#a816b28abb7216a7a44880e085a97d22b">getScheduleEventListener</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> scheduleEventListener;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    @Override</div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a883f2eb49db60f36c347bb54d75f2a91">   93</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/dec/a26585.html#a883f2eb49db60f36c347bb54d75f2a91">close</a>() {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;    @Override</div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a5c3af15cd03460e7793973b1d31c4d92">   98</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../df/dec/a26585.html#a5c3af15cd03460e7793973b1d31c4d92">getHelpText</a>() {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    @Override</div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a562ea3836b2b7ec68b98e28122946ec4">  103</a></span>&#160;    <span class="keyword">public</span> List&lt;ProviderConfigProperty&gt; <a class="code" href="../../df/dec/a26585.html#a562ea3836b2b7ec68b98e28122946ec4">getConfigProperties</a>() {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <span class="keywordflow">return</span> List.of();</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    @Override</div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#a4091b79ef9f827c2e2bcdc62adfbc97a">  108</a></span>&#160;    <span class="keyword">public</span> List&lt;ProviderConfigProperty&gt; <a class="code" href="../../df/dec/a26585.html#a4091b79ef9f827c2e2bcdc62adfbc97a">getConfigMetadata</a>() {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d5/dee/a32401.html">ProviderConfigurationBuilder</a>.<a class="code" href="../../d5/dee/a32401.html#aee1b64d6d0b1885104e607017146e07d">create</a>()</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;                .<a class="code" href="../../d5/dee/a32401.html#a6e7a1cf2b444ae9ad7c15526a7c411e1">property</a>()</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                .<a class="code" href="../../d2/dd5/a32405.html#aced380d3c0a2ebfac733b26a83a76d28">name</a>(<span class="stringliteral">&quot;executor-task-timeout&quot;</span>)</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                .type(<span class="stringliteral">&quot;long&quot;</span>)</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                .helpText(<span class="stringliteral">&quot;The time in milliseconds before a workflow task is marked as timed out .&quot;</span>)</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                .defaultValue(DEFAULT_EXECUTOR_TASK_TIMEOUT)</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                .add().build();</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../df/dec/a26585.html#ace8c1a809e39a00ba4b68465dd2cd2a6">  118</a></span>&#160;    <span class="keyword">private</span> ExecutorService <a class="code" href="../../df/dec/a26585.html#ace8c1a809e39a00ba4b68465dd2cd2a6">getTaskExecutor</a>(<a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>.getProviderFactory(<a class="code" href="../../da/db8/a33737.html">ExecutorsProvider</a>.class).create(<span class="keyword">null</span>).getExecutor(<span class="stringliteral">&quot;workflow-event-executor&quot;</span>);</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;    }</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa04103_html_af5c3d7b585da2535689e8dd7757f07ff"><div class="ttname"><a href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a></div><div class="ttdeci">final UpdaterFactory&lt; K, V, T &gt; factory</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d1c/a04103_source.html#l00056">RemoteChangeLogTransaction.java:56</a></div></div>
+<div class="ttc" id="aa19945_html"><div class="ttname"><a href="../../d9/d1a/a19945.html">org.keycloak.common.util.DurationConverter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d3e/a00566_source.html#l00007">DurationConverter.java:7</a></div></div>
+<div class="ttc" id="aa19945_html_adb1376aa9ed2144044d4c2ad9370cbe3"><div class="ttname"><a href="../../d9/d1a/a19945.html#adb1376aa9ed2144044d4c2ad9370cbe3">org.keycloak.common.util.DurationConverter.parseDuration</a></div><div class="ttdeci">static Duration parseDuration(String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d3e/a00566_source.html#l00033">DurationConverter.java:33</a></div></div>
+<div class="ttc" id="aa20185_html"><div class="ttname"><a href="../../dc/d22/a20185.html">org.keycloak.Config.Scope</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00167">Config.java:167</a></div></div>
+<div class="ttc" id="aa26581_html"><div class="ttname"><a href="../../dd/dd1/a26581.html">org.keycloak.models.workflow.DefaultWorkflowProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dc6/a04796_source.html#l00035">DefaultWorkflowProvider.java:35</a></div></div>
+<div class="ttc" id="aa26581_html_a4c4df08e9dd8988c30ee042ac86580be"><div class="ttname"><a href="../../dd/dd1/a26581.html#a4c4df08e9dd8988c30ee042ac86580be">org.keycloak.models.workflow.DefaultWorkflowProvider.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dc6/a04796_source.html#l00342">DefaultWorkflowProvider.java:342</a></div></div>
+<div class="ttc" id="aa26581_html_a9ca46fa9b22ff9c65b173c2d885f0b09"><div class="ttname"><a href="../../dd/dd1/a26581.html#a9ca46fa9b22ff9c65b173c2d885f0b09">org.keycloak.models.workflow.DefaultWorkflowProvider.getWorkflows</a></div><div class="ttdeci">Stream&lt; Workflow &gt; getWorkflows()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dc6/a04796_source.html#l00135">DefaultWorkflowProvider.java:135</a></div></div>
+<div class="ttc" id="aa26585_html"><div class="ttname"><a href="../../df/dec/a26585.html">org.keycloak.models.workflow.DefaultWorkflowProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00020">DefaultWorkflowProviderFactory.java:20</a></div></div>
+<div class="ttc" id="aa26585_html_a13af8a33f90833fe2d120d9e1106bce0"><div class="ttname"><a href="../../df/dec/a26585.html#a13af8a33f90833fe2d120d9e1106bce0">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.blocking</a></div><div class="ttdeci">boolean blocking</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00027">DefaultWorkflowProviderFactory.java:27</a></div></div>
+<div class="ttc" id="aa26585_html_a228ebb3d61f88c1b29046fe23ef36f8f"><div class="ttname"><a href="../../df/dec/a26585.html#a228ebb3d61f88c1b29046fe23ef36f8f">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.scheduleEventListener</a></div><div class="ttdeci">WorkflowScheduleEventListener scheduleEventListener</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00026">DefaultWorkflowProviderFactory.java:26</a></div></div>
+<div class="ttc" id="aa26585_html_a22963d95cf29201aaba7de862f621200"><div class="ttname"><a href="../../df/dec/a26585.html#a22963d95cf29201aaba7de862f621200">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.executor</a></div><div class="ttdeci">WorkflowExecutor executor</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00025">DefaultWorkflowProviderFactory.java:25</a></div></div>
+<div class="ttc" id="aa26585_html_a30cb3d59be465aef079f5bc20cffa745"><div class="ttname"><a href="../../df/dec/a26585.html#a30cb3d59be465aef079f5bc20cffa745">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.onEvent</a></div><div class="ttdeci">void onEvent(ProviderEvent event)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00061">DefaultWorkflowProviderFactory.java:61</a></div></div>
+<div class="ttc" id="aa26585_html_a3bac2d307d24abab96eee11c65604b6d"><div class="ttname"><a href="../../df/dec/a26585.html#a3bac2d307d24abab96eee11c65604b6d">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.create</a></div><div class="ttdeci">DefaultWorkflowProvider create(KeycloakSession session, ComponentModel model)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00036">DefaultWorkflowProviderFactory.java:36</a></div></div>
+<div class="ttc" id="aa26585_html_a4091b79ef9f827c2e2bcdc62adfbc97a"><div class="ttname"><a href="../../df/dec/a26585.html#a4091b79ef9f827c2e2bcdc62adfbc97a">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.getConfigMetadata</a></div><div class="ttdeci">List&lt; ProviderConfigProperty &gt; getConfigMetadata()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00108">DefaultWorkflowProviderFactory.java:108</a></div></div>
+<div class="ttc" id="aa26585_html_a562ea3836b2b7ec68b98e28122946ec4"><div class="ttname"><a href="../../df/dec/a26585.html#a562ea3836b2b7ec68b98e28122946ec4">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.getConfigProperties</a></div><div class="ttdeci">List&lt; ProviderConfigProperty &gt; getConfigProperties()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00103">DefaultWorkflowProviderFactory.java:103</a></div></div>
+<div class="ttc" id="aa26585_html_a5c3af15cd03460e7793973b1d31c4d92"><div class="ttname"><a href="../../df/dec/a26585.html#a5c3af15cd03460e7793973b1d31c4d92">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.getHelpText</a></div><div class="ttdeci">String getHelpText()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00098">DefaultWorkflowProviderFactory.java:98</a></div></div>
+<div class="ttc" id="aa26585_html_a5d40380ea6df54a5877aa7403674dec1"><div class="ttname"><a href="../../df/dec/a26585.html#a5d40380ea6df54a5877aa7403674dec1">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.init</a></div><div class="ttdeci">void init(Scope config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00046">DefaultWorkflowProviderFactory.java:46</a></div></div>
+<div class="ttc" id="aa26585_html_a721cbfecae53fb6051524199719640cb"><div class="ttname"><a href="../../df/dec/a26585.html#a721cbfecae53fb6051524199719640cb">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.taskTimeout</a></div><div class="ttdeci">long taskTimeout</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00028">DefaultWorkflowProviderFactory.java:28</a></div></div>
+<div class="ttc" id="aa26585_html_a75628a77589f5731fed8bdd014632f0d"><div class="ttname"><a href="../../df/dec/a26585.html#a75628a77589f5731fed8bdd014632f0d">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.DEFAULT_EXECUTOR_TASK_TIMEOUT</a></div><div class="ttdeci">static final long DEFAULT_EXECUTOR_TASK_TIMEOUT</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00023">DefaultWorkflowProviderFactory.java:23</a></div></div>
+<div class="ttc" id="aa26585_html_a816b28abb7216a7a44880e085a97d22b"><div class="ttname"><a href="../../df/dec/a26585.html#a816b28abb7216a7a44880e085a97d22b">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.getScheduleEventListener</a></div><div class="ttdeci">WorkflowScheduleEventListener getScheduleEventListener()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00088">DefaultWorkflowProviderFactory.java:88</a></div></div>
+<div class="ttc" id="aa26585_html_a883f2eb49db60f36c347bb54d75f2a91"><div class="ttname"><a href="../../df/dec/a26585.html#a883f2eb49db60f36c347bb54d75f2a91">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00093">DefaultWorkflowProviderFactory.java:93</a></div></div>
+<div class="ttc" id="aa26585_html_aa3d67ba4bd0d53cb3bdffe2c46a8f351"><div class="ttname"><a href="../../df/dec/a26585.html#aa3d67ba4bd0d53cb3bdffe2c46a8f351">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.postInit</a></div><div class="ttdeci">void postInit(KeycloakSessionFactory factory)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00053">DefaultWorkflowProviderFactory.java:53</a></div></div>
+<div class="ttc" id="aa26585_html_ace8c1a809e39a00ba4b68465dd2cd2a6"><div class="ttname"><a href="../../df/dec/a26585.html#ace8c1a809e39a00ba4b68465dd2cd2a6">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.getTaskExecutor</a></div><div class="ttdeci">ExecutorService getTaskExecutor(KeycloakSessionFactory factory)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00118">DefaultWorkflowProviderFactory.java:118</a></div></div>
+<div class="ttc" id="aa26585_html_acef152613dcfae89277ce8ded28d1dc0"><div class="ttname"><a href="../../df/dec/a26585.html#acef152613dcfae89277ce8ded28d1dc0">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00031">DefaultWorkflowProviderFactory.java:31</a></div></div>
+<div class="ttc" id="aa26585_html_acfbb5bb8f25750360f5dbd24d5c6fb8a"><div class="ttname"><a href="../../df/dec/a26585.html#acfbb5bb8f25750360f5dbd24d5c6fb8a">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.create</a></div><div class="ttdeci">DefaultWorkflowProvider create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00041">DefaultWorkflowProviderFactory.java:41</a></div></div>
+<div class="ttc" id="aa26585_html_ad66168a7cb3687a7ef8f7e0e4d5c0192"><div class="ttname"><a href="../../df/dec/a26585.html#ad66168a7cb3687a7ef8f7e0e4d5c0192">org.keycloak.models.workflow.DefaultWorkflowProviderFactory.ID</a></div><div class="ttdeci">static final String ID</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d6b/a04799_source.html#l00022">DefaultWorkflowProviderFactory.java:22</a></div></div>
+<div class="ttc" id="aa26749_html"><div class="ttname"><a href="../../d4/d16/a26749.html">org.keycloak.models.workflow.WorkflowScheduleEventListener</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d2a/a04925_source.html#l00019">WorkflowScheduleEventListener.java:19</a></div></div>
+<div class="ttc" id="aa31557_html"><div class="ttname"><a href="../../d1/dcf/a31557.html">org.keycloak.component.ComponentModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d7c/a07916_source.html#l00037">ComponentModel.java:37</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa32149_html"><div class="ttname"><a href="../../dd/d5d/a32149.html">org.keycloak.models.RealmModel.RealmRemovedEvent</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00049">RealmModel.java:49</a></div></div>
+<div class="ttc" id="aa32401_html"><div class="ttname"><a href="../../d5/dee/a32401.html">org.keycloak.provider.ProviderConfigurationBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d8c/a08351_source.html#l00032">ProviderConfigurationBuilder.java:32</a></div></div>
+<div class="ttc" id="aa32401_html_a6e7a1cf2b444ae9ad7c15526a7c411e1"><div class="ttname"><a href="../../d5/dee/a32401.html#a6e7a1cf2b444ae9ad7c15526a7c411e1">org.keycloak.provider.ProviderConfigurationBuilder.property</a></div><div class="ttdeci">ProviderConfigPropertyBuilder property()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d8c/a08351_source.html#l00044">ProviderConfigurationBuilder.java:44</a></div></div>
+<div class="ttc" id="aa32401_html_aee1b64d6d0b1885104e607017146e07d"><div class="ttname"><a href="../../d5/dee/a32401.html#aee1b64d6d0b1885104e607017146e07d">org.keycloak.provider.ProviderConfigurationBuilder.create</a></div><div class="ttdeci">static ProviderConfigurationBuilder create()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d8c/a08351_source.html#l00040">ProviderConfigurationBuilder.java:40</a></div></div>
+<div class="ttc" id="aa32405_html_aced380d3c0a2ebfac733b26a83a76d28"><div class="ttname"><a href="../../d2/dd5/a32405.html#aced380d3c0a2ebfac733b26a83a76d28">org.keycloak.provider.ProviderConfigurationBuilder.ProviderConfigPropertyBuilder.name</a></div><div class="ttdeci">String name</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d8c/a08351_source.html#l00078">ProviderConfigurationBuilder.java:78</a></div></div>
+<div class="ttc" id="aa32409_html"><div class="ttname"><a href="../../d5/d39/a32409.html">org.keycloak.provider.ProviderEvent</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d37/a08354_source.html#l00026">ProviderEvent.java:26</a></div></div>
+<div class="ttc" id="aa32413_html"><div class="ttname"><a href="../../d6/d18/a32413.html">org.keycloak.provider.ProviderEventListener</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d98/a08357_source.html#l00024">ProviderEventListener.java:24</a></div></div>
+<div class="ttc" id="aa33737_html"><div class="ttname"><a href="../../da/db8/a33737.html">org.keycloak.executors.ExecutorsProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d2b/a09266_source.html#l00027">ExecutorsProvider.java:27</a></div></div>
+<div class="ttc" id="aa34189_html"><div class="ttname"><a href="../../da/da8/a34189.html">org.keycloak.models.utils.KeycloakModelUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00111">KeycloakModelUtils.java:111</a></div></div>
+<div class="ttc" id="aa34189_html_a3a9f35fd0fd6ff8fe96c36ef4d4814fc"><div class="ttname"><a href="../../da/da8/a34189.html#a3a9f35fd0fd6ff8fe96c36ef4d4814fc">org.keycloak.models.utils.KeycloakModelUtils.runJobInTransaction</a></div><div class="ttdeci">static void runJobInTransaction(KeycloakSessionFactory factory, KeycloakSessionTask task)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00346">KeycloakModelUtils.java:346</a></div></div>
+<div class="ttc" id="aa34201_html"><div class="ttname"><a href="../../d4/d51/a34201.html">org.keycloak.models.utils.PostMigrationEvent</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d13/a09590_source.html#l00028">PostMigrationEvent.java:28</a></div></div>
+<div class="ttc" id="aa34377_html"><div class="ttname"><a href="../../d2/d54/a34377.html">org.keycloak.models.workflow.WorkflowExecutor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d0b/a09710_source.html#l00013">WorkflowExecutor.java:13</a></div></div>
+<div class="ttc" id="aa34425_html"><div class="ttname"><a href="../../da/d76/a34425.html">org.keycloak.models.workflow.WorkflowProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d0e/a09722_source.html#l00025">WorkflowProviderFactory.java:25</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_753facc0da4c87c995b7b3561fe59b4a.html">jpa</a></li><li class="navelem"><a class="el" href="../../dir_29fb3728cbacf02062d935875f6880f3.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a0f3ca03f3984c22a8fac22eadc8e659.html">main</a></li><li class="navelem"><a class="el" href="../../dir_f7faa8bd5c7e4910d249ee8831aa0d55.html">java</a></li><li class="navelem"><a class="el" href="../../dir_0a09bb8e767f4f36ee2ae866c9db4089.html">org</a></li><li class="navelem"><a class="el" href="../../dir_0b2d31bb9af0d8d979e0a4d27705a42c.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_62a136e100a67d2ad83162efbf4f86eb.html">models</a></li><li class="navelem"><a class="el" href="../../dir_85f5763a8c54b87fd45f85d785e87d4b.html">workflow</a></li><li class="navelem"><a class="el" href="../../d5/d6b/a04799.html">DefaultWorkflowProviderFactory.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

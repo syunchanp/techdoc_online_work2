@@ -1,0 +1,144 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/models/workflow/WorkflowTransactionalTask.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('da/d7f/a09755_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">WorkflowTransactionalTask.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../da/d7f/a09755.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.workflow;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.concurrent.atomic.AtomicReference;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakContext;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionTask;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.utils.KeycloakModelUtils.runJobInTransaction;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html">   13</a></span>&#160;<span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class </span><a class="code" href="../../de/d03/a34465.html">WorkflowTransactionalTask</a> <span class="keyword">implements</span> Runnable, <a class="code" href="../../d4/dca/a31997.html">KeycloakSessionTask</a> {</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html#a566c3215eaf4ace4db1207067a4f7a59">   15</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../de/d03/a34465.html#a566c3215eaf4ace4db1207067a4f7a59">sessionFactory</a>;</div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html#ac5ea32b68a9db5f5280c27709b57d2e8">   16</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dc/d54/a31985.html">KeycloakContext</a> <a class="code" href="../../de/d03/a34465.html#ac5ea32b68a9db5f5280c27709b57d2e8">context</a>;</div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html#a6bf1fb57ff9081d4a2615160a7a674c6">   17</a></span>&#160;    <span class="keyword">protected</span> AtomicReference&lt;Throwable&gt; <a class="code" href="../../de/d03/a34465.html#a6bf1fb57ff9081d4a2615160a7a674c6">futureCancelled</a> = <span class="keyword">new</span> AtomicReference&lt;Throwable&gt;(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html#af2df32f14f43446d7343a19761daafbd">   19</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d03/a34465.html#af2df32f14f43446d7343a19761daafbd">WorkflowTransactionalTask</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;        Objects.requireNonNull(session, <span class="stringliteral">&quot;KeycloakSession must not be null&quot;</span>);</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        this.sessionFactory = session.<a class="code" href="../../dd/dde/a31989.html#aaf02473024ed262708a9f5796a6a90a2">getKeycloakSessionFactory</a>();</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        this.context = session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>();</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    }</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    @Override</div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html#ad84e9ddfa39bcbdf67c6bb1275048b91">   26</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d03/a34465.html#ad84e9ddfa39bcbdf67c6bb1275048b91">run</a>() {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        runJobInTransaction(<a class="code" href="../../de/d03/a34465.html#a566c3215eaf4ace4db1207067a4f7a59">sessionFactory</a>, <a class="code" href="../../de/d03/a34465.html#ac5ea32b68a9db5f5280c27709b57d2e8">context</a>, <span class="keyword">this</span>);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;    }</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../de/d03/a34465.html#ae1dc536915baae20c8ec7ae3461b89e5">   30</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d03/a34465.html#ae1dc536915baae20c8ec7ae3461b89e5">cancel</a>(Throwable error) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <a class="code" href="../../de/d03/a34465.html#a6bf1fb57ff9081d4a2615160a7a674c6">futureCancelled</a>.compareAndSet(<span class="keyword">null</span>, error);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;    }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;}</div>
+<div class="ttc" id="aa31985_html"><div class="ttname"><a href="../../dc/d54/a31985.html">org.keycloak.models.KeycloakContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d04/a08141_source.html#l00036">KeycloakContext.java:36</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf02473024ed262708a9f5796a6a90a2"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf02473024ed262708a9f5796a6a90a2">org.keycloak.models.KeycloakSession.getKeycloakSessionFactory</a></div><div class="ttdeci">KeycloakSessionFactory getKeycloakSessionFactory()</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa31997_html"><div class="ttname"><a href="../../d4/dca/a31997.html">org.keycloak.models.KeycloakSessionTask</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d80/a08150_source.html#l00025">KeycloakSessionTask.java:25</a></div></div>
+<div class="ttc" id="aa34465_html"><div class="ttname"><a href="../../de/d03/a34465.html">org.keycloak.models.workflow.WorkflowTransactionalTask</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00013">WorkflowTransactionalTask.java:13</a></div></div>
+<div class="ttc" id="aa34465_html_a566c3215eaf4ace4db1207067a4f7a59"><div class="ttname"><a href="../../de/d03/a34465.html#a566c3215eaf4ace4db1207067a4f7a59">org.keycloak.models.workflow.WorkflowTransactionalTask.sessionFactory</a></div><div class="ttdeci">final KeycloakSessionFactory sessionFactory</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00015">WorkflowTransactionalTask.java:15</a></div></div>
+<div class="ttc" id="aa34465_html_a6bf1fb57ff9081d4a2615160a7a674c6"><div class="ttname"><a href="../../de/d03/a34465.html#a6bf1fb57ff9081d4a2615160a7a674c6">org.keycloak.models.workflow.WorkflowTransactionalTask.futureCancelled</a></div><div class="ttdeci">AtomicReference&lt; Throwable &gt; futureCancelled</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00017">WorkflowTransactionalTask.java:17</a></div></div>
+<div class="ttc" id="aa34465_html_ac5ea32b68a9db5f5280c27709b57d2e8"><div class="ttname"><a href="../../de/d03/a34465.html#ac5ea32b68a9db5f5280c27709b57d2e8">org.keycloak.models.workflow.WorkflowTransactionalTask.context</a></div><div class="ttdeci">final KeycloakContext context</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00016">WorkflowTransactionalTask.java:16</a></div></div>
+<div class="ttc" id="aa34465_html_ad84e9ddfa39bcbdf67c6bb1275048b91"><div class="ttname"><a href="../../de/d03/a34465.html#ad84e9ddfa39bcbdf67c6bb1275048b91">org.keycloak.models.workflow.WorkflowTransactionalTask.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00026">WorkflowTransactionalTask.java:26</a></div></div>
+<div class="ttc" id="aa34465_html_ae1dc536915baae20c8ec7ae3461b89e5"><div class="ttname"><a href="../../de/d03/a34465.html#ae1dc536915baae20c8ec7ae3461b89e5">org.keycloak.models.workflow.WorkflowTransactionalTask.cancel</a></div><div class="ttdeci">void cancel(Throwable error)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00030">WorkflowTransactionalTask.java:30</a></div></div>
+<div class="ttc" id="aa34465_html_af2df32f14f43446d7343a19761daafbd"><div class="ttname"><a href="../../de/d03/a34465.html#af2df32f14f43446d7343a19761daafbd">org.keycloak.models.workflow.WorkflowTransactionalTask.WorkflowTransactionalTask</a></div><div class="ttdeci">WorkflowTransactionalTask(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d7f/a09755_source.html#l00019">WorkflowTransactionalTask.java:19</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_cd02e3888baba88004093ccc70abf76d.html">models</a></li><li class="navelem"><a class="el" href="../../dir_3d2253e49318822eeb614b1a4efb834a.html">workflow</a></li><li class="navelem"><a class="el" href="../../da/d7f/a09755.html">WorkflowTransactionalTask.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

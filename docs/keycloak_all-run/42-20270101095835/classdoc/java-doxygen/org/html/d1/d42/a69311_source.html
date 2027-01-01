@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/transaction/TransactionalSessionHandler.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/d42/a69311_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">TransactionalSessionHandler.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/d42/a69311.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.quarkus.runtime.transaction;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.quarkus.runtime.integration.QuarkusKeycloakSessionFactory;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d3/df5/a28869.html">   29</a></span>&#160;<span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../d3/df5/a28869.html">TransactionalSessionHandler</a> {</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../d3/df5/a28869.html#a9d8b5048504141988bc0b1417ea9dbcf">   36</a></span>&#160;    <span class="keywordflow">default</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d3/df5/a28869.html#a9d8b5048504141988bc0b1417ea9dbcf">create</a>() {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> sessionFactory = <a class="code" href="../../d8/d0c/a28641.html">QuarkusKeycloakSessionFactory</a>.<a class="code" href="../../d8/d0c/a28641.html#a1f33eb5aaa57b62f3dd66005f63370c3">getInstance</a>();</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        <span class="keywordflow">return</span> sessionFactory.<a class="code" href="../../d5/d1d/a31993.html#a239669172abb57de9afe5c665b83a5bf">create</a>();</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d3/df5/a28869.html#ac1ceee9c55a74a635f9a711ee7f3dffd">   46</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/df5/a28869.html#ac1ceee9c55a74a635f9a711ee7f3dffd">beginTransaction</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        session.<a class="code" href="../../dd/dde/a31989.html#adea5bd9337720cb45a4c414cfcb01847">getTransactionManager</a>().<a class="code" href="../../d5/d31/a32005.html#a6d8343fde9753a75ccdc93c26023314f">begin</a>();</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d3/df5/a28869.html#a088447bcfb67a433e88cd5c76fc1aae4">   55</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/df5/a28869.html#a088447bcfb67a433e88cd5c76fc1aae4">close</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">if</span> (session == <span class="keyword">null</span> || session.<a class="code" href="../../dd/dde/a31989.html#a47f95dbc192d0b36ad94cddc5adc23e1">isClosed</a>()) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        session.<a class="code" href="../../dd/dde/a31989.html#aaf5305b97e74a38967264e493b753617">close</a>();</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;}</div>
+<div class="ttc" id="aa28641_html"><div class="ttname"><a href="../../d8/d0c/a28641.html">org.keycloak.quarkus.runtime.integration.QuarkusKeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7b/a06104_source.html#l00035">QuarkusKeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa28641_html_a1f33eb5aaa57b62f3dd66005f63370c3"><div class="ttname"><a href="../../d8/d0c/a28641.html#a1f33eb5aaa57b62f3dd66005f63370c3">org.keycloak.quarkus.runtime.integration.QuarkusKeycloakSessionFactory.getInstance</a></div><div class="ttdeci">static QuarkusKeycloakSessionFactory getInstance()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7b/a06104_source.html#l00037">QuarkusKeycloakSessionFactory.java:37</a></div></div>
+<div class="ttc" id="aa28869_html"><div class="ttname"><a href="../../d3/df5/a28869.html">org.keycloak.quarkus.runtime.transaction.TransactionalSessionHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d42/a69311_source.html#l00029">TransactionalSessionHandler.java:29</a></div></div>
+<div class="ttc" id="aa28869_html_a088447bcfb67a433e88cd5c76fc1aae4"><div class="ttname"><a href="../../d3/df5/a28869.html#a088447bcfb67a433e88cd5c76fc1aae4">org.keycloak.quarkus.runtime.transaction.TransactionalSessionHandler.close</a></div><div class="ttdeci">default void close(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d42/a69311_source.html#l00055">TransactionalSessionHandler.java:55</a></div></div>
+<div class="ttc" id="aa28869_html_a9d8b5048504141988bc0b1417ea9dbcf"><div class="ttname"><a href="../../d3/df5/a28869.html#a9d8b5048504141988bc0b1417ea9dbcf">org.keycloak.quarkus.runtime.transaction.TransactionalSessionHandler.create</a></div><div class="ttdeci">default KeycloakSession create()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d42/a69311_source.html#l00036">TransactionalSessionHandler.java:36</a></div></div>
+<div class="ttc" id="aa28869_html_ac1ceee9c55a74a635f9a711ee7f3dffd"><div class="ttname"><a href="../../d3/df5/a28869.html#ac1ceee9c55a74a635f9a711ee7f3dffd">org.keycloak.quarkus.runtime.transaction.TransactionalSessionHandler.beginTransaction</a></div><div class="ttdeci">default void beginTransaction(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d42/a69311_source.html#l00046">TransactionalSessionHandler.java:46</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a47f95dbc192d0b36ad94cddc5adc23e1"><div class="ttname"><a href="../../dd/dde/a31989.html#a47f95dbc192d0b36ad94cddc5adc23e1">org.keycloak.models.KeycloakSession.isClosed</a></div><div class="ttdeci">boolean isClosed()</div></div>
+<div class="ttc" id="aa31989_html_aaf5305b97e74a38967264e493b753617"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf5305b97e74a38967264e493b753617">org.keycloak.models.KeycloakSession.close</a></div><div class="ttdeci">void close()</div></div>
+<div class="ttc" id="aa31989_html_adea5bd9337720cb45a4c414cfcb01847"><div class="ttname"><a href="../../dd/dde/a31989.html#adea5bd9337720cb45a4c414cfcb01847">org.keycloak.models.KeycloakSession.getTransactionManager</a></div><div class="ttdeci">KeycloakTransactionManager getTransactionManager()</div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa31993_html_a239669172abb57de9afe5c665b83a5bf"><div class="ttname"><a href="../../d5/d1d/a31993.html#a239669172abb57de9afe5c665b83a5bf">org.keycloak.models.KeycloakSessionFactory.create</a></div><div class="ttdeci">KeycloakSession create()</div></div>
+<div class="ttc" id="aa32005_html_a6d8343fde9753a75ccdc93c26023314f"><div class="ttname"><a href="../../d5/d31/a32005.html#a6d8343fde9753a75ccdc93c26023314f">org.keycloak.models.KeycloakTransaction.begin</a></div><div class="ttdeci">void begin()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_01e266224c8f275b9e96d5adcbb98480.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_ddf6a2cebce05d657ab0f1f3da182468.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_098a676f28a271387e8d6b8c9996a230.html">src</a></li><li class="navelem"><a class="el" href="../../dir_af3e9461ebcbc897e69f45975fb97eae.html">main</a></li><li class="navelem"><a class="el" href="../../dir_bedc5972b45a61c7a12e282394313d8b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_59389b1dc2a860ea61112ef47b622dcb.html">org</a></li><li class="navelem"><a class="el" href="../../dir_f6b520834dd43e64cc3363586a2516f9.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_927b2a357d27cef717277aeba728830c.html">quarkus</a></li><li class="navelem"><a class="el" href="../../dir_6d788dda0178892bdf951814f7de7b81.html">runtime</a></li><li class="navelem"><a class="el" href="../../dir_9689fd6533371a5ba2d254a1bfe94cc9.html">transaction</a></li><li class="navelem"><a class="el" href="../../d1/d42/a69311.html">TransactionalSessionHandler.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

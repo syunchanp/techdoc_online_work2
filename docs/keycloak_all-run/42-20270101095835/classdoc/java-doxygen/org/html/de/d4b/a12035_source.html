@@ -1,0 +1,172 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oauth2/cimd/provider/PersistentClientIdMetadataDocumentProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d4b/a12035_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PersistentClientIdMetadataDocumentProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d4b/a12035.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oauth2.cimd.provider;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.net.URISyntaxException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oauth2.cimd.clientpolicy.executor.ClientIdMetadataDocumentExecutor;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.ClientRepresentation;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.ClientScopeModel.CONSENT_SCREEN_TEXT;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.ClientScopeModel.DISPLAY_ON_CONSENT_SCREEN;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html">   28</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/d54/a38033.html">PersistentClientIdMetadataDocumentProvider</a> <span class="keyword">extends</span> <a class="code" href="../../d8/d8a/a38013.html">AbstractPersistentClientIdMetadataDocumentProvider</a>&lt;ClientIdMetadataDocumentExecutor.Configuration&gt; {</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html#ac1692d9703df47284c6f9cd2dca9f761">   30</a></span>&#160;    <span class="keyword">protected</span> Logger <a class="code" href="../../dc/d54/a38033.html#ac1692d9703df47284c6f9cd2dca9f761">logger</a> = Logger.getLogger(<a class="code" href="../../dc/d54/a38033.html">PersistentClientIdMetadataDocumentProvider</a>.class);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html#a715043cb82fe61cc87be35804f4f3bf7">   32</a></span>&#160;    <span class="keyword">public</span> Logger <a class="code" href="../../dc/d54/a38033.html#a715043cb82fe61cc87be35804f4f3bf7">getLogger</a>() {</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d54/a38033.html#ac1692d9703df47284c6f9cd2dca9f761">logger</a>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;    }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html#a67a6eed5c885b5b463cda9027cb8a29e">   36</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d54/a38033.html#a67a6eed5c885b5b463cda9027cb8a29e">PersistentClientIdMetadataDocumentProvider</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d8/d8a/a38013.html#a503b854e1f46fa4b75e3f2e5c93348c7">session</a>) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        super(<a class="code" href="../../d8/d8a/a38013.html#a503b854e1f46fa4b75e3f2e5c93348c7">session</a>);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    @Override</div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html#a907f1b9d2e1bbd58b30bd09a2ee0769a">   41</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d4a/a37997.html">ClientIdMetadataDocumentExecutor</a>.<a class="code" href="../../d1/de8/a38001.html">Configuration</a> <a class="code" href="../../dc/d54/a38033.html#a907f1b9d2e1bbd58b30bd09a2ee0769a">getConfiguration</a>() {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d8/d8a/a38013.html#a09de9980db403980ab2a562ee5a9eb00">configuration</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    @Override</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html#aa5a91a1bd3b796062320103061d82c37">   46</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d54/a38033.html#aa5a91a1bd3b796062320103061d82c37">setConfiguration</a>(<a class="code" href="../../de/d4a/a37997.html">ClientIdMetadataDocumentExecutor</a>.<a class="code" href="../../d1/de8/a38001.html">Configuration</a> <a class="code" href="../../d8/d8a/a38013.html#a09de9980db403980ab2a562ee5a9eb00">configuration</a>) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        this.<a class="code" href="../../d8/d8a/a38013.html#a09de9980db403980ab2a562ee5a9eb00">configuration</a> = <a class="code" href="../../d8/d8a/a38013.html#a09de9980db403980ab2a562ee5a9eb00">configuration</a>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    @Override</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../dc/d54/a38033.html#a138350aa884d77e5849199f1fda764dc">   51</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d54/a38033.html#a138350aa884d77e5849199f1fda764dc">augmentClientMetadata</a>(<a class="code" href="../../d3/d3f/a20989.html">ClientRepresentation</a> clientRep) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        clientRep.<a class="code" href="../../d3/d3f/a20989.html#ac04878a0314f31d0646f21850c69f339">setConsentRequired</a>(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        clientRep.<a class="code" href="../../d3/d3f/a20989.html#a2622c9a9c930b8eb93f72860de4ace98">setFullScopeAllowed</a>(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="comment">// to show information on a client on the consent screen.</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        clientRep.<a class="code" href="../../d3/d3f/a20989.html#ad07f67c297f2c2f1fee01fc4c191745d">getAttributes</a>().put(DISPLAY_ON_CONSENT_SCREEN, <span class="stringliteral">&quot;true&quot;</span>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        URI uri = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            uri = <span class="keyword">new</span> URI(clientRep.<a class="code" href="../../d3/d3f/a20989.html#a93b10bcd2c070302b471b766a9d7667c">getClientId</a>());</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        } <span class="keywordflow">catch</span> (URISyntaxException e) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="comment">// The authorization server SHOULD display the hostname of the client_id on the authorization interface,</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="comment">// in addition to displaying the fetched client information if any.</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        <span class="comment">// TODO: better show other information on a client but not determined what information should be shown.</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        clientRep.<a class="code" href="../../d3/d3f/a20989.html#ad07f67c297f2c2f1fee01fc4c191745d">getAttributes</a>().put(CONSENT_SCREEN_TEXT, <span class="stringliteral">&quot;The client&#39;s hostname is &quot;</span> + uri.getHost());</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;}</div>
+<div class="ttc" id="aa20989_html"><div class="ttname"><a href="../../d3/d3f/a20989.html">org.keycloak.representations.idm.ClientRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00029">ClientRepresentation.java:29</a></div></div>
+<div class="ttc" id="aa20989_html_a2622c9a9c930b8eb93f72860de4ace98"><div class="ttname"><a href="../../d3/d3f/a20989.html#a2622c9a9c930b8eb93f72860de4ace98">org.keycloak.representations.idm.ClientRepresentation.setFullScopeAllowed</a></div><div class="ttdeci">void setFullScopeAllowed(Boolean fullScopeAllowed)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00311">ClientRepresentation.java:311</a></div></div>
+<div class="ttc" id="aa20989_html_a93b10bcd2c070302b471b766a9d7667c"><div class="ttname"><a href="../../d3/d3f/a20989.html#a93b10bcd2c070302b471b766a9d7667c">org.keycloak.representations.idm.ClientRepresentation.getClientId</a></div><div class="ttdeci">String getClientId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00117">ClientRepresentation.java:117</a></div></div>
+<div class="ttc" id="aa20989_html_ac04878a0314f31d0646f21850c69f339"><div class="ttname"><a href="../../d3/d3f/a20989.html#ac04878a0314f31d0646f21850c69f339">org.keycloak.representations.idm.ClientRepresentation.setConsentRequired</a></div><div class="ttdeci">void setConsentRequired(Boolean consentRequired)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00243">ClientRepresentation.java:243</a></div></div>
+<div class="ttc" id="aa20989_html_ad07f67c297f2c2f1fee01fc4c191745d"><div class="ttname"><a href="../../d3/d3f/a20989.html#ad07f67c297f2c2f1fee01fc4c191745d">org.keycloak.representations.idm.ClientRepresentation.getAttributes</a></div><div class="ttdeci">Map&lt; String, String &gt; getAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d48/a68702_source.html#l00323">ClientRepresentation.java:323</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa37997_html"><div class="ttname"><a href="../../de/d4a/a37997.html">org.keycloak.protocol.oauth2.cimd.clientpolicy.executor.ClientIdMetadataDocumentExecutor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da9/a12011_source.html#l00030">ClientIdMetadataDocumentExecutor.java:30</a></div></div>
+<div class="ttc" id="aa38001_html"><div class="ttname"><a href="../../d1/de8/a38001.html">org.keycloak.protocol.oauth2.cimd.clientpolicy.executor.ClientIdMetadataDocumentExecutor.Configuration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/da9/a12011_source.html#l00061">ClientIdMetadataDocumentExecutor.java:61</a></div></div>
+<div class="ttc" id="aa38013_html"><div class="ttname"><a href="../../d8/d8a/a38013.html">org.keycloak.protocol.oauth2.cimd.provider.AbstractPersistentClientIdMetadataDocumentProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6d/a12020_source.html#l00078">AbstractPersistentClientIdMetadataDocumentProvider.java:78</a></div></div>
+<div class="ttc" id="aa38013_html_a09de9980db403980ab2a562ee5a9eb00"><div class="ttname"><a href="../../d8/d8a/a38013.html#a09de9980db403980ab2a562ee5a9eb00">org.keycloak.protocol.oauth2.cimd.provider.AbstractPersistentClientIdMetadataDocumentProvider&lt; ClientIdMetadataDocumentExecutor.Configuration &gt;::configuration</a></div><div class="ttdeci">CONFIG configuration</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6d/a12020_source.html#l00081">AbstractPersistentClientIdMetadataDocumentProvider.java:81</a></div></div>
+<div class="ttc" id="aa38013_html_a503b854e1f46fa4b75e3f2e5c93348c7"><div class="ttname"><a href="../../d8/d8a/a38013.html#a503b854e1f46fa4b75e3f2e5c93348c7">org.keycloak.protocol.oauth2.cimd.provider.AbstractPersistentClientIdMetadataDocumentProvider&lt; ClientIdMetadataDocumentExecutor.Configuration &gt;::session</a></div><div class="ttdeci">KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6d/a12020_source.html#l00080">AbstractPersistentClientIdMetadataDocumentProvider.java:80</a></div></div>
+<div class="ttc" id="aa38033_html"><div class="ttname"><a href="../../dc/d54/a38033.html">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00028">PersistentClientIdMetadataDocumentProvider.java:28</a></div></div>
+<div class="ttc" id="aa38033_html_a138350aa884d77e5849199f1fda764dc"><div class="ttname"><a href="../../dc/d54/a38033.html#a138350aa884d77e5849199f1fda764dc">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider.augmentClientMetadata</a></div><div class="ttdeci">void augmentClientMetadata(ClientRepresentation clientRep)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00051">PersistentClientIdMetadataDocumentProvider.java:51</a></div></div>
+<div class="ttc" id="aa38033_html_a67a6eed5c885b5b463cda9027cb8a29e"><div class="ttname"><a href="../../dc/d54/a38033.html#a67a6eed5c885b5b463cda9027cb8a29e">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider.PersistentClientIdMetadataDocumentProvider</a></div><div class="ttdeci">PersistentClientIdMetadataDocumentProvider(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00036">PersistentClientIdMetadataDocumentProvider.java:36</a></div></div>
+<div class="ttc" id="aa38033_html_a715043cb82fe61cc87be35804f4f3bf7"><div class="ttname"><a href="../../dc/d54/a38033.html#a715043cb82fe61cc87be35804f4f3bf7">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider.getLogger</a></div><div class="ttdeci">Logger getLogger()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00032">PersistentClientIdMetadataDocumentProvider.java:32</a></div></div>
+<div class="ttc" id="aa38033_html_a907f1b9d2e1bbd58b30bd09a2ee0769a"><div class="ttname"><a href="../../dc/d54/a38033.html#a907f1b9d2e1bbd58b30bd09a2ee0769a">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider.getConfiguration</a></div><div class="ttdeci">ClientIdMetadataDocumentExecutor.Configuration getConfiguration()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00041">PersistentClientIdMetadataDocumentProvider.java:41</a></div></div>
+<div class="ttc" id="aa38033_html_aa5a91a1bd3b796062320103061d82c37"><div class="ttname"><a href="../../dc/d54/a38033.html#aa5a91a1bd3b796062320103061d82c37">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider.setConfiguration</a></div><div class="ttdeci">void setConfiguration(ClientIdMetadataDocumentExecutor.Configuration configuration)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00046">PersistentClientIdMetadataDocumentProvider.java:46</a></div></div>
+<div class="ttc" id="aa38033_html_ac1692d9703df47284c6f9cd2dca9f761"><div class="ttname"><a href="../../dc/d54/a38033.html#ac1692d9703df47284c6f9cd2dca9f761">org.keycloak.protocol.oauth2.cimd.provider.PersistentClientIdMetadataDocumentProvider.logger</a></div><div class="ttdeci">Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d4b/a12035_source.html#l00030">PersistentClientIdMetadataDocumentProvider.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_da281db8dc603388262463c8571982ec.html">oauth2</a></li><li class="navelem"><a class="el" href="../../dir_af904a8444830f82d3fc0e2d0e0e58f1.html">cimd</a></li><li class="navelem"><a class="el" href="../../dir_1edf6a22f2e01d08a89d622971e5f9cd.html">provider</a></li><li class="navelem"><a class="el" href="../../de/d4b/a12035.html">PersistentClientIdMetadataDocumentProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

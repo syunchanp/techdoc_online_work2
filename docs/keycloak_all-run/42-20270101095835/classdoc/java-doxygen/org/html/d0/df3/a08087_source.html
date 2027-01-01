@@ -1,0 +1,208 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi/src/main/java/org/keycloak/models/credential/PasswordCredentialModel.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/df3/a08087_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PasswordCredentialModel.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/df3/a08087.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.credential;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.credential.CredentialModel;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.PasswordCredentialData;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.PasswordSecretData;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.utils.StringUtil.isBlank;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html">   14</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <span class="keyword">extends</span> <a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> {</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#a98c30d20ff2447eb2010cd0da69325b6">   16</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d6/de2/a31861.html#a98c30d20ff2447eb2010cd0da69325b6">TYPE</a> = <span class="stringliteral">&quot;password&quot;</span>;</div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#a59bb4ea0970c018830f81823f5d43104">   17</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../d6/de2/a31861.html#a59bb4ea0970c018830f81823f5d43104">PASSWORD_HISTORY</a> = <span class="stringliteral">&quot;password-history&quot;</span>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">   19</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>;</div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">   20</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#accbc50359bbbaf2aa5e05a9d91da2317">   22</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d6/de2/a31861.html#accbc50359bbbaf2aa5e05a9d91da2317">PasswordCredentialModel</a>(<a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>, <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>) {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        this.credentialData = <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        this.secretData = <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    }</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">   27</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">createFromValues</a>(<a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>, <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>) {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d6/de2/a31861.html#accbc50359bbbaf2aa5e05a9d91da2317">PasswordCredentialModel</a>(<a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>, <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;    }</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#ae68f02fba5fbaa77e2bfd5be623ca999">   31</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d6/de2/a31861.html#ae68f02fba5fbaa77e2bfd5be623ca999">createFromValues</a>(String algorithm, <span class="keywordtype">byte</span>[] salt, <span class="keywordtype">int</span> hashIterations, String encodedPassword){</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">createFromValues</a>(algorithm, salt, hashIterations, <span class="keyword">null</span>, encodedPassword);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#a8e93ba3d3325e980c11f5be94b08fedf">   35</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d6/de2/a31861.html#a8e93ba3d3325e980c11f5be94b08fedf">createFromValues</a>(String algorithm, <span class="keywordtype">byte</span>[] salt, <span class="keywordtype">int</span> hashIterations, Map&lt;String, List&lt;String&gt;&gt; additionalParameters, String encodedPassword){</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a> = <span class="keyword">new</span> <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a>(hashIterations, algorithm, additionalParameters);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a> = <span class="keyword">new</span> <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a>(encodedPassword, salt);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> passwordCredentialModel = <span class="keyword">new</span> <a class="code" href="../../d6/de2/a31861.html#accbc50359bbbaf2aa5e05a9d91da2317">PasswordCredentialModel</a>(<a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>, <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>);</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">setCredentialData</a>(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>));</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">setSecretData</a>(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>));</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#a5921305f41bf249d7ed764a3ea924fa6">setType</a>(<a class="code" href="../../d6/de2/a31861.html#a98c30d20ff2447eb2010cd0da69325b6">TYPE</a>);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordflow">return</span> passwordCredentialModel;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#aced1e5f008265c8f48af5b7a0c15cb9e">   51</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d6/de2/a31861.html#aced1e5f008265c8f48af5b7a0c15cb9e">createFromCredentialModel</a>(<a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> credentialModel) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a> = isBlank(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">getCredentialData</a>()) ? null : <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">getCredentialData</a>(),</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                    <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a>.class);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;            <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a> = isBlank(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">getSecretData</a>()) ? null : <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">getSecretData</a>(), <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a>.class);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;            <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> passwordCredentialModel = <span class="keyword">new</span> <a class="code" href="../../d6/de2/a31861.html#accbc50359bbbaf2aa5e05a9d91da2317">PasswordCredentialModel</a>(<a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>, <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#a079b7b3ed2cb6baba2b1b462ed6b9083">setCreatedDate</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#acd9353ce153692ad4def156c6f3dd4f1">getCreatedDate</a>());</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">setCredentialData</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">getCredentialData</a>());</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#a561d3c5cd88f93e8ff9cd4195e8a0a61">setId</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a83ef01fc09cc5faaa15cca8f7c861aaf">getId</a>());</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">setSecretData</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">getSecretData</a>());</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#a5921305f41bf249d7ed764a3ea924fa6">setType</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a80f173b980e661053f8080fc354c1c6c">getType</a>());</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            passwordCredentialModel.<a class="code" href="../../dd/d48/a31609.html#ad17647528f420b00f28c3eb98e726c5a">setUserLabel</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a23da801728f0f9939ea4b3f406087b29">getUserLabel</a>());</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keywordflow">return</span> passwordCredentialModel;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        }</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">   71</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> <a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>() {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">credentialData</a>;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">   75</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> <a class="code" href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">getPasswordSecretData</a>() {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">secretData</a>;</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;    }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;}</div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a2a20c093f32b2d1626a7e22487d389d6"><div class="ttname"><a href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">org.keycloak.util.JsonSerialization.writeValueAsString</a></div><div class="ttdeci">static String writeValueAsString(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00096">JsonSerialization.java:96</a></div></div>
+<div class="ttc" id="aa21741_html_a8ac1cc54a3c09a3902cee2fea60df43b"><div class="ttname"><a href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">org.keycloak.util.JsonSerialization.readValue</a></div><div class="ttdeci">static&lt; T &gt; T readValue(byte[] bytes, Class&lt; T &gt; type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00108">JsonSerialization.java:108</a></div></div>
+<div class="ttc" id="aa31609_html"><div class="ttname"><a href="../../dd/d48/a31609.html">org.keycloak.credential.CredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00038">CredentialModel.java:38</a></div></div>
+<div class="ttc" id="aa31609_html_a079b7b3ed2cb6baba2b1b462ed6b9083"><div class="ttname"><a href="../../dd/d48/a31609.html#a079b7b3ed2cb6baba2b1b462ed6b9083">org.keycloak.credential.CredentialModel.setCreatedDate</a></div><div class="ttdeci">void setCreatedDate(Long createdDate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00124">CredentialModel.java:124</a></div></div>
+<div class="ttc" id="aa31609_html_a23da801728f0f9939ea4b3f406087b29"><div class="ttname"><a href="../../dd/d48/a31609.html#a23da801728f0f9939ea4b3f406087b29">org.keycloak.credential.CredentialModel.getUserLabel</a></div><div class="ttdeci">String getUserLabel()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00114">CredentialModel.java:114</a></div></div>
+<div class="ttc" id="aa31609_html_a259fb557ab210953ca4f2f4cfeec527b"><div class="ttname"><a href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">org.keycloak.credential.CredentialModel.getCredentialData</a></div><div class="ttdeci">String getCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00135">CredentialModel.java:135</a></div></div>
+<div class="ttc" id="aa31609_html_a32857709b84825ea837e1c495630500f"><div class="ttname"><a href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">org.keycloak.credential.CredentialModel.getSecretData</a></div><div class="ttdeci">String getSecretData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00128">CredentialModel.java:128</a></div></div>
+<div class="ttc" id="aa31609_html_a561d3c5cd88f93e8ff9cd4195e8a0a61"><div class="ttname"><a href="../../dd/d48/a31609.html#a561d3c5cd88f93e8ff9cd4195e8a0a61">org.keycloak.credential.CredentialModel.setId</a></div><div class="ttdeci">void setId(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00103">CredentialModel.java:103</a></div></div>
+<div class="ttc" id="aa31609_html_a5921305f41bf249d7ed764a3ea924fa6"><div class="ttname"><a href="../../dd/d48/a31609.html#a5921305f41bf249d7ed764a3ea924fa6">org.keycloak.credential.CredentialModel.setType</a></div><div class="ttdeci">void setType(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00110">CredentialModel.java:110</a></div></div>
+<div class="ttc" id="aa31609_html_a80f173b980e661053f8080fc354c1c6c"><div class="ttname"><a href="../../dd/d48/a31609.html#a80f173b980e661053f8080fc354c1c6c">org.keycloak.credential.CredentialModel.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00107">CredentialModel.java:107</a></div></div>
+<div class="ttc" id="aa31609_html_a83ef01fc09cc5faaa15cca8f7c861aaf"><div class="ttname"><a href="../../dd/d48/a31609.html#a83ef01fc09cc5faaa15cca8f7c861aaf">org.keycloak.credential.CredentialModel.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00100">CredentialModel.java:100</a></div></div>
+<div class="ttc" id="aa31609_html_acd9353ce153692ad4def156c6f3dd4f1"><div class="ttname"><a href="../../dd/d48/a31609.html#acd9353ce153692ad4def156c6f3dd4f1">org.keycloak.credential.CredentialModel.getCreatedDate</a></div><div class="ttdeci">Long getCreatedDate()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00121">CredentialModel.java:121</a></div></div>
+<div class="ttc" id="aa31609_html_ad17647528f420b00f28c3eb98e726c5a"><div class="ttname"><a href="../../dd/d48/a31609.html#ad17647528f420b00f28c3eb98e726c5a">org.keycloak.credential.CredentialModel.setUserLabel</a></div><div class="ttdeci">void setUserLabel(String userLabel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00117">CredentialModel.java:117</a></div></div>
+<div class="ttc" id="aa31609_html_ad1e3d913bed80decde5a3f2653d4d4fb"><div class="ttname"><a href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">org.keycloak.credential.CredentialModel.setSecretData</a></div><div class="ttdeci">void setSecretData(String secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00131">CredentialModel.java:131</a></div></div>
+<div class="ttc" id="aa31609_html_ad5b47f62802497fe946346636f2f91f9"><div class="ttname"><a href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">org.keycloak.credential.CredentialModel.setCredentialData</a></div><div class="ttdeci">void setCredentialData(String credentialData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00138">CredentialModel.java:138</a></div></div>
+<div class="ttc" id="aa31821_html"><div class="ttname"><a href="../../df/d04/a31821.html">org.keycloak.models.credential.dto.PasswordCredentialData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00011">PasswordCredentialData.java:11</a></div></div>
+<div class="ttc" id="aa31825_html"><div class="ttname"><a href="../../da/d15/a31825.html">org.keycloak.models.credential.dto.PasswordSecretData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dad/a08063_source.html#l00014">PasswordSecretData.java:14</a></div></div>
+<div class="ttc" id="aa31861_html"><div class="ttname"><a href="../../d6/de2/a31861.html">org.keycloak.models.credential.PasswordCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00014">PasswordCredentialModel.java:14</a></div></div>
+<div class="ttc" id="aa31861_html_a59bb4ea0970c018830f81823f5d43104"><div class="ttname"><a href="../../d6/de2/a31861.html#a59bb4ea0970c018830f81823f5d43104">org.keycloak.models.credential.PasswordCredentialModel.PASSWORD_HISTORY</a></div><div class="ttdeci">static final String PASSWORD_HISTORY</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00017">PasswordCredentialModel.java:17</a></div></div>
+<div class="ttc" id="aa31861_html_a61d11465734c34e3fa75f8f3db0fcf11"><div class="ttname"><a href="../../d6/de2/a31861.html#a61d11465734c34e3fa75f8f3db0fcf11">org.keycloak.models.credential.PasswordCredentialModel.credentialData</a></div><div class="ttdeci">final PasswordCredentialData credentialData</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00019">PasswordCredentialModel.java:19</a></div></div>
+<div class="ttc" id="aa31861_html_a752452df91165f982fcacea53bde930a"><div class="ttname"><a href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">org.keycloak.models.credential.PasswordCredentialModel.getPasswordSecretData</a></div><div class="ttdeci">PasswordSecretData getPasswordSecretData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00075">PasswordCredentialModel.java:75</a></div></div>
+<div class="ttc" id="aa31861_html_a8e93ba3d3325e980c11f5be94b08fedf"><div class="ttname"><a href="../../d6/de2/a31861.html#a8e93ba3d3325e980c11f5be94b08fedf">org.keycloak.models.credential.PasswordCredentialModel.createFromValues</a></div><div class="ttdeci">static PasswordCredentialModel createFromValues(String algorithm, byte[] salt, int hashIterations, Map&lt; String, List&lt; String &gt;&gt; additionalParameters, String encodedPassword)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00035">PasswordCredentialModel.java:35</a></div></div>
+<div class="ttc" id="aa31861_html_a98c30d20ff2447eb2010cd0da69325b6"><div class="ttname"><a href="../../d6/de2/a31861.html#a98c30d20ff2447eb2010cd0da69325b6">org.keycloak.models.credential.PasswordCredentialModel.TYPE</a></div><div class="ttdeci">static final String TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00016">PasswordCredentialModel.java:16</a></div></div>
+<div class="ttc" id="aa31861_html_a9ee77a4625e3b3d397a8866424d733c5"><div class="ttname"><a href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">org.keycloak.models.credential.PasswordCredentialModel.createFromValues</a></div><div class="ttdeci">static PasswordCredentialModel createFromValues(PasswordCredentialData credentialData, PasswordSecretData secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00027">PasswordCredentialModel.java:27</a></div></div>
+<div class="ttc" id="aa31861_html_abe7e34dce9da498f534faac302228bd1"><div class="ttname"><a href="../../d6/de2/a31861.html#abe7e34dce9da498f534faac302228bd1">org.keycloak.models.credential.PasswordCredentialModel.secretData</a></div><div class="ttdeci">final PasswordSecretData secretData</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00020">PasswordCredentialModel.java:20</a></div></div>
+<div class="ttc" id="aa31861_html_accbc50359bbbaf2aa5e05a9d91da2317"><div class="ttname"><a href="../../d6/de2/a31861.html#accbc50359bbbaf2aa5e05a9d91da2317">org.keycloak.models.credential.PasswordCredentialModel.PasswordCredentialModel</a></div><div class="ttdeci">PasswordCredentialModel(PasswordCredentialData credentialData, PasswordSecretData secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00022">PasswordCredentialModel.java:22</a></div></div>
+<div class="ttc" id="aa31861_html_aced1e5f008265c8f48af5b7a0c15cb9e"><div class="ttname"><a href="../../d6/de2/a31861.html#aced1e5f008265c8f48af5b7a0c15cb9e">org.keycloak.models.credential.PasswordCredentialModel.createFromCredentialModel</a></div><div class="ttdeci">static PasswordCredentialModel createFromCredentialModel(CredentialModel credentialModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00051">PasswordCredentialModel.java:51</a></div></div>
+<div class="ttc" id="aa31861_html_ae68f02fba5fbaa77e2bfd5be623ca999"><div class="ttname"><a href="../../d6/de2/a31861.html#ae68f02fba5fbaa77e2bfd5be623ca999">org.keycloak.models.credential.PasswordCredentialModel.createFromValues</a></div><div class="ttdeci">static PasswordCredentialModel createFromValues(String algorithm, byte[] salt, int hashIterations, String encodedPassword)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00031">PasswordCredentialModel.java:31</a></div></div>
+<div class="ttc" id="aa31861_html_af2537f2dd69f763fb6c2e6363fab2e53"><div class="ttname"><a href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">org.keycloak.models.credential.PasswordCredentialModel.getPasswordCredentialData</a></div><div class="ttdeci">PasswordCredentialData getPasswordCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00071">PasswordCredentialModel.java:71</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4a52a488ee2528e67cc5b398fb6f177e.html">server-spi</a></li><li class="navelem"><a class="el" href="../../dir_ffbeffa064c80b8a96d275095c7676af.html">src</a></li><li class="navelem"><a class="el" href="../../dir_9d46b01819e205ae161bb2600e72d278.html">main</a></li><li class="navelem"><a class="el" href="../../dir_25acf48db6b1ae6cafd7547af0640f14.html">java</a></li><li class="navelem"><a class="el" href="../../dir_76e9f4278e7e4f7be4925cd67c75a3df.html">org</a></li><li class="navelem"><a class="el" href="../../dir_155c3e3537e479b82ad8718e586b504e.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_ce7130f858648d7c14ee434bbde29391.html">models</a></li><li class="navelem"><a class="el" href="../../dir_5e8ed264b10efad85cf93a25c284e1a0.html">credential</a></li><li class="navelem"><a class="el" href="../../d0/df3/a08087.html">PasswordCredentialModel.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

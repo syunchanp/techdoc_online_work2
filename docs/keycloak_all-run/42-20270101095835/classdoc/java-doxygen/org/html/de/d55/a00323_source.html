@@ -1,0 +1,332 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: authz/client/src/main/java/org/keycloak/authorization/client/AuthzClient.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d55/a00323_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AuthzClient.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d55/a00323.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * JBoss, Home of Professional Open Source</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * Copyright 2015 Red Hat, Inc. and/or its affiliates.</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *     http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.client;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.io.InputStream;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.representation.ServerConfiguration;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.resource.AuthorizationResource;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.resource.ProtectionResource;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.util.Http;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.client.util.TokenCallable;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoIntegration;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.KeycloakUriBuilder;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AccessTokenResponse;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonInclude;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.constants.ServiceUrlConstants.AUTHZ_DISCOVERY_URL;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html">   46</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d2/dc8/a19541.html">AuthzClient</a> {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a373bd870520cf5ce10aba5d65e761444">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d3/ddd/a19605.html">Http</a> <a class="code" href="../../d2/dc8/a19541.html#a373bd870520cf5ce10aba5d65e761444">http</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">   49</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">patSupplier</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#ab05cd034ec501eff70d337069cbe63fd">   59</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d2/dc8/a19541.html">AuthzClient</a> <a class="code" href="../../d2/dc8/a19541.html#ab05cd034ec501eff70d337069cbe63fd">create</a>() throws RuntimeException {</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        InputStream configStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(<span class="stringliteral">&quot;keycloak.json&quot;</span>);</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/dc8/a19541.html#ab05cd034ec501eff70d337069cbe63fd">create</a>(configStream);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a0174858fdc849acf415df6621f47a7b7">   71</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d2/dc8/a19541.html">AuthzClient</a> <a class="code" href="../../d2/dc8/a19541.html#a0174858fdc849acf415df6621f47a7b7">create</a>(InputStream configStream) <span class="keywordflow">throws</span> RuntimeException {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">if</span> (configStream == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Config input stream can not be null&quot;</span>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            ObjectMapper mapper = <span class="keyword">new</span> ObjectMapper(<span class="keyword">new</span> <a class="code" href="../../d4/def/a19585.html">SystemPropertiesJsonParserFactory</a>());</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            mapper.setSerializationInclusion(JsonInclude.Include.NON_DEFAULT);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d2/dc8/a19541.html#ab05cd034ec501eff70d337069cbe63fd">create</a>(mapper.readValue(configStream, <a class="code" href="../../d4/dc9/a19549.html">Configuration</a>.class));</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Could not parse configuration.&quot;</span>, e);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a138ce21b230a1eb969f5e14baab89867">   93</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d2/dc8/a19541.html">AuthzClient</a> <a class="code" href="../../d2/dc8/a19541.html#a138ce21b230a1eb969f5e14baab89867">create</a>(<a class="code" href="../../d4/dc9/a19549.html">Configuration</a> <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a52fa58dda99609f0f7f7135588d7f196">init</a>(<a class="code" href="../../d2/dc8/a19541.html">AuthzClient</a>.class.getClassLoader());</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d2/dc8/a19541.html#a01f312486b5fb8738da63f99c81065fa">AuthzClient</a>(<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">   98</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../df/d60/a19553.html">ServerConfiguration</a> <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>;</div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">   99</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/dc9/a19549.html">Configuration</a> <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a081844c6d4a7b276b8d6b192a2b658fc">  109</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d30/a19577.html">ProtectionResource</a> <a class="code" href="../../d2/dc8/a19541.html#a081844c6d4a7b276b8d6b192a2b658fc">protection</a>() {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d30/a19577.html">ProtectionResource</a>(this.http, this.serverConfiguration, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#acf672d5da7b46b2afc6891c365a104b4">createPatSupplier</a>());</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a53d461bb03c52723a79541b641d6bcc6">  119</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d30/a19577.html">ProtectionResource</a> <a class="code" href="../../d2/dc8/a19541.html#a53d461bb03c52723a79541b641d6bcc6">protection</a>(<span class="keyword">final</span> String accessToken) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d30/a19577.html">ProtectionResource</a>(this.http, this.serverConfiguration, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <span class="keyword">new</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a>(<a class="code" href="../../d2/dc8/a19541.html#a373bd870520cf5ce10aba5d65e761444">http</a>, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;            @Override</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            <span class="keyword">public</span> String call() {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                <span class="keywordflow">return</span> accessToken;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            @Override</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <span class="keyword">protected</span> <span class="keywordtype">boolean</span> isRetry() {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        });</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;    }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a7bd4ebc5b3d4a1dbdd97474775a30406">  140</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d30/a19577.html">ProtectionResource</a> <a class="code" href="../../d2/dc8/a19541.html#a7bd4ebc5b3d4a1dbdd97474775a30406">protection</a>(String userName, String password) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <a class="code" href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">patSupplier</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/d30/a19577.html">ProtectionResource</a>(this.http, this.serverConfiguration, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#acf672d5da7b46b2afc6891c365a104b4">createPatSupplier</a>(userName, password));</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a9198e7f32281faf54150bebc0859c6c0">  150</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a> <a class="code" href="../../d2/dc8/a19541.html#a9198e7f32281faf54150bebc0859c6c0">authorization</a>() {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a>(<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>, this.http, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;    }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a5057034156cf9dcf616d0f6151267d5a">  160</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a> <a class="code" href="../../d2/dc8/a19541.html#a5057034156cf9dcf616d0f6151267d5a">authorization</a>(<span class="keyword">final</span> String accessToken) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a>(<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>, this.http, <span class="keyword">new</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a>(<a class="code" href="../../d2/dc8/a19541.html#a373bd870520cf5ce10aba5d65e761444">http</a>, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>) {</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;            @Override</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            <span class="keyword">public</span> String call() {</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;                <span class="keywordflow">return</span> accessToken;</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            }</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            @Override</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;            <span class="keyword">protected</span> <span class="keywordtype">boolean</span> isRetry() {</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            }</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        });</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;    }</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00181"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a4d9babf9c15f017ab461f7b01758993a">  181</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a> <a class="code" href="../../d2/dc8/a19541.html#a4d9babf9c15f017ab461f7b01758993a">authorization</a>(<span class="keyword">final</span> String userName, <span class="keyword">final</span> String password) {</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/dc8/a19541.html#a9198e7f32281faf54150bebc0859c6c0">authorization</a>(userName, password, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;    }</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160; </div>
+<div class="line"><a name="l00185"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a079f1d61182cae2e1b66caf03e39e4d8">  185</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a> <a class="code" href="../../d2/dc8/a19541.html#a079f1d61182cae2e1b66caf03e39e4d8">authorization</a>(<span class="keyword">final</span> String userName, <span class="keyword">final</span> String password, <span class="keyword">final</span> String scope) {</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../de/df2/a19561.html">AuthorizationResource</a>(<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>, this.http,</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;            <a class="code" href="../../d2/dc8/a19541.html#a1a81bc394126312cbd67ec917337ac68">createRefreshableAccessTokenSupplier</a>(userName, password, scope));</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;    }</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160; </div>
+<div class="line"><a name="l00195"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a9715fec30a269c99c9d84ee97be47513">  195</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a> <a class="code" href="../../d2/dc8/a19541.html#a9715fec30a269c99c9d84ee97be47513">obtainAccessToken</a>() {</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="keywordflow">return</span> this.http.&lt;<a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a>&gt;post(this.serverConfiguration.<a class="code" href="../../df/d60/a19553.html#a2f3cd5bffa7de0567ae40dc95ca0aa98">getTokenEndpoint</a>())</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;                .authentication()</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;                    .client()</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;                .response()</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;                    .json(<a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a>.class)</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;                .execute();</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;    }</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160; </div>
+<div class="line"><a name="l00209"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a6aeda525cd69c22b079f30cd4a681288">  209</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a> <a class="code" href="../../d2/dc8/a19541.html#a6aeda525cd69c22b079f30cd4a681288">obtainAccessToken</a>(String userName, String password) {</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        <span class="keywordflow">return</span> this.http.&lt;<a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a>&gt;post(this.serverConfiguration.<a class="code" href="../../df/d60/a19553.html#a2f3cd5bffa7de0567ae40dc95ca0aa98">getTokenEndpoint</a>())</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;                .authentication()</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;                    .oauth2ResourceOwnerPassword(userName, password)</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;                .response()</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;                    .json(<a class="code" href="../../d3/df1/a20561.html">AccessTokenResponse</a>.class)</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;                .execute();</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;    }</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160; </div>
+<div class="line"><a name="l00223"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a98840e2f8276f88b424896f1ebcad477">  223</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d60/a19553.html">ServerConfiguration</a> <a class="code" href="../../d2/dc8/a19541.html#a98840e2f8276f88b424896f1ebcad477">getServerConfiguration</a>() {</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;        <span class="keywordflow">return</span> this.<a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>;</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;    }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a74ec36b039be2f69794588fbb0b3f6db">  232</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dc9/a19549.html">Configuration</a> <a class="code" href="../../d2/dc8/a19541.html#a74ec36b039be2f69794588fbb0b3f6db">getConfiguration</a>() {</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        <span class="keywordflow">return</span> this.<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>;</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;    }</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160; </div>
+<div class="line"><a name="l00236"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a01f312486b5fb8738da63f99c81065fa">  236</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d2/dc8/a19541.html#a01f312486b5fb8738da63f99c81065fa">AuthzClient</a>(<a class="code" href="../../d4/dc9/a19549.html">Configuration</a> <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>) {</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Client configuration can not be null.&quot;</span>);</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        }</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160; </div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;        String configurationUrl = <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>.<a class="code" href="../../de/d5a/a20641.html#af8f4318b1f90cfb289069632dd3c6db9">getAuthServerUrl</a>();</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160; </div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        <span class="keywordflow">if</span> (configurationUrl == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Configuration URL can not be null.&quot;</span>);</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;        configurationUrl = <a class="code" href="../../d1/de4/a20001.html">KeycloakUriBuilder</a>.<a class="code" href="../../d1/de4/a20001.html#ac855f09e1c69d0606b038eee2fa5628a">fromUri</a>(configurationUrl).<a class="code" href="../../d1/de4/a20001.html#a77ae3ae72f82a28481dca8297191f41d">clone</a>().<a class="code" href="../../d1/de4/a20001.html#a92119006e66f4be95bf8132513bc2f12">path</a>(AUTHZ_DISCOVERY_URL).build(<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>.<a class="code" href="../../de/d5a/a20641.html#a25131bbe912b335a09bed8d83bf7f14d">getRealm</a>()).toString();</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;        this.configuration = <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>;</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160; </div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;        this.http = <span class="keyword">new</span> <a class="code" href="../../d3/ddd/a19605.html">Http</a>(<a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>.<a class="code" href="../../d4/dc9/a19549.html#a4bbee8ba70795f8dc652199f4bc7bc33">getClientCredentialsProvider</a>());</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160; </div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;            this.serverConfiguration = this.http.&lt;<a class="code" href="../../df/d60/a19553.html">ServerConfiguration</a>&gt;<span class="keyword">get</span>(configurationUrl)</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;                    .response().json(<a class="code" href="../../df/d60/a19553.html">ServerConfiguration</a>.class)</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;                    .execute();</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Could not obtain configuration from server [&quot;</span> + configurationUrl + <span class="stringliteral">&quot;].&quot;</span>, e);</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        }</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;    }</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160; </div>
+<div class="line"><a name="l00261"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#ab4df3cb2d07790551f5b3ab6c12cbcdd">  261</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../d2/dc8/a19541.html#ab4df3cb2d07790551f5b3ab6c12cbcdd">createPatSupplier</a>(String userName, String password) {</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">patSupplier</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;            <a class="code" href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">patSupplier</a> = <a class="code" href="../../d2/dc8/a19541.html#a1a81bc394126312cbd67ec917337ac68">createRefreshableAccessTokenSupplier</a>(userName, password);</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;        }</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">patSupplier</a>;</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;    }</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160; </div>
+<div class="line"><a name="l00268"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#acf672d5da7b46b2afc6891c365a104b4">  268</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../d2/dc8/a19541.html#acf672d5da7b46b2afc6891c365a104b4">createPatSupplier</a>() {</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/dc8/a19541.html#acf672d5da7b46b2afc6891c365a104b4">createPatSupplier</a>(<span class="keyword">null</span>, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;    }</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160; </div>
+<div class="line"><a name="l00272"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a1a81bc394126312cbd67ec917337ac68">  272</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../d2/dc8/a19541.html#a1a81bc394126312cbd67ec917337ac68">createRefreshableAccessTokenSupplier</a>(<span class="keyword">final</span> String userName, <span class="keyword">final</span> String password) {</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/dc8/a19541.html#a1a81bc394126312cbd67ec917337ac68">createRefreshableAccessTokenSupplier</a>(userName, password, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;    }</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160; </div>
+<div class="line"><a name="l00276"></a><span class="lineno"><a class="line" href="../../d2/dc8/a19541.html#a44fb7bcf6a7070098b42aaff6515c015">  276</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a> <a class="code" href="../../d2/dc8/a19541.html#a44fb7bcf6a7070098b42aaff6515c015">createRefreshableAccessTokenSupplier</a>(<span class="keyword">final</span> String userName, <span class="keyword">final</span> String password,</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        <span class="keyword">final</span> String scope) {</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/da8/a19633.html">TokenCallable</a>(userName, password, scope, <a class="code" href="../../d2/dc8/a19541.html#a373bd870520cf5ce10aba5d65e761444">http</a>, <a class="code" href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">configuration</a>, <a class="code" href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">serverConfiguration</a>);</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;    }</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;}</div>
+<div class="ttc" id="aa19541_html"><div class="ttname"><a href="../../d2/dc8/a19541.html">org.keycloak.authorization.client.AuthzClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00046">AuthzClient.java:46</a></div></div>
+<div class="ttc" id="aa19541_html_a0174858fdc849acf415df6621f47a7b7"><div class="ttname"><a href="../../d2/dc8/a19541.html#a0174858fdc849acf415df6621f47a7b7">org.keycloak.authorization.client.AuthzClient.create</a></div><div class="ttdeci">static AuthzClient create(InputStream configStream)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00071">AuthzClient.java:71</a></div></div>
+<div class="ttc" id="aa19541_html_a01f312486b5fb8738da63f99c81065fa"><div class="ttname"><a href="../../d2/dc8/a19541.html#a01f312486b5fb8738da63f99c81065fa">org.keycloak.authorization.client.AuthzClient.AuthzClient</a></div><div class="ttdeci">AuthzClient(Configuration configuration)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00236">AuthzClient.java:236</a></div></div>
+<div class="ttc" id="aa19541_html_a079f1d61182cae2e1b66caf03e39e4d8"><div class="ttname"><a href="../../d2/dc8/a19541.html#a079f1d61182cae2e1b66caf03e39e4d8">org.keycloak.authorization.client.AuthzClient.authorization</a></div><div class="ttdeci">AuthorizationResource authorization(final String userName, final String password, final String scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00185">AuthzClient.java:185</a></div></div>
+<div class="ttc" id="aa19541_html_a081844c6d4a7b276b8d6b192a2b658fc"><div class="ttname"><a href="../../d2/dc8/a19541.html#a081844c6d4a7b276b8d6b192a2b658fc">org.keycloak.authorization.client.AuthzClient.protection</a></div><div class="ttdeci">ProtectionResource protection()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00109">AuthzClient.java:109</a></div></div>
+<div class="ttc" id="aa19541_html_a138ce21b230a1eb969f5e14baab89867"><div class="ttname"><a href="../../d2/dc8/a19541.html#a138ce21b230a1eb969f5e14baab89867">org.keycloak.authorization.client.AuthzClient.create</a></div><div class="ttdeci">static AuthzClient create(Configuration configuration)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00093">AuthzClient.java:93</a></div></div>
+<div class="ttc" id="aa19541_html_a1a81bc394126312cbd67ec917337ac68"><div class="ttname"><a href="../../d2/dc8/a19541.html#a1a81bc394126312cbd67ec917337ac68">org.keycloak.authorization.client.AuthzClient.createRefreshableAccessTokenSupplier</a></div><div class="ttdeci">TokenCallable createRefreshableAccessTokenSupplier(final String userName, final String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00272">AuthzClient.java:272</a></div></div>
+<div class="ttc" id="aa19541_html_a373bd870520cf5ce10aba5d65e761444"><div class="ttname"><a href="../../d2/dc8/a19541.html#a373bd870520cf5ce10aba5d65e761444">org.keycloak.authorization.client.AuthzClient.http</a></div><div class="ttdeci">final Http http</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00048">AuthzClient.java:48</a></div></div>
+<div class="ttc" id="aa19541_html_a44fb7bcf6a7070098b42aaff6515c015"><div class="ttname"><a href="../../d2/dc8/a19541.html#a44fb7bcf6a7070098b42aaff6515c015">org.keycloak.authorization.client.AuthzClient.createRefreshableAccessTokenSupplier</a></div><div class="ttdeci">TokenCallable createRefreshableAccessTokenSupplier(final String userName, final String password, final String scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00276">AuthzClient.java:276</a></div></div>
+<div class="ttc" id="aa19541_html_a4d9babf9c15f017ab461f7b01758993a"><div class="ttname"><a href="../../d2/dc8/a19541.html#a4d9babf9c15f017ab461f7b01758993a">org.keycloak.authorization.client.AuthzClient.authorization</a></div><div class="ttdeci">AuthorizationResource authorization(final String userName, final String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00181">AuthzClient.java:181</a></div></div>
+<div class="ttc" id="aa19541_html_a5057034156cf9dcf616d0f6151267d5a"><div class="ttname"><a href="../../d2/dc8/a19541.html#a5057034156cf9dcf616d0f6151267d5a">org.keycloak.authorization.client.AuthzClient.authorization</a></div><div class="ttdeci">AuthorizationResource authorization(final String accessToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00160">AuthzClient.java:160</a></div></div>
+<div class="ttc" id="aa19541_html_a53d461bb03c52723a79541b641d6bcc6"><div class="ttname"><a href="../../d2/dc8/a19541.html#a53d461bb03c52723a79541b641d6bcc6">org.keycloak.authorization.client.AuthzClient.protection</a></div><div class="ttdeci">ProtectionResource protection(final String accessToken)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00119">AuthzClient.java:119</a></div></div>
+<div class="ttc" id="aa19541_html_a5c7c9d768457496bfbc8027b7e7421a6"><div class="ttname"><a href="../../d2/dc8/a19541.html#a5c7c9d768457496bfbc8027b7e7421a6">org.keycloak.authorization.client.AuthzClient.serverConfiguration</a></div><div class="ttdeci">final ServerConfiguration serverConfiguration</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00098">AuthzClient.java:98</a></div></div>
+<div class="ttc" id="aa19541_html_a6aeda525cd69c22b079f30cd4a681288"><div class="ttname"><a href="../../d2/dc8/a19541.html#a6aeda525cd69c22b079f30cd4a681288">org.keycloak.authorization.client.AuthzClient.obtainAccessToken</a></div><div class="ttdeci">AccessTokenResponse obtainAccessToken(String userName, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00209">AuthzClient.java:209</a></div></div>
+<div class="ttc" id="aa19541_html_a74ec36b039be2f69794588fbb0b3f6db"><div class="ttname"><a href="../../d2/dc8/a19541.html#a74ec36b039be2f69794588fbb0b3f6db">org.keycloak.authorization.client.AuthzClient.getConfiguration</a></div><div class="ttdeci">Configuration getConfiguration()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00232">AuthzClient.java:232</a></div></div>
+<div class="ttc" id="aa19541_html_a7bd4ebc5b3d4a1dbdd97474775a30406"><div class="ttname"><a href="../../d2/dc8/a19541.html#a7bd4ebc5b3d4a1dbdd97474775a30406">org.keycloak.authorization.client.AuthzClient.protection</a></div><div class="ttdeci">ProtectionResource protection(String userName, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00140">AuthzClient.java:140</a></div></div>
+<div class="ttc" id="aa19541_html_a9198e7f32281faf54150bebc0859c6c0"><div class="ttname"><a href="../../d2/dc8/a19541.html#a9198e7f32281faf54150bebc0859c6c0">org.keycloak.authorization.client.AuthzClient.authorization</a></div><div class="ttdeci">AuthorizationResource authorization()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00150">AuthzClient.java:150</a></div></div>
+<div class="ttc" id="aa19541_html_a9715fec30a269c99c9d84ee97be47513"><div class="ttname"><a href="../../d2/dc8/a19541.html#a9715fec30a269c99c9d84ee97be47513">org.keycloak.authorization.client.AuthzClient.obtainAccessToken</a></div><div class="ttdeci">AccessTokenResponse obtainAccessToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00195">AuthzClient.java:195</a></div></div>
+<div class="ttc" id="aa19541_html_a98840e2f8276f88b424896f1ebcad477"><div class="ttname"><a href="../../d2/dc8/a19541.html#a98840e2f8276f88b424896f1ebcad477">org.keycloak.authorization.client.AuthzClient.getServerConfiguration</a></div><div class="ttdeci">ServerConfiguration getServerConfiguration()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00223">AuthzClient.java:223</a></div></div>
+<div class="ttc" id="aa19541_html_aa9680d2fb5189a77a82255090df3331e"><div class="ttname"><a href="../../d2/dc8/a19541.html#aa9680d2fb5189a77a82255090df3331e">org.keycloak.authorization.client.AuthzClient.patSupplier</a></div><div class="ttdeci">TokenCallable patSupplier</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00049">AuthzClient.java:49</a></div></div>
+<div class="ttc" id="aa19541_html_ab05cd034ec501eff70d337069cbe63fd"><div class="ttname"><a href="../../d2/dc8/a19541.html#ab05cd034ec501eff70d337069cbe63fd">org.keycloak.authorization.client.AuthzClient.create</a></div><div class="ttdeci">static AuthzClient create()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00059">AuthzClient.java:59</a></div></div>
+<div class="ttc" id="aa19541_html_ab4df3cb2d07790551f5b3ab6c12cbcdd"><div class="ttname"><a href="../../d2/dc8/a19541.html#ab4df3cb2d07790551f5b3ab6c12cbcdd">org.keycloak.authorization.client.AuthzClient.createPatSupplier</a></div><div class="ttdeci">TokenCallable createPatSupplier(String userName, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00261">AuthzClient.java:261</a></div></div>
+<div class="ttc" id="aa19541_html_acf672d5da7b46b2afc6891c365a104b4"><div class="ttname"><a href="../../d2/dc8/a19541.html#acf672d5da7b46b2afc6891c365a104b4">org.keycloak.authorization.client.AuthzClient.createPatSupplier</a></div><div class="ttdeci">TokenCallable createPatSupplier()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00268">AuthzClient.java:268</a></div></div>
+<div class="ttc" id="aa19541_html_ad14459915c5446f243f67d2d07948abb"><div class="ttname"><a href="../../d2/dc8/a19541.html#ad14459915c5446f243f67d2d07948abb">org.keycloak.authorization.client.AuthzClient.configuration</a></div><div class="ttdeci">final Configuration configuration</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d55/a00323_source.html#l00099">AuthzClient.java:99</a></div></div>
+<div class="ttc" id="aa19549_html"><div class="ttname"><a href="../../d4/dc9/a19549.html">org.keycloak.authorization.client.Configuration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d98/a68591_source.html#l00033">Configuration.java:33</a></div></div>
+<div class="ttc" id="aa19549_html_a4bbee8ba70795f8dc652199f4bc7bc33"><div class="ttname"><a href="../../d4/dc9/a19549.html#a4bbee8ba70795f8dc652199f4bc7bc33">org.keycloak.authorization.client.Configuration.getClientCredentialsProvider</a></div><div class="ttdeci">ClientCredentialsProvider getClientCredentialsProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d98/a68591_source.html#l00078">Configuration.java:78</a></div></div>
+<div class="ttc" id="aa19553_html"><div class="ttname"><a href="../../df/d60/a19553.html">org.keycloak.authorization.client.representation.ServerConfiguration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4e/a00329_source.html#l00028">ServerConfiguration.java:28</a></div></div>
+<div class="ttc" id="aa19553_html_a2f3cd5bffa7de0567ae40dc95ca0aa98"><div class="ttname"><a href="../../df/d60/a19553.html#a2f3cd5bffa7de0567ae40dc95ca0aa98">org.keycloak.authorization.client.representation.ServerConfiguration.getTokenEndpoint</a></div><div class="ttdeci">String getTokenEndpoint()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d4e/a00329_source.html#l00119">ServerConfiguration.java:119</a></div></div>
+<div class="ttc" id="aa19561_html"><div class="ttname"><a href="../../de/df2/a19561.html">org.keycloak.authorization.client.resource.AuthorizationResource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dcf/a68618_source.html#l00043">AuthorizationResource.java:43</a></div></div>
+<div class="ttc" id="aa19577_html"><div class="ttname"><a href="../../dc/d30/a19577.html">org.keycloak.authorization.client.resource.ProtectionResource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dc6/a00347_source.html#l00031">ProtectionResource.java:31</a></div></div>
+<div class="ttc" id="aa19585_html"><div class="ttname"><a href="../../d4/def/a19585.html">org.keycloak.authorization.client.SystemPropertiesJsonParserFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/ddc/a00353_source.html#l00037">SystemPropertiesJsonParserFactory.java:37</a></div></div>
+<div class="ttc" id="aa19605_html"><div class="ttname"><a href="../../d3/ddd/a19605.html">org.keycloak.authorization.client.util.Http</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db5/a00365_source.html#l00028">Http.java:28</a></div></div>
+<div class="ttc" id="aa19633_html"><div class="ttname"><a href="../../d9/da8/a19633.html">org.keycloak.authorization.client.util.TokenCallable</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df5/a00386_source.html#l00032">TokenCallable.java:32</a></div></div>
+<div class="ttc" id="aa19777_html"><div class="ttname"><a href="../../df/d8c/a19777.html">org.keycloak.common.crypto.CryptoIntegration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00022">CryptoIntegration.java:22</a></div></div>
+<div class="ttc" id="aa19777_html_a52fa58dda99609f0f7f7135588d7f196"><div class="ttname"><a href="../../df/d8c/a19777.html#a52fa58dda99609f0f7f7135588d7f196">org.keycloak.common.crypto.CryptoIntegration.init</a></div><div class="ttdeci">static void init(ClassLoader classLoader)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00029">CryptoIntegration.java:29</a></div></div>
+<div class="ttc" id="aa20001_html"><div class="ttname"><a href="../../d1/de4/a20001.html">org.keycloak.common.util.KeycloakUriBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00035">KeycloakUriBuilder.java:35</a></div></div>
+<div class="ttc" id="aa20001_html_a77ae3ae72f82a28481dca8297191f41d"><div class="ttname"><a href="../../d1/de4/a20001.html#a77ae3ae72f82a28481dca8297191f41d">org.keycloak.common.util.KeycloakUriBuilder.clone</a></div><div class="ttdeci">KeycloakUriBuilder clone()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00068">KeycloakUriBuilder.java:68</a></div></div>
+<div class="ttc" id="aa20001_html_a92119006e66f4be95bf8132513bc2f12"><div class="ttname"><a href="../../d1/de4/a20001.html#a92119006e66f4be95bf8132513bc2f12">org.keycloak.common.util.KeycloakUriBuilder.path</a></div><div class="ttdeci">String path</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00044">KeycloakUriBuilder.java:44</a></div></div>
+<div class="ttc" id="aa20001_html_ac855f09e1c69d0606b038eee2fa5628a"><div class="ttname"><a href="../../d1/de4/a20001.html#ac855f09e1c69d0606b038eee2fa5628a">org.keycloak.common.util.KeycloakUriBuilder.fromUri</a></div><div class="ttdeci">static KeycloakUriBuilder fromUri(URI uri)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d8a/a00599_source.html#l00050">KeycloakUriBuilder.java:50</a></div></div>
+<div class="ttc" id="aa20561_html"><div class="ttname"><a href="../../d3/df1/a20561.html">org.keycloak.representations.AccessTokenResponse</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d35/a68693_source.html#l00036">AccessTokenResponse.java:36</a></div></div>
+<div class="ttc" id="aa20641_html_a25131bbe912b335a09bed8d83bf7f14d"><div class="ttname"><a href="../../de/d5a/a20641.html#a25131bbe912b335a09bed8d83bf7f14d">org.keycloak.representations.adapters.config.BaseRealmConfig.getRealm</a></div><div class="ttdeci">String getRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d48/a00995_source.html#l00050">BaseRealmConfig.java:50</a></div></div>
+<div class="ttc" id="aa20641_html_af8f4318b1f90cfb289069632dd3c6db9"><div class="ttname"><a href="../../de/d5a/a20641.html#af8f4318b1f90cfb289069632dd3c6db9">org.keycloak.representations.adapters.config.BaseRealmConfig.getAuthServerUrl</a></div><div class="ttdeci">String getAuthServerUrl()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d48/a00995_source.html#l00066">BaseRealmConfig.java:66</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_96d87c586ddedc07b9815b1b2841fd9e.html">authz</a></li><li class="navelem"><a class="el" href="../../dir_46fd72e91e4880aee90e3870c0272d51.html">client</a></li><li class="navelem"><a class="el" href="../../dir_a0215f37618fec2d6960b419e99bd0bb.html">src</a></li><li class="navelem"><a class="el" href="../../dir_df2991d8140d5993c05bd280f9f03823.html">main</a></li><li class="navelem"><a class="el" href="../../dir_cb9e6ddcdfb71d298333df2046c5217b.html">java</a></li><li class="navelem"><a class="el" href="../../dir_7601c97b86e9b72bff17b5307bbbd85b.html">org</a></li><li class="navelem"><a class="el" href="../../dir_bc1dab6e288e1a0b696811d5ddd534b3.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_16e62857e1597848cd7853e3d9bc5150.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_6f0e634bbbf59df2ca0dedf4b74239f0.html">client</a></li><li class="navelem"><a class="el" href="../../de/d55/a00323.html">AuthzClient.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

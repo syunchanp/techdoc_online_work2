@@ -1,0 +1,27 @@
+var a31497 =
+[
+    [ "SchemaResourceTypeProvider", "d3/d3f/a31497.html#a3c01b8e081c2a8cb77b901517476a5a9", null ],
+    [ "buildSchema", "d3/d3f/a31497.html#ad5ebcf3f84c5c2bea9084d5de19f443d", null ],
+    [ "close", "d3/d3f/a31497.html#a1a36addfa6aa61f9cf85f730acc551c5", null ],
+    [ "count", "d3/d3f/a31497.html#aa00a46ebb3db6347611c68f75cff4740", null ],
+    [ "create", "d3/d3f/a31497.html#a24ed8d42b353cfa55914945be55b6f0e", null ],
+    [ "create", "d3/d3f/a31497.html#ab644512f8f11638514b46d9d0bce11fe", null ],
+    [ "delete", "d3/d3f/a31497.html#a481473982ca0cec088d4dcc3bc27f72b", null ],
+    [ "get", "d3/d3f/a31497.html#aea9c5948ab1785d2315e29db850627a5", null ],
+    [ "get", "d3/d3f/a31497.html#a633dfa8e68ca7c307efdbb441c8c54f8", null ],
+    [ "getAdminEventResourceType", "d3/d3f/a31497.html#a04a24a68cf057890ac4c9120cbbcd1ee", null ],
+    [ "getAll", "d3/d3f/a31497.html#af96e8c86ecd08487a5c6bb13484736b6", null ],
+    [ "getDescription", "d3/d3f/a31497.html#a9b10e62e0d96fb6bf00ce126204fd75d", null ],
+    [ "getName", "d3/d3f/a31497.html#adf16faa82ce819e9450e4ca58bd5aba8", null ],
+    [ "getResourceType", "d3/d3f/a31497.html#a2aadf25bfe9262a548058659e880ef20", null ],
+    [ "getSchema", "d3/d3f/a31497.html#a11b22695dc25a0f6f030603dfc00cb41", null ],
+    [ "getSchemaExtensions", "d3/d3f/a31497.html#a96c5bb0cb1562566236b397cc1d9d9e8", null ],
+    [ "getSchemas", "d3/d3f/a31497.html#ad5326ece73e114c60bf9a6311ab759dd", null ],
+    [ "initializeSchemas", "d3/d3f/a31497.html#a87694e8b47d257374ef12911fa92c3d4", null ],
+    [ "patch", "d3/d3f/a31497.html#a4a7db962453f0a4bfd106dd8a553a195", null ],
+    [ "update", "d3/d3f/a31497.html#aceab8732f353df9a5a6568e146a8e1ab", null ],
+    [ "update", "d3/d3f/a31497.html#aadfb0421ad9ebcef46830344e499cd26", null ],
+    [ "DEFAULT_MAX_RESULTS", "d3/d3f/a31497.html#a400ce23ec9e9fd55af7a7de6bbfb5478", null ],
+    [ "schemas", "d3/d3f/a31497.html#a09e194692f3f4453b3431c9d5251f22d", null ],
+    [ "session", "d3/d3f/a31497.html#ac9fe4b08cb96b06a13d920111f2c2517", null ]
+];

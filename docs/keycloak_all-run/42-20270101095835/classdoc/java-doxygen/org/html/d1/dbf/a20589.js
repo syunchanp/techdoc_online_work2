@@ -1,0 +1,25 @@
+var a20589 =
+[
+    [ "compareTo", "d1/dbf/a20589.html#a00df91b568f5ea557d6dcec1f91d585c", null ],
+    [ "getDisplayName", "d1/dbf/a20589.html#a77aa255b1debe4f516ebecd50979d84c", null ],
+    [ "getGuiOrder", "d1/dbf/a20589.html#a3b25dfa8cbfe04b93e953c51eaf3cc34", null ],
+    [ "getLinkedUsername", "d1/dbf/a20589.html#ad6126377a5dc12f361015f85c3317cb1", null ],
+    [ "getProviderAlias", "d1/dbf/a20589.html#ace1dfcb830c3600367ce980a0fddb922", null ],
+    [ "getProviderName", "d1/dbf/a20589.html#a7728d0e850966aae99077a1d878c32d4", null ],
+    [ "isConnected", "d1/dbf/a20589.html#a39b739752fc70d8927fbd78fb97542c8", null ],
+    [ "isSocial", "d1/dbf/a20589.html#a293cc0500ac6ca0a6ce968a83621da49", null ],
+    [ "setConnected", "d1/dbf/a20589.html#af6afa4f2cdc90921684bbe92af6f3e23", null ],
+    [ "setDisplayName", "d1/dbf/a20589.html#aaa0be16c06f86e43012174b4ee22279e", null ],
+    [ "setGuiOrder", "d1/dbf/a20589.html#a806a8aef0f5dcee94a12650026256cb6", null ],
+    [ "setLinkedUsername", "d1/dbf/a20589.html#ae25c1035759b9e2fc4615c42f52262de", null ],
+    [ "setProviderAlias", "d1/dbf/a20589.html#a86663017df148b953ab0435d6c1627d3", null ],
+    [ "setProviderName", "d1/dbf/a20589.html#a10254a363e55e1abc10fc5fd085353bd", null ],
+    [ "setSocial", "d1/dbf/a20589.html#ad4330618f6342cde207e712b034caa1c", null ],
+    [ "connected", "d1/dbf/a20589.html#a0ac10f272fb0aa84b5f3a6e499128c19", null ],
+    [ "displayName", "d1/dbf/a20589.html#a309043aaae6e3ad1badc5755b39f8741", null ],
+    [ "guiOrder", "d1/dbf/a20589.html#a4d436d66b50403c09609081d9c5781ac", null ],
+    [ "isSocial", "d1/dbf/a20589.html#ab1811e32178cdc4d9d337dcdd60e1359", null ],
+    [ "linkedUsername", "d1/dbf/a20589.html#ad2ec0254955d6d49926126c2251c8978", null ],
+    [ "providerAlias", "d1/dbf/a20589.html#af75a575c003861eb1d116f4e70c51557", null ],
+    [ "providerName", "d1/dbf/a20589.html#a5c8fb231a044a0c197f386c7f9fe4f05", null ]
+];

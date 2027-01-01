@@ -1,0 +1,293 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/authorization/protection/resource/ResourceService.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d2/d39/a69698_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ResourceService.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d2/d39/a69698.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * JBoss, Home of Professional Open Source.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc., and individual contributors</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> * as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *     http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d8/dea/a17902.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.authorization.protection.resource;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.function.BiFunction;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Consumes;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.DELETE;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.GET;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.POST;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.PUT;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Path;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.PathParam;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.Produces;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.QueryParam;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response.Status;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.OAuthErrorException;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.AuthorizationProvider;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.admin.ResourceSetService;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.common.KeycloakIdentity;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Resource;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.events.admin.OperationType;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.ResourceOwnerRepresentation;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.ResourceRepresentation;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> org.keycloak.services.ErrorResponseException;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> org.jboss.resteasy.reactive.NoCache;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html">   50</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d1/de9/a36425.html">ResourceService</a> {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a9a3f04a8b5aca58687e5420066f923ae">   52</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> <a class="code" href="../../d1/de9/a36425.html#a9a3f04a8b5aca58687e5420066f923ae">resourceServer</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">   53</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/dfa/a36341.html">ResourceSetService</a> <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a43000c33a32cf6ee3f6fb40ba499e01e">   54</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../d1/de9/a36425.html#a43000c33a32cf6ee3f6fb40ba499e01e">authorization</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">   55</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d2/d95/a36369.html">KeycloakIdentity</a> <a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#ab718057ccee71e5c551315aed3fbc00a">   57</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/de9/a36425.html#ab718057ccee71e5c551315aed3fbc00a">ResourceService</a>(<a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../d1/de9/a36425.html#a43000c33a32cf6ee3f6fb40ba499e01e">authorization</a>, <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> <a class="code" href="../../d1/de9/a36425.html#a9a3f04a8b5aca58687e5420066f923ae">resourceServer</a>, <a class="code" href="../../d2/d95/a36369.html">KeycloakIdentity</a> <a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>, <a class="code" href="../../d4/dfa/a36341.html">ResourceSetService</a> <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.authorization = <a class="code" href="../../d1/de9/a36425.html#a43000c33a32cf6ee3f6fb40ba499e01e">authorization</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        this.identity = <a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        this.resourceServer = <a class="code" href="../../d1/de9/a36425.html#a9a3f04a8b5aca58687e5420066f923ae">resourceServer</a>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        this.resourceManager = <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <a class="code" href="../../d1/de9/a36425.html#af3acb8deab06f2fef21c8c2b9f8406f3">checkResourceServerSettings</a>();</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    @POST</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    @Consumes(<span class="stringliteral">&quot;application/json&quot;</span>)</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    @Produces(<span class="stringliteral">&quot;application/json&quot;</span>)</div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a5e8c82704557874f48b137411340e5e3">   68</a></span>&#160;    public Response <a class="code" href="../../d1/de9/a36425.html#a5e8c82704557874f48b137411340e5e3">create</a>(<a class="code" href="../../d7/d5b/a36429.html">UmaResourceRepresentation</a> resource) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">if</span> (resource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="keywordflow">return</span> Response.status(Status.BAD_REQUEST).build();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">if</span> (resource.getId() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d09/a40909.html">ErrorResponseException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>, <span class="stringliteral">&quot;Resource identifier must not be provided when creating a resource.&quot;</span>, Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <a class="code" href="../../d8/d77/a20881.html">ResourceOwnerRepresentation</a> owner = <span class="keyword">new</span> <a class="code" href="../../d8/d77/a20881.html">ResourceOwnerRepresentation</a>();</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        owner.<a class="code" href="../../d8/d77/a20881.html#a104da0198438e7a8658fb6f0fe30beae">setId</a>(<a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>.<a class="code" href="../../d2/d95/a36369.html#a0da6abffc1b65d236fb9227ee5021de0">getId</a>());</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        resource.setOwner(owner);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> newResource = <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>.<a class="code" href="../../d4/dfa/a36341.html#a50f9c2a328e714d3904c8b4df63ce837">create</a>(resource);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>.<a class="code" href="../../d4/dfa/a36341.html#a0f519bbeb42c98a63770ce1064535df9">audit</a>(resource, resource.getId(), <a class="code" href="../../d9/dc2/a33673.html">OperationType</a>.<a class="code" href="../../d9/dc2/a33673.html#ad8edbaf48e6727df5d875b5a9386a456">CREATE</a>);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">return</span> Response.status(Status.CREATED).entity(<span class="keyword">new</span> <a class="code" href="../../d7/d5b/a36429.html">UmaResourceRepresentation</a>(newResource)).build();</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    @Path(<span class="stringliteral">&quot;{id}&quot;</span>)</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    @PUT</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Consumes(<span class="stringliteral">&quot;application/json&quot;</span>)</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    @Produces(<span class="stringliteral">&quot;application/json&quot;</span>)</div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#ae9ff1187b41b3ce9d3e02dbb4e983bd8">   92</a></span>&#160;    public Response <a class="code" href="../../d1/de9/a36425.html#ae9ff1187b41b3ce9d3e02dbb4e983bd8">update</a>(@PathParam(&quot;<span class="keywordtype">id</span>&quot;) String <span class="keywordtype">id</span>, <a class="code" href="../../d2/d5a/a20893.html">ResourceRepresentation</a> resource) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <a class="code" href="../../d1/de9/a36425.html#a96fa35648cfd6336b2fb39eb014656ec">checkOwner</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="keywordflow">return</span> this.resourceManager.<a class="code" href="../../d4/dfa/a36341.html#a3f032fe2ec7d4e8cf8c74b9b7b2622f0">update</a>(<span class="keywordtype">id</span>, resource);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;    @Path(<span class="stringliteral">&quot;/{id}&quot;</span>)</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    @DELETE</div>
+<div class="line"><a name="l00099"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a6078333d0aa7c994bc63c2cacad7f242">   99</a></span>&#160;    <span class="keyword">public</span> Response <span class="keyword">delete</span>(@PathParam(<span class="stringliteral">&quot;id&quot;</span>) String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <a class="code" href="../../d1/de9/a36425.html#af3acb8deab06f2fef21c8c2b9f8406f3">checkResourceServerSettings</a>();</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <a class="code" href="../../d1/de9/a36425.html#a96fa35648cfd6336b2fb39eb014656ec">checkOwner</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        <span class="keywordflow">return</span> this.resourceManager.<a class="code" href="../../d4/dfa/a36341.html#a07dd523928444dc82407713e5c942119">delete</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    @Path(<span class="stringliteral">&quot;/{id}&quot;</span>)</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    @GET</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    @Produces(<span class="stringliteral">&quot;application/json&quot;</span>)</div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a1416765665c61cfc7ae3a247eaac36e7">  108</a></span>&#160;    public Response <a class="code" href="../../d1/de9/a36425.html#a1416765665c61cfc7ae3a247eaac36e7">findById</a>(@PathParam(&quot;<span class="keywordtype">id</span>&quot;) String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <a class="code" href="../../d1/de9/a36425.html#a96fa35648cfd6336b2fb39eb014656ec">checkOwner</a>(<span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">return</span> this.resourceManager.<a class="code" href="../../d4/dfa/a36341.html#a4188b98fd09748dc962a697cff7bb814">findById</a>(<span class="keywordtype">id</span>, UmaResourceRepresentation::new);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    @GET</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    @NoCache</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    @Produces(<span class="stringliteral">&quot;application/json&quot;</span>)</div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a4578448458220545017f6dcd87771dba">  116</a></span>&#160;    public Response <a class="code" href="../../d1/de9/a36425.html#a4578448458220545017f6dcd87771dba">find</a>(@QueryParam(&quot;_id&quot;) String <span class="keywordtype">id</span>,</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                         @QueryParam(&quot;name&quot;) String name,</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                         @QueryParam(&quot;uri&quot;) String uri,</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                         @QueryParam(&quot;owner&quot;) String owner,</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                         @QueryParam(&quot;type&quot;) String type,</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                         @QueryParam(&quot;scope&quot;) String scope,</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                         @QueryParam(&quot;matchingUri&quot;) Boolean matchingUri,</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                         @QueryParam(&quot;exactName&quot;) Boolean exactName,</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                         @QueryParam(&quot;deep&quot;) Boolean deep,</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                         @QueryParam(&quot;first&quot;) Integer firstResult,</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                         @QueryParam(&quot;max&quot;) Integer maxResult) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>.<a class="code" href="../../d2/d95/a36369.html#ab9a071c4962f2f28f45acc36ef2cb539">isResourceServer</a>()) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            owner = <a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>.<a class="code" href="../../d2/d95/a36369.html#a0da6abffc1b65d236fb9227ee5021de0">getId</a>();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keywordflow">if</span>(deep != <span class="keyword">null</span> &amp;&amp; deep) {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>.<a class="code" href="../../d4/dfa/a36341.html#a39b126a282e543aa8c4fb9d7281ba25f">find</a>(<span class="keywordtype">id</span>, name, uri, owner, type, scope, matchingUri, exactName, deep, firstResult, maxResult);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">resourceManager</a>.<a class="code" href="../../d4/dfa/a36341.html#a39b126a282e543aa8c4fb9d7281ba25f">find</a>(<span class="keywordtype">id</span>, name, uri, owner, type, scope, matchingUri, exactName, deep, firstResult, maxResult, (BiFunction&lt;Resource, Boolean, String&gt;) (resource, deep1) -&gt; resource.getId());</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#af3acb8deab06f2fef21c8c2b9f8406f3">  138</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/de9/a36425.html#af3acb8deab06f2fef21c8c2b9f8406f3">checkResourceServerSettings</a>() {</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        <span class="keywordflow">if</span> (!this.resourceServer.<a class="code" href="../../d1/d51/a32993.html#aed1f2443ad752fe733d124640363264e">isAllowRemoteResourceManagement</a>()) {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d09/a40909.html">ErrorResponseException</a>(<span class="stringliteral">&quot;not_supported&quot;</span>, <span class="stringliteral">&quot;Remote management is disabled.&quot;</span>, Status.BAD_REQUEST);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;    }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="../../d1/de9/a36425.html#a96fa35648cfd6336b2fb39eb014656ec">  144</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d1/de9/a36425.html#a96fa35648cfd6336b2fb39eb014656ec">checkOwner</a>(String resourceId) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>.<a class="code" href="../../d2/d95/a36369.html#ab9a071c4962f2f28f45acc36ef2cb539">isResourceServer</a>()) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <a class="code" href="../../df/d24/a32985.html">Resource</a> resource = <a class="code" href="../../d1/de9/a36425.html#a43000c33a32cf6ee3f6fb40ba499e01e">authorization</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">getResourceStore</a>().<a class="code" href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">findById</a>(<a class="code" href="../../d1/de9/a36425.html#a9a3f04a8b5aca58687e5420066f923ae">resourceServer</a>, resourceId);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        <span class="keywordflow">if</span> (resource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d09/a40909.html">ErrorResponseException</a>(<span class="stringliteral">&quot;not_found&quot;</span>, <span class="stringliteral">&quot;Resource not found&quot;</span>, Status.NOT_FOUND);</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <span class="keywordflow">if</span> (!resource.<a class="code" href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">getOwner</a>().equals(<a class="code" href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">identity</a>.<a class="code" href="../../d2/d95/a36369.html#a0da6abffc1b65d236fb9227ee5021de0">getId</a>())) {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d3/d09/a40909.html">ErrorResponseException</a>(<span class="stringliteral">&quot;forbidden&quot;</span>, <span class="stringliteral">&quot;You don&#39;t have permission to manage this resource&quot;</span>, Status.FORBIDDEN);</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;    }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;}</div>
+<div class="ttc" id="aa20505_html"><div class="ttname"><a href="../../d2/dd5/a20505.html">org.keycloak.OAuthErrorException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00024">OAuthErrorException.java:24</a></div></div>
+<div class="ttc" id="aa20505_html_a6d71769ded26773279ed9cdbb9e94b69"><div class="ttname"><a href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">org.keycloak.OAuthErrorException.INVALID_REQUEST</a></div><div class="ttdeci">static final String INVALID_REQUEST</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00026">OAuthErrorException.java:26</a></div></div>
+<div class="ttc" id="aa20881_html"><div class="ttname"><a href="../../d8/d77/a20881.html">org.keycloak.representations.idm.authorization.ResourceOwnerRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a01133_source.html#l00022">ResourceOwnerRepresentation.java:22</a></div></div>
+<div class="ttc" id="aa20881_html_a104da0198438e7a8658fb6f0fe30beae"><div class="ttname"><a href="../../d8/d77/a20881.html#a104da0198438e7a8658fb6f0fe30beae">org.keycloak.representations.idm.authorization.ResourceOwnerRepresentation.setId</a></div><div class="ttdeci">void setId(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d28/a01133_source.html#l00039">ResourceOwnerRepresentation.java:39</a></div></div>
+<div class="ttc" id="aa20893_html"><div class="ttname"><a href="../../d2/d5a/a20893.html">org.keycloak.representations.idm.authorization.ResourceRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d3e/a01139_source.html#l00042">ResourceRepresentation.java:42</a></div></div>
+<div class="ttc" id="aa32889_html"><div class="ttname"><a href="../../d0/dfc/a32889.html">org.keycloak.authorization.AuthorizationProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00078">AuthorizationProvider.java:78</a></div></div>
+<div class="ttc" id="aa32889_html_aa88be8d9f8eca8f4d120e4c4af11c638"><div class="ttname"><a href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">org.keycloak.authorization.AuthorizationProvider.getStoreFactory</a></div><div class="ttdeci">StoreFactory getStoreFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00109">AuthorizationProvider.java:109</a></div></div>
+<div class="ttc" id="aa32985_html"><div class="ttname"><a href="../../df/d24/a32985.html">org.keycloak.authorization.model.Resource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00030">Resource.java:30</a></div></div>
+<div class="ttc" id="aa32985_html_a4075dc3ef7cf7059ee60f80a614d897f"><div class="ttname"><a href="../../df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f">org.keycloak.authorization.model.Resource.getOwner</a></div><div class="ttdeci">String getOwner()</div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32993_html_aed1f2443ad752fe733d124640363264e"><div class="ttname"><a href="../../d1/d51/a32993.html#aed1f2443ad752fe733d124640363264e">org.keycloak.authorization.model.ResourceServer.isAllowRemoteResourceManagement</a></div><div class="ttdeci">boolean isAllowRemoteResourceManagement()</div></div>
+<div class="ttc" id="aa33113_html_a6116344b436e12fadf3aeaf9e01fe748"><div class="ttname"><a href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">org.keycloak.authorization.store.ResourceStore.findById</a></div><div class="ttdeci">Resource findById(ResourceServer resourceServer, String id)</div></div>
+<div class="ttc" id="aa33121_html_a4f75b686e05a04ccf90192e0416f94ab"><div class="ttname"><a href="../../d8/d71/a33121.html#a4f75b686e05a04ccf90192e0416f94ab">org.keycloak.authorization.store.StoreFactory.getResourceStore</a></div><div class="ttdeci">ResourceStore getResourceStore()</div></div>
+<div class="ttc" id="aa33673_html"><div class="ttname"><a href="../../d9/dc2/a33673.html">org.keycloak.events.admin.OperationType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00028">OperationType.java:28</a></div></div>
+<div class="ttc" id="aa33673_html_ad8edbaf48e6727df5d875b5a9386a456"><div class="ttname"><a href="../../d9/dc2/a33673.html#ad8edbaf48e6727df5d875b5a9386a456">org.keycloak.events.admin.OperationType.CREATE</a></div><div class="ttdeci">CREATE</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d86/a09224_source.html#l00030">OperationType.java:30</a></div></div>
+<div class="ttc" id="aa36341_html"><div class="ttname"><a href="../../d4/dfa/a36341.html">org.keycloak.authorization.admin.ResourceSetService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00088">ResourceSetService.java:88</a></div></div>
+<div class="ttc" id="aa36341_html_a07dd523928444dc82407713e5c942119"><div class="ttname"><a href="../../d4/dfa/a36341.html#a07dd523928444dc82407713e5c942119">org.keycloak.authorization.admin.ResourceSetService.delete</a></div><div class="ttdeci">Response delete(@PathParam(&quot;resource-id&quot;) String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00193">ResourceSetService.java:193</a></div></div>
+<div class="ttc" id="aa36341_html_a0f519bbeb42c98a63770ce1064535df9"><div class="ttname"><a href="../../d4/dfa/a36341.html#a0f519bbeb42c98a63770ce1064535df9">org.keycloak.authorization.admin.ResourceSetService.audit</a></div><div class="ttdeci">void audit(ResourceRepresentation resource, OperationType operation)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00533">ResourceSetService.java:533</a></div></div>
+<div class="ttc" id="aa36341_html_a39b126a282e543aa8c4fb9d7281ba25f"><div class="ttname"><a href="../../d4/dfa/a36341.html#a39b126a282e543aa8c4fb9d7281ba25f">org.keycloak.authorization.admin.ResourceSetService.find</a></div><div class="ttdeci">Response find(@QueryParam(&quot;name&quot;) String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00371">ResourceSetService.java:371</a></div></div>
+<div class="ttc" id="aa36341_html_a3f032fe2ec7d4e8cf8c74b9b7b2622f0"><div class="ttname"><a href="../../d4/dfa/a36341.html#a3f032fe2ec7d4e8cf8c74b9b7b2622f0">org.keycloak.authorization.admin.ResourceSetService.update</a></div><div class="ttdeci">Response update(@PathParam(&quot;resource-id&quot;) String id, ResourceRepresentation resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00164">ResourceSetService.java:164</a></div></div>
+<div class="ttc" id="aa36341_html_a4188b98fd09748dc962a697cff7bb814"><div class="ttname"><a href="../../d4/dfa/a36341.html#a4188b98fd09748dc962a697cff7bb814">org.keycloak.authorization.admin.ResourceSetService.findById</a></div><div class="ttdeci">Response findById(@PathParam(&quot;resource-id&quot;) String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00219">ResourceSetService.java:219</a></div></div>
+<div class="ttc" id="aa36341_html_a50f9c2a328e714d3904c8b4df63ce837"><div class="ttname"><a href="../../d4/dfa/a36341.html#a50f9c2a328e714d3904c8b4df63ce837">org.keycloak.authorization.admin.ResourceSetService.create</a></div><div class="ttdeci">ResourceRepresentation create(ResourceRepresentation resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3a/a10934_source.html#l00127">ResourceSetService.java:127</a></div></div>
+<div class="ttc" id="aa36369_html"><div class="ttname"><a href="../../d2/d95/a36369.html">org.keycloak.authorization.common.KeycloakIdentity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4d/a10949_source.html#l00065">KeycloakIdentity.java:65</a></div></div>
+<div class="ttc" id="aa36369_html_a0da6abffc1b65d236fb9227ee5021de0"><div class="ttname"><a href="../../d2/d95/a36369.html#a0da6abffc1b65d236fb9227ee5021de0">org.keycloak.authorization.common.KeycloakIdentity.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4d/a10949_source.html#l00313">KeycloakIdentity.java:313</a></div></div>
+<div class="ttc" id="aa36369_html_ab9a071c4962f2f28f45acc36ef2cb539"><div class="ttname"><a href="../../d2/d95/a36369.html#ab9a071c4962f2f28f45acc36ef2cb539">org.keycloak.authorization.common.KeycloakIdentity.isResourceServer</a></div><div class="ttdeci">boolean isResourceServer()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4d/a10949_source.html#l00409">KeycloakIdentity.java:409</a></div></div>
+<div class="ttc" id="aa36425_html"><div class="ttname"><a href="../../d1/de9/a36425.html">org.keycloak.authorization.protection.resource.ResourceService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00050">ResourceService.java:50</a></div></div>
+<div class="ttc" id="aa36425_html_a1416765665c61cfc7ae3a247eaac36e7"><div class="ttname"><a href="../../d1/de9/a36425.html#a1416765665c61cfc7ae3a247eaac36e7">org.keycloak.authorization.protection.resource.ResourceService.findById</a></div><div class="ttdeci">Response findById(@PathParam(&quot;id&quot;) String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00108">ResourceService.java:108</a></div></div>
+<div class="ttc" id="aa36425_html_a43000c33a32cf6ee3f6fb40ba499e01e"><div class="ttname"><a href="../../d1/de9/a36425.html#a43000c33a32cf6ee3f6fb40ba499e01e">org.keycloak.authorization.protection.resource.ResourceService.authorization</a></div><div class="ttdeci">final AuthorizationProvider authorization</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00054">ResourceService.java:54</a></div></div>
+<div class="ttc" id="aa36425_html_a4578448458220545017f6dcd87771dba"><div class="ttname"><a href="../../d1/de9/a36425.html#a4578448458220545017f6dcd87771dba">org.keycloak.authorization.protection.resource.ResourceService.find</a></div><div class="ttdeci">Response find(@QueryParam(&quot;_id&quot;) String id, @QueryParam(&quot;name&quot;) String name, @QueryParam(&quot;uri&quot;) String uri, @QueryParam(&quot;owner&quot;) String owner, @QueryParam(&quot;type&quot;) String type, @QueryParam(&quot;scope&quot;) String scope, @QueryParam(&quot;matchingUri&quot;) Boolean matchingUri, @QueryParam(&quot;exactName&quot;) Boolean exactName, @QueryParam(&quot;deep&quot;) Boolean deep, @QueryParam(&quot;first&quot;) Integer firstResult, @QueryParam(&quot;max&quot;) Integer maxResult)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00116">ResourceService.java:116</a></div></div>
+<div class="ttc" id="aa36425_html_a5e8c82704557874f48b137411340e5e3"><div class="ttname"><a href="../../d1/de9/a36425.html#a5e8c82704557874f48b137411340e5e3">org.keycloak.authorization.protection.resource.ResourceService.create</a></div><div class="ttdeci">Response create(UmaResourceRepresentation resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00068">ResourceService.java:68</a></div></div>
+<div class="ttc" id="aa36425_html_a96fa35648cfd6336b2fb39eb014656ec"><div class="ttname"><a href="../../d1/de9/a36425.html#a96fa35648cfd6336b2fb39eb014656ec">org.keycloak.authorization.protection.resource.ResourceService.checkOwner</a></div><div class="ttdeci">void checkOwner(String resourceId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00144">ResourceService.java:144</a></div></div>
+<div class="ttc" id="aa36425_html_a9a3f04a8b5aca58687e5420066f923ae"><div class="ttname"><a href="../../d1/de9/a36425.html#a9a3f04a8b5aca58687e5420066f923ae">org.keycloak.authorization.protection.resource.ResourceService.resourceServer</a></div><div class="ttdeci">final ResourceServer resourceServer</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00052">ResourceService.java:52</a></div></div>
+<div class="ttc" id="aa36425_html_a9ffe4916e44bc06eb04b06ea33e80476"><div class="ttname"><a href="../../d1/de9/a36425.html#a9ffe4916e44bc06eb04b06ea33e80476">org.keycloak.authorization.protection.resource.ResourceService.resourceManager</a></div><div class="ttdeci">final ResourceSetService resourceManager</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00053">ResourceService.java:53</a></div></div>
+<div class="ttc" id="aa36425_html_aac69e86d6e488ee5aa6ab1fc8475150e"><div class="ttname"><a href="../../d1/de9/a36425.html#aac69e86d6e488ee5aa6ab1fc8475150e">org.keycloak.authorization.protection.resource.ResourceService.identity</a></div><div class="ttdeci">final KeycloakIdentity identity</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00055">ResourceService.java:55</a></div></div>
+<div class="ttc" id="aa36425_html_ab718057ccee71e5c551315aed3fbc00a"><div class="ttname"><a href="../../d1/de9/a36425.html#ab718057ccee71e5c551315aed3fbc00a">org.keycloak.authorization.protection.resource.ResourceService.ResourceService</a></div><div class="ttdeci">ResourceService(AuthorizationProvider authorization, ResourceServer resourceServer, KeycloakIdentity identity, ResourceSetService resourceManager)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00057">ResourceService.java:57</a></div></div>
+<div class="ttc" id="aa36425_html_ae9ff1187b41b3ce9d3e02dbb4e983bd8"><div class="ttname"><a href="../../d1/de9/a36425.html#ae9ff1187b41b3ce9d3e02dbb4e983bd8">org.keycloak.authorization.protection.resource.ResourceService.update</a></div><div class="ttdeci">Response update(@PathParam(&quot;id&quot;) String id, ResourceRepresentation resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00092">ResourceService.java:92</a></div></div>
+<div class="ttc" id="aa36425_html_af3acb8deab06f2fef21c8c2b9f8406f3"><div class="ttname"><a href="../../d1/de9/a36425.html#af3acb8deab06f2fef21c8c2b9f8406f3">org.keycloak.authorization.protection.resource.ResourceService.checkResourceServerSettings</a></div><div class="ttdeci">void checkResourceServerSettings()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d39/a69698_source.html#l00138">ResourceService.java:138</a></div></div>
+<div class="ttc" id="aa36429_html"><div class="ttname"><a href="../../d7/d5b/a36429.html">org.keycloak.authorization.protection.resource.UmaResourceRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d47/a10988_source.html#l00031">UmaResourceRepresentation.java:31</a></div></div>
+<div class="ttc" id="aa40909_html"><div class="ttname"><a href="../../d3/d09/a40909.html">org.keycloak.services.ErrorResponseException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dae/a13874_source.html#l00031">ErrorResponseException.java:31</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_28ed6de34dedcf2f9931522946c3dae5.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_64f6e4eeecb447865aecbe285938078a.html">protection</a></li><li class="navelem"><a class="el" href="../../dir_fc1a36de2bc4539149e83006276324e3.html">resource</a></li><li class="navelem"><a class="el" href="../../d2/d39/a69698.html">ResourceService.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

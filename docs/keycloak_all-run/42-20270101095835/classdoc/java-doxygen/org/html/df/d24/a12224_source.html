@@ -1,0 +1,173 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oid4vc/issuance/OID4VCAuthorizationDetailsParser.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d24/a12224_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">OID4VCAuthorizationDetailsParser.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d24/a12224.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oid4vc.issuance;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.ClaimsDescription;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AuthorizationDetailsJSONRepresentation;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.util.AuthorizationDetailsParser;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OID4VCConstants.CREDENTIAL_CONFIGURATION_ID;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.OID4VCConstants.CREDENTIAL_IDENTIFIERS;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.protocol.oid4vc.model.ClaimsDescription.MANDATORY;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.protocol.oid4vc.model.ClaimsDescription.PATH;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.CLAIMS;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.CREDENTIALS_OFFER_ID;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../de/d9c/a38289.html">   18</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../de/d9c/a38289.html">OID4VCAuthorizationDetailsParser</a> <span class="keyword">implements</span> <a class="code" href="../../de/d01/a21709.html">AuthorizationDetailsParser</a> {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    @Override</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../de/d9c/a38289.html#ac29d53ca36cfe9031cdd220f8d2c6e63">   21</a></span>&#160;    public &lt;T extends AuthorizationDetailsJSONRepresentation&gt; T <a class="code" href="../../de/d9c/a38289.html#ac29d53ca36cfe9031cdd220f8d2c6e63">asSubtype</a>(<a class="code" href="../../d1/d4b/a20677.html">AuthorizationDetailsJSONRepresentation</a> authzDetail, Class&lt;T&gt; clazz) {</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d1/d63/a38565.html">OID4VCAuthorizationDetail</a>.class.<a class="code" href="../../d1/d63/a38565.html#a6cb9d3fed1cd05e73b963a4e37bd87fa">equals</a>(clazz)) {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;            <span class="keywordflow">if</span> (authzDetail instanceof <a class="code" href="../../d1/d63/a38565.html">OID4VCAuthorizationDetail</a>) {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;                <span class="keywordflow">return</span> clazz.cast(authzDetail);</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;                <a class="code" href="../../d1/d63/a38565.html">OID4VCAuthorizationDetail</a> detail = <span class="keyword">new</span> <a class="code" href="../../d1/d63/a38565.html">OID4VCAuthorizationDetail</a>();</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;                <a class="code" href="../../de/d9c/a38289.html#a67295ce27b709c290195e97450afb2c7">fillFields</a>(authzDetail, detail);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                <span class="keywordflow">return</span> clazz.cast(detail);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            }</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Authorization details &#39;&quot;</span> + authzDetail + <span class="stringliteral">&quot;&#39; is unsupported to be parsed to &#39;&quot;</span> + clazz + <span class="stringliteral">&quot;&#39;.&quot;</span>);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../de/d9c/a38289.html#a67295ce27b709c290195e97450afb2c7">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d9c/a38289.html#a67295ce27b709c290195e97450afb2c7">fillFields</a>(<a class="code" href="../../d1/d4b/a20677.html">AuthorizationDetailsJSONRepresentation</a> inDetail, <a class="code" href="../../d1/d63/a38565.html">OID4VCAuthorizationDetail</a> outDetail) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        outDetail.<a class="code" href="../../d1/d4b/a20677.html#a7d8189d8efa239a6165a09392c618335">setType</a>(inDetail.<a class="code" href="../../d1/d4b/a20677.html#abe756bdf94e0ff7d159ce15646d37c2d">getType</a>());</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        outDetail.<a class="code" href="../../d1/d4b/a20677.html#a5c5f04427ae55322d0843562809415ce">setLocations</a>(inDetail.<a class="code" href="../../d1/d4b/a20677.html#a40350af586824f190fcecb0df47b0d9a">getLocations</a>());</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        outDetail.<a class="code" href="../../d1/d63/a38565.html#af00c196bcbb832312d31a49d9a6b31d9">setCredentialConfigurationId</a>((String) inDetail.<a class="code" href="../../d1/d4b/a20677.html#ac1a13315d1ffac3813dbb31ecb5460ba">getCustomData</a>().get(CREDENTIAL_CONFIGURATION_ID));</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        outDetail.<a class="code" href="../../d1/d63/a38565.html#a45c21951c3fe423bb841622d9ba4b172">setCredentialIdentifiers</a>((List&lt;String&gt;) inDetail.<a class="code" href="../../d1/d4b/a20677.html#ac1a13315d1ffac3813dbb31ecb5460ba">getCustomData</a>().get(CREDENTIAL_IDENTIFIERS));</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        outDetail.<a class="code" href="../../d1/d63/a38565.html#a703895399d6f88dcf0d449526aa7c7b8">setCredentialsOfferId</a>((String) inDetail.<a class="code" href="../../d1/d4b/a20677.html#ac1a13315d1ffac3813dbb31ecb5460ba">getCustomData</a>().get(CREDENTIALS_OFFER_ID));</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        outDetail.<a class="code" href="../../d1/d63/a38565.html#a7f1193ac939be3797f7796c6c7c6b062">setClaims</a>(<a class="code" href="../../de/d9c/a38289.html#a8c345062f51c55eb8cf6788f3712916d">parseClaims</a>((List&lt;Map&gt;) inDetail.<a class="code" href="../../d1/d4b/a20677.html#ac1a13315d1ffac3813dbb31ecb5460ba">getCustomData</a>().get(CLAIMS)));</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    }</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="line" href="../../de/d9c/a38289.html#a8c345062f51c55eb8cf6788f3712916d">   44</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> List&lt;ClaimsDescription&gt; <a class="code" href="../../de/d9c/a38289.html#a8c345062f51c55eb8cf6788f3712916d">parseClaims</a>(List&lt;Map&gt; genericClaims) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="keywordflow">if</span> (genericClaims == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">return</span> genericClaims.stream()</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;                .map(claim -&gt; {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                    List&lt;Object&gt; path = (List&lt;Object&gt;) claim.get(PATH);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                    Boolean mandatory = (Boolean) claim.get(MANDATORY);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dc/dea/a38425.html">ClaimsDescription</a>(path, mandatory);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                })</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                .toList();</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;}</div>
+<div class="ttc" id="aa20677_html"><div class="ttname"><a href="../../d1/d4b/a20677.html">org.keycloak.representations.AuthorizationDetailsJSONRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00040">AuthorizationDetailsJSONRepresentation.java:40</a></div></div>
+<div class="ttc" id="aa20677_html_a40350af586824f190fcecb0df47b0d9a"><div class="ttname"><a href="../../d1/d4b/a20677.html#a40350af586824f190fcecb0df47b0d9a">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.getLocations</a></div><div class="ttdeci">List&lt; String &gt; getLocations()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00071">AuthorizationDetailsJSONRepresentation.java:71</a></div></div>
+<div class="ttc" id="aa20677_html_a5c5f04427ae55322d0843562809415ce"><div class="ttname"><a href="../../d1/d4b/a20677.html#a5c5f04427ae55322d0843562809415ce">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.setLocations</a></div><div class="ttdeci">void setLocations(List&lt; String &gt; locations)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00075">AuthorizationDetailsJSONRepresentation.java:75</a></div></div>
+<div class="ttc" id="aa20677_html_a7d8189d8efa239a6165a09392c618335"><div class="ttname"><a href="../../d1/d4b/a20677.html#a7d8189d8efa239a6165a09392c618335">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.setType</a></div><div class="ttdeci">void setType(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00067">AuthorizationDetailsJSONRepresentation.java:67</a></div></div>
+<div class="ttc" id="aa20677_html_abe756bdf94e0ff7d159ce15646d37c2d"><div class="ttname"><a href="../../d1/d4b/a20677.html#abe756bdf94e0ff7d159ce15646d37c2d">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00063">AuthorizationDetailsJSONRepresentation.java:63</a></div></div>
+<div class="ttc" id="aa20677_html_ac1a13315d1ffac3813dbb31ecb5460ba"><div class="ttname"><a href="../../d1/d4b/a20677.html#ac1a13315d1ffac3813dbb31ecb5460ba">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.getCustomData</a></div><div class="ttdeci">Map&lt; String, Object &gt; getCustomData()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00112">AuthorizationDetailsJSONRepresentation.java:112</a></div></div>
+<div class="ttc" id="aa21709_html"><div class="ttname"><a href="../../de/d01/a21709.html">org.keycloak.util.AuthorizationDetailsParser</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dfd/a01610_source.html#l00011">AuthorizationDetailsParser.java:11</a></div></div>
+<div class="ttc" id="aa38289_html"><div class="ttname"><a href="../../de/d9c/a38289.html">org.keycloak.protocol.oid4vc.issuance.OID4VCAuthorizationDetailsParser</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d24/a12224_source.html#l00018">OID4VCAuthorizationDetailsParser.java:18</a></div></div>
+<div class="ttc" id="aa38289_html_a67295ce27b709c290195e97450afb2c7"><div class="ttname"><a href="../../de/d9c/a38289.html#a67295ce27b709c290195e97450afb2c7">org.keycloak.protocol.oid4vc.issuance.OID4VCAuthorizationDetailsParser.fillFields</a></div><div class="ttdeci">void fillFields(AuthorizationDetailsJSONRepresentation inDetail, OID4VCAuthorizationDetail outDetail)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d24/a12224_source.html#l00035">OID4VCAuthorizationDetailsParser.java:35</a></div></div>
+<div class="ttc" id="aa38289_html_a8c345062f51c55eb8cf6788f3712916d"><div class="ttname"><a href="../../de/d9c/a38289.html#a8c345062f51c55eb8cf6788f3712916d">org.keycloak.protocol.oid4vc.issuance.OID4VCAuthorizationDetailsParser.parseClaims</a></div><div class="ttdeci">static List&lt; ClaimsDescription &gt; parseClaims(List&lt; Map &gt; genericClaims)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d24/a12224_source.html#l00044">OID4VCAuthorizationDetailsParser.java:44</a></div></div>
+<div class="ttc" id="aa38289_html_ac29d53ca36cfe9031cdd220f8d2c6e63"><div class="ttname"><a href="../../de/d9c/a38289.html#ac29d53ca36cfe9031cdd220f8d2c6e63">org.keycloak.protocol.oid4vc.issuance.OID4VCAuthorizationDetailsParser.asSubtype</a></div><div class="ttdeci">public&lt; T extends AuthorizationDetailsJSONRepresentation &gt; T asSubtype(AuthorizationDetailsJSONRepresentation authzDetail, Class&lt; T &gt; clazz)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d24/a12224_source.html#l00021">OID4VCAuthorizationDetailsParser.java:21</a></div></div>
+<div class="ttc" id="aa38425_html"><div class="ttname"><a href="../../dc/dea/a38425.html">org.keycloak.protocol.oid4vc.model.ClaimsDescription</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/df5/a12317_source.html#l00031">ClaimsDescription.java:31</a></div></div>
+<div class="ttc" id="aa38565_html"><div class="ttname"><a href="../../d1/d63/a38565.html">org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d59/a12401_source.html#l00035">OID4VCAuthorizationDetail.java:35</a></div></div>
+<div class="ttc" id="aa38565_html_a45c21951c3fe423bb841622d9ba4b172"><div class="ttname"><a href="../../d1/d63/a38565.html#a45c21951c3fe423bb841622d9ba4b172">org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.setCredentialIdentifiers</a></div><div class="ttdeci">void setCredentialIdentifiers(List&lt; String &gt; credentialIdentifiers)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d59/a12401_source.html#l00072">OID4VCAuthorizationDetail.java:72</a></div></div>
+<div class="ttc" id="aa38565_html_a6cb9d3fed1cd05e73b963a4e37bd87fa"><div class="ttname"><a href="../../d1/d63/a38565.html#a6cb9d3fed1cd05e73b963a4e37bd87fa">org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.equals</a></div><div class="ttdeci">boolean equals(Object o)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d59/a12401_source.html#l00104">OID4VCAuthorizationDetail.java:104</a></div></div>
+<div class="ttc" id="aa38565_html_a703895399d6f88dcf0d449526aa7c7b8"><div class="ttname"><a href="../../d1/d63/a38565.html#a703895399d6f88dcf0d449526aa7c7b8">org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.setCredentialsOfferId</a></div><div class="ttdeci">void setCredentialsOfferId(String credentialsOfferId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d59/a12401_source.html#l00080">OID4VCAuthorizationDetail.java:80</a></div></div>
+<div class="ttc" id="aa38565_html_a7f1193ac939be3797f7796c6c7c6b062"><div class="ttname"><a href="../../d1/d63/a38565.html#a7f1193ac939be3797f7796c6c7c6b062">org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.setClaims</a></div><div class="ttdeci">void setClaims(List&lt; ClaimsDescription &gt; claims)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d59/a12401_source.html#l00088">OID4VCAuthorizationDetail.java:88</a></div></div>
+<div class="ttc" id="aa38565_html_af00c196bcbb832312d31a49d9a6b31d9"><div class="ttname"><a href="../../d1/d63/a38565.html#af00c196bcbb832312d31a49d9a6b31d9">org.keycloak.protocol.oid4vc.model.OID4VCAuthorizationDetail.setCredentialConfigurationId</a></div><div class="ttdeci">void setCredentialConfigurationId(String credentialConfigurationId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d59/a12401_source.html#l00064">OID4VCAuthorizationDetail.java:64</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_238f754b72260a7e549ba2f6c6538694.html">oid4vc</a></li><li class="navelem"><a class="el" href="../../dir_b2792df9380bc3582d7acebcbd59f81c.html">issuance</a></li><li class="navelem"><a class="el" href="../../df/d24/a12224.html">OID4VCAuthorizationDetailsParser.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

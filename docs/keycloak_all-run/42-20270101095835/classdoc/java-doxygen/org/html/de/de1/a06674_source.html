@@ -1,0 +1,165 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: saml-core/src/main/java/org/keycloak/saml/processing/core/parsers/saml/assertion/SAMLProxyRestrictionParser.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/de1/a06674_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SAMLProxyRestrictionParser.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/de1/a06674.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.saml.processing.core.parsers.saml.assertion;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.math.BigInteger;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.net.URI;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> javax.xml.stream.XMLEventReader;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> javax.xml.stream.events.StartElement;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160; </div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.dom.saml.v2.assertion.ProxyRestrictionType;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.saml.common.exceptions.ParsingException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.saml.common.util.StaxParserUtil;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d7/d6a/a29557.html">   18</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d7/d6a/a29557.html">SAMLProxyRestrictionParser</a> <span class="keyword">extends</span> <a class="code" href="../../d0/d13/a29513.html">AbstractStaxSamlAssertionParser</a>&lt;ProxyRestrictionType&gt; {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d7/d6a/a29557.html#a2106d86b980f98eb38e164e4ddaa835a">   20</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <a class="code" href="../../d7/d6a/a29557.html">SAMLProxyRestrictionParser</a> <a class="code" href="../../d7/d6a/a29557.html#a2106d86b980f98eb38e164e4ddaa835a">INSTANCE</a> = <span class="keyword">new</span> <a class="code" href="../../d7/d6a/a29557.html#a66fd55a4446517a81664098a5f34ce68">SAMLProxyRestrictionParser</a>();</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../d7/d6a/a29557.html#a66fd55a4446517a81664098a5f34ce68">   22</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d7/d6a/a29557.html#a66fd55a4446517a81664098a5f34ce68">SAMLProxyRestrictionParser</a>() {</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        super(<a class="code" href="../../dd/d6d/a29521.html">SAMLAssertionQNames</a>.<a class="code" href="../../dd/d6d/a29521.html#ae227c2f5f66c9c3123cb9460a9314703">PROXY_RESTRICTION</a>);</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    }</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d7/d6a/a29557.html#ac2666b2b79a58bd0366dfaed140b1894">   26</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d7/d6a/a29557.html">SAMLProxyRestrictionParser</a> <a class="code" href="../../d7/d6a/a29557.html#ac2666b2b79a58bd0366dfaed140b1894">getInstance</a>() {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d7/d6a/a29557.html#a2106d86b980f98eb38e164e4ddaa835a">INSTANCE</a>;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;    }</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;    @Override</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d7/d6a/a29557.html#a95f0c3435e24f6b4bd9723187218abfc">   31</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d3/d5b/a30705.html">ProxyRestrictionType</a> <a class="code" href="../../d7/d6a/a29557.html#a95f0c3435e24f6b4bd9723187218abfc">instantiateElement</a>(XMLEventReader xmlEventReader, StartElement element) <span class="keywordflow">throws</span> <a class="code" href="../../dc/d75/a31201.html">ParsingException</a> {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        <a class="code" href="../../d3/d5b/a30705.html">ProxyRestrictionType</a> proxyRestriction = <span class="keyword">new</span> <a class="code" href="../../d3/d5b/a30705.html">ProxyRestrictionType</a>();</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        Integer count = <a class="code" href="../../d8/d2c/a29441.html">StaxParserUtil</a>.<a class="code" href="../../d8/d2c/a29441.html#a19cfbabc9fb40330f38fb5f71cbd6068">getIntegerAttributeValue</a>(element, <a class="code" href="../../dd/d6d/a29521.html">SAMLAssertionQNames</a>.<a class="code" href="../../dd/d6d/a29521.html#afc7955d249828f3692973cf203138ea6">ATTR_COUNT</a>);</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <span class="keywordflow">if</span> (count != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            proxyRestriction.<a class="code" href="../../d3/d5b/a30705.html#ae6937d06669fb90f35e6b5b6e8029c24">setCount</a>(BigInteger.valueOf(count));</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> proxyRestriction;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    @Override</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d7/d6a/a29557.html#a265707b9b3e5731c0c1ba6b36e4c5055">   43</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d7/d6a/a29557.html#a265707b9b3e5731c0c1ba6b36e4c5055">processSubElement</a>(XMLEventReader xmlEventReader, <a class="code" href="../../d3/d5b/a30705.html">ProxyRestrictionType</a> target, <a class="code" href="../../dd/d6d/a29521.html">SAMLAssertionQNames</a> element, StartElement elementDetail) <span class="keywordflow">throws</span> <a class="code" href="../../dc/d75/a31201.html">ParsingException</a> {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">switch</span> (element) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordflow">case</span> AUDIENCE:</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                <a class="code" href="../../d8/d2c/a29441.html">StaxParserUtil</a>.<a class="code" href="../../d8/d2c/a29441.html#a64dc2abeeb4fb9eb710f5ef165ec02b9">advance</a>(xmlEventReader);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;                String audienceValue = <a class="code" href="../../d8/d2c/a29441.html">StaxParserUtil</a>.<a class="code" href="../../d8/d2c/a29441.html#a336106e28283bbb39725ca1b0b331a21">getElementText</a>(xmlEventReader);</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;                target.addAudience(URI.create(audienceValue));</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            <span class="keywordflow">default</span>:</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;                <span class="keywordflow">throw</span> LOGGER.parserUnknownTag(<a class="code" href="../../d8/d2c/a29441.html">StaxParserUtil</a>.<a class="code" href="../../d8/d2c/a29441.html#a9c4b362e5c88034af86f3c069687946a">getElementName</a>(elementDetail), elementDetail.getLocation());</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;}</div>
+<div class="ttc" id="aa29441_html"><div class="ttname"><a href="../../d8/d2c/a29441.html">org.keycloak.saml.common.util.StaxParserUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d84/a06602_source.html#l00071">StaxParserUtil.java:71</a></div></div>
+<div class="ttc" id="aa29441_html_a19cfbabc9fb40330f38fb5f71cbd6068"><div class="ttname"><a href="../../d8/d2c/a29441.html#a19cfbabc9fb40330f38fb5f71cbd6068">org.keycloak.saml.common.util.StaxParserUtil.getIntegerAttributeValue</a></div><div class="ttdeci">static Integer getIntegerAttributeValue(StartElement startElement, HasQName attrName)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d84/a06602_source.html#l00320">StaxParserUtil.java:320</a></div></div>
+<div class="ttc" id="aa29441_html_a336106e28283bbb39725ca1b0b331a21"><div class="ttname"><a href="../../d8/d2c/a29441.html#a336106e28283bbb39725ca1b0b331a21">org.keycloak.saml.common.util.StaxParserUtil.getElementText</a></div><div class="ttdeci">static String getElementText(XMLEventReader xmlEventReader)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d84/a06602_source.html#l00517">StaxParserUtil.java:517</a></div></div>
+<div class="ttc" id="aa29441_html_a64dc2abeeb4fb9eb710f5ef165ec02b9"><div class="ttname"><a href="../../d8/d2c/a29441.html#a64dc2abeeb4fb9eb710f5ef165ec02b9">org.keycloak.saml.common.util.StaxParserUtil.advance</a></div><div class="ttdeci">static XMLEvent advance(XMLEventReader xmlEventReader)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d84/a06602_source.html#l00784">StaxParserUtil.java:784</a></div></div>
+<div class="ttc" id="aa29441_html_a9c4b362e5c88034af86f3c069687946a"><div class="ttname"><a href="../../d8/d2c/a29441.html#a9c4b362e5c88034af86f3c069687946a">org.keycloak.saml.common.util.StaxParserUtil.getElementName</a></div><div class="ttdeci">static String getElementName(StartElement startElement)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d84/a06602_source.html#l00685">StaxParserUtil.java:685</a></div></div>
+<div class="ttc" id="aa29513_html"><div class="ttname"><a href="../../d0/d13/a29513.html">org.keycloak.saml.processing.core.parsers.saml.assertion.AbstractStaxSamlAssertionParser</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d2f/a06641_source.html#l00028">AbstractStaxSamlAssertionParser.java:28</a></div></div>
+<div class="ttc" id="aa29521_html"><div class="ttname"><a href="../../dd/d6d/a29521.html">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLAssertionQNames</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d17/a06647_source.html#l00029">SAMLAssertionQNames.java:29</a></div></div>
+<div class="ttc" id="aa29521_html_ae227c2f5f66c9c3123cb9460a9314703"><div class="ttname"><a href="../../dd/d6d/a29521.html#ae227c2f5f66c9c3123cb9460a9314703">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLAssertionQNames.PROXY_RESTRICTION</a></div><div class="ttdeci">PROXY_RESTRICTION</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d17/a06647_source.html#l00058">SAMLAssertionQNames.java:58</a></div></div>
+<div class="ttc" id="aa29521_html_afc7955d249828f3692973cf203138ea6"><div class="ttname"><a href="../../dd/d6d/a29521.html#afc7955d249828f3692973cf203138ea6">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLAssertionQNames.ATTR_COUNT</a></div><div class="ttdeci">ATTR_COUNT</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d17/a06647_source.html#l00068">SAMLAssertionQNames.java:68</a></div></div>
+<div class="ttc" id="aa29557_html"><div class="ttname"><a href="../../d7/d6a/a29557.html">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLProxyRestrictionParser</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/de1/a06674_source.html#l00018">SAMLProxyRestrictionParser.java:18</a></div></div>
+<div class="ttc" id="aa29557_html_a2106d86b980f98eb38e164e4ddaa835a"><div class="ttname"><a href="../../d7/d6a/a29557.html#a2106d86b980f98eb38e164e4ddaa835a">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLProxyRestrictionParser.INSTANCE</a></div><div class="ttdeci">static final SAMLProxyRestrictionParser INSTANCE</div><div class="ttdef"><b>Definition:</b> <a href="../../de/de1/a06674_source.html#l00020">SAMLProxyRestrictionParser.java:20</a></div></div>
+<div class="ttc" id="aa29557_html_a265707b9b3e5731c0c1ba6b36e4c5055"><div class="ttname"><a href="../../d7/d6a/a29557.html#a265707b9b3e5731c0c1ba6b36e4c5055">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLProxyRestrictionParser.processSubElement</a></div><div class="ttdeci">void processSubElement(XMLEventReader xmlEventReader, ProxyRestrictionType target, SAMLAssertionQNames element, StartElement elementDetail)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/de1/a06674_source.html#l00043">SAMLProxyRestrictionParser.java:43</a></div></div>
+<div class="ttc" id="aa29557_html_a66fd55a4446517a81664098a5f34ce68"><div class="ttname"><a href="../../d7/d6a/a29557.html#a66fd55a4446517a81664098a5f34ce68">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLProxyRestrictionParser.SAMLProxyRestrictionParser</a></div><div class="ttdeci">SAMLProxyRestrictionParser()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/de1/a06674_source.html#l00022">SAMLProxyRestrictionParser.java:22</a></div></div>
+<div class="ttc" id="aa29557_html_a95f0c3435e24f6b4bd9723187218abfc"><div class="ttname"><a href="../../d7/d6a/a29557.html#a95f0c3435e24f6b4bd9723187218abfc">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLProxyRestrictionParser.instantiateElement</a></div><div class="ttdeci">ProxyRestrictionType instantiateElement(XMLEventReader xmlEventReader, StartElement element)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/de1/a06674_source.html#l00031">SAMLProxyRestrictionParser.java:31</a></div></div>
+<div class="ttc" id="aa29557_html_ac2666b2b79a58bd0366dfaed140b1894"><div class="ttname"><a href="../../d7/d6a/a29557.html#ac2666b2b79a58bd0366dfaed140b1894">org.keycloak.saml.processing.core.parsers.saml.assertion.SAMLProxyRestrictionParser.getInstance</a></div><div class="ttdeci">static SAMLProxyRestrictionParser getInstance()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/de1/a06674_source.html#l00026">SAMLProxyRestrictionParser.java:26</a></div></div>
+<div class="ttc" id="aa30705_html"><div class="ttname"><a href="../../d3/d5b/a30705.html">org.keycloak.dom.saml.v2.assertion.ProxyRestrictionType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4f/a07370_source.html#l00045">ProxyRestrictionType.java:45</a></div></div>
+<div class="ttc" id="aa30705_html_ae6937d06669fb90f35e6b5b6e8029c24"><div class="ttname"><a href="../../d3/d5b/a30705.html#ae6937d06669fb90f35e6b5b6e8029c24">org.keycloak.dom.saml.v2.assertion.ProxyRestrictionType.setCount</a></div><div class="ttdeci">void setCount(BigInteger value)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d4f/a07370_source.html#l00090">ProxyRestrictionType.java:90</a></div></div>
+<div class="ttc" id="aa31201_html"><div class="ttname"><a href="../../dc/d75/a31201.html">org.keycloak.saml.common.exceptions.ParsingException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d07/a07691_source.html#l00029">ParsingException.java:29</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_0982755e0086b935e347e84cd96488f9.html">saml-core</a></li><li class="navelem"><a class="el" href="../../dir_e7153cce672463a8338020544a63cb51.html">src</a></li><li class="navelem"><a class="el" href="../../dir_7c94f50fa0b6f3107162c8fcfa0e3ff5.html">main</a></li><li class="navelem"><a class="el" href="../../dir_244d8490213f6d4b9ed7fb982b56bf10.html">java</a></li><li class="navelem"><a class="el" href="../../dir_2ee0213048100c96d09b3ab2a5ebc056.html">org</a></li><li class="navelem"><a class="el" href="../../dir_dd7aaa61263f432512ce7fdef17a70d7.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_53e8b00035e6f6f91471667b5d74bf25.html">saml</a></li><li class="navelem"><a class="el" href="../../dir_c1cc89483bb4f80e7cc1c5053ece9a1a.html">processing</a></li><li class="navelem"><a class="el" href="../../dir_c3032556d860ce6513bec38c61cfbe4d.html">core</a></li><li class="navelem"><a class="el" href="../../dir_5b2aba45bcd9aeb1c7a4ef8066827bf2.html">parsers</a></li><li class="navelem"><a class="el" href="../../dir_79a4897d8b10789b43d31ee723b89d7a.html">saml</a></li><li class="navelem"><a class="el" href="../../dir_48c0423bdc80a181408a9ea50ce5df45.html">assertion</a></li><li class="navelem"><a class="el" href="../../de/de1/a06674.html">SAMLProxyRestrictionParser.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

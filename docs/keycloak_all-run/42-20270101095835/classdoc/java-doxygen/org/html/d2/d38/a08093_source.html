@@ -1,0 +1,243 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi/src/main/java/org/keycloak/models/credential/RecoveryAuthnCodesCredentialModel.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d2/d38/a08093_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RecoveryAuthnCodesCredentialModel.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d2/d38/a08093.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.credential;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.stream.IntStream;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.credential.CredentialModel;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.RecoveryAuthnCodeRepresentation;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.RecoveryAuthnCodesCredentialData;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.RecoveryAuthnCodesSecretData;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.RecoveryAuthnCodesUtils;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html">   18</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a> <span class="keyword">extends</span> <a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> {</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">   20</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">TYPE</a> = <span class="stringliteral">&quot;recovery-authn-codes&quot;</span>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#acb9e783cb061b7a7b8f5449f80ca7026">   22</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../dc/dc3/a31869.html#acb9e783cb061b7a7b8f5449f80ca7026">RECOVERY_CODES_NUMBER_USED</a> = <span class="stringliteral">&quot;recovery-codes-number-used&quot;</span>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#acd57f676dde0b7df314b8bee6c783435">   23</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../dc/dc3/a31869.html#acd57f676dde0b7df314b8bee6c783435">RECOVERY_CODES_NUMBER_REMAINING</a> = <span class="stringliteral">&quot;recovery-codes-number-remaining&quot;</span>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#a05fc0b6e5fbbbd6c6dab60fd7c0fb8bf">   24</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> String <a class="code" href="../../dc/dc3/a31869.html#a05fc0b6e5fbbbd6c6dab60fd7c0fb8bf">RECOVERY_CODES_GENERATE_NEW_CODES</a> = <span class="stringliteral">&quot;recovery-codes-generate-new-codes&quot;</span>;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">   26</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d5/d94/a31833.html">RecoveryAuthnCodesCredentialData</a> <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>;</div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">   27</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../da/d11/a31837.html">RecoveryAuthnCodesSecretData</a> <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#a16ed7507ae66c18aae42cce754159d50">   29</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dc/dc3/a31869.html#a16ed7507ae66c18aae42cce754159d50">RecoveryAuthnCodesCredentialModel</a>(<a class="code" href="../../d5/d94/a31833.html">RecoveryAuthnCodesCredentialData</a> <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>,</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;            <a class="code" href="../../da/d11/a31837.html">RecoveryAuthnCodesSecretData</a> <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        this.credentialData = <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        this.secretData = <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#ac8c0527fcaaa463ba7fa6f527d6ec9d3">   35</a></span>&#160;    <span class="keyword">public</span> Optional&lt;RecoveryAuthnCodeRepresentation&gt; <a class="code" href="../../dc/dc3/a31869.html#ac8c0527fcaaa463ba7fa6f527d6ec9d3">getNextRecoveryAuthnCode</a>() {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../dc/dc3/a31869.html#aca431591d68bdded84b521cc67a34692">allCodesUsed</a>()) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;            <span class="keywordflow">return</span> Optional.empty();</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> Optional.of(this.secretData.<a class="code" href="../../da/d11/a31837.html#a06589a73f642767515d49ba0fce47303">getCodes</a>().get(0));</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#aca431591d68bdded84b521cc67a34692">   42</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/dc3/a31869.html#aca431591d68bdded84b521cc67a34692">allCodesUsed</a>() {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">return</span> this.secretData.<a class="code" href="../../da/d11/a31837.html#a06589a73f642767515d49ba0fce47303">getCodes</a>().isEmpty();</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    }</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#a41d258e3696a97774a05499d04f49b05">   46</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/dc3/a31869.html#a41d258e3696a97774a05499d04f49b05">removeRecoveryAuthnCode</a>() {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            this.secretData.<a class="code" href="../../da/d11/a31837.html#a9544dfd2f005aa4d9b27285a7c775e7b">removeNextBackupCode</a>();</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;            this.credentialData.<a class="code" href="../../d5/d94/a31833.html#a752aa1d22d4c76f1f3c5d26a5d64a4f1">setRemainingCodes</a>(this.secretData.<a class="code" href="../../da/d11/a31837.html#a06589a73f642767515d49ba0fce47303">getCodes</a>().size());</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            this.<a class="code" href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">setSecretData</a>(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<span class="keyword">this</span>.secretData));</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;            this.<a class="code" href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">setCredentialData</a>(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<span class="keyword">this</span>.credentialData));</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#a068088ece7ffb0286ae1a204053296a3">   57</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a> <a class="code" href="../../dc/dc3/a31869.html#a068088ece7ffb0286ae1a204053296a3">createFromValues</a>(List&lt;String&gt; originalGeneratedCodes, <span class="keywordtype">long</span> generatedAt,</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;                                                                     String <a class="code" href="../../dd/d48/a31609.html#aa2f5b0622cdcad44171207a7fb06f2f7">userLabel</a>) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <a class="code" href="../../da/d11/a31837.html">RecoveryAuthnCodesSecretData</a> <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        <a class="code" href="../../d5/d94/a31833.html">RecoveryAuthnCodesCredentialData</a> <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a> model;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            List&lt;RecoveryAuthnCodeRepresentation&gt; recoveryCodes = IntStream.range(0, originalGeneratedCodes.size())</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                    .mapToObj(i -&gt; <span class="keyword">new</span> <a class="code" href="../../d3/dec/a31829.html">RecoveryAuthnCodeRepresentation</a>(i + 1,</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                            Base64.getEncoder().encodeToString(<a class="code" href="../../d3/da9/a32329.html">RecoveryAuthnCodesUtils</a>.<a class="code" href="../../d3/da9/a32329.html#aa79e489b8937a2befba4009a748db059">hashRawCode</a>(originalGeneratedCodes.get(i)))))</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;                    .collect(Collectors.toList());</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a> = <span class="keyword">new</span> <a class="code" href="../../da/d11/a31837.html">RecoveryAuthnCodesSecretData</a>(recoveryCodes);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a> = <span class="keyword">new</span> <a class="code" href="../../d5/d94/a31833.html">RecoveryAuthnCodesCredentialData</a>(<span class="keyword">null</span>,</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                    <a class="code" href="../../d3/da9/a32329.html">RecoveryAuthnCodesUtils</a>.<a class="code" href="../../d3/da9/a32329.html#ae93bf135d3eb6a9e041b70f0a02d5815">NOM_ALGORITHM_TO_HASH</a>, recoveryCodes.size(), recoveryCodes.size());</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            model = <span class="keyword">new</span> <a class="code" href="../../dc/dc3/a31869.html#a16ed7507ae66c18aae42cce754159d50">RecoveryAuthnCodesCredentialModel</a>(<a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>, <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            model.<a class="code" href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">setCredentialData</a>(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>));</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            model.<a class="code" href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">setSecretData</a>(<a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">writeValueAsString</a>(<a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>));</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            model.<a class="code" href="../../dd/d48/a31609.html#a079b7b3ed2cb6baba2b1b462ed6b9083">setCreatedDate</a>(generatedAt);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            model.<a class="code" href="../../dd/d48/a31609.html#a5921305f41bf249d7ed764a3ea924fa6">setType</a>(<a class="code" href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">TYPE</a>);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../dd/d48/a31609.html#aa2f5b0622cdcad44171207a7fb06f2f7">userLabel</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;                model.<a class="code" href="../../dd/d48/a31609.html#ad17647528f420b00f28c3eb98e726c5a">setUserLabel</a>(<a class="code" href="../../dd/d48/a31609.html#aa2f5b0622cdcad44171207a7fb06f2f7">userLabel</a>);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">return</span> model;</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../dc/dc3/a31869.html#abf233ef4a328e90972c70e0f210e9bd6">   86</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a> <a class="code" href="../../dc/dc3/a31869.html#abf233ef4a328e90972c70e0f210e9bd6">createFromCredentialModel</a>(<a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> credentialModel) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <a class="code" href="../../d5/d94/a31833.html">RecoveryAuthnCodesCredentialData</a> <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <a class="code" href="../../da/d11/a31837.html">RecoveryAuthnCodesSecretData</a> <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <a class="code" href="../../dc/dc3/a31869.html">RecoveryAuthnCodesCredentialModel</a> newModel;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a> = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">getCredentialData</a>(),</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                    <a class="code" href="../../d5/d94/a31833.html">RecoveryAuthnCodesCredentialData</a>.class);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;            <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a> = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">readValue</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">getSecretData</a>(), <a class="code" href="../../da/d11/a31837.html">RecoveryAuthnCodesSecretData</a>.class);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            newModel = <span class="keyword">new</span> <a class="code" href="../../dc/dc3/a31869.html#a16ed7507ae66c18aae42cce754159d50">RecoveryAuthnCodesCredentialModel</a>(<a class="code" href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">credentialData</a>, <a class="code" href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">secretData</a>);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            newModel.<a class="code" href="../../dd/d48/a31609.html#ad17647528f420b00f28c3eb98e726c5a">setUserLabel</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a23da801728f0f9939ea4b3f406087b29">getUserLabel</a>());</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            newModel.<a class="code" href="../../dd/d48/a31609.html#a079b7b3ed2cb6baba2b1b462ed6b9083">setCreatedDate</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#acd9353ce153692ad4def156c6f3dd4f1">getCreatedDate</a>());</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            newModel.<a class="code" href="../../dd/d48/a31609.html#a5921305f41bf249d7ed764a3ea924fa6">setType</a>(<a class="code" href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">TYPE</a>);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;            newModel.<a class="code" href="../../dd/d48/a31609.html#a561d3c5cd88f93e8ff9cd4195e8a0a61">setId</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a83ef01fc09cc5faaa15cca8f7c861aaf">getId</a>());</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            newModel.<a class="code" href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">setSecretData</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">getSecretData</a>());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            newModel.<a class="code" href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">setCredentialData</a>(credentialModel.<a class="code" href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">getCredentialData</a>());</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <span class="keywordflow">return</span> newModel;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;}</div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a2a20c093f32b2d1626a7e22487d389d6"><div class="ttname"><a href="../../db/da5/a21741.html#a2a20c093f32b2d1626a7e22487d389d6">org.keycloak.util.JsonSerialization.writeValueAsString</a></div><div class="ttdeci">static String writeValueAsString(Object obj)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00096">JsonSerialization.java:96</a></div></div>
+<div class="ttc" id="aa21741_html_a8ac1cc54a3c09a3902cee2fea60df43b"><div class="ttname"><a href="../../db/da5/a21741.html#a8ac1cc54a3c09a3902cee2fea60df43b">org.keycloak.util.JsonSerialization.readValue</a></div><div class="ttdeci">static&lt; T &gt; T readValue(byte[] bytes, Class&lt; T &gt; type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00108">JsonSerialization.java:108</a></div></div>
+<div class="ttc" id="aa31609_html"><div class="ttname"><a href="../../dd/d48/a31609.html">org.keycloak.credential.CredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00038">CredentialModel.java:38</a></div></div>
+<div class="ttc" id="aa31609_html_a079b7b3ed2cb6baba2b1b462ed6b9083"><div class="ttname"><a href="../../dd/d48/a31609.html#a079b7b3ed2cb6baba2b1b462ed6b9083">org.keycloak.credential.CredentialModel.setCreatedDate</a></div><div class="ttdeci">void setCreatedDate(Long createdDate)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00124">CredentialModel.java:124</a></div></div>
+<div class="ttc" id="aa31609_html_a23da801728f0f9939ea4b3f406087b29"><div class="ttname"><a href="../../dd/d48/a31609.html#a23da801728f0f9939ea4b3f406087b29">org.keycloak.credential.CredentialModel.getUserLabel</a></div><div class="ttdeci">String getUserLabel()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00114">CredentialModel.java:114</a></div></div>
+<div class="ttc" id="aa31609_html_a259fb557ab210953ca4f2f4cfeec527b"><div class="ttname"><a href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">org.keycloak.credential.CredentialModel.getCredentialData</a></div><div class="ttdeci">String getCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00135">CredentialModel.java:135</a></div></div>
+<div class="ttc" id="aa31609_html_a32857709b84825ea837e1c495630500f"><div class="ttname"><a href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">org.keycloak.credential.CredentialModel.getSecretData</a></div><div class="ttdeci">String getSecretData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00128">CredentialModel.java:128</a></div></div>
+<div class="ttc" id="aa31609_html_a561d3c5cd88f93e8ff9cd4195e8a0a61"><div class="ttname"><a href="../../dd/d48/a31609.html#a561d3c5cd88f93e8ff9cd4195e8a0a61">org.keycloak.credential.CredentialModel.setId</a></div><div class="ttdeci">void setId(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00103">CredentialModel.java:103</a></div></div>
+<div class="ttc" id="aa31609_html_a5921305f41bf249d7ed764a3ea924fa6"><div class="ttname"><a href="../../dd/d48/a31609.html#a5921305f41bf249d7ed764a3ea924fa6">org.keycloak.credential.CredentialModel.setType</a></div><div class="ttdeci">void setType(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00110">CredentialModel.java:110</a></div></div>
+<div class="ttc" id="aa31609_html_a83ef01fc09cc5faaa15cca8f7c861aaf"><div class="ttname"><a href="../../dd/d48/a31609.html#a83ef01fc09cc5faaa15cca8f7c861aaf">org.keycloak.credential.CredentialModel.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00100">CredentialModel.java:100</a></div></div>
+<div class="ttc" id="aa31609_html_aa2f5b0622cdcad44171207a7fb06f2f7"><div class="ttname"><a href="../../dd/d48/a31609.html#aa2f5b0622cdcad44171207a7fb06f2f7">org.keycloak.credential.CredentialModel.userLabel</a></div><div class="ttdeci">String userLabel</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00067">CredentialModel.java:67</a></div></div>
+<div class="ttc" id="aa31609_html_acd9353ce153692ad4def156c6f3dd4f1"><div class="ttname"><a href="../../dd/d48/a31609.html#acd9353ce153692ad4def156c6f3dd4f1">org.keycloak.credential.CredentialModel.getCreatedDate</a></div><div class="ttdeci">Long getCreatedDate()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00121">CredentialModel.java:121</a></div></div>
+<div class="ttc" id="aa31609_html_ad17647528f420b00f28c3eb98e726c5a"><div class="ttname"><a href="../../dd/d48/a31609.html#ad17647528f420b00f28c3eb98e726c5a">org.keycloak.credential.CredentialModel.setUserLabel</a></div><div class="ttdeci">void setUserLabel(String userLabel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00117">CredentialModel.java:117</a></div></div>
+<div class="ttc" id="aa31609_html_ad1e3d913bed80decde5a3f2653d4d4fb"><div class="ttname"><a href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">org.keycloak.credential.CredentialModel.setSecretData</a></div><div class="ttdeci">void setSecretData(String secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00131">CredentialModel.java:131</a></div></div>
+<div class="ttc" id="aa31609_html_ad5b47f62802497fe946346636f2f91f9"><div class="ttname"><a href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">org.keycloak.credential.CredentialModel.setCredentialData</a></div><div class="ttdeci">void setCredentialData(String credentialData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00138">CredentialModel.java:138</a></div></div>
+<div class="ttc" id="aa31829_html"><div class="ttname"><a href="../../d3/dec/a31829.html">org.keycloak.models.credential.dto.RecoveryAuthnCodeRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d5b/a08066_source.html#l00008">RecoveryAuthnCodeRepresentation.java:8</a></div></div>
+<div class="ttc" id="aa31833_html"><div class="ttname"><a href="../../d5/d94/a31833.html">org.keycloak.models.credential.dto.RecoveryAuthnCodesCredentialData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d1d/a08069_source.html#l00006">RecoveryAuthnCodesCredentialData.java:6</a></div></div>
+<div class="ttc" id="aa31833_html_a752aa1d22d4c76f1f3c5d26a5d64a4f1"><div class="ttname"><a href="../../d5/d94/a31833.html#a752aa1d22d4c76f1f3c5d26a5d64a4f1">org.keycloak.models.credential.dto.RecoveryAuthnCodesCredentialData.setRemainingCodes</a></div><div class="ttdeci">void setRemainingCodes(int remainingCodes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d1d/a08069_source.html#l00036">RecoveryAuthnCodesCredentialData.java:36</a></div></div>
+<div class="ttc" id="aa31837_html"><div class="ttname"><a href="../../da/d11/a31837.html">org.keycloak.models.credential.dto.RecoveryAuthnCodesSecretData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/db7/a08072_source.html#l00008">RecoveryAuthnCodesSecretData.java:8</a></div></div>
+<div class="ttc" id="aa31837_html_a06589a73f642767515d49ba0fce47303"><div class="ttname"><a href="../../da/d11/a31837.html#a06589a73f642767515d49ba0fce47303">org.keycloak.models.credential.dto.RecoveryAuthnCodesSecretData.getCodes</a></div><div class="ttdeci">List&lt; RecoveryAuthnCodeRepresentation &gt; getCodes()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/db7/a08072_source.html#l00017">RecoveryAuthnCodesSecretData.java:17</a></div></div>
+<div class="ttc" id="aa31837_html_a9544dfd2f005aa4d9b27285a7c775e7b"><div class="ttname"><a href="../../da/d11/a31837.html#a9544dfd2f005aa4d9b27285a7c775e7b">org.keycloak.models.credential.dto.RecoveryAuthnCodesSecretData.removeNextBackupCode</a></div><div class="ttdeci">void removeNextBackupCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/db7/a08072_source.html#l00021">RecoveryAuthnCodesSecretData.java:21</a></div></div>
+<div class="ttc" id="aa31869_html"><div class="ttname"><a href="../../dc/dc3/a31869.html">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00018">RecoveryAuthnCodesCredentialModel.java:18</a></div></div>
+<div class="ttc" id="aa31869_html_a05fc0b6e5fbbbd6c6dab60fd7c0fb8bf"><div class="ttname"><a href="../../dc/dc3/a31869.html#a05fc0b6e5fbbbd6c6dab60fd7c0fb8bf">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.RECOVERY_CODES_GENERATE_NEW_CODES</a></div><div class="ttdeci">static final String RECOVERY_CODES_GENERATE_NEW_CODES</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00024">RecoveryAuthnCodesCredentialModel.java:24</a></div></div>
+<div class="ttc" id="aa31869_html_a068088ece7ffb0286ae1a204053296a3"><div class="ttname"><a href="../../dc/dc3/a31869.html#a068088ece7ffb0286ae1a204053296a3">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.createFromValues</a></div><div class="ttdeci">static RecoveryAuthnCodesCredentialModel createFromValues(List&lt; String &gt; originalGeneratedCodes, long generatedAt, String userLabel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00057">RecoveryAuthnCodesCredentialModel.java:57</a></div></div>
+<div class="ttc" id="aa31869_html_a16ed7507ae66c18aae42cce754159d50"><div class="ttname"><a href="../../dc/dc3/a31869.html#a16ed7507ae66c18aae42cce754159d50">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.RecoveryAuthnCodesCredentialModel</a></div><div class="ttdeci">RecoveryAuthnCodesCredentialModel(RecoveryAuthnCodesCredentialData credentialData, RecoveryAuthnCodesSecretData secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00029">RecoveryAuthnCodesCredentialModel.java:29</a></div></div>
+<div class="ttc" id="aa31869_html_a3232f97d65ed1c3a374f78ff36672857"><div class="ttname"><a href="../../dc/dc3/a31869.html#a3232f97d65ed1c3a374f78ff36672857">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.credentialData</a></div><div class="ttdeci">final RecoveryAuthnCodesCredentialData credentialData</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00026">RecoveryAuthnCodesCredentialModel.java:26</a></div></div>
+<div class="ttc" id="aa31869_html_a41d258e3696a97774a05499d04f49b05"><div class="ttname"><a href="../../dc/dc3/a31869.html#a41d258e3696a97774a05499d04f49b05">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.removeRecoveryAuthnCode</a></div><div class="ttdeci">void removeRecoveryAuthnCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00046">RecoveryAuthnCodesCredentialModel.java:46</a></div></div>
+<div class="ttc" id="aa31869_html_abf233ef4a328e90972c70e0f210e9bd6"><div class="ttname"><a href="../../dc/dc3/a31869.html#abf233ef4a328e90972c70e0f210e9bd6">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.createFromCredentialModel</a></div><div class="ttdeci">static RecoveryAuthnCodesCredentialModel createFromCredentialModel(CredentialModel credentialModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00086">RecoveryAuthnCodesCredentialModel.java:86</a></div></div>
+<div class="ttc" id="aa31869_html_ac8c0527fcaaa463ba7fa6f527d6ec9d3"><div class="ttname"><a href="../../dc/dc3/a31869.html#ac8c0527fcaaa463ba7fa6f527d6ec9d3">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.getNextRecoveryAuthnCode</a></div><div class="ttdeci">Optional&lt; RecoveryAuthnCodeRepresentation &gt; getNextRecoveryAuthnCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00035">RecoveryAuthnCodesCredentialModel.java:35</a></div></div>
+<div class="ttc" id="aa31869_html_aca431591d68bdded84b521cc67a34692"><div class="ttname"><a href="../../dc/dc3/a31869.html#aca431591d68bdded84b521cc67a34692">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.allCodesUsed</a></div><div class="ttdeci">boolean allCodesUsed()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00042">RecoveryAuthnCodesCredentialModel.java:42</a></div></div>
+<div class="ttc" id="aa31869_html_acb9e783cb061b7a7b8f5449f80ca7026"><div class="ttname"><a href="../../dc/dc3/a31869.html#acb9e783cb061b7a7b8f5449f80ca7026">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.RECOVERY_CODES_NUMBER_USED</a></div><div class="ttdeci">static final String RECOVERY_CODES_NUMBER_USED</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00022">RecoveryAuthnCodesCredentialModel.java:22</a></div></div>
+<div class="ttc" id="aa31869_html_acd57f676dde0b7df314b8bee6c783435"><div class="ttname"><a href="../../dc/dc3/a31869.html#acd57f676dde0b7df314b8bee6c783435">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.RECOVERY_CODES_NUMBER_REMAINING</a></div><div class="ttdeci">static final String RECOVERY_CODES_NUMBER_REMAINING</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00023">RecoveryAuthnCodesCredentialModel.java:23</a></div></div>
+<div class="ttc" id="aa31869_html_ad7ad0a465ec24cc1b24e888e1d11294b"><div class="ttname"><a href="../../dc/dc3/a31869.html#ad7ad0a465ec24cc1b24e888e1d11294b">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.secretData</a></div><div class="ttdeci">final RecoveryAuthnCodesSecretData secretData</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00027">RecoveryAuthnCodesCredentialModel.java:27</a></div></div>
+<div class="ttc" id="aa31869_html_afffe9e1d491f75bf0f28769bf48bd38b"><div class="ttname"><a href="../../dc/dc3/a31869.html#afffe9e1d491f75bf0f28769bf48bd38b">org.keycloak.models.credential.RecoveryAuthnCodesCredentialModel.TYPE</a></div><div class="ttdeci">static final String TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d38/a08093_source.html#l00020">RecoveryAuthnCodesCredentialModel.java:20</a></div></div>
+<div class="ttc" id="aa32329_html"><div class="ttname"><a href="../../d3/da9/a32329.html">org.keycloak.models.utils.RecoveryAuthnCodesUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00023">RecoveryAuthnCodesUtils.java:23</a></div></div>
+<div class="ttc" id="aa32329_html_aa79e489b8937a2befba4009a748db059"><div class="ttname"><a href="../../d3/da9/a32329.html#aa79e489b8937a2befba4009a748db059">org.keycloak.models.utils.RecoveryAuthnCodesUtils.hashRawCode</a></div><div class="ttdeci">static byte[] hashRawCode(String rawGeneratedCode)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00035">RecoveryAuthnCodesUtils.java:35</a></div></div>
+<div class="ttc" id="aa32329_html_ae93bf135d3eb6a9e041b70f0a02d5815"><div class="ttname"><a href="../../d3/da9/a32329.html#ae93bf135d3eb6a9e041b70f0a02d5815">org.keycloak.models.utils.RecoveryAuthnCodesUtils.NOM_ALGORITHM_TO_HASH</a></div><div class="ttdeci">static final String NOM_ALGORITHM_TO_HASH</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/deb/a08303_source.html#l00031">RecoveryAuthnCodesUtils.java:31</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4a52a488ee2528e67cc5b398fb6f177e.html">server-spi</a></li><li class="navelem"><a class="el" href="../../dir_ffbeffa064c80b8a96d275095c7676af.html">src</a></li><li class="navelem"><a class="el" href="../../dir_9d46b01819e205ae161bb2600e72d278.html">main</a></li><li class="navelem"><a class="el" href="../../dir_25acf48db6b1ae6cafd7547af0640f14.html">java</a></li><li class="navelem"><a class="el" href="../../dir_76e9f4278e7e4f7be4925cd67c75a3df.html">org</a></li><li class="navelem"><a class="el" href="../../dir_155c3e3537e479b82ad8718e586b504e.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_ce7130f858648d7c14ee434bbde29391.html">models</a></li><li class="navelem"><a class="el" href="../../dir_5e8ed264b10efad85cf93a25c284e1a0.html">credential</a></li><li class="navelem"><a class="el" href="../../d2/d38/a08093.html">RecoveryAuthnCodesCredentialModel.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/services/x509/NginxProxySslClientCertificateLookup.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d4/d32/a14288_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">NginxProxySslClientCertificateLookup.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d4/d32/a14288.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.services.x509;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.nio.charset.StandardCharsets;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.security.InvalidAlgorithmParameterException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.security.NoSuchAlgorithmException;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.security.NoSuchProviderException;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.security.cert.CertPath;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.security.cert.CertPathBuilder;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.security.cert.CertPathBuilderException;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.security.cert.CertStore;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.security.cert.Certificate;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> java.security.cert.CollectionCertStoreParameters;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> java.security.cert.PKIXBuilderParameters;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> java.security.cert.TrustAnchor;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> java.security.cert.X509CertSelector;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> java.security.cert.X509Certificate;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.common.crypto.CryptoIntegration;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.PemException;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.PemUtils;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.http.HttpRequest;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger.Level;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html">   57</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d0/de2/a41769.html">NginxProxySslClientCertificateLookup</a> <span class="keyword">extends</span> <a class="code" href="../../da/d64/a41729.html">AbstractClientCertificateFromHttpHeadersLookup</a> {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">   59</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a> = Logger.getLogger(<a class="code" href="../../d0/de2/a41769.html">NginxProxySslClientCertificateLookup</a>.class);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">   61</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">isTruststoreLoaded</a>;</div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#ad29d0f4e62ba06ab2ee9e6633482df73">   62</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d0/de2/a41769.html#ad29d0f4e62ba06ab2ee9e6633482df73">certIsUrlEncoded</a>;</div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">   63</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Set&lt;X509Certificate&gt; <a class="code" href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">trustedRootCerts</a>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">   64</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Set&lt;X509Certificate&gt; <a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#a62c0493f7600e9cfb8a8d5647f60e769">   67</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d0/de2/a41769.html#a62c0493f7600e9cfb8a8d5647f60e769">NginxProxySslClientCertificateLookup</a>(String <a class="code" href="../../da/d64/a41729.html#a23164a99e694a3aa840fe7277a5718c4">sslClientCertHttpHeader</a>,</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;                                                String <a class="code" href="../../da/d64/a41729.html#ae4ba09cc9d0a9c5dc7a1ff82329b7ae6">sslCertChainHttpHeaderPrefix</a>,</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;                                                <span class="keywordtype">int</span> <a class="code" href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">certificateChainLength</a>,</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                                                Set&lt;X509Certificate&gt; <a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>,</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;                                                Set&lt;X509Certificate&gt; <a class="code" href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">trustedRootCerts</a>,</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                                                <span class="keywordtype">boolean</span> <a class="code" href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">isTruststoreLoaded</a>,</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                                                <span class="keywordtype">boolean</span> <a class="code" href="../../d0/de2/a41769.html#ad29d0f4e62ba06ab2ee9e6633482df73">certIsUrlEncoded</a></div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                                                ) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        super(<a class="code" href="../../da/d64/a41729.html#a23164a99e694a3aa840fe7277a5718c4">sslClientCertHttpHeader</a>, <a class="code" href="../../da/d64/a41729.html#ae4ba09cc9d0a9c5dc7a1ff82329b7ae6">sslCertChainHttpHeaderPrefix</a>, <a class="code" href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">certificateChainLength</a>);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;      Objects.requireNonNull(<a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>,<span class="stringliteral">&quot;requireNonNull intermediateCerts&quot;</span>);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;      Objects.requireNonNull(<a class="code" href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">trustedRootCerts</a>,<span class="stringliteral">&quot;requireNonNull trustedRootCerts&quot;</span>);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;      this.intermediateCerts = <a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;      this.trustedRootCerts = <a class="code" href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">trustedRootCerts</a>;</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;      this.isTruststoreLoaded = <a class="code" href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">isTruststoreLoaded</a>;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;      this.certIsUrlEncoded = <a class="code" href="../../d0/de2/a41769.html#ad29d0f4e62ba06ab2ee9e6633482df73">certIsUrlEncoded</a>;</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">if</span> (!this.isTruststoreLoaded) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.warn(<span class="stringliteral">&quot;Keycloak Truststore is null or empty, but it&#39;s required for NGINX x509cert-lookup provider&quot;</span>);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.warn(<span class="stringliteral">&quot;   see Keycloak documentation here : https://www.keycloak.org/docs/latest/server_installation/index.html#_truststore&quot;</span>);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#adfdb164b06f4c96af2ece299fee552b3">   96</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> String <a class="code" href="../../d0/de2/a41769.html#adfdb164b06f4c96af2ece299fee552b3">removeBeginEnd</a>(String pem) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        pem = pem.replace(<a class="code" href="../../d0/daf/a20057.html">PemUtils</a>.<a class="code" href="../../d0/daf/a20057.html#ae843e91e371301d8bda4906a48e44cc0">BEGIN_CERT</a>, <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        pem = pem.replace(<a class="code" href="../../d0/daf/a20057.html">PemUtils</a>.<a class="code" href="../../d0/daf/a20057.html#a80891eaee8df2efd9dfd3e1e136a9e74">END_CERT</a>, <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        pem = pem.replace(<span class="stringliteral">&quot;\r\n&quot;</span>, <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        pem = pem.replace(<span class="stringliteral">&quot;\n&quot;</span>, <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">return</span> pem.trim();</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    @Override</div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#aef99577346b8545836933173d748a231">  108</a></span>&#160;    <span class="keyword">protected</span> X509Certificate <a class="code" href="../../d0/de2/a41769.html#aef99577346b8545836933173d748a231">decodeCertificateFromPem</a>(String pem) <span class="keywordflow">throws</span> <a class="code" href="../../df/d53/a20053.html">PemException</a> {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">if</span> (pem == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.warn(<span class="stringliteral">&quot;End user TLS Certificate is NULL! &quot;</span>);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d0/de2/a41769.html#ad29d0f4e62ba06ab2ee9e6633482df73">certIsUrlEncoded</a>) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            pem = java.net.URLDecoder.decode(pem, StandardCharsets.UTF_8);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        <span class="keywordflow">if</span> (pem.startsWith(<a class="code" href="../../d0/daf/a20057.html">PemUtils</a>.<a class="code" href="../../d0/daf/a20057.html#ae843e91e371301d8bda4906a48e44cc0">BEGIN_CERT</a>)) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            pem = <a class="code" href="../../d0/de2/a41769.html#adfdb164b06f4c96af2ece299fee552b3">removeBeginEnd</a>(pem);</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        }</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d0/daf/a20057.html">PemUtils</a>.<a class="code" href="../../d0/daf/a20057.html#a6dd1783fd325679e099ff4edf2631210">decodeCertificate</a>(pem);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    }</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160; </div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;    @Override</div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#af27dc7117a10fe6af5d5985b820cc70f">  126</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d0/de2/a41769.html#af27dc7117a10fe6af5d5985b820cc70f">buildChain</a>(<a class="code" href="../../d0/d08/a31649.html">HttpRequest</a> httpRequest, List&lt;X509Certificate&gt; chain, X509Certificate clientCert) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.debugf(<span class="stringliteral">&quot;End user certificate found : Subject DN=[%s]  SerialNumber=[%s]&quot;</span>, clientCert.getSubjectX500Principal(), clientCert.getSerialNumber());</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="comment">// Rebuilding the end user certificate chain using Keycloak Truststore</span></div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        X509Certificate[] certChain = <a class="code" href="../../d0/de2/a41769.html#af27dc7117a10fe6af5d5985b820cc70f">buildChain</a>(clientCert);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keywordflow">if</span> (certChain == <span class="keyword">null</span> || certChain.length == 0) {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.info(<span class="stringliteral">&quot;Impossible to rebuild end user cert chain : client certificate authentication will fail.&quot;</span> );</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            chain.add(clientCert);</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            <span class="keywordflow">for</span> (X509Certificate caCert : certChain) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                chain.add(caCert);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.debugf(<span class="stringliteral">&quot;Rebuilded user cert chain DN : %s&quot;</span>, caCert.getSubjectX500Principal());</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        }</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;    }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#a35c613bd360768da966ce4903616c7dc">  150</a></span>&#160;    <span class="keyword">private</span> X509Certificate[] <a class="code" href="../../d0/de2/a41769.html#a35c613bd360768da966ce4903616c7dc">buildChain</a>(X509Certificate endUserAuthCert) {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        X509Certificate[] userCertChain = <span class="keyword">new</span> X509Certificate[0];</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160; </div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160; </div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            <span class="comment">// No truststore : no way!</span></div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            <span class="keywordflow">if</span> (!<a class="code" href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">isTruststoreLoaded</a>) {</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;                <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.warn(<span class="stringliteral">&quot;Keycloak Truststore is null, but it is required !&quot;</span>);</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;                <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.warn(<span class="stringliteral">&quot;  see https://www.keycloak.org/docs/latest/server_installation/index.html#_truststore&quot;</span>);</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;                <span class="keywordflow">return</span> userCertChain;</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;            }</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160; </div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            <span class="comment">// Create the selector that specifies the starting certificate</span></div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;            X509CertSelector selector = <span class="keyword">new</span> X509CertSelector();</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            selector.setCertificate(endUserAuthCert);</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            <span class="comment">// Create the trust anchors (set of root CA certificates)</span></div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;            Set&lt;TrustAnchor&gt; trustAnchors = <span class="keyword">new</span> HashSet&lt;TrustAnchor&gt;();</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;            <span class="keywordflow">for</span> (X509Certificate trustedRootCert : <a class="code" href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">trustedRootCerts</a>) {</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;                trustAnchors.add(<span class="keyword">new</span> TrustAnchor(trustedRootCert, <span class="keyword">null</span>));</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;            <span class="comment">// Configure the PKIX certificate builder algorithm parameters</span></div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;            PKIXBuilderParameters pkixParams = <span class="keyword">new</span> PKIXBuilderParameters( trustAnchors, selector);</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160; </div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;            <span class="comment">// Disable CRL checks, as it&#39;s possibly done after depending on Keycloak settings</span></div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            pkixParams.setRevocationEnabled(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            pkixParams.setExplicitPolicyRequired(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;            pkixParams.setAnyPolicyInhibited(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;            pkixParams.setPolicyQualifiersRejected(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;            pkixParams.setMaxPathLength(<a class="code" href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">certificateChainLength</a>);</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160; </div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;            <span class="comment">// Adding the list of intermediate certificates + end user certificate</span></div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>.add(endUserAuthCert);</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;            CollectionCertStoreParameters intermediateCAUserCert = <span class="keyword">new</span> CollectionCertStoreParameters(<a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>);</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;            CertStore intermediateCertStore = <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">getProvider</a>().<a class="code" href="../../de/d35/a19781.html#a48d80db4f3722db4cf8bcf7ee1c180ec">getCertStore</a>(intermediateCAUserCert);</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;            pkixParams.addCertStore(intermediateCertStore);</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;            <span class="comment">// Build and verify the certification chain (revocation status excluded)</span></div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;            CertPathBuilder certPathBuilder = <a class="code" href="../../df/d8c/a19777.html">CryptoIntegration</a>.<a class="code" href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">getProvider</a>().<a class="code" href="../../de/d35/a19781.html#a1044e2c92d53bca0c7250fcef6cdb931">getCertPathBuilder</a>();</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;            CertPath certPath = certPathBuilder.build(pkixParams).getCertPath();</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.debug(<span class="stringliteral">&quot;Certification path building OK, and contains &quot;</span> + certPath.getCertificates().size() + <span class="stringliteral">&quot; X509 Certificates&quot;</span>);</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160; </div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            userCertChain = <a class="code" href="../../d0/de2/a41769.html#a3215da794b9e490ec1dca6d2a60f82f4">convertCertPathToX509CertArray</a>(certPath);</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160; </div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        } <span class="keywordflow">catch</span> (NoSuchAlgorithmException | InvalidAlgorithmParameterException | NoSuchProviderException e) {</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;            <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.error(e.getLocalizedMessage(),e);</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        } <span class="keywordflow">catch</span> (CertPathBuilderException e) {</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.isEnabled(Level.TRACE)) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;                <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.debug(e.getLocalizedMessage(),e);</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;                <a class="code" href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">log</a>.warn(e.getLocalizedMessage());</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;            }</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">isTruststoreLoaded</a>) {</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;                <span class="comment">//Remove end user certificate</span></div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;                <a class="code" href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">intermediateCerts</a>.remove(endUserAuthCert);</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;            }</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        }</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160; </div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        <span class="keywordflow">return</span> userCertChain;</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;    }</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160; </div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160; </div>
+<div class="line"><a name="l00214"></a><span class="lineno"><a class="line" href="../../d0/de2/a41769.html#a3215da794b9e490ec1dca6d2a60f82f4">  214</a></span>&#160;    <span class="keyword">private</span> X509Certificate[] <a class="code" href="../../d0/de2/a41769.html#a3215da794b9e490ec1dca6d2a60f82f4">convertCertPathToX509CertArray</a>(CertPath certPath ) {</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160; </div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        X509Certificate[] x509certChain = <span class="keyword">new</span> X509Certificate[0];</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;        <span class="keywordflow">if</span> (certPath == <span class="keyword">null</span>){</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;          <span class="keywordflow">return</span> x509certChain;</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        }</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160; </div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;        List&lt;X509Certificate&gt; trustedX509Chain = <span class="keyword">new</span> ArrayList&lt;X509Certificate&gt;();</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        <span class="keywordflow">for</span> (Certificate certificate : certPath.getCertificates()) {</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;            <span class="keywordflow">if</span> (certificate instanceof X509Certificate) {</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;                trustedX509Chain.add((X509Certificate) certificate);</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;            }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;        }</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160; </div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;        <span class="keywordflow">return</span> trustedX509Chain.toArray(x509certChain);</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160; </div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;    }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;}</div>
+<div class="ttc" id="aa19777_html"><div class="ttname"><a href="../../df/d8c/a19777.html">org.keycloak.common.crypto.CryptoIntegration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00022">CryptoIntegration.java:22</a></div></div>
+<div class="ttc" id="aa19777_html_a05ed7b4ce0d1999a9e45616fd9ae58c1"><div class="ttname"><a href="../../df/d8c/a19777.html#a05ed7b4ce0d1999a9e45616fd9ae58c1">org.keycloak.common.crypto.CryptoIntegration.getProvider</a></div><div class="ttdeci">static CryptoProvider getProvider()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d60/a00491_source.html#l00050">CryptoIntegration.java:50</a></div></div>
+<div class="ttc" id="aa19781_html_a1044e2c92d53bca0c7250fcef6cdb931"><div class="ttname"><a href="../../de/d35/a19781.html#a1044e2c92d53bca0c7250fcef6cdb931">org.keycloak.common.crypto.CryptoProvider.getCertPathBuilder</a></div><div class="ttdeci">CertPathBuilder getCertPathBuilder()</div></div>
+<div class="ttc" id="aa19781_html_a48d80db4f3722db4cf8bcf7ee1c180ec"><div class="ttname"><a href="../../de/d35/a19781.html#a48d80db4f3722db4cf8bcf7ee1c180ec">org.keycloak.common.crypto.CryptoProvider.getCertStore</a></div><div class="ttdeci">CertStore getCertStore(CollectionCertStoreParameters collectionCertStoreParameters)</div></div>
+<div class="ttc" id="aa20053_html"><div class="ttname"><a href="../../df/d53/a20053.html">org.keycloak.common.util.PemException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d10/a00635_source.html#l00023">PemException.java:23</a></div></div>
+<div class="ttc" id="aa20057_html"><div class="ttname"><a href="../../d0/daf/a20057.html">org.keycloak.common.util.PemUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00036">PemUtils.java:36</a></div></div>
+<div class="ttc" id="aa20057_html_a6dd1783fd325679e099ff4edf2631210"><div class="ttname"><a href="../../d0/daf/a20057.html#a6dd1783fd325679e099ff4edf2631210">org.keycloak.common.util.PemUtils.decodeCertificate</a></div><div class="ttdeci">static X509Certificate decodeCertificate(String cert)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00053">PemUtils.java:53</a></div></div>
+<div class="ttc" id="aa20057_html_a80891eaee8df2efd9dfd3e1e136a9e74"><div class="ttname"><a href="../../d0/daf/a20057.html#a80891eaee8df2efd9dfd3e1e136a9e74">org.keycloak.common.util.PemUtils.END_CERT</a></div><div class="ttdeci">static final String END_CERT</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00039">PemUtils.java:39</a></div></div>
+<div class="ttc" id="aa20057_html_ae843e91e371301d8bda4906a48e44cc0"><div class="ttname"><a href="../../d0/daf/a20057.html#ae843e91e371301d8bda4906a48e44cc0">org.keycloak.common.util.PemUtils.BEGIN_CERT</a></div><div class="ttdeci">static final String BEGIN_CERT</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df0/a68579_source.html#l00038">PemUtils.java:38</a></div></div>
+<div class="ttc" id="aa31649_html"><div class="ttname"><a href="../../d0/d08/a31649.html">org.keycloak.http.HttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d71/a07970_source.html#l00033">HttpRequest.java:33</a></div></div>
+<div class="ttc" id="aa41729_html"><div class="ttname"><a href="../../da/d64/a41729.html">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00038">AbstractClientCertificateFromHttpHeadersLookup.java:38</a></div></div>
+<div class="ttc" id="aa41729_html_a23164a99e694a3aa840fe7277a5718c4"><div class="ttname"><a href="../../da/d64/a41729.html#a23164a99e694a3aa840fe7277a5718c4">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup.sslClientCertHttpHeader</a></div><div class="ttdeci">final String sslClientCertHttpHeader</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00042">AbstractClientCertificateFromHttpHeadersLookup.java:42</a></div></div>
+<div class="ttc" id="aa41729_html_a8b0762e969e5a605c01bfd2cf43043f1"><div class="ttname"><a href="../../da/d64/a41729.html#a8b0762e969e5a605c01bfd2cf43043f1">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup.certificateChainLength</a></div><div class="ttdeci">final int certificateChainLength</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00044">AbstractClientCertificateFromHttpHeadersLookup.java:44</a></div></div>
+<div class="ttc" id="aa41729_html_ae4ba09cc9d0a9c5dc7a1ff82329b7ae6"><div class="ttname"><a href="../../da/d64/a41729.html#ae4ba09cc9d0a9c5dc7a1ff82329b7ae6">org.keycloak.services.x509.AbstractClientCertificateFromHttpHeadersLookup.sslCertChainHttpHeaderPrefix</a></div><div class="ttdeci">final String sslCertChainHttpHeaderPrefix</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dd5/a14258_source.html#l00043">AbstractClientCertificateFromHttpHeadersLookup.java:43</a></div></div>
+<div class="ttc" id="aa41769_html"><div class="ttname"><a href="../../d0/de2/a41769.html">org.keycloak.services.x509.NginxProxySslClientCertificateLookup</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00057">NginxProxySslClientCertificateLookup.java:57</a></div></div>
+<div class="ttc" id="aa41769_html_a012cf2c8bfa1ed773e004f18d9bc8e17"><div class="ttname"><a href="../../d0/de2/a41769.html#a012cf2c8bfa1ed773e004f18d9bc8e17">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.isTruststoreLoaded</a></div><div class="ttdeci">final boolean isTruststoreLoaded</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00061">NginxProxySslClientCertificateLookup.java:61</a></div></div>
+<div class="ttc" id="aa41769_html_a3215da794b9e490ec1dca6d2a60f82f4"><div class="ttname"><a href="../../d0/de2/a41769.html#a3215da794b9e490ec1dca6d2a60f82f4">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.convertCertPathToX509CertArray</a></div><div class="ttdeci">X509Certificate[] convertCertPathToX509CertArray(CertPath certPath)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00214">NginxProxySslClientCertificateLookup.java:214</a></div></div>
+<div class="ttc" id="aa41769_html_a35c613bd360768da966ce4903616c7dc"><div class="ttname"><a href="../../d0/de2/a41769.html#a35c613bd360768da966ce4903616c7dc">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.buildChain</a></div><div class="ttdeci">X509Certificate[] buildChain(X509Certificate endUserAuthCert)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00150">NginxProxySslClientCertificateLookup.java:150</a></div></div>
+<div class="ttc" id="aa41769_html_a5c40e80f8ac91e493e2cd7d90eca9d00"><div class="ttname"><a href="../../d0/de2/a41769.html#a5c40e80f8ac91e493e2cd7d90eca9d00">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.intermediateCerts</a></div><div class="ttdeci">final Set&lt; X509Certificate &gt; intermediateCerts</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00064">NginxProxySslClientCertificateLookup.java:64</a></div></div>
+<div class="ttc" id="aa41769_html_a62c0493f7600e9cfb8a8d5647f60e769"><div class="ttname"><a href="../../d0/de2/a41769.html#a62c0493f7600e9cfb8a8d5647f60e769">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.NginxProxySslClientCertificateLookup</a></div><div class="ttdeci">NginxProxySslClientCertificateLookup(String sslClientCertHttpHeader, String sslCertChainHttpHeaderPrefix, int certificateChainLength, Set&lt; X509Certificate &gt; intermediateCerts, Set&lt; X509Certificate &gt; trustedRootCerts, boolean isTruststoreLoaded, boolean certIsUrlEncoded)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00067">NginxProxySslClientCertificateLookup.java:67</a></div></div>
+<div class="ttc" id="aa41769_html_a79824940e3d0e4174a3c33cc6ddb7fdf"><div class="ttname"><a href="../../d0/de2/a41769.html#a79824940e3d0e4174a3c33cc6ddb7fdf">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.log</a></div><div class="ttdeci">static final Logger log</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00059">NginxProxySslClientCertificateLookup.java:59</a></div></div>
+<div class="ttc" id="aa41769_html_ad29d0f4e62ba06ab2ee9e6633482df73"><div class="ttname"><a href="../../d0/de2/a41769.html#ad29d0f4e62ba06ab2ee9e6633482df73">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.certIsUrlEncoded</a></div><div class="ttdeci">final boolean certIsUrlEncoded</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00062">NginxProxySslClientCertificateLookup.java:62</a></div></div>
+<div class="ttc" id="aa41769_html_adfdb164b06f4c96af2ece299fee552b3"><div class="ttname"><a href="../../d0/de2/a41769.html#adfdb164b06f4c96af2ece299fee552b3">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.removeBeginEnd</a></div><div class="ttdeci">static String removeBeginEnd(String pem)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00096">NginxProxySslClientCertificateLookup.java:96</a></div></div>
+<div class="ttc" id="aa41769_html_aef99577346b8545836933173d748a231"><div class="ttname"><a href="../../d0/de2/a41769.html#aef99577346b8545836933173d748a231">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.decodeCertificateFromPem</a></div><div class="ttdeci">X509Certificate decodeCertificateFromPem(String pem)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00108">NginxProxySslClientCertificateLookup.java:108</a></div></div>
+<div class="ttc" id="aa41769_html_af27dc7117a10fe6af5d5985b820cc70f"><div class="ttname"><a href="../../d0/de2/a41769.html#af27dc7117a10fe6af5d5985b820cc70f">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.buildChain</a></div><div class="ttdeci">void buildChain(HttpRequest httpRequest, List&lt; X509Certificate &gt; chain, X509Certificate clientCert)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00126">NginxProxySslClientCertificateLookup.java:126</a></div></div>
+<div class="ttc" id="aa41769_html_af62eb7af061308e9db1cd2750a5f038c"><div class="ttname"><a href="../../d0/de2/a41769.html#af62eb7af061308e9db1cd2750a5f038c">org.keycloak.services.x509.NginxProxySslClientCertificateLookup.trustedRootCerts</a></div><div class="ttdeci">final Set&lt; X509Certificate &gt; trustedRootCerts</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d32/a14288_source.html#l00063">NginxProxySslClientCertificateLookup.java:63</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_3ae91fb3fe24eb64b0b1816f51653f43.html">services</a></li><li class="navelem"><a class="el" href="../../dir_8ffe679504200d006ecf9d1e66f557ab.html">x509</a></li><li class="navelem"><a class="el" href="../../d4/d32/a14288.html">NginxProxySslClientCertificateLookup.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

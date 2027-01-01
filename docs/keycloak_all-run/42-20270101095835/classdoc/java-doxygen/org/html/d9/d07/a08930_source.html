@@ -1,0 +1,187 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/broker/provider/UserAuthenticationIdentityProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/d07/a08930_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">UserAuthenticationIdentityProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/d07/a08930.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.broker.provider;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.Response;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.UriInfo;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventBuilder;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.FederatedIdentityModel;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.IdentityProviderModel;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserSessionModel;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.AuthenticationSessionModel;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html">   15</a></span>&#160;<span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../d8/dd5/a33261.html">UserAuthenticationIdentityProvider</a>&lt;C <span class="keyword">extends</span> <a class="code" href="../../d1/d9a/a31953.html">IdentityProviderModel</a>&gt; extends <a class="code" href="../../dc/da8/a33209.html">IdentityProvider</a>&lt;C&gt; {</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a79bff30f603e505abc6f5643d78b3e28">   17</a></span>&#160;    String <a class="code" href="../../d8/dd5/a33261.html#a79bff30f603e505abc6f5643d78b3e28">EXTERNAL_IDENTITY_PROVIDER</a> = <span class="stringliteral">&quot;EXTERNAL_IDENTITY_PROVIDER&quot;</span>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a827eaedd8d5db739b360004891aaa338">   18</a></span>&#160;    String <a class="code" href="../../d8/dd5/a33261.html#a827eaedd8d5db739b360004891aaa338">FEDERATED_ACCESS_TOKEN</a> = <span class="stringliteral">&quot;FEDERATED_ACCESS_TOKEN&quot;</span>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d3/df2/a33265.html">   20</a></span>&#160;    <span class="keyword">interface </span><a class="code" href="../../d3/df2/a33265.html">AuthenticationCallback</a> {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../d3/df2/a33265.html#a3422696d1813f703c4b655c772b3fba5">   28</a></span>&#160;        <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> <a class="code" href="../../d3/df2/a33265.html#a3422696d1813f703c4b655c772b3fba5">getAndVerifyAuthenticationSession</a>(String encodedCode);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno"><a class="line" href="../../d3/df2/a33265.html#a4f1f84e2e988b9b0021042c02ce4dee2">   37</a></span>&#160;        Response <a class="code" href="../../d3/df2/a33265.html#a4f1f84e2e988b9b0021042c02ce4dee2">authenticated</a>(<a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> context);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d3/df2/a33265.html#ac7263a8b43ca163809ab79c985044f1e">   46</a></span>&#160;        Response <a class="code" href="../../d3/df2/a33265.html#ac7263a8b43ca163809ab79c985044f1e">cancelled</a>(<a class="code" href="../../d1/d9a/a31953.html">IdentityProviderModel</a> idpConfig);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d3/df2/a33265.html#abefc2b9429e1c31faf0fb986d5b3bdb6">   55</a></span>&#160;        Response <a class="code" href="../../d3/df2/a33265.html#abefc2b9429e1c31faf0fb986d5b3bdb6">retryLogin</a>(<a class="code" href="../../d8/dd5/a33261.html">UserAuthenticationIdentityProvider&lt;?&gt;</a> identityProvider, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> authSession);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d3/df2/a33265.html#a9eb96d75a0de4d942690f69bef74974f">   63</a></span>&#160;        Response <a class="code" href="../../d3/df2/a33265.html#a9eb96d75a0de4d942690f69bef74974f">error</a>(<a class="code" href="../../d1/d9a/a31953.html">IdentityProviderModel</a> idpConfig, String message);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a3c4271e199ed28c913f852c1743a3cc7">   66</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a33261.html#a3c4271e199ed28c913f852c1743a3cc7">preprocessFederatedIdentity</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> context);</div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a6823fc53b3dbd934d3ffa91a34265edd">   67</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a33261.html#a6823fc53b3dbd934d3ffa91a34265edd">authenticationFinished</a>(<a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> authSession, <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> context);</div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#afd75a0fde270bb4e9e7308986c00e200">   68</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a33261.html#afd75a0fde270bb4e9e7308986c00e200">importNewUser</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user, <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> context);</div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a94cac7ceba4f76810a267bec5d421579">   69</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a33261.html#a94cac7ceba4f76810a267bec5d421579">updateBrokeredUser</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user, <a class="code" href="../../dc/d09/a33173.html">BrokeredIdentityContext</a> context);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a7cec8658da1e3d0b08bdc41d052180d4">   76</a></span>&#160;    Object <a class="code" href="../../d8/dd5/a33261.html#a7cec8658da1e3d0b08bdc41d052180d4">callback</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d3/df2/a33265.html">AuthenticationCallback</a> <a class="code" href="../../d8/dd5/a33261.html#a7cec8658da1e3d0b08bdc41d052180d4">callback</a>, <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> event);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#ae3e87863e46c823921df993010530843">   86</a></span>&#160;    Response <a class="code" href="../../d8/dd5/a33261.html#ae3e87863e46c823921df993010530843">performLogin</a>(<a class="code" href="../../d1/dec/a33169.html">AuthenticationRequest</a> request);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    @Deprecated</div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a713abb54c624cb4ddd7e5a09b73ca42b">   97</a></span>&#160;    Response <a class="code" href="../../d8/dd5/a33261.html#a713abb54c624cb4ddd7e5a09b73ca42b">retrieveToken</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d6/d20/a31889.html">FederatedIdentityModel</a> identity);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a3fb15bec08e814f45187dda64abfbeb0">  109</a></span>&#160;    Response <a class="code" href="../../d8/dd5/a33261.html#a3fb15bec08e814f45187dda64abfbeb0">retrieveToken</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d6/d20/a31889.html">FederatedIdentityModel</a> identity, <a class="code" href="../../d6/d3f/a32297.html">UserSessionModel</a> userSession, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a76ff133823c4713fa56db6f99dbcff61">  111</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a33261.html#a76ff133823c4713fa56db6f99dbcff61">backchannelLogout</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d6/d3f/a32297.html">UserSessionModel</a> userSession, UriInfo uriInfo, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a89905b222c79895ef53d3dfe634ff2ca">  122</a></span>&#160;    Response <a class="code" href="../../d8/dd5/a33261.html#a89905b222c79895ef53d3dfe634ff2ca">keycloakInitiatedBrowserLogout</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d6/d3f/a32297.html">UserSessionModel</a> userSession, UriInfo uriInfo, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#a51750beed599f29d19b79d72863207cd">  128</a></span>&#160;    <a class="code" href="../../d0/dd6/a33213.html">IdentityProviderDataMarshaller</a> <a class="code" href="../../d8/dd5/a33261.html#a51750beed599f29d19b79d72863207cd">getMarshaller</a>();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../d8/dd5/a33261.html#ab473bf0be6c4e808f42efe52000f4bee">  133</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d8/dd5/a33261.html#ab473bf0be6c4e808f42efe52000f4bee">supportsLongStateParameter</a>() {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;}</div>
+<div class="ttc" id="aa31889_html"><div class="ttname"><a href="../../d6/d20/a31889.html">org.keycloak.models.FederatedIdentityModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6e/a08105_source.html#l00025">FederatedIdentityModel.java:25</a></div></div>
+<div class="ttc" id="aa31953_html"><div class="ttname"><a href="../../d1/d9a/a31953.html">org.keycloak.models.IdentityProviderModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7d/a08123_source.html#l00033">IdentityProviderModel.java:33</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32297_html"><div class="ttname"><a href="../../d6/d3f/a32297.html">org.keycloak.models.UserSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/db3/a08288_source.html#l00032">UserSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32461_html"><div class="ttname"><a href="../../df/d6d/a32461.html">org.keycloak.sessions.AuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dc2/a08393_source.html#l00032">AuthenticationSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa33169_html"><div class="ttname"><a href="../../d1/dec/a33169.html">org.keycloak.broker.provider.AuthenticationRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df9/a08864_source.html#l00030">AuthenticationRequest.java:30</a></div></div>
+<div class="ttc" id="aa33173_html"><div class="ttname"><a href="../../dc/d09/a33173.html">org.keycloak.broker.provider.BrokeredIdentityContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d06/a08867_source.html#l00040">BrokeredIdentityContext.java:40</a></div></div>
+<div class="ttc" id="aa33209_html"><div class="ttname"><a href="../../dc/da8/a33209.html">org.keycloak.broker.provider.IdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d7d/a08891_source.html#l00035">IdentityProvider.java:35</a></div></div>
+<div class="ttc" id="aa33213_html"><div class="ttname"><a href="../../d0/dd6/a33213.html">org.keycloak.broker.provider.IdentityProviderDataMarshaller</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/dbe/a08894_source.html#l00024">IdentityProviderDataMarshaller.java:24</a></div></div>
+<div class="ttc" id="aa33261_html"><div class="ttname"><a href="../../d8/dd5/a33261.html">org.keycloak.broker.provider.UserAuthenticationIdentityProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d07/a08930_source.html#l00015">UserAuthenticationIdentityProvider.java:15</a></div></div>
+<div class="ttc" id="aa33261_html_a3c4271e199ed28c913f852c1743a3cc7"><div class="ttname"><a href="../../d8/dd5/a33261.html#a3c4271e199ed28c913f852c1743a3cc7">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.preprocessFederatedIdentity</a></div><div class="ttdeci">void preprocessFederatedIdentity(KeycloakSession session, RealmModel realm, BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33261_html_a3fb15bec08e814f45187dda64abfbeb0"><div class="ttname"><a href="../../d8/dd5/a33261.html#a3fb15bec08e814f45187dda64abfbeb0">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.retrieveToken</a></div><div class="ttdeci">Response retrieveToken(KeycloakSession session, FederatedIdentityModel identity, UserSessionModel userSession, UserModel user)</div></div>
+<div class="ttc" id="aa33261_html_a51750beed599f29d19b79d72863207cd"><div class="ttname"><a href="../../d8/dd5/a33261.html#a51750beed599f29d19b79d72863207cd">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.getMarshaller</a></div><div class="ttdeci">IdentityProviderDataMarshaller getMarshaller()</div></div>
+<div class="ttc" id="aa33261_html_a6823fc53b3dbd934d3ffa91a34265edd"><div class="ttname"><a href="../../d8/dd5/a33261.html#a6823fc53b3dbd934d3ffa91a34265edd">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.authenticationFinished</a></div><div class="ttdeci">void authenticationFinished(AuthenticationSessionModel authSession, BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33261_html_a713abb54c624cb4ddd7e5a09b73ca42b"><div class="ttname"><a href="../../d8/dd5/a33261.html#a713abb54c624cb4ddd7e5a09b73ca42b">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.retrieveToken</a></div><div class="ttdeci">Response retrieveToken(KeycloakSession session, FederatedIdentityModel identity)</div></div>
+<div class="ttc" id="aa33261_html_a76ff133823c4713fa56db6f99dbcff61"><div class="ttname"><a href="../../d8/dd5/a33261.html#a76ff133823c4713fa56db6f99dbcff61">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.backchannelLogout</a></div><div class="ttdeci">void backchannelLogout(KeycloakSession session, UserSessionModel userSession, UriInfo uriInfo, RealmModel realm)</div></div>
+<div class="ttc" id="aa33261_html_a79bff30f603e505abc6f5643d78b3e28"><div class="ttname"><a href="../../d8/dd5/a33261.html#a79bff30f603e505abc6f5643d78b3e28">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.EXTERNAL_IDENTITY_PROVIDER</a></div><div class="ttdeci">String EXTERNAL_IDENTITY_PROVIDER</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d07/a08930_source.html#l00017">UserAuthenticationIdentityProvider.java:17</a></div></div>
+<div class="ttc" id="aa33261_html_a7cec8658da1e3d0b08bdc41d052180d4"><div class="ttname"><a href="../../d8/dd5/a33261.html#a7cec8658da1e3d0b08bdc41d052180d4">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.callback</a></div><div class="ttdeci">Object callback(RealmModel realm, AuthenticationCallback callback, EventBuilder event)</div></div>
+<div class="ttc" id="aa33261_html_a827eaedd8d5db739b360004891aaa338"><div class="ttname"><a href="../../d8/dd5/a33261.html#a827eaedd8d5db739b360004891aaa338">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.FEDERATED_ACCESS_TOKEN</a></div><div class="ttdeci">String FEDERATED_ACCESS_TOKEN</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d07/a08930_source.html#l00018">UserAuthenticationIdentityProvider.java:18</a></div></div>
+<div class="ttc" id="aa33261_html_a89905b222c79895ef53d3dfe634ff2ca"><div class="ttname"><a href="../../d8/dd5/a33261.html#a89905b222c79895ef53d3dfe634ff2ca">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.keycloakInitiatedBrowserLogout</a></div><div class="ttdeci">Response keycloakInitiatedBrowserLogout(KeycloakSession session, UserSessionModel userSession, UriInfo uriInfo, RealmModel realm)</div></div>
+<div class="ttc" id="aa33261_html_a94cac7ceba4f76810a267bec5d421579"><div class="ttname"><a href="../../d8/dd5/a33261.html#a94cac7ceba4f76810a267bec5d421579">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.updateBrokeredUser</a></div><div class="ttdeci">void updateBrokeredUser(KeycloakSession session, RealmModel realm, UserModel user, BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33261_html_ab473bf0be6c4e808f42efe52000f4bee"><div class="ttname"><a href="../../d8/dd5/a33261.html#ab473bf0be6c4e808f42efe52000f4bee">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.supportsLongStateParameter</a></div><div class="ttdeci">default boolean supportsLongStateParameter()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d07/a08930_source.html#l00133">UserAuthenticationIdentityProvider.java:133</a></div></div>
+<div class="ttc" id="aa33261_html_ae3e87863e46c823921df993010530843"><div class="ttname"><a href="../../d8/dd5/a33261.html#ae3e87863e46c823921df993010530843">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.performLogin</a></div><div class="ttdeci">Response performLogin(AuthenticationRequest request)</div></div>
+<div class="ttc" id="aa33261_html_afd75a0fde270bb4e9e7308986c00e200"><div class="ttname"><a href="../../d8/dd5/a33261.html#afd75a0fde270bb4e9e7308986c00e200">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.importNewUser</a></div><div class="ttdeci">void importNewUser(KeycloakSession session, RealmModel realm, UserModel user, BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33265_html"><div class="ttname"><a href="../../d3/df2/a33265.html">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.AuthenticationCallback</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d07/a08930_source.html#l00020">UserAuthenticationIdentityProvider.java:20</a></div></div>
+<div class="ttc" id="aa33265_html_a3422696d1813f703c4b655c772b3fba5"><div class="ttname"><a href="../../d3/df2/a33265.html#a3422696d1813f703c4b655c772b3fba5">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.AuthenticationCallback.getAndVerifyAuthenticationSession</a></div><div class="ttdeci">AuthenticationSessionModel getAndVerifyAuthenticationSession(String encodedCode)</div></div>
+<div class="ttc" id="aa33265_html_a4f1f84e2e988b9b0021042c02ce4dee2"><div class="ttname"><a href="../../d3/df2/a33265.html#a4f1f84e2e988b9b0021042c02ce4dee2">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.AuthenticationCallback.authenticated</a></div><div class="ttdeci">Response authenticated(BrokeredIdentityContext context)</div></div>
+<div class="ttc" id="aa33265_html_a9eb96d75a0de4d942690f69bef74974f"><div class="ttname"><a href="../../d3/df2/a33265.html#a9eb96d75a0de4d942690f69bef74974f">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.AuthenticationCallback.error</a></div><div class="ttdeci">Response error(IdentityProviderModel idpConfig, String message)</div></div>
+<div class="ttc" id="aa33265_html_abefc2b9429e1c31faf0fb986d5b3bdb6"><div class="ttname"><a href="../../d3/df2/a33265.html#abefc2b9429e1c31faf0fb986d5b3bdb6">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.AuthenticationCallback.retryLogin</a></div><div class="ttdeci">Response retryLogin(UserAuthenticationIdentityProvider&lt;?&gt; identityProvider, AuthenticationSessionModel authSession)</div></div>
+<div class="ttc" id="aa33265_html_ac7263a8b43ca163809ab79c985044f1e"><div class="ttname"><a href="../../d3/df2/a33265.html#ac7263a8b43ca163809ab79c985044f1e">org.keycloak.broker.provider.UserAuthenticationIdentityProvider.AuthenticationCallback.cancelled</a></div><div class="ttdeci">Response cancelled(IdentityProviderModel idpConfig)</div></div>
+<div class="ttc" id="aa33693_html"><div class="ttname"><a href="../../d4/dcb/a33693.html">org.keycloak.events.EventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00049">EventBuilder.java:49</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_db79503235b99d986b4b971e44334d92.html">broker</a></li><li class="navelem"><a class="el" href="../../dir_3825187698f3d6871de3c71178b53c1c.html">provider</a></li><li class="navelem"><a class="el" href="../../d9/d07/a08930.html">UserAuthenticationIdentityProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

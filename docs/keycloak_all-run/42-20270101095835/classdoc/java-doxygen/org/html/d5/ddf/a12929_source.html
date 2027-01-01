@@ -1,0 +1,235 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oidc/rar/parsers/ClientScopeAuthorizationRequestParser.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/ddf/a12929_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ClientScopeAuthorizationRequestParser.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/ddf/a12929.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d4/d15/a17984.html">   17</a></span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oidc.rar.parsers;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.regex.Matcher;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientScopeModel;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.TokenManager;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.rar.AuthorizationRequestParserProvider;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.rar.model.IntermediaryScopeRepresentation;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.rar.AuthorizationDetails;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.rar.AuthorizationRequestContext;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.rar.AuthorizationRequestSource;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.representations.AuthorizationDetailsJSONRepresentation;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.representations.AuthorizationDetailsJSONRepresentation.DYNAMIC_SCOPE_RAR_TYPE;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.representations.AuthorizationDetailsJSONRepresentation.STATIC_SCOPE_RAR_TYPE;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../df/d06/a39341.html">   47</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../df/d06/a39341.html">ClientScopeAuthorizationRequestParser</a> <span class="keyword">implements</span> <a class="code" href="../../d8/d2f/a39325.html">AuthorizationRequestParserProvider</a> {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../df/d06/a39341.html#ad5fcb0e610f73a4334c3f0f4041c4387">   49</a></span>&#160;    <span class="keyword">protected</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../df/d06/a39341.html#ad5fcb0e610f73a4334c3f0f4041c4387">logger</a> = Logger.getLogger(<a class="code" href="../../df/d06/a39341.html">ClientScopeAuthorizationRequestParser</a>.class);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    @Override</div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../df/d06/a39341.html#a94de115b18598849066077ff60611bbf">   61</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d1e/a32433.html">AuthorizationRequestContext</a> <a class="code" href="../../df/d06/a39341.html#a94de115b18598849066077ff60611bbf">parseScopes</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, String scopeParam) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="comment">// Process all the default ClientScopeModels for the current client, and maps them to the DynamicScopeRepresentation to make use of a HashSet</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        Set&lt;IntermediaryScopeRepresentation&gt; clientScopeModelSet = client.<a class="code" href="../../d4/d9a/a31761.html#ab643b2797b1ed1f22186a4cdb3ae70fd">getClientScopes</a>(<span class="keyword">true</span>).values().stream()</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                .filter(clientScopeModel -&gt; !clientScopeModel.isDynamicScope()) <span class="comment">// not strictly needed as Dynamic Scopes are going to be Optional scopes for now</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                .map(IntermediaryScopeRepresentation::new)</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                .collect(Collectors.toSet());</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        Set&lt;IntermediaryScopeRepresentation&gt; intermediaryScopeRepresentations = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">if</span> (scopeParam != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            <span class="comment">// Go through the parsed requested scopes and attempt to match them against the optional scopes list</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            intermediaryScopeRepresentations = <a class="code" href="../../d8/df4/a39417.html">TokenManager</a>.<a class="code" href="../../d8/df4/a39417.html#a063532fe14e9539a77de243fac105d75">parseScopeParameter</a>(scopeParam).collect(Collectors.toSet()).stream()</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;                    .map((String requestScope) -&gt; <a class="code" href="../../df/d06/a39341.html#aa7148bc144d37a770f045985f270dc54">getMatchingClientScope</a>(requestScope, client.<a class="code" href="../../d4/d9a/a31761.html#ab643b2797b1ed1f22186a4cdb3ae70fd">getClientScopes</a>(<span class="keyword">false</span>).values()))</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;                    .filter(Optional::isPresent)</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;                    .map(Optional::get)</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;                    .collect(Collectors.toSet());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        <span class="comment">// merge both sets, avoiding duplicates</span></div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        intermediaryScopeRepresentations.addAll(clientScopeModelSet);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="comment">// Map the intermediary scope representations into the final AuthorizationDetails representation to be included into the RAR context</span></div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        List&lt;AuthorizationDetails&gt; authorizationDetails = intermediaryScopeRepresentations.stream()</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                .map(this::buildAuthorizationDetailsJSONRepresentation)</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                .collect(Collectors.toList());</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../df/d1e/a32433.html">AuthorizationRequestContext</a>(authorizationDetails);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../df/d06/a39341.html#a723dc91ba587ac82ba81c28eca1f777f">   97</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/df8/a32429.html">AuthorizationDetails</a> <a class="code" href="../../df/d06/a39341.html#a723dc91ba587ac82ba81c28eca1f777f">buildAuthorizationDetailsJSONRepresentation</a>(<a class="code" href="../../d6/d06/a39337.html">IntermediaryScopeRepresentation</a> intermediaryScopeRepresentation) {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <a class="code" href="../../d1/d4b/a20677.html">AuthorizationDetailsJSONRepresentation</a> representation = <span class="keyword">new</span> <a class="code" href="../../d1/d4b/a20677.html">AuthorizationDetailsJSONRepresentation</a>();</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        representation.<a class="code" href="../../d1/d4b/a20677.html#a96abf2bb4be4c29e8b44d59386583361">setCustomData</a>(<span class="stringliteral">&quot;access&quot;</span>, Collections.singletonList(intermediaryScopeRepresentation.<a class="code" href="../../d6/d06/a39337.html#a89d8e1a8e984b12c61e99b1236d9f397">getRequestedScopeString</a>()));</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        representation.<a class="code" href="../../d1/d4b/a20677.html#a7d8189d8efa239a6165a09392c618335">setType</a>(STATIC_SCOPE_RAR_TYPE);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">if</span> (intermediaryScopeRepresentation.<a class="code" href="../../d6/d06/a39337.html#a89b0cbc079d5262970199eea72b432f2">isDynamic</a>() &amp;&amp; intermediaryScopeRepresentation.<a class="code" href="../../d6/d06/a39337.html#a443cc988f75f929a95e01be88c58a97e">getParameter</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            representation.<a class="code" href="../../d1/d4b/a20677.html#a7d8189d8efa239a6165a09392c618335">setType</a>(DYNAMIC_SCOPE_RAR_TYPE);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;            representation.<a class="code" href="../../d1/d4b/a20677.html#a96abf2bb4be4c29e8b44d59386583361">setCustomData</a>(<span class="stringliteral">&quot;scope_parameter&quot;</span>, intermediaryScopeRepresentation.<a class="code" href="../../d6/d06/a39337.html#a443cc988f75f929a95e01be88c58a97e">getParameter</a>());</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        }</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../dd/df8/a32429.html">AuthorizationDetails</a>(intermediaryScopeRepresentation.<a class="code" href="../../d6/d06/a39337.html#a377d897ee96b9cf6cc87c9e5c2f9ccd5">getScope</a>(), <a class="code" href="../../de/dcb/a17806.html#da/dbc/a32437">AuthorizationRequestSource</a>.<a class="code" href="../../de/dcb/a17806.html#a568c623973cb2e1a9ea089a69f7d0e19">SCOPE</a>, representation);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../df/d06/a39341.html#aa7148bc144d37a770f045985f270dc54">  118</a></span>&#160;    <span class="keyword">private</span> Optional&lt;IntermediaryScopeRepresentation&gt; <a class="code" href="../../df/d06/a39341.html#aa7148bc144d37a770f045985f270dc54">getMatchingClientScope</a>(String requestScope, Collection&lt;ClientScopeModel&gt; optionalScopes) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d2/d4b/a31793.html">ClientScopeModel</a> clientScopeModel : optionalScopes) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;            <span class="keywordflow">if</span> (clientScopeModel.isDynamicScope()) {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                <span class="comment">// The regexp has been stored without a capture group to simplify how it&#39;s shown to the user, need to transform it now</span></div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                <span class="comment">// to capture the parameter value</span></div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                Pattern p = Pattern.compile(clientScopeModel.getDynamicScopeRegexp().replace(<span class="stringliteral">&quot;*&quot;</span>, <span class="stringliteral">&quot;(.*)&quot;</span>));</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                Matcher m = p.matcher(requestScope);</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                <span class="keywordflow">if</span> (m.matches()) {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                    <span class="keywordflow">return</span> Optional.of(<span class="keyword">new</span> <a class="code" href="../../d6/d06/a39337.html">IntermediaryScopeRepresentation</a>(clientScopeModel, m.group(1), requestScope));</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                <span class="keywordflow">if</span> (requestScope.equalsIgnoreCase(clientScopeModel.getName())) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                    <span class="keywordflow">return</span> Optional.of(<span class="keyword">new</span> <a class="code" href="../../d6/d06/a39337.html">IntermediaryScopeRepresentation</a>(clientScopeModel));</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="comment">// Nothing matched, returning an empty Optional to avoid working with Nulls</span></div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <span class="keywordflow">return</span> Optional.empty();</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    @Override</div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../df/d06/a39341.html#acc76a350d7063d9ecaddfbf7d391baee">  139</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/d06/a39341.html#acc76a350d7063d9ecaddfbf7d391baee">close</a>() {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160; </div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;    }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;}</div>
+<div class="ttc" id="aa17806_html_a568c623973cb2e1a9ea089a69f7d0e19"><div class="ttname"><a href="../../de/dcb/a17806.html#a568c623973cb2e1a9ea089a69f7d0e19">org.keycloak.rar.AuthorizationRequestSource.SCOPE</a></div><div class="ttdeci">SCOPE</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df1/a08375_source.html#l00023">AuthorizationRequestSource.java:23</a></div></div>
+<div class="ttc" id="aa17806_html_da/dbc/a32437"><div class="ttname"><a href="../../de/dcb/a17806.html#da/dbc/a32437">org.keycloak.rar.AuthorizationRequestSource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/df1/a08375_source.html#l00022">AuthorizationRequestSource.java:22</a></div></div>
+<div class="ttc" id="aa20677_html"><div class="ttname"><a href="../../d1/d4b/a20677.html">org.keycloak.representations.AuthorizationDetailsJSONRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00040">AuthorizationDetailsJSONRepresentation.java:40</a></div></div>
+<div class="ttc" id="aa20677_html_a7d8189d8efa239a6165a09392c618335"><div class="ttname"><a href="../../d1/d4b/a20677.html#a7d8189d8efa239a6165a09392c618335">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.setType</a></div><div class="ttdeci">void setType(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00067">AuthorizationDetailsJSONRepresentation.java:67</a></div></div>
+<div class="ttc" id="aa20677_html_a96abf2bb4be4c29e8b44d59386583361"><div class="ttname"><a href="../../d1/d4b/a20677.html#a96abf2bb4be4c29e8b44d59386583361">org.keycloak.representations.AuthorizationDetailsJSONRepresentation.setCustomData</a></div><div class="ttdeci">void setCustomData(String key, Object value)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/dbc/a01004_source.html#l00117">AuthorizationDetailsJSONRepresentation.java:117</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_ab643b2797b1ed1f22186a4cdb3ae70fd"><div class="ttname"><a href="../../d4/d9a/a31761.html#ab643b2797b1ed1f22186a4cdb3ae70fd">org.keycloak.models.ClientModel.getClientScopes</a></div><div class="ttdeci">Map&lt; String, ClientScopeModel &gt; getClientScopes(boolean defaultScope)</div></div>
+<div class="ttc" id="aa31793_html"><div class="ttname"><a href="../../d2/d4b/a31793.html">org.keycloak.models.ClientScopeModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d83/a08045_source.html#l00029">ClientScopeModel.java:29</a></div></div>
+<div class="ttc" id="aa32429_html"><div class="ttname"><a href="../../dd/df8/a32429.html">org.keycloak.rar.AuthorizationDetails</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d25/a08369_source.html#l00035">AuthorizationDetails.java:35</a></div></div>
+<div class="ttc" id="aa32433_html"><div class="ttname"><a href="../../df/d1e/a32433.html">org.keycloak.rar.AuthorizationRequestContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d2d/a69638_source.html#l00034">AuthorizationRequestContext.java:34</a></div></div>
+<div class="ttc" id="aa39325_html"><div class="ttname"><a href="../../d8/d2f/a39325.html">org.keycloak.protocol.oidc.rar.AuthorizationRequestParserProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d46/a12917_source.html#l00026">AuthorizationRequestParserProvider.java:26</a></div></div>
+<div class="ttc" id="aa39337_html"><div class="ttname"><a href="../../d6/d06/a39337.html">org.keycloak.protocol.oidc.rar.model.IntermediaryScopeRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6e/a12926_source.html#l00026">IntermediaryScopeRepresentation.java:26</a></div></div>
+<div class="ttc" id="aa39337_html_a377d897ee96b9cf6cc87c9e5c2f9ccd5"><div class="ttname"><a href="../../d6/d06/a39337.html#a377d897ee96b9cf6cc87c9e5c2f9ccd5">org.keycloak.protocol.oidc.rar.model.IntermediaryScopeRepresentation.getScope</a></div><div class="ttdeci">ClientScopeModel getScope()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6e/a12926_source.html#l00046">IntermediaryScopeRepresentation.java:46</a></div></div>
+<div class="ttc" id="aa39337_html_a443cc988f75f929a95e01be88c58a97e"><div class="ttname"><a href="../../d6/d06/a39337.html#a443cc988f75f929a95e01be88c58a97e">org.keycloak.protocol.oidc.rar.model.IntermediaryScopeRepresentation.getParameter</a></div><div class="ttdeci">String getParameter()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6e/a12926_source.html#l00050">IntermediaryScopeRepresentation.java:50</a></div></div>
+<div class="ttc" id="aa39337_html_a89b0cbc079d5262970199eea72b432f2"><div class="ttname"><a href="../../d6/d06/a39337.html#a89b0cbc079d5262970199eea72b432f2">org.keycloak.protocol.oidc.rar.model.IntermediaryScopeRepresentation.isDynamic</a></div><div class="ttdeci">final boolean isDynamic</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6e/a12926_source.html#l00030">IntermediaryScopeRepresentation.java:30</a></div></div>
+<div class="ttc" id="aa39337_html_a89d8e1a8e984b12c61e99b1236d9f397"><div class="ttname"><a href="../../d6/d06/a39337.html#a89d8e1a8e984b12c61e99b1236d9f397">org.keycloak.protocol.oidc.rar.model.IntermediaryScopeRepresentation.getRequestedScopeString</a></div><div class="ttdeci">String getRequestedScopeString()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d6e/a12926_source.html#l00058">IntermediaryScopeRepresentation.java:58</a></div></div>
+<div class="ttc" id="aa39341_html"><div class="ttname"><a href="../../df/d06/a39341.html">org.keycloak.protocol.oidc.rar.parsers.ClientScopeAuthorizationRequestParser</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/ddf/a12929_source.html#l00047">ClientScopeAuthorizationRequestParser.java:47</a></div></div>
+<div class="ttc" id="aa39341_html_a723dc91ba587ac82ba81c28eca1f777f"><div class="ttname"><a href="../../df/d06/a39341.html#a723dc91ba587ac82ba81c28eca1f777f">org.keycloak.protocol.oidc.rar.parsers.ClientScopeAuthorizationRequestParser.buildAuthorizationDetailsJSONRepresentation</a></div><div class="ttdeci">AuthorizationDetails buildAuthorizationDetailsJSONRepresentation(IntermediaryScopeRepresentation intermediaryScopeRepresentation)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/ddf/a12929_source.html#l00097">ClientScopeAuthorizationRequestParser.java:97</a></div></div>
+<div class="ttc" id="aa39341_html_a94de115b18598849066077ff60611bbf"><div class="ttname"><a href="../../df/d06/a39341.html#a94de115b18598849066077ff60611bbf">org.keycloak.protocol.oidc.rar.parsers.ClientScopeAuthorizationRequestParser.parseScopes</a></div><div class="ttdeci">AuthorizationRequestContext parseScopes(ClientModel client, String scopeParam)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/ddf/a12929_source.html#l00061">ClientScopeAuthorizationRequestParser.java:61</a></div></div>
+<div class="ttc" id="aa39341_html_aa7148bc144d37a770f045985f270dc54"><div class="ttname"><a href="../../df/d06/a39341.html#aa7148bc144d37a770f045985f270dc54">org.keycloak.protocol.oidc.rar.parsers.ClientScopeAuthorizationRequestParser.getMatchingClientScope</a></div><div class="ttdeci">Optional&lt; IntermediaryScopeRepresentation &gt; getMatchingClientScope(String requestScope, Collection&lt; ClientScopeModel &gt; optionalScopes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/ddf/a12929_source.html#l00118">ClientScopeAuthorizationRequestParser.java:118</a></div></div>
+<div class="ttc" id="aa39341_html_acc76a350d7063d9ecaddfbf7d391baee"><div class="ttname"><a href="../../df/d06/a39341.html#acc76a350d7063d9ecaddfbf7d391baee">org.keycloak.protocol.oidc.rar.parsers.ClientScopeAuthorizationRequestParser.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/ddf/a12929_source.html#l00139">ClientScopeAuthorizationRequestParser.java:139</a></div></div>
+<div class="ttc" id="aa39341_html_ad5fcb0e610f73a4334c3f0f4041c4387"><div class="ttname"><a href="../../df/d06/a39341.html#ad5fcb0e610f73a4334c3f0f4041c4387">org.keycloak.protocol.oidc.rar.parsers.ClientScopeAuthorizationRequestParser.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/ddf/a12929_source.html#l00049">ClientScopeAuthorizationRequestParser.java:49</a></div></div>
+<div class="ttc" id="aa39417_html"><div class="ttname"><a href="../../d8/df4/a39417.html">org.keycloak.protocol.oidc.TokenManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dd2/a69059_source.html#l00154">TokenManager.java:154</a></div></div>
+<div class="ttc" id="aa39417_html_a063532fe14e9539a77de243fac105d75"><div class="ttname"><a href="../../d8/df4/a39417.html#a063532fe14e9539a77de243fac105d75">org.keycloak.protocol.oidc.TokenManager.parseScopeParameter</a></div><div class="ttdeci">static Stream&lt; String &gt; parseScopeParameter(String scopeParam)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/dd2/a69059_source.html#l00883">TokenManager.java:883</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_70998d9a93277817864baa2b0f464f62.html">oidc</a></li><li class="navelem"><a class="el" href="../../dir_508c9b9ebd2dfbc0e8a9b9ea340ee9e0.html">rar</a></li><li class="navelem"><a class="el" href="../../dir_1f369e9e304d2e258b322bd69fd77f15.html">parsers</a></li><li class="navelem"><a class="el" href="../../d5/ddf/a12929.html">ClientScopeAuthorizationRequestParser.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

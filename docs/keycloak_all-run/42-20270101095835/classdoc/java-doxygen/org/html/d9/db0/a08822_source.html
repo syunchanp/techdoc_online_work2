@@ -1,0 +1,202 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/authorization/store/ResourceStore.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/db0/a08822_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ResourceStore.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/db0/a08822.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.store;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.LinkedList;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.function.Consumer;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Resource;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Scope;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html">   35</a></span>&#160;<span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../de/dfe/a33113.html">ResourceStore</a> {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a90db3e990e6fa0496c8c7931759612e6">   45</a></span>&#160;    <span class="keywordflow">default</span> <a class="code" href="../../df/d24/a32985.html">Resource</a> <a class="code" href="../../de/dfe/a33113.html#a90db3e990e6fa0496c8c7931759612e6">create</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String name, String owner) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/dfe/a33113.html#a90db3e990e6fa0496c8c7931759612e6">create</a>(resourceServer, <span class="keyword">null</span>, name, owner);</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a0678568d103a167310426b3381a8c4b7">   58</a></span>&#160;    <a class="code" href="../../df/d24/a32985.html">Resource</a> <a class="code" href="../../de/dfe/a33113.html#a0678568d103a167310426b3381a8c4b7">create</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String <span class="keywordtype">id</span>, String name, String owner);</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#aa2e8c4b5d0d2887343ed613cf29f2fab">   65</a></span>&#160;    <span class="keywordtype">void</span> <span class="keyword">delete</span>(String id);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">   74</a></span>&#160;    <a class="code" href="../../df/d24/a32985.html">Resource</a> <a class="code" href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">findById</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a4cf3438d41ea2af0e6203c04304c7bc8">   83</a></span>&#160;    <span class="keywordflow">default</span> List&lt;Resource&gt; <a class="code" href="../../de/dfe/a33113.html#a4cf3438d41ea2af0e6203c04304c7bc8">findByOwner</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String ownerId) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        List&lt;Resource&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <a class="code" href="../../de/dfe/a33113.html#a4cf3438d41ea2af0e6203c04304c7bc8">findByOwner</a>(resourceServer, ownerId, list::add);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#ac2238d88063f71de483f52a4007a04bb">   96</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../de/dfe/a33113.html#ac2238d88063f71de483f52a4007a04bb">findByOwner</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String ownerId, Consumer&lt;Resource&gt; consumer);</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#ad249368baa55d3de42d9d5a763980f6b">  104</a></span>&#160;    List&lt;Resource&gt; <a class="code" href="../../de/dfe/a33113.html#ad249368baa55d3de42d9d5a763980f6b">findByResourceServer</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#ab1e4bf4c3e2de2f66a91baa2fa7d43df">  116</a></span>&#160;    List&lt;Resource&gt; <a class="code" href="../../de/dfe/a33113.html#ab1e4bf4c3e2de2f66a91baa2fa7d43df">find</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, Map&lt;<a class="code" href="../../df/d24/a32985.html">Resource</a>.<a class="code" href="../../d2/dd5/a32989.html">FilterOption</a>, String[]&gt; attributes, Integer firstResult, Integer maxResults);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a72a39c87b22fd61d75fb6eabedb9088a">  126</a></span>&#160;    <span class="keywordflow">default</span> List&lt;Resource&gt; <a class="code" href="../../de/dfe/a33113.html#a72a39c87b22fd61d75fb6eabedb9088a">findByScopes</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, Set&lt;Scope&gt; scopes) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        List&lt;Resource&gt; result = <span class="keyword">new</span> ArrayList&lt;&gt;();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <a class="code" href="../../de/dfe/a33113.html#a72a39c87b22fd61d75fb6eabedb9088a">findByScopes</a>(resourceServer, scopes, result::add);</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;    }</div>
+<div class="line"><a name="l00133"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#ac5f2e6ca37ca100341002daea84fa3ac">  133</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../de/dfe/a33113.html#ac5f2e6ca37ca100341002daea84fa3ac">findByScopes</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, Set&lt;Scope&gt; scopes, Consumer&lt;Resource&gt; consumer);</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">  142</a></span>&#160;    <span class="keywordflow">default</span> <a class="code" href="../../df/d24/a32985.html">Resource</a> <a class="code" href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">findByName</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String name) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">findByName</a>(resourceServer, name, resourceServer.<a class="code" href="../../d1/d51/a32993.html#a4fc8247674f9e103826627ec7a5cf833">getClientId</a>());</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00154"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a2ac560cc6b3dde16b39f05aaa515f9e4">  154</a></span>&#160;    <a class="code" href="../../df/d24/a32985.html">Resource</a> <a class="code" href="../../de/dfe/a33113.html#a2ac560cc6b3dde16b39f05aaa515f9e4">findByName</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String name, String ownerId);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a6481f91fe4614b0c98e49b36e8489a1c">  164</a></span>&#160;    <span class="keywordflow">default</span> List&lt;Resource&gt; <a class="code" href="../../de/dfe/a33113.html#a6481f91fe4614b0c98e49b36e8489a1c">findByType</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String type) {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        List&lt;Resource&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        <a class="code" href="../../de/dfe/a33113.html#a6481f91fe4614b0c98e49b36e8489a1c">findByType</a>(resourceServer, type, list::add);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160; </div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;    }</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160; </div>
+<div class="line"><a name="l00180"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a1113b1efbf0d7b69973dd09f8c16dc87">  180</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../de/dfe/a33113.html#a1113b1efbf0d7b69973dd09f8c16dc87">findByType</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String type, Consumer&lt;Resource&gt; consumer);</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160; </div>
+<div class="line"><a name="l00191"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a37030015badb2a5f16cd363cbe37256e">  191</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../de/dfe/a33113.html#a37030015badb2a5f16cd363cbe37256e">findByType</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String type, String owner, Consumer&lt;Resource&gt; consumer);</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno"><a class="line" href="../../de/dfe/a33113.html#a83631e5cd35661b1f6e40e25227c0d4d">  200</a></span>&#160;    <span class="keywordtype">void</span> <a class="code" href="../../de/dfe/a33113.html#a83631e5cd35661b1f6e40e25227c0d4d">findByTypeInstance</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String type, Consumer&lt;Resource&gt; consumer);</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;}</div>
+<div class="ttc" id="aa32985_html"><div class="ttname"><a href="../../df/d24/a32985.html">org.keycloak.authorization.model.Resource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00030">Resource.java:30</a></div></div>
+<div class="ttc" id="aa32989_html"><div class="ttname"><a href="../../d2/dd5/a32989.html">org.keycloak.authorization.model.Resource.FilterOption</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00032">Resource.java:32</a></div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32993_html_a4fc8247674f9e103826627ec7a5cf833"><div class="ttname"><a href="../../d1/d51/a32993.html#a4fc8247674f9e103826627ec7a5cf833">org.keycloak.authorization.model.ResourceServer.getClientId</a></div><div class="ttdeci">String getClientId()</div></div>
+<div class="ttc" id="aa33113_html"><div class="ttname"><a href="../../de/dfe/a33113.html">org.keycloak.authorization.store.ResourceStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00035">ResourceStore.java:35</a></div></div>
+<div class="ttc" id="aa33113_html_a0678568d103a167310426b3381a8c4b7"><div class="ttname"><a href="../../de/dfe/a33113.html#a0678568d103a167310426b3381a8c4b7">org.keycloak.authorization.store.ResourceStore.create</a></div><div class="ttdeci">Resource create(ResourceServer resourceServer, String id, String name, String owner)</div></div>
+<div class="ttc" id="aa33113_html_a1113b1efbf0d7b69973dd09f8c16dc87"><div class="ttname"><a href="../../de/dfe/a33113.html#a1113b1efbf0d7b69973dd09f8c16dc87">org.keycloak.authorization.store.ResourceStore.findByType</a></div><div class="ttdeci">void findByType(ResourceServer resourceServer, String type, Consumer&lt; Resource &gt; consumer)</div></div>
+<div class="ttc" id="aa33113_html_a1dd77a77e4827e8a1426ca14fdd04b87"><div class="ttname"><a href="../../de/dfe/a33113.html#a1dd77a77e4827e8a1426ca14fdd04b87">org.keycloak.authorization.store.ResourceStore.findByName</a></div><div class="ttdeci">default Resource findByName(ResourceServer resourceServer, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00142">ResourceStore.java:142</a></div></div>
+<div class="ttc" id="aa33113_html_a2ac560cc6b3dde16b39f05aaa515f9e4"><div class="ttname"><a href="../../de/dfe/a33113.html#a2ac560cc6b3dde16b39f05aaa515f9e4">org.keycloak.authorization.store.ResourceStore.findByName</a></div><div class="ttdeci">Resource findByName(ResourceServer resourceServer, String name, String ownerId)</div></div>
+<div class="ttc" id="aa33113_html_a37030015badb2a5f16cd363cbe37256e"><div class="ttname"><a href="../../de/dfe/a33113.html#a37030015badb2a5f16cd363cbe37256e">org.keycloak.authorization.store.ResourceStore.findByType</a></div><div class="ttdeci">void findByType(ResourceServer resourceServer, String type, String owner, Consumer&lt; Resource &gt; consumer)</div></div>
+<div class="ttc" id="aa33113_html_a4cf3438d41ea2af0e6203c04304c7bc8"><div class="ttname"><a href="../../de/dfe/a33113.html#a4cf3438d41ea2af0e6203c04304c7bc8">org.keycloak.authorization.store.ResourceStore.findByOwner</a></div><div class="ttdeci">default List&lt; Resource &gt; findByOwner(ResourceServer resourceServer, String ownerId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00083">ResourceStore.java:83</a></div></div>
+<div class="ttc" id="aa33113_html_a6116344b436e12fadf3aeaf9e01fe748"><div class="ttname"><a href="../../de/dfe/a33113.html#a6116344b436e12fadf3aeaf9e01fe748">org.keycloak.authorization.store.ResourceStore.findById</a></div><div class="ttdeci">Resource findById(ResourceServer resourceServer, String id)</div></div>
+<div class="ttc" id="aa33113_html_a6481f91fe4614b0c98e49b36e8489a1c"><div class="ttname"><a href="../../de/dfe/a33113.html#a6481f91fe4614b0c98e49b36e8489a1c">org.keycloak.authorization.store.ResourceStore.findByType</a></div><div class="ttdeci">default List&lt; Resource &gt; findByType(ResourceServer resourceServer, String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00164">ResourceStore.java:164</a></div></div>
+<div class="ttc" id="aa33113_html_a72a39c87b22fd61d75fb6eabedb9088a"><div class="ttname"><a href="../../de/dfe/a33113.html#a72a39c87b22fd61d75fb6eabedb9088a">org.keycloak.authorization.store.ResourceStore.findByScopes</a></div><div class="ttdeci">default List&lt; Resource &gt; findByScopes(ResourceServer resourceServer, Set&lt; Scope &gt; scopes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00126">ResourceStore.java:126</a></div></div>
+<div class="ttc" id="aa33113_html_a83631e5cd35661b1f6e40e25227c0d4d"><div class="ttname"><a href="../../de/dfe/a33113.html#a83631e5cd35661b1f6e40e25227c0d4d">org.keycloak.authorization.store.ResourceStore.findByTypeInstance</a></div><div class="ttdeci">void findByTypeInstance(ResourceServer resourceServer, String type, Consumer&lt; Resource &gt; consumer)</div></div>
+<div class="ttc" id="aa33113_html_a90db3e990e6fa0496c8c7931759612e6"><div class="ttname"><a href="../../de/dfe/a33113.html#a90db3e990e6fa0496c8c7931759612e6">org.keycloak.authorization.store.ResourceStore.create</a></div><div class="ttdeci">default Resource create(ResourceServer resourceServer, String name, String owner)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db0/a08822_source.html#l00045">ResourceStore.java:45</a></div></div>
+<div class="ttc" id="aa33113_html_ab1e4bf4c3e2de2f66a91baa2fa7d43df"><div class="ttname"><a href="../../de/dfe/a33113.html#ab1e4bf4c3e2de2f66a91baa2fa7d43df">org.keycloak.authorization.store.ResourceStore.find</a></div><div class="ttdeci">List&lt; Resource &gt; find(ResourceServer resourceServer, Map&lt; Resource.FilterOption, String[]&gt; attributes, Integer firstResult, Integer maxResults)</div></div>
+<div class="ttc" id="aa33113_html_ac2238d88063f71de483f52a4007a04bb"><div class="ttname"><a href="../../de/dfe/a33113.html#ac2238d88063f71de483f52a4007a04bb">org.keycloak.authorization.store.ResourceStore.findByOwner</a></div><div class="ttdeci">void findByOwner(ResourceServer resourceServer, String ownerId, Consumer&lt; Resource &gt; consumer)</div></div>
+<div class="ttc" id="aa33113_html_ac5f2e6ca37ca100341002daea84fa3ac"><div class="ttname"><a href="../../de/dfe/a33113.html#ac5f2e6ca37ca100341002daea84fa3ac">org.keycloak.authorization.store.ResourceStore.findByScopes</a></div><div class="ttdeci">void findByScopes(ResourceServer resourceServer, Set&lt; Scope &gt; scopes, Consumer&lt; Resource &gt; consumer)</div></div>
+<div class="ttc" id="aa33113_html_ad249368baa55d3de42d9d5a763980f6b"><div class="ttname"><a href="../../de/dfe/a33113.html#ad249368baa55d3de42d9d5a763980f6b">org.keycloak.authorization.store.ResourceStore.findByResourceServer</a></div><div class="ttdeci">List&lt; Resource &gt; findByResourceServer(ResourceServer resourceServer)</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_a4199b08a4b88f5840a57e7c36ecdd13.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_9971d504d061a78621e003cbb817e475.html">store</a></li><li class="navelem"><a class="el" href="../../d9/db0/a08822.html">ResourceStore.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

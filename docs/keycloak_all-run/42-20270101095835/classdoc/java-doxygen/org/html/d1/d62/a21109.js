@@ -1,0 +1,37 @@
+var a21109 =
+[
+    [ "Status", "d1/d62/a21109.html#d3/d77/a21113", [
+      [ "EXPIRED", "d1/d62/a21109.html#aea2852b2b4c4f8660f16afdc0acecefb", null ],
+      [ "PENDING", "d1/d62/a21109.html#acc453700c27524770141c58aad1b5060", null ]
+    ] ],
+    [ "OrganizationInvitationRepresentation", "d1/d62/a21109.html#a6b534084d04773d928b3da3a7a326f12", null ],
+    [ "equals", "d1/d62/a21109.html#a708def737d5965cf43af35bb70f1ce7f", null ],
+    [ "getEmail", "d1/d62/a21109.html#a45294acf84c0e29f5e2078e4e5a84143", null ],
+    [ "getExpiresAt", "d1/d62/a21109.html#a2526367b0781857618955f5a6b07ec2a", null ],
+    [ "getFirstName", "d1/d62/a21109.html#a3ed0e5582fde24a30ad194f31d3f37f9", null ],
+    [ "getId", "d1/d62/a21109.html#a4ce61f5ec79fa46d773ab143e9d7ed77", null ],
+    [ "getInviteLink", "d1/d62/a21109.html#a4784ae021f38114d4acdaa4b6a491719", null ],
+    [ "getLastName", "d1/d62/a21109.html#a4aeaa4cd6e2689f7d3f8d677e45eb8bc", null ],
+    [ "getOrganizationId", "d1/d62/a21109.html#a1df892eaf42ba65ab8775c79f48d620c", null ],
+    [ "getSentDate", "d1/d62/a21109.html#af352f0f94d4846a3c9f50814b2789409", null ],
+    [ "getStatus", "d1/d62/a21109.html#a906d41d3b35ede8e84f82f85cd237ca0", null ],
+    [ "hashCode", "d1/d62/a21109.html#af972ec2616e9d2be868858bc3e708797", null ],
+    [ "setEmail", "d1/d62/a21109.html#a13e04c4171d1d62a5ab6dce267f5ae1f", null ],
+    [ "setExpiresAt", "d1/d62/a21109.html#a6071827387a704833b0d0d2e77a0e3e8", null ],
+    [ "setFirstName", "d1/d62/a21109.html#a19f9de0461822c9adae5eec295099fb0", null ],
+    [ "setId", "d1/d62/a21109.html#a6df7b1737a597e75ef56e056dbfcd995", null ],
+    [ "setInviteLink", "d1/d62/a21109.html#a5e02851eb35af52a08d771fa60151d24", null ],
+    [ "setLastName", "d1/d62/a21109.html#a1314bc089bc7775ab232f3688b2c7246", null ],
+    [ "setOrganizationId", "d1/d62/a21109.html#a988dcef35392343450791f0a0b2c19a7", null ],
+    [ "setSentDate", "d1/d62/a21109.html#aee5d9ec3a95bc35caa6e321feceac5a2", null ],
+    [ "setStatus", "d1/d62/a21109.html#a5a959a11d35eaf065fbf29ea3c29176b", null ],
+    [ "email", "d1/d62/a21109.html#a6cab0cf7e9ffefbdb44e027cdd497445", null ],
+    [ "expiresAt", "d1/d62/a21109.html#a423f3db4136f9f4f465f654f814e56ac", null ],
+    [ "firstName", "d1/d62/a21109.html#a09fce82658352469314503bc7058daf0", null ],
+    [ "id", "d1/d62/a21109.html#a659e6b2e442b500faeda2c6930a4e55a", null ],
+    [ "inviteLink", "d1/d62/a21109.html#a9f0849ce29669236ce1acd2254985f31", null ],
+    [ "lastName", "d1/d62/a21109.html#a67f3b1e943ac6749e050ed86352501bd", null ],
+    [ "organizationId", "d1/d62/a21109.html#aabd52a7258164f3a12af0e36831a3963", null ],
+    [ "sentDate", "d1/d62/a21109.html#a87525f52a5a32a8fdcc3a557e723f4b9", null ],
+    [ "status", "d1/d62/a21109.html#a44257f38e22937308b57bd3388bd0bcd", null ]
+];

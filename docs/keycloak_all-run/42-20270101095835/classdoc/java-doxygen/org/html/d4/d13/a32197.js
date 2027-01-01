@@ -1,0 +1,27 @@
+var a32197 =
+[
+    [ "RoleEvent", "d1/df5/a32205.html", "d1/df5/a32205" ],
+    [ "RoleGrantedEvent", "d9/dcf/a32209.html", "d9/dcf/a32209" ],
+    [ "RoleNameChangeEvent", "da/d2d/a32201.html", "da/d2d/a32201" ],
+    [ "RoleRevokedEvent", "d1/d98/a32213.html", "d1/d98/a32213" ],
+    [ "addCompositeRole", "d4/d13/a32197.html#ac16841d903665c2b1328a273acaf2e1c", null ],
+    [ "getAttributes", "d4/d13/a32197.html#afbf3f7617310e5a712b44ce31b46c50d", null ],
+    [ "getAttributeStream", "d4/d13/a32197.html#a157dd0f5d9a15da73f24b573de5853d8", null ],
+    [ "getCompositesStream", "d4/d13/a32197.html#adddac2bcaa4258f844296610f4b5d1aa", null ],
+    [ "getCompositesStream", "d4/d13/a32197.html#ad1ea2b7f349846a1277fb60a01497b18", null ],
+    [ "getContainer", "d4/d13/a32197.html#aefd4f5ec94db747032a5860d47a31a3b", null ],
+    [ "getContainerId", "d4/d13/a32197.html#a36e2e28521e87fdf735b74bb958d5604", null ],
+    [ "getDescription", "d4/d13/a32197.html#a23e71a4cd05c11cd46c26a4fbc191ce8", null ],
+    [ "getFirstAttribute", "d4/d13/a32197.html#ae9c4626574794693df604caad9f181dd", null ],
+    [ "getId", "d4/d13/a32197.html#a4753ea2bca6289b7026c4eeca169338f", null ],
+    [ "getName", "d4/d13/a32197.html#a9ddadade0573441c49e6ed748f8267b2", null ],
+    [ "hasRole", "d4/d13/a32197.html#a15247373c4d89753276b0a8d1e6e49b4", null ],
+    [ "isClientRole", "d4/d13/a32197.html#afac40e77ec326d6a2502c02f54cf7a93", null ],
+    [ "isComposite", "d4/d13/a32197.html#a5d4e6524b409267f0a67043a22488400", null ],
+    [ "removeAttribute", "d4/d13/a32197.html#ae7a698e1bf4515a5e03c64d631d48064", null ],
+    [ "removeCompositeRole", "d4/d13/a32197.html#af09d524b44e323f2996dc3de183d3718", null ],
+    [ "setAttribute", "d4/d13/a32197.html#abbf06de5b384d714308ae09cdbe0bbd9", null ],
+    [ "setDescription", "d4/d13/a32197.html#a74c14eed5c2ef68562faca0bc95f1cc1", null ],
+    [ "setName", "d4/d13/a32197.html#a6b06fe294f37b952982603f819e662be", null ],
+    [ "setSingleAttribute", "d4/d13/a32197.html#a48f3db16f75803fb70d6329a448a3b83", null ]
+];

@@ -1,0 +1,178 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi/src/main/java/org/keycloak/credential/hash/PasswordHashProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/ddc/a07961_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PasswordHashProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/ddc/a07961.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d6/d71/a17799.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.credential.hash;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.credential.CredentialModel;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.models.PasswordPolicy;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.PasswordCredentialModel;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.provider.Provider;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html">   28</a></span>&#160;<span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../d2/d8b/a31637.html">PasswordHashProvider</a> <span class="keyword">extends</span> <a class="code" href="../../d7/d7a/a32389.html">Provider</a> {</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#a83d1244f8e169a7e68b249755a16104a">   29</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d8b/a31637.html#a83d1244f8e169a7e68b249755a16104a">policyCheck</a>(<a class="code" href="../../d3/d1e/a32117.html">PasswordPolicy</a> policy, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential);</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#a92fd0753578d189325ac0ed49b148fa0">   31</a></span>&#160;    <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d2/d8b/a31637.html#a92fd0753578d189325ac0ed49b148fa0">encodedCredential</a>(String rawPassword, <span class="keywordtype">int</span> iterations);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;    @Deprecated</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    <span class="keywordflow">default</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#af93f8b2a210179387e7a0a5ad68b6ba1">   38</a></span>&#160;    String <a class="code" href="../../d2/d8b/a31637.html#af93f8b2a210179387e7a0a5ad68b6ba1">encode</a>(String rawPassword, <span class="keywordtype">int</span> iterations) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">return</span> rawPassword;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#a3debcbc1fd7286253cf91e7545b1c753">   42</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d8b/a31637.html#a3debcbc1fd7286253cf91e7545b1c753">verify</a>(String rawPassword, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#ac4ff9719e05af35504b94693bae53b8f">   55</a></span>&#160;    <span class="keywordflow">default</span> String <a class="code" href="../../d2/d8b/a31637.html#ac4ff9719e05af35504b94693bae53b8f">credentialHashingStrength</a>(<a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">return</span> String.valueOf(credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>().<a class="code" href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">getHashIterations</a>());</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    @Deprecated</div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#ab9b32f218cc04395c03089dc2769f0ab">   63</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d8b/a31637.html#ab9b32f218cc04395c03089dc2769f0ab">policyCheck</a>(<a class="code" href="../../d3/d1e/a32117.html">PasswordPolicy</a> policy, <a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> credential) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/d8b/a31637.html#a83d1244f8e169a7e68b249755a16104a">policyCheck</a>(policy, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a>.<a class="code" href="../../d6/de2/a31861.html#aced1e5f008265c8f48af5b7a0c15cb9e">createFromCredentialModel</a>(credential));</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    @Deprecated</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#ab89718f5135b050c876b3236d791b0ae">   71</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/d8b/a31637.html#ab89718f5135b050c876b3236d791b0ae">encode</a>(String rawPassword, <span class="keywordtype">int</span> iterations, <a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> credential) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> passwordCred = <a class="code" href="../../d2/d8b/a31637.html#a92fd0753578d189325ac0ed49b148fa0">encodedCredential</a>(rawPassword, iterations);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        credential.<a class="code" href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">setCredentialData</a>(passwordCred.<a class="code" href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">getCredentialData</a>());</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        credential.<a class="code" href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">setSecretData</a>(passwordCred.<a class="code" href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">getSecretData</a>());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    @Deprecated</div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../d2/d8b/a31637.html#a6098606edef9440a42f23deaf84f9672">   82</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d8b/a31637.html#a6098606edef9440a42f23deaf84f9672">verify</a>(String rawPassword, <a class="code" href="../../dd/d48/a31609.html">CredentialModel</a> credential) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> password = <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a>.<a class="code" href="../../d6/de2/a31861.html#aced1e5f008265c8f48af5b7a0c15cb9e">createFromCredentialModel</a>(credential);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d2/d8b/a31637.html#a3debcbc1fd7286253cf91e7545b1c753">verify</a>(rawPassword, password);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;}</div>
+<div class="ttc" id="aa31609_html"><div class="ttname"><a href="../../dd/d48/a31609.html">org.keycloak.credential.CredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00038">CredentialModel.java:38</a></div></div>
+<div class="ttc" id="aa31609_html_a259fb557ab210953ca4f2f4cfeec527b"><div class="ttname"><a href="../../dd/d48/a31609.html#a259fb557ab210953ca4f2f4cfeec527b">org.keycloak.credential.CredentialModel.getCredentialData</a></div><div class="ttdeci">String getCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00135">CredentialModel.java:135</a></div></div>
+<div class="ttc" id="aa31609_html_a32857709b84825ea837e1c495630500f"><div class="ttname"><a href="../../dd/d48/a31609.html#a32857709b84825ea837e1c495630500f">org.keycloak.credential.CredentialModel.getSecretData</a></div><div class="ttdeci">String getSecretData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00128">CredentialModel.java:128</a></div></div>
+<div class="ttc" id="aa31609_html_ad1e3d913bed80decde5a3f2653d4d4fb"><div class="ttname"><a href="../../dd/d48/a31609.html#ad1e3d913bed80decde5a3f2653d4d4fb">org.keycloak.credential.CredentialModel.setSecretData</a></div><div class="ttdeci">void setSecretData(String secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00131">CredentialModel.java:131</a></div></div>
+<div class="ttc" id="aa31609_html_ad5b47f62802497fe946346636f2f91f9"><div class="ttname"><a href="../../dd/d48/a31609.html#ad5b47f62802497fe946346636f2f91f9">org.keycloak.credential.CredentialModel.setCredentialData</a></div><div class="ttdeci">void setCredentialData(String credentialData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d86/a07949_source.html#l00138">CredentialModel.java:138</a></div></div>
+<div class="ttc" id="aa31637_html"><div class="ttname"><a href="../../d2/d8b/a31637.html">org.keycloak.credential.hash.PasswordHashProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00028">PasswordHashProvider.java:28</a></div></div>
+<div class="ttc" id="aa31637_html_a3debcbc1fd7286253cf91e7545b1c753"><div class="ttname"><a href="../../d2/d8b/a31637.html#a3debcbc1fd7286253cf91e7545b1c753">org.keycloak.credential.hash.PasswordHashProvider.verify</a></div><div class="ttdeci">boolean verify(String rawPassword, PasswordCredentialModel credential)</div></div>
+<div class="ttc" id="aa31637_html_a6098606edef9440a42f23deaf84f9672"><div class="ttname"><a href="../../d2/d8b/a31637.html#a6098606edef9440a42f23deaf84f9672">org.keycloak.credential.hash.PasswordHashProvider.verify</a></div><div class="ttdeci">default boolean verify(String rawPassword, CredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00082">PasswordHashProvider.java:82</a></div></div>
+<div class="ttc" id="aa31637_html_a83d1244f8e169a7e68b249755a16104a"><div class="ttname"><a href="../../d2/d8b/a31637.html#a83d1244f8e169a7e68b249755a16104a">org.keycloak.credential.hash.PasswordHashProvider.policyCheck</a></div><div class="ttdeci">boolean policyCheck(PasswordPolicy policy, PasswordCredentialModel credential)</div></div>
+<div class="ttc" id="aa31637_html_a92fd0753578d189325ac0ed49b148fa0"><div class="ttname"><a href="../../d2/d8b/a31637.html#a92fd0753578d189325ac0ed49b148fa0">org.keycloak.credential.hash.PasswordHashProvider.encodedCredential</a></div><div class="ttdeci">PasswordCredentialModel encodedCredential(String rawPassword, int iterations)</div></div>
+<div class="ttc" id="aa31637_html_ab89718f5135b050c876b3236d791b0ae"><div class="ttname"><a href="../../d2/d8b/a31637.html#ab89718f5135b050c876b3236d791b0ae">org.keycloak.credential.hash.PasswordHashProvider.encode</a></div><div class="ttdeci">default void encode(String rawPassword, int iterations, CredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00071">PasswordHashProvider.java:71</a></div></div>
+<div class="ttc" id="aa31637_html_ab9b32f218cc04395c03089dc2769f0ab"><div class="ttname"><a href="../../d2/d8b/a31637.html#ab9b32f218cc04395c03089dc2769f0ab">org.keycloak.credential.hash.PasswordHashProvider.policyCheck</a></div><div class="ttdeci">default boolean policyCheck(PasswordPolicy policy, CredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00063">PasswordHashProvider.java:63</a></div></div>
+<div class="ttc" id="aa31637_html_ac4ff9719e05af35504b94693bae53b8f"><div class="ttname"><a href="../../d2/d8b/a31637.html#ac4ff9719e05af35504b94693bae53b8f">org.keycloak.credential.hash.PasswordHashProvider.credentialHashingStrength</a></div><div class="ttdeci">default String credentialHashingStrength(PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00055">PasswordHashProvider.java:55</a></div></div>
+<div class="ttc" id="aa31637_html_af93f8b2a210179387e7a0a5ad68b6ba1"><div class="ttname"><a href="../../d2/d8b/a31637.html#af93f8b2a210179387e7a0a5ad68b6ba1">org.keycloak.credential.hash.PasswordHashProvider.encode</a></div><div class="ttdeci">default String encode(String rawPassword, int iterations)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00038">PasswordHashProvider.java:38</a></div></div>
+<div class="ttc" id="aa31821_html_ac3d6823afcc2ee967f8441d4cb64c62b"><div class="ttname"><a href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">org.keycloak.models.credential.dto.PasswordCredentialData.getHashIterations</a></div><div class="ttdeci">int getHashIterations()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00041">PasswordCredentialData.java:41</a></div></div>
+<div class="ttc" id="aa31861_html"><div class="ttname"><a href="../../d6/de2/a31861.html">org.keycloak.models.credential.PasswordCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00014">PasswordCredentialModel.java:14</a></div></div>
+<div class="ttc" id="aa31861_html_aced1e5f008265c8f48af5b7a0c15cb9e"><div class="ttname"><a href="../../d6/de2/a31861.html#aced1e5f008265c8f48af5b7a0c15cb9e">org.keycloak.models.credential.PasswordCredentialModel.createFromCredentialModel</a></div><div class="ttdeci">static PasswordCredentialModel createFromCredentialModel(CredentialModel credentialModel)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00051">PasswordCredentialModel.java:51</a></div></div>
+<div class="ttc" id="aa31861_html_af2537f2dd69f763fb6c2e6363fab2e53"><div class="ttname"><a href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">org.keycloak.models.credential.PasswordCredentialModel.getPasswordCredentialData</a></div><div class="ttdeci">PasswordCredentialData getPasswordCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00071">PasswordCredentialModel.java:71</a></div></div>
+<div class="ttc" id="aa32117_html"><div class="ttname"><a href="../../d3/d1e/a32117.html">org.keycloak.models.PasswordPolicy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dbb/a08207_source.html#l00034">PasswordPolicy.java:34</a></div></div>
+<div class="ttc" id="aa32389_html"><div class="ttname"><a href="../../d7/d7a/a32389.html">org.keycloak.provider.Provider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/db3/a69632_source.html#l00023">Provider.java:23</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4a52a488ee2528e67cc5b398fb6f177e.html">server-spi</a></li><li class="navelem"><a class="el" href="../../dir_ffbeffa064c80b8a96d275095c7676af.html">src</a></li><li class="navelem"><a class="el" href="../../dir_9d46b01819e205ae161bb2600e72d278.html">main</a></li><li class="navelem"><a class="el" href="../../dir_25acf48db6b1ae6cafd7547af0640f14.html">java</a></li><li class="navelem"><a class="el" href="../../dir_76e9f4278e7e4f7be4925cd67c75a3df.html">org</a></li><li class="navelem"><a class="el" href="../../dir_155c3e3537e479b82ad8718e586b504e.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_8a52dfebc38d47eff38fed4c27cdf96e.html">credential</a></li><li class="navelem"><a class="el" href="../../dir_e8b580d1f16823e0150d0c3767ac4d47.html">hash</a></li><li class="navelem"><a class="el" href="../../dd/ddc/a07961.html">PasswordHashProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/sssd/src/main/java/org/freedesktop/dbus/connections/ReceivingService.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/da6/a02192_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ReceivingService.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/da6/a02192.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.freedesktop.dbus.connections;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Map.Entry;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.concurrent.ConcurrentHashMap;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.concurrent.ExecutorService;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.concurrent.Executors;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.concurrent.TimeUnit;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.connections.config.ReceivingServiceConfig;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.connections.config.ReceivingServiceConfigBuilder;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.exceptions.IllegalThreadPoolStateException;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.utils.NameableThreadFactory;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.slf4j.Logger;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.slf4j.LoggerFactory;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html">   24</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../da/d56/a22657.html">ReceivingService</a> {</div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#ad44cf8c1d92cd8a6f6960ff8753ecebd">   25</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../da/d56/a22657.html#ad44cf8c1d92cd8a6f6960ff8753ecebd">MAX_RETRIES</a> = 50;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">   27</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Logger <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a> = LoggerFactory.getLogger(getClass());</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a4941af70196f0de35707103362dc842f">   29</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../da/d56/a22657.html#a4941af70196f0de35707103362dc842f">closed</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">   31</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;ExecutorNames, ExecutorService&gt; <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a> = <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;();</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a0cc43276c178c47c1f176f7dd5a272b0">   33</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d2/d2b/a22665.html">IThreadPoolRetryHandler</a> <a class="code" href="../../da/d56/a22657.html#a0cc43276c178c47c1f176f7dd5a272b0">retryHandler</a>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#ae73fbdb183c30d3ef1706be1f3db7ef9">   40</a></span>&#160;    <a class="code" href="../../da/d56/a22657.html#ae73fbdb183c30d3ef1706be1f3db7ef9">ReceivingService</a>(<a class="code" href="../../de/d15/a22585.html">ReceivingServiceConfig</a> _rsCfg) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <a class="code" href="../../de/d15/a22585.html">ReceivingServiceConfig</a> rsCfg = Optional.ofNullable(_rsCfg).orElse(ReceivingServiceConfigBuilder.getDefaultConfig());</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.put(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#a570ee65dbf95febe5586f8380b9ea7e5">SIGNAL</a>,</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;                Executors.newFixedThreadPool(rsCfg.<a class="code" href="../../de/d15/a22585.html#a230d16eafd99fd0154da1cae87d24ab8">getSignalThreadPoolSize</a>(), <span class="keyword">new</span> <a class="code" href="../../df/def/a23169.html">NameableThreadFactory</a>(<span class="stringliteral">&quot;DBus-Signal-Receiver-&quot;</span>, <span class="keyword">true</span>, rsCfg.<a class="code" href="../../de/d15/a22585.html#a1a3fcdc45fe82e240c0d1d8faccfeecc">getSignalThreadPriority</a>())));</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.put(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#ac89149dc23254981a32a062f196764f9">ERROR</a>,</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;                Executors.newFixedThreadPool(rsCfg.<a class="code" href="../../de/d15/a22585.html#ad545678aec001efc6d7ad229cea730cf">getErrorThreadPoolSize</a>(), <span class="keyword">new</span> <a class="code" href="../../df/def/a23169.html">NameableThreadFactory</a>(<span class="stringliteral">&quot;DBus-Error-Receiver-&quot;</span>, <span class="keyword">true</span>, rsCfg.<a class="code" href="../../de/d15/a22585.html#a41f51d589d24b13b2c7d801d92074dbe">getErrorThreadPriority</a>())));</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="comment">// we need multiple threads here so recursive method calls are possible</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.put(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#ad474947fdbd17ffa1f47a3c5c81c3522">METHODCALL</a>,</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                Executors.newFixedThreadPool(rsCfg.<a class="code" href="../../de/d15/a22585.html#af626b3ec4072ce70a3ba0a39fa99f165">getMethodCallThreadPoolSize</a>(), <span class="keyword">new</span> <a class="code" href="../../df/def/a23169.html">NameableThreadFactory</a>(<span class="stringliteral">&quot;DBus-MethodCall-Receiver-&quot;</span>, <span class="keyword">true</span>, rsCfg.<a class="code" href="../../de/d15/a22585.html#a67660cae0aa66d6e653b2567123af2ca">getMethodCallThreadPriority</a>())));</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.put(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#ab373f8e44aeef1b82cc5c54ce02ad383">METHODRETURN</a>,</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                Executors.newFixedThreadPool(rsCfg.<a class="code" href="../../de/d15/a22585.html#a05eee494ebd40844652b45d8b1ff9be7">getMethodReturnThreadPoolSize</a>(), <span class="keyword">new</span> <a class="code" href="../../df/def/a23169.html">NameableThreadFactory</a>(<span class="stringliteral">&quot;DBus-MethodReturn-Receiver-&quot;</span>, <span class="keyword">true</span>, rsCfg.<a class="code" href="../../de/d15/a22585.html#ae22a8e4efb2cf75de1e5367220bbf57d">getMethodReturnThreadPriority</a>())));</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a0cc43276c178c47c1f176f7dd5a272b0">retryHandler</a> = rsCfg.<a class="code" href="../../de/d15/a22585.html#a67628da59fce20d228b054fdc46ecdf9">getRetryHandler</a>();</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#aae6612d74b6f68ea6268c8be4a6b15a0">   63</a></span>&#160;    <span class="keywordtype">int</span> <a class="code" href="../../da/d56/a22657.html#aae6612d74b6f68ea6268c8be4a6b15a0">execSignalHandler</a>(Runnable _r) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">execOrFail</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#a570ee65dbf95febe5586f8380b9ea7e5">SIGNAL</a>, _r);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a01632ff95ec35b63fe6fc3ae8e7861d1">   74</a></span>&#160;    <span class="keywordtype">int</span> <a class="code" href="../../da/d56/a22657.html#a01632ff95ec35b63fe6fc3ae8e7861d1">execErrorHandler</a>(Runnable _r) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">execOrFail</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#ac89149dc23254981a32a062f196764f9">ERROR</a>, _r);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#af78c4f0fc1c0c2005a3aa919d649e458">   85</a></span>&#160;    <span class="keywordtype">int</span> <a class="code" href="../../da/d56/a22657.html#af78c4f0fc1c0c2005a3aa919d649e458">execMethodCallHandler</a>(Runnable _r) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;       <span class="keywordflow">return</span> <a class="code" href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">execOrFail</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#ad474947fdbd17ffa1f47a3c5c81c3522">METHODCALL</a>, _r);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a58739a5079abe3f10cb2b888e81dc753">   96</a></span>&#160;    <span class="keywordtype">int</span> <a class="code" href="../../da/d56/a22657.html#a58739a5079abe3f10cb2b888e81dc753">execMethodReturnHandler</a>(Runnable _r) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">execOrFail</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a>.<a class="code" href="../../d1/d3c/a22661.html#ab373f8e44aeef1b82cc5c54ce02ad383">METHODRETURN</a>, _r);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">  112</a></span>&#160;    <span class="keywordtype">int</span> <a class="code" href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">execOrFail</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a> _executor, Runnable _r) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">if</span> (_r == <span class="keyword">null</span> || _executor == <span class="keyword">null</span>) { <span class="comment">// ignore invalid runnables or executors</span></div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">return</span> -1;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordtype">int</span> failCount = 0;</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        <span class="keywordflow">while</span> (failCount &lt; <a class="code" href="../../da/d56/a22657.html#ad44cf8c1d92cd8a6f6960ff8753ecebd">MAX_RETRIES</a>) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                ExecutorService exec = <a class="code" href="../../da/d56/a22657.html#a66be894fb722779c4d4e0c7d41ac714a">getExecutor</a>(_executor);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                <span class="keywordflow">if</span> (exec == <span class="keyword">null</span>) { <span class="comment">// this should never happen, map is initialized in constructor</span></div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d6/db7/a22825.html">IllegalThreadPoolStateException</a>(<span class="stringliteral">&quot;No executor found for &quot;</span> + _executor);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;                } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../da/d56/a22657.html#a4941af70196f0de35707103362dc842f">closed</a> || exec.isShutdown() || exec.isTerminated()) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d6/db7/a22825.html">IllegalThreadPoolStateException</a>(<span class="stringliteral">&quot;Receiving service already closed&quot;</span>);</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                exec.execute(_r);</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                <span class="keywordflow">break</span>; <span class="comment">// execution done, no retry needed</span></div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            } <span class="keywordflow">catch</span> (<a class="code" href="../../d6/db7/a22825.html">IllegalThreadPoolStateException</a> _ex) { <span class="comment">// just throw our exception</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                <span class="keywordflow">throw</span> _ex;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            } <span class="keywordflow">catch</span> (Exception _ex) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../da/d56/a22657.html#a0cc43276c178c47c1f176f7dd5a272b0">retryHandler</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                    <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a>.error(<span class="stringliteral">&quot;Could not handle runnable for executor {}, runnable will be dropped&quot;</span>, _executor, _ex);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                    <span class="keywordflow">break</span>; <span class="comment">// no handler, assume ignoring runnable is ok</span></div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                failCount++;</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                <span class="keywordflow">if</span> (!<a class="code" href="../../da/d56/a22657.html#a0cc43276c178c47c1f176f7dd5a272b0">retryHandler</a>.<a class="code" href="../../d2/d2b/a22665.html#ad3c6313ab4e2239e4d021e40dbd61c14">handle</a>(_executor, _ex)) {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                    <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a>.trace(<span class="stringliteral">&quot;Ignoring unhandled runnable for executor {} due to {}, dropped by retry handler after {} retries&quot;</span>, _executor, _ex.getClass().getName(), failCount);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;            }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        <span class="keywordflow">if</span> (failCount &gt;= <a class="code" href="../../da/d56/a22657.html#ad44cf8c1d92cd8a6f6960ff8753ecebd">MAX_RETRIES</a>) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a>.error(<span class="stringliteral">&quot;Could not handle runnable for executor {} after {} retries, runnable will be dropped&quot;</span>, _executor, failCount);</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <span class="keywordflow">return</span> failCount;</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;    }</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#a66be894fb722779c4d4e0c7d41ac714a">  157</a></span>&#160;    ExecutorService <a class="code" href="../../da/d56/a22657.html#a66be894fb722779c4d4e0c7d41ac714a">getExecutor</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a> _executor) {</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.get(_executor);</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;    }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#aa2e115fd3f9c61849700ec8d699b5ebf">  167</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d56/a22657.html#aa2e115fd3f9c61849700ec8d699b5ebf">shutdown</a>(<span class="keywordtype">int</span> _timeout, TimeUnit _unit) {</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        <span class="keywordflow">for</span> (Entry&lt;ExecutorNames, ExecutorService&gt; es : <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.entrySet()) {</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;            <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a>.debug(<span class="stringliteral">&quot;Shutting down executor: {}&quot;</span>, es.getKey());</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;            es.getValue().shutdown();</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        <span class="keywordflow">for</span> (Entry&lt;ExecutorNames, ExecutorService&gt; es : <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.entrySet()) {</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;                es.getValue().awaitTermination(_timeout, _unit);</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            } <span class="keywordflow">catch</span> (InterruptedException _ex) {</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;                <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a>.debug(<span class="stringliteral">&quot;Interrupted while waiting for termination of executor&quot;</span>);</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;            }</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        }</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160; </div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a4941af70196f0de35707103362dc842f">closed</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;    }</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160; </div>
+<div class="line"><a name="l00187"></a><span class="lineno"><a class="line" href="../../da/d56/a22657.html#abe1e4886ee05f771ed68b215df3d092a">  187</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d56/a22657.html#abe1e4886ee05f771ed68b215df3d092a">shutdownNow</a>() {</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        <span class="keywordflow">for</span> (Entry&lt;ExecutorNames, ExecutorService&gt; es : <a class="code" href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">executors</a>.entrySet()) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;            <span class="keywordflow">if</span> (!es.getValue().isTerminated()) {</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;                <a class="code" href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">logger</a>.debug(<span class="stringliteral">&quot;Forcefully stopping {}&quot;</span>, es.getKey());</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;                es.getValue().shutdownNow();</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;            }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;        }</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160; </div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        <a class="code" href="../../da/d56/a22657.html#a4941af70196f0de35707103362dc842f">closed</a> = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;    }</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160; </div>
+<div class="line"><a name="l00204"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html">  204</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">enum</span> <a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a> {</div>
+<div class="line"><a name="l00205"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#a570ee65dbf95febe5586f8380b9ea7e5">  205</a></span>&#160;        <a class="code" href="../../d1/d3c/a22661.html#a570ee65dbf95febe5586f8380b9ea7e5">SIGNAL</a>(<span class="stringliteral">&quot;SignalExecutor&quot;</span>),</div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#ac89149dc23254981a32a062f196764f9">  206</a></span>&#160;        <a class="code" href="../../d1/d3c/a22661.html#ac89149dc23254981a32a062f196764f9">ERROR</a>(<span class="stringliteral">&quot;ErrorExecutor&quot;</span>),</div>
+<div class="line"><a name="l00207"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#ad474947fdbd17ffa1f47a3c5c81c3522">  207</a></span>&#160;        <a class="code" href="../../d1/d3c/a22661.html#ad474947fdbd17ffa1f47a3c5c81c3522">METHODCALL</a>(<span class="stringliteral">&quot;MethodCallExecutor&quot;</span>),</div>
+<div class="line"><a name="l00208"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#ab373f8e44aeef1b82cc5c54ce02ad383">  208</a></span>&#160;        <a class="code" href="../../d1/d3c/a22661.html#ab373f8e44aeef1b82cc5c54ce02ad383">METHODRETURN</a>(<span class="stringliteral">&quot;MethodReturnExecutor&quot;</span>);</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160; </div>
+<div class="line"><a name="l00210"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#a2ee52f377b8ca289c81434003483e16d">  210</a></span>&#160;        <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d1/d3c/a22661.html#a2ee52f377b8ca289c81434003483e16d">description</a>;</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160; </div>
+<div class="line"><a name="l00212"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#a0f82ee1c35b6428fc1850f49802fa051">  212</a></span>&#160;        <a class="code" href="../../d1/d3c/a22661.html#a0f82ee1c35b6428fc1850f49802fa051">ExecutorNames</a>(String _name) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;            description = _name;</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;        }</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160; </div>
+<div class="line"><a name="l00216"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#ad4c2593ebd9803d66256438f2115b440">  216</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d1/d3c/a22661.html#ad4c2593ebd9803d66256438f2115b440">getDescription</a>() {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;            <span class="keywordflow">return</span> description;</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;        }</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160; </div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;        @Override</div>
+<div class="line"><a name="l00221"></a><span class="lineno"><a class="line" href="../../d1/d3c/a22661.html#a51b06a01b55e854f84e01b50faa2f2c0">  221</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d1/d3c/a22661.html#a51b06a01b55e854f84e01b50faa2f2c0">toString</a>() {</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;            <span class="keywordflow">return</span> description;</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;        }</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;    }</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;    @FunctionalInterface</div>
+<div class="line"><a name="l00233"></a><span class="lineno"><a class="line" href="../../d2/d2b/a22665.html">  233</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../d2/d2b/a22665.html">IThreadPoolRetryHandler</a> {</div>
+<div class="line"><a name="l00246"></a><span class="lineno"><a class="line" href="../../d2/d2b/a22665.html#ad3c6313ab4e2239e4d021e40dbd61c14">  246</a></span>&#160;        <span class="keywordtype">boolean</span> <a class="code" href="../../d2/d2b/a22665.html#ad3c6313ab4e2239e4d021e40dbd61c14">handle</a>(<a class="code" href="../../d1/d3c/a22661.html">ExecutorNames</a> _executor, Exception _ex);</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;    }</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160; </div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;}</div>
+<div class="ttc" id="aa22585_html"><div class="ttname"><a href="../../de/d15/a22585.html">org.freedesktop.dbus.connections.config.ReceivingServiceConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00011">ReceivingServiceConfig.java:11</a></div></div>
+<div class="ttc" id="aa22585_html_a05eee494ebd40844652b45d8b1ff9be7"><div class="ttname"><a href="../../de/d15/a22585.html#a05eee494ebd40844652b45d8b1ff9be7">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getMethodReturnThreadPoolSize</a></div><div class="ttdeci">int getMethodReturnThreadPoolSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00038">ReceivingServiceConfig.java:38</a></div></div>
+<div class="ttc" id="aa22585_html_a1a3fcdc45fe82e240c0d1d8faccfeecc"><div class="ttname"><a href="../../de/d15/a22585.html#a1a3fcdc45fe82e240c0d1d8faccfeecc">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getSignalThreadPriority</a></div><div class="ttdeci">int getSignalThreadPriority()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00042">ReceivingServiceConfig.java:42</a></div></div>
+<div class="ttc" id="aa22585_html_a230d16eafd99fd0154da1cae87d24ab8"><div class="ttname"><a href="../../de/d15/a22585.html#a230d16eafd99fd0154da1cae87d24ab8">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getSignalThreadPoolSize</a></div><div class="ttdeci">int getSignalThreadPoolSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00026">ReceivingServiceConfig.java:26</a></div></div>
+<div class="ttc" id="aa22585_html_a41f51d589d24b13b2c7d801d92074dbe"><div class="ttname"><a href="../../de/d15/a22585.html#a41f51d589d24b13b2c7d801d92074dbe">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getErrorThreadPriority</a></div><div class="ttdeci">int getErrorThreadPriority()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00050">ReceivingServiceConfig.java:50</a></div></div>
+<div class="ttc" id="aa22585_html_a67628da59fce20d228b054fdc46ecdf9"><div class="ttname"><a href="../../de/d15/a22585.html#a67628da59fce20d228b054fdc46ecdf9">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getRetryHandler</a></div><div class="ttdeci">IThreadPoolRetryHandler getRetryHandler()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00058">ReceivingServiceConfig.java:58</a></div></div>
+<div class="ttc" id="aa22585_html_a67660cae0aa66d6e653b2567123af2ca"><div class="ttname"><a href="../../de/d15/a22585.html#a67660cae0aa66d6e653b2567123af2ca">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getMethodCallThreadPriority</a></div><div class="ttdeci">int getMethodCallThreadPriority()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00046">ReceivingServiceConfig.java:46</a></div></div>
+<div class="ttc" id="aa22585_html_ad545678aec001efc6d7ad229cea730cf"><div class="ttname"><a href="../../de/d15/a22585.html#ad545678aec001efc6d7ad229cea730cf">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getErrorThreadPoolSize</a></div><div class="ttdeci">int getErrorThreadPoolSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00030">ReceivingServiceConfig.java:30</a></div></div>
+<div class="ttc" id="aa22585_html_ae22a8e4efb2cf75de1e5367220bbf57d"><div class="ttname"><a href="../../de/d15/a22585.html#ae22a8e4efb2cf75de1e5367220bbf57d">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getMethodReturnThreadPriority</a></div><div class="ttdeci">int getMethodReturnThreadPriority()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00054">ReceivingServiceConfig.java:54</a></div></div>
+<div class="ttc" id="aa22585_html_af626b3ec4072ce70a3ba0a39fa99f165"><div class="ttname"><a href="../../de/d15/a22585.html#af626b3ec4072ce70a3ba0a39fa99f165">org.freedesktop.dbus.connections.config.ReceivingServiceConfig.getMethodCallThreadPoolSize</a></div><div class="ttdeci">int getMethodCallThreadPoolSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d29/a02144_source.html#l00034">ReceivingServiceConfig.java:34</a></div></div>
+<div class="ttc" id="aa22657_html"><div class="ttname"><a href="../../da/d56/a22657.html">org.freedesktop.dbus.connections.ReceivingService</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00024">ReceivingService.java:24</a></div></div>
+<div class="ttc" id="aa22657_html_a01632ff95ec35b63fe6fc3ae8e7861d1"><div class="ttname"><a href="../../da/d56/a22657.html#a01632ff95ec35b63fe6fc3ae8e7861d1">org.freedesktop.dbus.connections.ReceivingService.execErrorHandler</a></div><div class="ttdeci">int execErrorHandler(Runnable _r)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00074">ReceivingService.java:74</a></div></div>
+<div class="ttc" id="aa22657_html_a0cc43276c178c47c1f176f7dd5a272b0"><div class="ttname"><a href="../../da/d56/a22657.html#a0cc43276c178c47c1f176f7dd5a272b0">org.freedesktop.dbus.connections.ReceivingService.retryHandler</a></div><div class="ttdeci">final IThreadPoolRetryHandler retryHandler</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00033">ReceivingService.java:33</a></div></div>
+<div class="ttc" id="aa22657_html_a1f50c347d54306dc854b9121492c3aa7"><div class="ttname"><a href="../../da/d56/a22657.html#a1f50c347d54306dc854b9121492c3aa7">org.freedesktop.dbus.connections.ReceivingService.executors</a></div><div class="ttdeci">final Map&lt; ExecutorNames, ExecutorService &gt; executors</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00031">ReceivingService.java:31</a></div></div>
+<div class="ttc" id="aa22657_html_a4941af70196f0de35707103362dc842f"><div class="ttname"><a href="../../da/d56/a22657.html#a4941af70196f0de35707103362dc842f">org.freedesktop.dbus.connections.ReceivingService.closed</a></div><div class="ttdeci">boolean closed</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00029">ReceivingService.java:29</a></div></div>
+<div class="ttc" id="aa22657_html_a58739a5079abe3f10cb2b888e81dc753"><div class="ttname"><a href="../../da/d56/a22657.html#a58739a5079abe3f10cb2b888e81dc753">org.freedesktop.dbus.connections.ReceivingService.execMethodReturnHandler</a></div><div class="ttdeci">int execMethodReturnHandler(Runnable _r)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00096">ReceivingService.java:96</a></div></div>
+<div class="ttc" id="aa22657_html_a66be894fb722779c4d4e0c7d41ac714a"><div class="ttname"><a href="../../da/d56/a22657.html#a66be894fb722779c4d4e0c7d41ac714a">org.freedesktop.dbus.connections.ReceivingService.getExecutor</a></div><div class="ttdeci">ExecutorService getExecutor(ExecutorNames _executor)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00157">ReceivingService.java:157</a></div></div>
+<div class="ttc" id="aa22657_html_a9448a41ac92f43d042847099c16c643c"><div class="ttname"><a href="../../da/d56/a22657.html#a9448a41ac92f43d042847099c16c643c">org.freedesktop.dbus.connections.ReceivingService.logger</a></div><div class="ttdeci">final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00027">ReceivingService.java:27</a></div></div>
+<div class="ttc" id="aa22657_html_aa2e115fd3f9c61849700ec8d699b5ebf"><div class="ttname"><a href="../../da/d56/a22657.html#aa2e115fd3f9c61849700ec8d699b5ebf">org.freedesktop.dbus.connections.ReceivingService.shutdown</a></div><div class="ttdeci">synchronized void shutdown(int _timeout, TimeUnit _unit)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00167">ReceivingService.java:167</a></div></div>
+<div class="ttc" id="aa22657_html_aae59039e5e2c6288901439c9cfc69256"><div class="ttname"><a href="../../da/d56/a22657.html#aae59039e5e2c6288901439c9cfc69256">org.freedesktop.dbus.connections.ReceivingService.execOrFail</a></div><div class="ttdeci">int execOrFail(ExecutorNames _executor, Runnable _r)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00112">ReceivingService.java:112</a></div></div>
+<div class="ttc" id="aa22657_html_aae6612d74b6f68ea6268c8be4a6b15a0"><div class="ttname"><a href="../../da/d56/a22657.html#aae6612d74b6f68ea6268c8be4a6b15a0">org.freedesktop.dbus.connections.ReceivingService.execSignalHandler</a></div><div class="ttdeci">int execSignalHandler(Runnable _r)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00063">ReceivingService.java:63</a></div></div>
+<div class="ttc" id="aa22657_html_abe1e4886ee05f771ed68b215df3d092a"><div class="ttname"><a href="../../da/d56/a22657.html#abe1e4886ee05f771ed68b215df3d092a">org.freedesktop.dbus.connections.ReceivingService.shutdownNow</a></div><div class="ttdeci">synchronized void shutdownNow()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00187">ReceivingService.java:187</a></div></div>
+<div class="ttc" id="aa22657_html_ad44cf8c1d92cd8a6f6960ff8753ecebd"><div class="ttname"><a href="../../da/d56/a22657.html#ad44cf8c1d92cd8a6f6960ff8753ecebd">org.freedesktop.dbus.connections.ReceivingService.MAX_RETRIES</a></div><div class="ttdeci">static final int MAX_RETRIES</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00025">ReceivingService.java:25</a></div></div>
+<div class="ttc" id="aa22657_html_ae73fbdb183c30d3ef1706be1f3db7ef9"><div class="ttname"><a href="../../da/d56/a22657.html#ae73fbdb183c30d3ef1706be1f3db7ef9">org.freedesktop.dbus.connections.ReceivingService.ReceivingService</a></div><div class="ttdeci">ReceivingService(ReceivingServiceConfig _rsCfg)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00040">ReceivingService.java:40</a></div></div>
+<div class="ttc" id="aa22657_html_af78c4f0fc1c0c2005a3aa919d649e458"><div class="ttname"><a href="../../da/d56/a22657.html#af78c4f0fc1c0c2005a3aa919d649e458">org.freedesktop.dbus.connections.ReceivingService.execMethodCallHandler</a></div><div class="ttdeci">int execMethodCallHandler(Runnable _r)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00085">ReceivingService.java:85</a></div></div>
+<div class="ttc" id="aa22661_html"><div class="ttname"><a href="../../d1/d3c/a22661.html">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00204">ReceivingService.java:204</a></div></div>
+<div class="ttc" id="aa22661_html_a0f82ee1c35b6428fc1850f49802fa051"><div class="ttname"><a href="../../d1/d3c/a22661.html#a0f82ee1c35b6428fc1850f49802fa051">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.ExecutorNames</a></div><div class="ttdeci">ExecutorNames(String _name)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00212">ReceivingService.java:212</a></div></div>
+<div class="ttc" id="aa22661_html_a2ee52f377b8ca289c81434003483e16d"><div class="ttname"><a href="../../d1/d3c/a22661.html#a2ee52f377b8ca289c81434003483e16d">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.description</a></div><div class="ttdeci">final String description</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00210">ReceivingService.java:210</a></div></div>
+<div class="ttc" id="aa22661_html_a51b06a01b55e854f84e01b50faa2f2c0"><div class="ttname"><a href="../../d1/d3c/a22661.html#a51b06a01b55e854f84e01b50faa2f2c0">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00221">ReceivingService.java:221</a></div></div>
+<div class="ttc" id="aa22661_html_a570ee65dbf95febe5586f8380b9ea7e5"><div class="ttname"><a href="../../d1/d3c/a22661.html#a570ee65dbf95febe5586f8380b9ea7e5">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.SIGNAL</a></div><div class="ttdeci">SIGNAL</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00205">ReceivingService.java:205</a></div></div>
+<div class="ttc" id="aa22661_html_ab373f8e44aeef1b82cc5c54ce02ad383"><div class="ttname"><a href="../../d1/d3c/a22661.html#ab373f8e44aeef1b82cc5c54ce02ad383">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.METHODRETURN</a></div><div class="ttdeci">METHODRETURN</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00208">ReceivingService.java:208</a></div></div>
+<div class="ttc" id="aa22661_html_ac89149dc23254981a32a062f196764f9"><div class="ttname"><a href="../../d1/d3c/a22661.html#ac89149dc23254981a32a062f196764f9">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.ERROR</a></div><div class="ttdeci">ERROR</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00206">ReceivingService.java:206</a></div></div>
+<div class="ttc" id="aa22661_html_ad474947fdbd17ffa1f47a3c5c81c3522"><div class="ttname"><a href="../../d1/d3c/a22661.html#ad474947fdbd17ffa1f47a3c5c81c3522">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.METHODCALL</a></div><div class="ttdeci">METHODCALL</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00207">ReceivingService.java:207</a></div></div>
+<div class="ttc" id="aa22661_html_ad4c2593ebd9803d66256438f2115b440"><div class="ttname"><a href="../../d1/d3c/a22661.html#ad4c2593ebd9803d66256438f2115b440">org.freedesktop.dbus.connections.ReceivingService.ExecutorNames.getDescription</a></div><div class="ttdeci">String getDescription()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00216">ReceivingService.java:216</a></div></div>
+<div class="ttc" id="aa22665_html"><div class="ttname"><a href="../../d2/d2b/a22665.html">org.freedesktop.dbus.connections.ReceivingService.IThreadPoolRetryHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/da6/a02192_source.html#l00233">ReceivingService.java:233</a></div></div>
+<div class="ttc" id="aa22665_html_ad3c6313ab4e2239e4d021e40dbd61c14"><div class="ttname"><a href="../../d2/d2b/a22665.html#ad3c6313ab4e2239e4d021e40dbd61c14">org.freedesktop.dbus.connections.ReceivingService.IThreadPoolRetryHandler.handle</a></div><div class="ttdeci">boolean handle(ExecutorNames _executor, Exception _ex)</div></div>
+<div class="ttc" id="aa22825_html"><div class="ttname"><a href="../../d6/db7/a22825.html">org.freedesktop.dbus.exceptions.IllegalThreadPoolStateException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d3b/a02291_source.html#l00009">IllegalThreadPoolStateException.java:9</a></div></div>
+<div class="ttc" id="aa23169_html"><div class="ttname"><a href="../../df/def/a23169.html">org.freedesktop.dbus.utils.NameableThreadFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dd4/a02498_source.html#l00010">NameableThreadFactory.java:10</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_48bac6adef24e0593ca9b4abefbb8537.html">sssd</a></li><li class="navelem"><a class="el" href="../../dir_eff962838734152f5ad5ce0db8ca66c4.html">src</a></li><li class="navelem"><a class="el" href="../../dir_f4893792a7e5e16f82608876ad569916.html">main</a></li><li class="navelem"><a class="el" href="../../dir_28c3593747e9791c5959417909d59929.html">java</a></li><li class="navelem"><a class="el" href="../../dir_c98d006a03b633a2bf3fd942c301e9b6.html">org</a></li><li class="navelem"><a class="el" href="../../dir_4c31f1c76642e7799e3fe472f59620a4.html">freedesktop</a></li><li class="navelem"><a class="el" href="../../dir_ebc46aafca4e2fca1a328881ba6c888f.html">dbus</a></li><li class="navelem"><a class="el" href="../../dir_d73463ffef41176ae68da4d880027611.html">connections</a></li><li class="navelem"><a class="el" href="../../dc/da6/a02192.html">ReceivingService.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

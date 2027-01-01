@@ -1,0 +1,333 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/protocol/oidc/TokenExchangeContext.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/d49/a09938_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">TokenExchangeContext.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/d49/a09938.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> *  Copyright 2021 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> *  and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> *  Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> *  you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> *  You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> *  http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> *  Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> *  distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> *  See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> *  limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oidc;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.HttpHeaders;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> jakarta.ws.rs.core.MultivaluedMap;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.OAuth2Constants;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.common.ClientConnection;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.events.EventBuilder;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.services.cors.Cors;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html">   40</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../de/d18/a34733.html">TokenExchangeContext</a> {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a82addd469086884efae13dfc42a6c982">   42</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../de/d18/a34733.html#a82addd469086884efae13dfc42a6c982">session</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">   43</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> MultivaluedMap&lt;String, String&gt; <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#accc1ab9891d5a27da60b602fd2c97ea9">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dc/d3f/a34929.html">Cors</a> <a class="code" href="../../de/d18/a34733.html#accc1ab9891d5a27da60b602fd2c97ea9">cors</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#af3d3800f873a13813c4a8d5bdb15945c">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Object <a class="code" href="../../de/d18/a34733.html#af3d3800f873a13813c4a8d5bdb15945c">tokenManager</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a17a1ab460ea800e1ce1a932f4d6577b1">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../de/d18/a34733.html#a17a1ab460ea800e1ce1a932f4d6577b1">client</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#ae84e1afd3a14eb3858e5fb6b2943679c">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../de/d18/a34733.html#ae84e1afd3a14eb3858e5fb6b2943679c">realm</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a8406c60f8efe1d623444a8f9b1c422ec">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> <a class="code" href="../../de/d18/a34733.html#a8406c60f8efe1d623444a8f9b1c422ec">event</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#af6a7461c1e62074f6aa0199e4cd88f7b">   52</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d1/d11/a19753.html">ClientConnection</a> <a class="code" href="../../de/d18/a34733.html#af6a7461c1e62074f6aa0199e4cd88f7b">clientConnection</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#af93fc4e7ca17e1e420269e271ea2319d">   53</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> HttpHeaders <a class="code" href="../../de/d18/a34733.html#af93fc4e7ca17e1e420269e271ea2319d">headers</a>;</div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#acbfd1d1e4c29760e787e1bed7199dc22">   54</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, String&gt; <a class="code" href="../../de/d18/a34733.html#acbfd1d1e4c29760e787e1bed7199dc22">clientAuthAttributes</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a45334b30fe899d0724f7dbbb36eb9221">   56</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d6/d13/a34737.html">Params</a> <a class="code" href="../../de/d18/a34733.html#a45334b30fe899d0724f7dbbb36eb9221">params</a> = <span class="keyword">new</span> <a class="code" href="../../d6/d13/a34737.html">Params</a>();</div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a98539231aef8b8151f68135f158eb165">   57</a></span>&#160;    <span class="keyword">private</span> Set&lt;String&gt; <a class="code" href="../../de/d18/a34733.html#a98539231aef8b8151f68135f158eb165">restrictedScopes</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    <span class="comment">// Reason why the particular tokenExchange provider cannot be supported</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a409e8538a7b60a0831b5f48934e9575d">   60</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../de/d18/a34733.html#a409e8538a7b60a0831b5f48934e9575d">unsupportedReason</a>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a38c4db630e47a1fd9c7a077a73f313ef">   62</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d18/a34733.html#a38c4db630e47a1fd9c7a077a73f313ef">TokenExchangeContext</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../de/d18/a34733.html#a82addd469086884efae13dfc42a6c982">session</a>,</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            MultivaluedMap&lt;String, String&gt; <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>,</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <a class="code" href="../../dc/d3f/a34929.html">Cors</a> <a class="code" href="../../de/d18/a34733.html#accc1ab9891d5a27da60b602fd2c97ea9">cors</a>,</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../de/d18/a34733.html#ae84e1afd3a14eb3858e5fb6b2943679c">realm</a>,</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> <a class="code" href="../../de/d18/a34733.html#a8406c60f8efe1d623444a8f9b1c422ec">event</a>,</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../de/d18/a34733.html#a17a1ab460ea800e1ce1a932f4d6577b1">client</a>,</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <a class="code" href="../../d1/d11/a19753.html">ClientConnection</a> <a class="code" href="../../de/d18/a34733.html#af6a7461c1e62074f6aa0199e4cd88f7b">clientConnection</a>,</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            HttpHeaders <a class="code" href="../../de/d18/a34733.html#af93fc4e7ca17e1e420269e271ea2319d">headers</a>,</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            Object <a class="code" href="../../de/d18/a34733.html#af3d3800f873a13813c4a8d5bdb15945c">tokenManager</a>,</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            Map&lt;String, String&gt; <a class="code" href="../../de/d18/a34733.html#acbfd1d1e4c29760e787e1bed7199dc22">clientAuthAttributes</a>) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        this.session = <a class="code" href="../../de/d18/a34733.html#a82addd469086884efae13dfc42a6c982">session</a>;</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        this.formParams = <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>;</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        this.cors = <a class="code" href="../../de/d18/a34733.html#accc1ab9891d5a27da60b602fd2c97ea9">cors</a>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        this.client = <a class="code" href="../../de/d18/a34733.html#a17a1ab460ea800e1ce1a932f4d6577b1">client</a>;</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        this.realm = <a class="code" href="../../de/d18/a34733.html#ae84e1afd3a14eb3858e5fb6b2943679c">realm</a>;</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        this.<span class="keyword">event</span> = <a class="code" href="../../de/d18/a34733.html#a8406c60f8efe1d623444a8f9b1c422ec">event</a>;</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        this.clientConnection = <a class="code" href="../../de/d18/a34733.html#af6a7461c1e62074f6aa0199e4cd88f7b">clientConnection</a>;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        this.headers = <a class="code" href="../../de/d18/a34733.html#af93fc4e7ca17e1e420269e271ea2319d">headers</a>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        this.tokenManager = <a class="code" href="../../de/d18/a34733.html#af3d3800f873a13813c4a8d5bdb15945c">tokenManager</a>;</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        this.clientAuthAttributes = <a class="code" href="../../de/d18/a34733.html#acbfd1d1e4c29760e787e1bed7199dc22">clientAuthAttributes</a>;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#ac392b970da593e445116cdefaee78927">   84</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../de/d18/a34733.html#ac392b970da593e445116cdefaee78927">getSession</a>() {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a82addd469086884efae13dfc42a6c982">session</a>;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#ae9812fe23602682769740c833367c43d">   88</a></span>&#160;    <span class="keyword">public</span> MultivaluedMap&lt;String, String&gt; <a class="code" href="../../de/d18/a34733.html#ae9812fe23602682769740c833367c43d">getFormParams</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a074c771f34b75cee74ba223c7b3d7553">   92</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d3f/a34929.html">Cors</a> <a class="code" href="../../de/d18/a34733.html#a074c771f34b75cee74ba223c7b3d7553">getCors</a>() {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#accc1ab9891d5a27da60b602fd2c97ea9">cors</a>;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#ae69b9b30b00daae6bccc857d4c9cde1a">   96</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../de/d18/a34733.html#ae69b9b30b00daae6bccc857d4c9cde1a">getRealm</a>() {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#ae84e1afd3a14eb3858e5fb6b2943679c">realm</a>;</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;    }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a9ac7b2de8ff7d42e7160dac1d86c059a">  100</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../de/d18/a34733.html#a9ac7b2de8ff7d42e7160dac1d86c059a">getClient</a>() {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a17a1ab460ea800e1ce1a932f4d6577b1">client</a>;</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a176119a439e87e123e0a504ad939b15c">  104</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dcb/a33693.html">EventBuilder</a> <a class="code" href="../../de/d18/a34733.html#a176119a439e87e123e0a504ad939b15c">getEvent</a>() {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a8406c60f8efe1d623444a8f9b1c422ec">event</a>;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a1faa6529ae9a94ea5f191c9c396770aa">  108</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d1/d11/a19753.html">ClientConnection</a> <a class="code" href="../../de/d18/a34733.html#a1faa6529ae9a94ea5f191c9c396770aa">getClientConnection</a>() {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#af6a7461c1e62074f6aa0199e4cd88f7b">clientConnection</a>;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a7f9c8b4c36b3ec8abf9c81cf243ce797">  112</a></span>&#160;    <span class="keyword">public</span> HttpHeaders <a class="code" href="../../de/d18/a34733.html#a7f9c8b4c36b3ec8abf9c81cf243ce797">getHeaders</a>() {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#af93fc4e7ca17e1e420269e271ea2319d">headers</a>;</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a5663cd27be940e1bb90e07b99d148a17">  116</a></span>&#160;    <span class="keyword">public</span> Object <a class="code" href="../../de/d18/a34733.html#a5663cd27be940e1bb90e07b99d148a17">getTokenManager</a>() {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#af3d3800f873a13813c4a8d5bdb15945c">tokenManager</a>;</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a27ae8e75eb039e05ca59ead6c00b845c">  120</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, String&gt; <a class="code" href="../../de/d18/a34733.html#a27ae8e75eb039e05ca59ead6c00b845c">getClientAuthAttributes</a>() {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#acbfd1d1e4c29760e787e1bed7199dc22">clientAuthAttributes</a>;</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a25e5afed26d2cf50ba184c2b14ef5fbe">  124</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d13/a34737.html">Params</a> <a class="code" href="../../de/d18/a34733.html#a25e5afed26d2cf50ba184c2b14ef5fbe">getParams</a>() {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a45334b30fe899d0724f7dbbb36eb9221">params</a>;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a1dcf5e872f08e987bd75537335da3327">  128</a></span>&#160;    <span class="keyword">public</span> Set&lt;String&gt; <a class="code" href="../../de/d18/a34733.html#a1dcf5e872f08e987bd75537335da3327">getRestrictedScopes</a>() {</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a98539231aef8b8151f68135f158eb165">restrictedScopes</a>;</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a330d602f58047e1f008fc2e05d2bc0e2">  132</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d18/a34733.html#a330d602f58047e1f008fc2e05d2bc0e2">setRestrictedScopes</a>(Set&lt;String&gt; <a class="code" href="../../de/d18/a34733.html#a98539231aef8b8151f68135f158eb165">restrictedScopes</a>) {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        this.restrictedScopes = <a class="code" href="../../de/d18/a34733.html#a98539231aef8b8151f68135f158eb165">restrictedScopes</a>;</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#afb0b1c649dc5fbf04ea4e57ebfa7407e">  136</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../de/d18/a34733.html#afb0b1c649dc5fbf04ea4e57ebfa7407e">getUnsupportedReason</a>() {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a409e8538a7b60a0831b5f48934e9575d">unsupportedReason</a>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno"><a class="line" href="../../de/d18/a34733.html#a1023c35bf9b182b71da1d75bf2ab63a9">  140</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d18/a34733.html#a1023c35bf9b182b71da1d75bf2ab63a9">setUnsupportedReason</a>(String <a class="code" href="../../de/d18/a34733.html#a409e8538a7b60a0831b5f48934e9575d">unsupportedReason</a>) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        this.unsupportedReason = <a class="code" href="../../de/d18/a34733.html#a409e8538a7b60a0831b5f48934e9575d">unsupportedReason</a>;</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;    }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html">  144</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/d13/a34737.html">Params</a> {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#a4196232c348ad3a6c854bbded28d5968">  146</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#a4196232c348ad3a6c854bbded28d5968">getActorToken</a>() {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a1b5e5cd535642dfe5f276f0c0c53664a">ACTOR_TOKEN</a>);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        }</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#a5378273c315f19459aeeb2e26353eb70">  150</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#a5378273c315f19459aeeb2e26353eb70">getActorTokenType</a>() {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a13f1fcc3c81f3aaf71b4fc7030d08bb5">ACTOR_TOKEN_TYPE</a>);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160; </div>
+<div class="line"><a name="l00154"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#a853e31ff79e1c58946e4465d105201a9">  154</a></span>&#160;        <span class="keyword">public</span> List&lt;String&gt; <a class="code" href="../../d6/d13/a34737.html#a853e31ff79e1c58946e4465d105201a9">getAudience</a>() {</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.get(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a100018e49a77b9eefd9d88226de1cb67">AUDIENCE</a>);</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;        }</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160; </div>
+<div class="line"><a name="l00158"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#ab0e107a12465dc9fe1f6cface1cd9d55">  158</a></span>&#160;        <span class="keyword">public</span> List&lt;String&gt; <a class="code" href="../../d6/d13/a34737.html#ab0e107a12465dc9fe1f6cface1cd9d55">getResource</a>() {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.get(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a98a2ba6b60d83319a67e7bce7858ec3f">RESOURCE</a>);</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        }</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160; </div>
+<div class="line"><a name="l00162"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#a67a5bdfd219b8f685567d142afa904cc">  162</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#a67a5bdfd219b8f685567d142afa904cc">getRequestedTokenType</a>() {</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#ad1e1facda418bd87f4fffef57eefb24f">REQUESTED_TOKEN_TYPE</a>);</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        }</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160; </div>
+<div class="line"><a name="l00166"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#af034567488dc68534d81ade0c190d84c">  166</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#af034567488dc68534d81ade0c190d84c">getScope</a>() {</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a36ed0eead4443dd7de7502708bc1edbc">SCOPE</a>);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        }</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#a4298733fd57e66e8a77119fc38df392f">  170</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#a4298733fd57e66e8a77119fc38df392f">getSubjectToken</a>() {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a36d904618d18a45b8549b65d3b89f846">SUBJECT_TOKEN</a>);</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        }</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#acc68f1f7fb0d2ca4178b75ee2fbabbd6">  174</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#acc68f1f7fb0d2ca4178b75ee2fbabbd6">getSubjectTokenType</a>() {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#ad669eb2b7e2197c1040ef31d0e317131">SUBJECT_TOKEN_TYPE</a>);</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        }</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160; </div>
+<div class="line"><a name="l00178"></a><span class="lineno"><a class="line" href="../../d6/d13/a34737.html#a390f924f97fbced016e54c46047864f1">  178</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../d6/d13/a34737.html#a390f924f97fbced016e54c46047864f1">getSubjectIssuer</a>() {</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">formParams</a>.getFirst(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#ab69bfeadae24ac1cbb0d44457f766086">SUBJECT_ISSUER</a>);</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        }</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160; </div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;    }</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160; </div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;}</div>
+<div class="ttc" id="aa19753_html"><div class="ttname"><a href="../../d1/d11/a19753.html">org.keycloak.common.ClientConnection</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d8e/a00473_source.html#l00026">ClientConnection.java:26</a></div></div>
+<div class="ttc" id="aa20501_html"><div class="ttname"><a href="../../da/db7/a20501.html">org.keycloak.OAuth2Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00027">OAuth2Constants.java:27</a></div></div>
+<div class="ttc" id="aa20501_html_a100018e49a77b9eefd9d88226de1cb67"><div class="ttname"><a href="../../da/db7/a20501.html#a100018e49a77b9eefd9d88226de1cb67">org.keycloak.OAuth2Constants.AUDIENCE</a></div><div class="ttdeci">String AUDIENCE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00128">OAuth2Constants.java:128</a></div></div>
+<div class="ttc" id="aa20501_html_a13f1fcc3c81f3aaf71b4fc7030d08bb5"><div class="ttname"><a href="../../da/db7/a20501.html#a13f1fcc3c81f3aaf71b4fc7030d08bb5">org.keycloak.OAuth2Constants.ACTOR_TOKEN_TYPE</a></div><div class="ttdeci">String ACTOR_TOKEN_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00134">OAuth2Constants.java:134</a></div></div>
+<div class="ttc" id="aa20501_html_a1b5e5cd535642dfe5f276f0c0c53664a"><div class="ttname"><a href="../../da/db7/a20501.html#a1b5e5cd535642dfe5f276f0c0c53664a">org.keycloak.OAuth2Constants.ACTOR_TOKEN</a></div><div class="ttdeci">String ACTOR_TOKEN</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00133">OAuth2Constants.java:133</a></div></div>
+<div class="ttc" id="aa20501_html_a36d904618d18a45b8549b65d3b89f846"><div class="ttname"><a href="../../da/db7/a20501.html#a36d904618d18a45b8549b65d3b89f846">org.keycloak.OAuth2Constants.SUBJECT_TOKEN</a></div><div class="ttdeci">String SUBJECT_TOKEN</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00131">OAuth2Constants.java:131</a></div></div>
+<div class="ttc" id="aa20501_html_a36ed0eead4443dd7de7502708bc1edbc"><div class="ttname"><a href="../../da/db7/a20501.html#a36ed0eead4443dd7de7502708bc1edbc">org.keycloak.OAuth2Constants.SCOPE</a></div><div class="ttdeci">String SCOPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00049">OAuth2Constants.java:49</a></div></div>
+<div class="ttc" id="aa20501_html_a98a2ba6b60d83319a67e7bce7858ec3f"><div class="ttname"><a href="../../da/db7/a20501.html#a98a2ba6b60d83319a67e7bce7858ec3f">org.keycloak.OAuth2Constants.RESOURCE</a></div><div class="ttdeci">String RESOURCE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00129">OAuth2Constants.java:129</a></div></div>
+<div class="ttc" id="aa20501_html_ab69bfeadae24ac1cbb0d44457f766086"><div class="ttname"><a href="../../da/db7/a20501.html#ab69bfeadae24ac1cbb0d44457f766086">org.keycloak.OAuth2Constants.SUBJECT_ISSUER</a></div><div class="ttdeci">String SUBJECT_ISSUER</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00138">OAuth2Constants.java:138</a></div></div>
+<div class="ttc" id="aa20501_html_ad1e1facda418bd87f4fffef57eefb24f"><div class="ttname"><a href="../../da/db7/a20501.html#ad1e1facda418bd87f4fffef57eefb24f">org.keycloak.OAuth2Constants.REQUESTED_TOKEN_TYPE</a></div><div class="ttdeci">String REQUESTED_TOKEN_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00135">OAuth2Constants.java:135</a></div></div>
+<div class="ttc" id="aa20501_html_ad669eb2b7e2197c1040ef31d0e317131"><div class="ttname"><a href="../../da/db7/a20501.html#ad669eb2b7e2197c1040ef31d0e317131">org.keycloak.OAuth2Constants.SUBJECT_TOKEN_TYPE</a></div><div class="ttdeci">String SUBJECT_TOKEN_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00132">OAuth2Constants.java:132</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa33693_html"><div class="ttname"><a href="../../d4/dcb/a33693.html">org.keycloak.events.EventBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d4b/a09236_source.html#l00049">EventBuilder.java:49</a></div></div>
+<div class="ttc" id="aa34733_html"><div class="ttname"><a href="../../de/d18/a34733.html">org.keycloak.protocol.oidc.TokenExchangeContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00040">TokenExchangeContext.java:40</a></div></div>
+<div class="ttc" id="aa34733_html_a074c771f34b75cee74ba223c7b3d7553"><div class="ttname"><a href="../../de/d18/a34733.html#a074c771f34b75cee74ba223c7b3d7553">org.keycloak.protocol.oidc.TokenExchangeContext.getCors</a></div><div class="ttdeci">Cors getCors()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00092">TokenExchangeContext.java:92</a></div></div>
+<div class="ttc" id="aa34733_html_a1023c35bf9b182b71da1d75bf2ab63a9"><div class="ttname"><a href="../../de/d18/a34733.html#a1023c35bf9b182b71da1d75bf2ab63a9">org.keycloak.protocol.oidc.TokenExchangeContext.setUnsupportedReason</a></div><div class="ttdeci">void setUnsupportedReason(String unsupportedReason)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00140">TokenExchangeContext.java:140</a></div></div>
+<div class="ttc" id="aa34733_html_a176119a439e87e123e0a504ad939b15c"><div class="ttname"><a href="../../de/d18/a34733.html#a176119a439e87e123e0a504ad939b15c">org.keycloak.protocol.oidc.TokenExchangeContext.getEvent</a></div><div class="ttdeci">EventBuilder getEvent()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00104">TokenExchangeContext.java:104</a></div></div>
+<div class="ttc" id="aa34733_html_a17a1ab460ea800e1ce1a932f4d6577b1"><div class="ttname"><a href="../../de/d18/a34733.html#a17a1ab460ea800e1ce1a932f4d6577b1">org.keycloak.protocol.oidc.TokenExchangeContext.client</a></div><div class="ttdeci">final ClientModel client</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00048">TokenExchangeContext.java:48</a></div></div>
+<div class="ttc" id="aa34733_html_a1dcf5e872f08e987bd75537335da3327"><div class="ttname"><a href="../../de/d18/a34733.html#a1dcf5e872f08e987bd75537335da3327">org.keycloak.protocol.oidc.TokenExchangeContext.getRestrictedScopes</a></div><div class="ttdeci">Set&lt; String &gt; getRestrictedScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00128">TokenExchangeContext.java:128</a></div></div>
+<div class="ttc" id="aa34733_html_a1faa6529ae9a94ea5f191c9c396770aa"><div class="ttname"><a href="../../de/d18/a34733.html#a1faa6529ae9a94ea5f191c9c396770aa">org.keycloak.protocol.oidc.TokenExchangeContext.getClientConnection</a></div><div class="ttdeci">ClientConnection getClientConnection()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00108">TokenExchangeContext.java:108</a></div></div>
+<div class="ttc" id="aa34733_html_a25e5afed26d2cf50ba184c2b14ef5fbe"><div class="ttname"><a href="../../de/d18/a34733.html#a25e5afed26d2cf50ba184c2b14ef5fbe">org.keycloak.protocol.oidc.TokenExchangeContext.getParams</a></div><div class="ttdeci">Params getParams()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00124">TokenExchangeContext.java:124</a></div></div>
+<div class="ttc" id="aa34733_html_a27ae8e75eb039e05ca59ead6c00b845c"><div class="ttname"><a href="../../de/d18/a34733.html#a27ae8e75eb039e05ca59ead6c00b845c">org.keycloak.protocol.oidc.TokenExchangeContext.getClientAuthAttributes</a></div><div class="ttdeci">Map&lt; String, String &gt; getClientAuthAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00120">TokenExchangeContext.java:120</a></div></div>
+<div class="ttc" id="aa34733_html_a330d602f58047e1f008fc2e05d2bc0e2"><div class="ttname"><a href="../../de/d18/a34733.html#a330d602f58047e1f008fc2e05d2bc0e2">org.keycloak.protocol.oidc.TokenExchangeContext.setRestrictedScopes</a></div><div class="ttdeci">void setRestrictedScopes(Set&lt; String &gt; restrictedScopes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00132">TokenExchangeContext.java:132</a></div></div>
+<div class="ttc" id="aa34733_html_a38c4db630e47a1fd9c7a077a73f313ef"><div class="ttname"><a href="../../de/d18/a34733.html#a38c4db630e47a1fd9c7a077a73f313ef">org.keycloak.protocol.oidc.TokenExchangeContext.TokenExchangeContext</a></div><div class="ttdeci">TokenExchangeContext(KeycloakSession session, MultivaluedMap&lt; String, String &gt; formParams, Cors cors, RealmModel realm, EventBuilder event, ClientModel client, ClientConnection clientConnection, HttpHeaders headers, Object tokenManager, Map&lt; String, String &gt; clientAuthAttributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00062">TokenExchangeContext.java:62</a></div></div>
+<div class="ttc" id="aa34733_html_a409e8538a7b60a0831b5f48934e9575d"><div class="ttname"><a href="../../de/d18/a34733.html#a409e8538a7b60a0831b5f48934e9575d">org.keycloak.protocol.oidc.TokenExchangeContext.unsupportedReason</a></div><div class="ttdeci">String unsupportedReason</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00060">TokenExchangeContext.java:60</a></div></div>
+<div class="ttc" id="aa34733_html_a45334b30fe899d0724f7dbbb36eb9221"><div class="ttname"><a href="../../de/d18/a34733.html#a45334b30fe899d0724f7dbbb36eb9221">org.keycloak.protocol.oidc.TokenExchangeContext.params</a></div><div class="ttdeci">final Params params</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00056">TokenExchangeContext.java:56</a></div></div>
+<div class="ttc" id="aa34733_html_a5663cd27be940e1bb90e07b99d148a17"><div class="ttname"><a href="../../de/d18/a34733.html#a5663cd27be940e1bb90e07b99d148a17">org.keycloak.protocol.oidc.TokenExchangeContext.getTokenManager</a></div><div class="ttdeci">Object getTokenManager()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00116">TokenExchangeContext.java:116</a></div></div>
+<div class="ttc" id="aa34733_html_a588dc13f27f476e8d42e53e21eca75b9"><div class="ttname"><a href="../../de/d18/a34733.html#a588dc13f27f476e8d42e53e21eca75b9">org.keycloak.protocol.oidc.TokenExchangeContext.formParams</a></div><div class="ttdeci">final MultivaluedMap&lt; String, String &gt; formParams</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00043">TokenExchangeContext.java:43</a></div></div>
+<div class="ttc" id="aa34733_html_a7f9c8b4c36b3ec8abf9c81cf243ce797"><div class="ttname"><a href="../../de/d18/a34733.html#a7f9c8b4c36b3ec8abf9c81cf243ce797">org.keycloak.protocol.oidc.TokenExchangeContext.getHeaders</a></div><div class="ttdeci">HttpHeaders getHeaders()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00112">TokenExchangeContext.java:112</a></div></div>
+<div class="ttc" id="aa34733_html_a82addd469086884efae13dfc42a6c982"><div class="ttname"><a href="../../de/d18/a34733.html#a82addd469086884efae13dfc42a6c982">org.keycloak.protocol.oidc.TokenExchangeContext.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00042">TokenExchangeContext.java:42</a></div></div>
+<div class="ttc" id="aa34733_html_a8406c60f8efe1d623444a8f9b1c422ec"><div class="ttname"><a href="../../de/d18/a34733.html#a8406c60f8efe1d623444a8f9b1c422ec">org.keycloak.protocol.oidc.TokenExchangeContext.event</a></div><div class="ttdeci">final EventBuilder event</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00050">TokenExchangeContext.java:50</a></div></div>
+<div class="ttc" id="aa34733_html_a98539231aef8b8151f68135f158eb165"><div class="ttname"><a href="../../de/d18/a34733.html#a98539231aef8b8151f68135f158eb165">org.keycloak.protocol.oidc.TokenExchangeContext.restrictedScopes</a></div><div class="ttdeci">Set&lt; String &gt; restrictedScopes</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00057">TokenExchangeContext.java:57</a></div></div>
+<div class="ttc" id="aa34733_html_a9ac7b2de8ff7d42e7160dac1d86c059a"><div class="ttname"><a href="../../de/d18/a34733.html#a9ac7b2de8ff7d42e7160dac1d86c059a">org.keycloak.protocol.oidc.TokenExchangeContext.getClient</a></div><div class="ttdeci">ClientModel getClient()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00100">TokenExchangeContext.java:100</a></div></div>
+<div class="ttc" id="aa34733_html_ac392b970da593e445116cdefaee78927"><div class="ttname"><a href="../../de/d18/a34733.html#ac392b970da593e445116cdefaee78927">org.keycloak.protocol.oidc.TokenExchangeContext.getSession</a></div><div class="ttdeci">KeycloakSession getSession()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00084">TokenExchangeContext.java:84</a></div></div>
+<div class="ttc" id="aa34733_html_acbfd1d1e4c29760e787e1bed7199dc22"><div class="ttname"><a href="../../de/d18/a34733.html#acbfd1d1e4c29760e787e1bed7199dc22">org.keycloak.protocol.oidc.TokenExchangeContext.clientAuthAttributes</a></div><div class="ttdeci">final Map&lt; String, String &gt; clientAuthAttributes</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00054">TokenExchangeContext.java:54</a></div></div>
+<div class="ttc" id="aa34733_html_accc1ab9891d5a27da60b602fd2c97ea9"><div class="ttname"><a href="../../de/d18/a34733.html#accc1ab9891d5a27da60b602fd2c97ea9">org.keycloak.protocol.oidc.TokenExchangeContext.cors</a></div><div class="ttdeci">final Cors cors</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00045">TokenExchangeContext.java:45</a></div></div>
+<div class="ttc" id="aa34733_html_ae69b9b30b00daae6bccc857d4c9cde1a"><div class="ttname"><a href="../../de/d18/a34733.html#ae69b9b30b00daae6bccc857d4c9cde1a">org.keycloak.protocol.oidc.TokenExchangeContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00096">TokenExchangeContext.java:96</a></div></div>
+<div class="ttc" id="aa34733_html_ae84e1afd3a14eb3858e5fb6b2943679c"><div class="ttname"><a href="../../de/d18/a34733.html#ae84e1afd3a14eb3858e5fb6b2943679c">org.keycloak.protocol.oidc.TokenExchangeContext.realm</a></div><div class="ttdeci">final RealmModel realm</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00049">TokenExchangeContext.java:49</a></div></div>
+<div class="ttc" id="aa34733_html_ae9812fe23602682769740c833367c43d"><div class="ttname"><a href="../../de/d18/a34733.html#ae9812fe23602682769740c833367c43d">org.keycloak.protocol.oidc.TokenExchangeContext.getFormParams</a></div><div class="ttdeci">MultivaluedMap&lt; String, String &gt; getFormParams()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00088">TokenExchangeContext.java:88</a></div></div>
+<div class="ttc" id="aa34733_html_af3d3800f873a13813c4a8d5bdb15945c"><div class="ttname"><a href="../../de/d18/a34733.html#af3d3800f873a13813c4a8d5bdb15945c">org.keycloak.protocol.oidc.TokenExchangeContext.tokenManager</a></div><div class="ttdeci">final Object tokenManager</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00046">TokenExchangeContext.java:46</a></div></div>
+<div class="ttc" id="aa34733_html_af6a7461c1e62074f6aa0199e4cd88f7b"><div class="ttname"><a href="../../de/d18/a34733.html#af6a7461c1e62074f6aa0199e4cd88f7b">org.keycloak.protocol.oidc.TokenExchangeContext.clientConnection</a></div><div class="ttdeci">final ClientConnection clientConnection</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00052">TokenExchangeContext.java:52</a></div></div>
+<div class="ttc" id="aa34733_html_af93fc4e7ca17e1e420269e271ea2319d"><div class="ttname"><a href="../../de/d18/a34733.html#af93fc4e7ca17e1e420269e271ea2319d">org.keycloak.protocol.oidc.TokenExchangeContext.headers</a></div><div class="ttdeci">final HttpHeaders headers</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00053">TokenExchangeContext.java:53</a></div></div>
+<div class="ttc" id="aa34733_html_afb0b1c649dc5fbf04ea4e57ebfa7407e"><div class="ttname"><a href="../../de/d18/a34733.html#afb0b1c649dc5fbf04ea4e57ebfa7407e">org.keycloak.protocol.oidc.TokenExchangeContext.getUnsupportedReason</a></div><div class="ttdeci">String getUnsupportedReason()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00136">TokenExchangeContext.java:136</a></div></div>
+<div class="ttc" id="aa34737_html"><div class="ttname"><a href="../../d6/d13/a34737.html">org.keycloak.protocol.oidc.TokenExchangeContext.Params</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00144">TokenExchangeContext.java:144</a></div></div>
+<div class="ttc" id="aa34737_html_a390f924f97fbced016e54c46047864f1"><div class="ttname"><a href="../../d6/d13/a34737.html#a390f924f97fbced016e54c46047864f1">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getSubjectIssuer</a></div><div class="ttdeci">String getSubjectIssuer()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00178">TokenExchangeContext.java:178</a></div></div>
+<div class="ttc" id="aa34737_html_a4196232c348ad3a6c854bbded28d5968"><div class="ttname"><a href="../../d6/d13/a34737.html#a4196232c348ad3a6c854bbded28d5968">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getActorToken</a></div><div class="ttdeci">String getActorToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00146">TokenExchangeContext.java:146</a></div></div>
+<div class="ttc" id="aa34737_html_a4298733fd57e66e8a77119fc38df392f"><div class="ttname"><a href="../../d6/d13/a34737.html#a4298733fd57e66e8a77119fc38df392f">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getSubjectToken</a></div><div class="ttdeci">String getSubjectToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00170">TokenExchangeContext.java:170</a></div></div>
+<div class="ttc" id="aa34737_html_a5378273c315f19459aeeb2e26353eb70"><div class="ttname"><a href="../../d6/d13/a34737.html#a5378273c315f19459aeeb2e26353eb70">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getActorTokenType</a></div><div class="ttdeci">String getActorTokenType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00150">TokenExchangeContext.java:150</a></div></div>
+<div class="ttc" id="aa34737_html_a67a5bdfd219b8f685567d142afa904cc"><div class="ttname"><a href="../../d6/d13/a34737.html#a67a5bdfd219b8f685567d142afa904cc">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getRequestedTokenType</a></div><div class="ttdeci">String getRequestedTokenType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00162">TokenExchangeContext.java:162</a></div></div>
+<div class="ttc" id="aa34737_html_a853e31ff79e1c58946e4465d105201a9"><div class="ttname"><a href="../../d6/d13/a34737.html#a853e31ff79e1c58946e4465d105201a9">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getAudience</a></div><div class="ttdeci">List&lt; String &gt; getAudience()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00154">TokenExchangeContext.java:154</a></div></div>
+<div class="ttc" id="aa34737_html_ab0e107a12465dc9fe1f6cface1cd9d55"><div class="ttname"><a href="../../d6/d13/a34737.html#ab0e107a12465dc9fe1f6cface1cd9d55">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getResource</a></div><div class="ttdeci">List&lt; String &gt; getResource()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00158">TokenExchangeContext.java:158</a></div></div>
+<div class="ttc" id="aa34737_html_acc68f1f7fb0d2ca4178b75ee2fbabbd6"><div class="ttname"><a href="../../d6/d13/a34737.html#acc68f1f7fb0d2ca4178b75ee2fbabbd6">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getSubjectTokenType</a></div><div class="ttdeci">String getSubjectTokenType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00174">TokenExchangeContext.java:174</a></div></div>
+<div class="ttc" id="aa34737_html_af034567488dc68534d81ade0c190d84c"><div class="ttname"><a href="../../d6/d13/a34737.html#af034567488dc68534d81ade0c190d84c">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getScope</a></div><div class="ttdeci">String getScope()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00166">TokenExchangeContext.java:166</a></div></div>
+<div class="ttc" id="aa34929_html"><div class="ttname"><a href="../../dc/d3f/a34929.html">org.keycloak.services.cors.Cors</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d7a/a10082_source.html#l00036">Cors.java:36</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_9eda90eee6c8b919f3a054061abf2ed5.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_9ff96918ef33ad9519f5b37b56ada2a8.html">oidc</a></li><li class="navelem"><a class="el" href="../../d1/d49/a09938.html">TokenExchangeContext.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

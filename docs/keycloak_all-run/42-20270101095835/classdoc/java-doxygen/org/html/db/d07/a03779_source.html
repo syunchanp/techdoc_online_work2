@@ -1,0 +1,514 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/infinispan/src/main/java/org/keycloak/models/sessions/infinispan/AuthenticationSessionAdapter.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('db/d07/a03779_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AuthenticationSessionAdapter.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../db/d07/a03779.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.models.sessions.infinispan;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.concurrent.ConcurrentHashMap;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.common.Profile;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.common.Profile.Feature;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.models.light.LightweightUserAdapter;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.models.session.AuthenticationSessionUtils;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.entities.AuthenticationSessionEntity;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.AuthenticationSessionModel;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.RootAuthenticationSessionModel;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.Constants.SESSION_NOTE_LIGHTWEIGHT_USER;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.light.LightweightUserAdapter.isLightweightUser;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html">   46</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../da/d1a/a25065.html">AuthenticationSessionAdapter</a> <span class="keyword">implements</span> <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dc/d58/a32481.html">RootAuthenticationSessionModel</a> <a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span>  <a class="code" href="../../d0/d41/a25557.html">SessionEntityUpdater&lt;AuthenticationSessionEntity&gt;</a> <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">   51</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">tabId</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a1078eca9f1b630d75cb45095cbb04a50">   52</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../da/d1a/a25065.html#a1078eca9f1b630d75cb45095cbb04a50">userCacheKey</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ac4103cd0474e2afc4be9de4eddedd3c8">   54</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../da/d1a/a25065.html#ac4103cd0474e2afc4be9de4eddedd3c8">AuthenticationSessionAdapter</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>, <a class="code" href="../../dc/d58/a32481.html">RootAuthenticationSessionModel</a> <a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>, <a class="code" href="../../d0/d41/a25557.html">SessionEntityUpdater&lt;AuthenticationSessionEntity&gt;</a> <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>, String <a class="code" href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">tabId</a>) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        this.session = <a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        this.parent = <a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        this.updater = <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.tabId = <a class="code" href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">tabId</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        this.userCacheKey = <a class="code" href="../../dc/d4e/a27345.html">AuthenticationSessionUtils</a>.<a class="code" href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">getUserCacheKey</a>(<a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>.<a class="code" href="../../dc/d58/a32481.html#a124797233ef68d4cf1aac26d5828d6bf">getId</a>(), <a class="code" href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">tabId</a>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">   62</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>() {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.onEntityUpdated();</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    @Override</div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a685b3a5b28ca3c9baab7158e2e457126">   67</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/d1a/a25065.html#a685b3a5b28ca3c9baab7158e2e457126">getTabId</a>() {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">tabId</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    @Override</div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#aed6470f4647aa3d0a30b429767063974">   72</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d58/a32481.html">RootAuthenticationSessionModel</a> <a class="code" href="../../da/d1a/a25065.html#aed6470f4647aa3d0a30b429767063974">getParentSession</a>() {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>;</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    }</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;    @Override</div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a3d365dd721ff78ec9d6d6b53821ab452">   78</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../da/d1a/a25065.html#a3d365dd721ff78ec9d6d6b53821ab452">getRealm</a>() {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>.<a class="code" href="../../dc/d58/a32481.html#a32c64e9d9fdfb4f9c2ff90557f9107fc">getRealm</a>();</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    @Override</div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ae863a81bf4522bf8b2163b0e90a44c76">   83</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> <a class="code" href="../../da/d1a/a25065.html#ae863a81bf4522bf8b2163b0e90a44c76">getClient</a>() {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a3d365dd721ff78ec9d6d6b53821ab452">getRealm</a>().<a class="code" href="../../d9/d0e/a32137.html#ac7f686bba6bec07ebbef847e0597a50b">getClientById</a>(<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientUUID());</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    @Override</div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a940ac0374300f1a4fbe8a7ffb406ed27">   88</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/d1a/a25065.html#a940ac0374300f1a4fbe8a7ffb406ed27">getRedirectUri</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getRedirectUri();</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    @Override</div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a5be2b237305c8ab074d3d4f98174662f">   93</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a5be2b237305c8ab074d3d4f98174662f">setRedirectUri</a>(String uri) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setRedirectUri(uri);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    @Override</div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a780a1c3f0e61a3c158118d71cc746084">  100</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/d1a/a25065.html#a780a1c3f0e61a3c158118d71cc746084">getAction</a>() {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAction();</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;    @Override</div>
+<div class="line"><a name="l00105"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a65c30691f4e6ca13cfa70f8d7ca76d07">  105</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a65c30691f4e6ca13cfa70f8d7ca76d07">setAction</a>(String action) {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setAction(action);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160; </div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    @Override</div>
+<div class="line"><a name="l00111"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ac89bafbd7679b4f738f4d4064c534b9f">  111</a></span>&#160;    <span class="keyword">public</span> Set&lt;String&gt; <a class="code" href="../../da/d1a/a25065.html#ac89bafbd7679b4f738f4d4064c534b9f">getClientScopes</a>() {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientScopes() == <span class="keyword">null</span> || <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientScopes().isEmpty()) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;            <span class="keywordflow">return</span> Collections.emptySet();</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        }</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> HashSet&lt;&gt;(<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientScopes());</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;    @Override</div>
+<div class="line"><a name="l00119"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#aaca78114912e18b1e430636e2a9e526e">  119</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#aaca78114912e18b1e430636e2a9e526e">setClientScopes</a>(Set&lt;String&gt; clientScopes) {</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setClientScopes(clientScopes);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    @Override</div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a7903c18a40527499b15fc4cb07bcd2a2">  125</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/d1a/a25065.html#a7903c18a40527499b15fc4cb07bcd2a2">getProtocol</a>() {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getProtocol();</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;    }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160; </div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    @Override</div>
+<div class="line"><a name="l00130"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a09c61e3c2c894771866c634cbdefee51">  130</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a09c61e3c2c894771866c634cbdefee51">setProtocol</a>(String protocol) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setProtocol(protocol);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;    }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    @Override</div>
+<div class="line"><a name="l00136"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a1d8b50c2769811cf9a6dcfb938fa496e">  136</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/d1a/a25065.html#a1d8b50c2769811cf9a6dcfb938fa496e">getClientNote</a>(String name) {</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        <span class="keywordflow">return</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes() != <span class="keyword">null</span> &amp;&amp; name != <span class="keyword">null</span>) ? <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes().get(name) : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;    }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;    @Override</div>
+<div class="line"><a name="l00141"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a28a4e784ddde2a74a1de48dee8e7dc65">  141</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a28a4e784ddde2a74a1de48dee8e7dc65">setClientNote</a>(String name, String value) {</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setClientNotes(<span class="keyword">new</span> ConcurrentHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">if</span> (name != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            <span class="keywordflow">if</span> (value == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes().remove(name);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes().put(name, value);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        }</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;    }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;    @Override</div>
+<div class="line"><a name="l00156"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a897ae81346ceabd4c06c705b09dedf99">  156</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a897ae81346ceabd4c06c705b09dedf99">removeClientNote</a>(String name) {</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes() != <span class="keyword">null</span> &amp;&amp; name != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes().remove(name);</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;    }</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160; </div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;    @Override</div>
+<div class="line"><a name="l00164"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ae61f6d96ec493fc6de3cf9a25a2466ef">  164</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, String&gt; <a class="code" href="../../da/d1a/a25065.html#ae61f6d96ec493fc6de3cf9a25a2466ef">getClientNotes</a>() {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes() == <span class="keyword">null</span> || <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes().isEmpty()) {</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;            <span class="keywordflow">return</span> Collections.emptyMap();</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        }</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;(<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getClientNotes());</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;    }</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160; </div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;    @Override</div>
+<div class="line"><a name="l00172"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a128d7043f86f49b8d9e104317466238f">  172</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a128d7043f86f49b8d9e104317466238f">clearClientNotes</a>() {</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setClientNotes(<span class="keyword">new</span> ConcurrentHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;    }</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160; </div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;    @Override</div>
+<div class="line"><a name="l00178"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a660874b12d6f73b8acd22351f6271771">  178</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../da/d1a/a25065.html#a660874b12d6f73b8acd22351f6271771">getAuthNote</a>(String name) {</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <span class="keywordflow">return</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes() != <span class="keyword">null</span> &amp;&amp; name != <span class="keyword">null</span>) ? <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes().get(name) : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;    }</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160; </div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;    @Override</div>
+<div class="line"><a name="l00183"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ab9ceef634393c75d6763ed71f98a7f4c">  183</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#ab9ceef634393c75d6763ed71f98a7f4c">setAuthNote</a>(String name, String value) {</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setAuthNotes(<span class="keyword">new</span> ConcurrentHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;        }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;        <span class="keywordflow">if</span> (name != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;            <span class="keywordflow">if</span> (value == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes().remove(name);</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes().put(name, value);</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;            }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;        }</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;    }</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160; </div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;    @Override</div>
+<div class="line"><a name="l00198"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#aaa50be938f579c96f5c9019828692570">  198</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#aaa50be938f579c96f5c9019828692570">removeAuthNote</a>(String name) {</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes() != <span class="keyword">null</span> &amp;&amp; name != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthNotes().remove(name);</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;        }</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;    }</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160; </div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;    @Override</div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a6442c5835812d4ab3ab11a0d3e39580b">  206</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a6442c5835812d4ab3ab11a0d3e39580b">clearAuthNotes</a>() {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setAuthNotes(<span class="keyword">new</span> ConcurrentHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;    }</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160; </div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;    @Override</div>
+<div class="line"><a name="l00212"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a447f6084bb3c4a52184579c87c67f44b">  212</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a447f6084bb3c4a52184579c87c67f44b">setUserSessionNote</a>(String name, String value) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getUserSessionNotes() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setUserSessionNotes(<span class="keyword">new</span> ConcurrentHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        }</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        <span class="keywordflow">if</span> (name != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;            <span class="keywordflow">if</span> (value == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getUserSessionNotes().remove(name);</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getUserSessionNotes().put(name, value);</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;            }</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        }</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160; </div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;    }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;    @Override</div>
+<div class="line"><a name="l00228"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ae6336476dd1b38c8658b7abcfdef1a7f">  228</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, String&gt; <a class="code" href="../../da/d1a/a25065.html#ae6336476dd1b38c8658b7abcfdef1a7f">getUserSessionNotes</a>() {</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getUserSessionNotes() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;            <span class="keywordflow">return</span> Collections.emptyMap();</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;        }</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;(<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getUserSessionNotes());</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;    }</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160; </div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;    @Override</div>
+<div class="line"><a name="l00236"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a9f61d520cde30511983b991acc84c098">  236</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a9f61d520cde30511983b991acc84c098">clearUserSessionNotes</a>() {</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setUserSessionNotes(<span class="keyword">new</span> ConcurrentHashMap&lt;&gt;());</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160; </div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;    }</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160; </div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;    @Override</div>
+<div class="line"><a name="l00243"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a3b763c27bc09972dc0cdc5da8eff81c3">  243</a></span>&#160;    <span class="keyword">public</span> Set&lt;String&gt; <a class="code" href="../../da/d1a/a25065.html#a3b763c27bc09972dc0cdc5da8eff81c3">getRequiredActions</a>() {</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> HashSet&lt;&gt;(<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getRequiredActions());</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;    }</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;    @Override</div>
+<div class="line"><a name="l00248"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a2300c6ada0f4b362cfc1448dc92d015c">  248</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a2300c6ada0f4b362cfc1448dc92d015c">addRequiredAction</a>(String action) {</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getRequiredActions().add(action);</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160; </div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;    }</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160; </div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;    @Override</div>
+<div class="line"><a name="l00255"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a3c872f8b16f8c466162c12b10dac6a47">  255</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a3c872f8b16f8c466162c12b10dac6a47">removeRequiredAction</a>(String action) {</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getRequiredActions().remove(action);</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160; </div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;    }</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160; </div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;    @Override</div>
+<div class="line"><a name="l00262"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a1881f5e9089ea1835a78c394289ae5c1">  262</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a1881f5e9089ea1835a78c394289ae5c1">addRequiredAction</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#d3/de5/a32289">RequiredAction</a> action) {</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a2300c6ada0f4b362cfc1448dc92d015c">addRequiredAction</a>(action.name());</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;    }</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160; </div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;    @Override</div>
+<div class="line"><a name="l00267"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a2206fb2df5fe46fdb8c9103c1c7c555d">  267</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a2206fb2df5fe46fdb8c9103c1c7c555d">removeRequiredAction</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a>.<a class="code" href="../../d2/d1d/a32277.html#d3/de5/a32289">RequiredAction</a> action) {</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a3c872f8b16f8c466162c12b10dac6a47">removeRequiredAction</a>(action.name());</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;    }</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160; </div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;    @Override</div>
+<div class="line"><a name="l00272"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a1c10e6a05e54486de064d5d0fba86cf9">  272</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a>.ExecutionStatus&gt; <a class="code" href="../../da/d1a/a25065.html#a1c10e6a05e54486de064d5d0fba86cf9">getExecutionStatus</a>() {</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160; </div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getExecutionStatus();</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;    }</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160; </div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;    @Override</div>
+<div class="line"><a name="l00278"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a267d91beb78246cc539112ddc70a8e30">  278</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a267d91beb78246cc539112ddc70a8e30">setExecutionStatus</a>(String authenticator, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a>.ExecutionStatus status) {</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getExecutionStatus().put(authenticator, status);</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160; </div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;    }</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;    @Override</div>
+<div class="line"><a name="l00285"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a6632705ddd208b02736bc3cb59e71840">  285</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a6632705ddd208b02736bc3cb59e71840">clearExecutionStatus</a>() {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getExecutionStatus().clear();</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;    }</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160; </div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;    @Override</div>
+<div class="line"><a name="l00291"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a04a784ba1d91a3c35d4ec2f6e0b81a8b">  291</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> <a class="code" href="../../da/d1a/a25065.html#a04a784ba1d91a3c35d4ec2f6e0b81a8b">getAuthenticatedUser</a>() {</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthUserId() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;        }</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160; </div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d4/daf/a19865.html">Profile</a>.<a class="code" href="../../d4/daf/a19865.html#a1ff6426b52b3c604373e733024cc80f7">isFeatureEnabled</a>(<a class="code" href="../../da/d8e/a19869.html">Feature</a>.<a class="code" href="../../da/d8e/a19869.html#a43b00b6144be4ec0748121b966dac171">TRANSIENT_USERS</a>) &amp;&amp; <a class="code" href="../../da/d1a/a25065.html#ae6336476dd1b38c8658b7abcfdef1a7f">getUserSessionNotes</a>().containsKey(SESSION_NOTE_LIGHTWEIGHT_USER)) {</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;            <a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a> cachedUser = <a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>.<a class="code" href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">getAttribute</a>(<a class="code" href="../../da/d1a/a25065.html#a1078eca9f1b630d75cb45095cbb04a50">userCacheKey</a>, <a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a>.class);</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160; </div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;            <span class="keywordflow">if</span> (cachedUser != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;                <span class="keywordflow">return</span> cachedUser;</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;            }</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160; </div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;            <a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a> lua = <a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a>.<a class="code" href="../../d3/dd4/a34061.html#accad54c993b20c28369da6b0f3efd0bc">fromString</a>(<a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>, <a class="code" href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">parent</a>.<a class="code" href="../../dc/d58/a32481.html#a32c64e9d9fdfb4f9c2ff90557f9107fc">getRealm</a>(), <a class="code" href="../../da/d1a/a25065.html#ae6336476dd1b38c8658b7abcfdef1a7f">getUserSessionNotes</a>().<span class="keyword">get</span>(SESSION_NOTE_LIGHTWEIGHT_USER));</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;            <a class="code" href="../../dc/d4e/a27345.html">AuthenticationSessionUtils</a>.<a class="code" href="../../dc/d4e/a27345.html#ac382615cda2d15224c5495f138ca2cc9">cacheLightweightUser</a>(<a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>, <span class="keyword">this</span>, lua);</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160; </div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;            <span class="keywordflow">return</span> lua;</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>.<a class="code" href="../../dd/dde/a31989.html#a9ba046b332be9970686a2dec6fa732f9">users</a>().<a class="code" href="../../d9/d10/a32529.html#ab692a87a011721655bb7a49351aefdd8">getUserById</a>(<a class="code" href="../../da/d1a/a25065.html#a3d365dd721ff78ec9d6d6b53821ab452">getRealm</a>(), <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthUserId());</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;        }</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;    }</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160; </div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;    @Override</div>
+<div class="line"><a name="l00313"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#af6572bdedcaf740ed21a4130f0bbfce9">  313</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#af6572bdedcaf740ed21a4130f0bbfce9">setAuthenticatedUser</a>(<a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;        <a class="code" href="../../dc/d4e/a27345.html">AuthenticationSessionUtils</a>.<a class="code" href="../../dc/d4e/a27345.html#aa37184054bae531e408bf3dd79f4e634">validateUserChange</a>(<a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().getAuthUserId(), user);</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;        <span class="keywordflow">if</span> (user == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setAuthUserId(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a447f6084bb3c4a52184579c87c67f44b">setUserSessionNote</a>(SESSION_NOTE_LIGHTWEIGHT_USER, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;            <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setAuthUserId(user.<a class="code" href="../../d9/d41/a32041.html#a3fe4108f6be63f672bcc2d037c651117">getId</a>());</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160; </div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;            <span class="keywordflow">if</span> (isLightweightUser(user)) {</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;                <a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a> lua = (<a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a>) user;</div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;                <a class="code" href="../../da/d1a/a25065.html#a447f6084bb3c4a52184579c87c67f44b">setUserSessionNote</a>(SESSION_NOTE_LIGHTWEIGHT_USER, lua.<a class="code" href="../../d3/dd4/a34061.html#a76fe8c1d116df3c98a333ccb9a54af9a">serialize</a>());</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;                <a class="code" href="../../dc/d4e/a27345.html">AuthenticationSessionUtils</a>.<a class="code" href="../../dc/d4e/a27345.html#ac382615cda2d15224c5495f138ca2cc9">cacheLightweightUser</a>(<a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>, <span class="keyword">this</span>, lua);</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            }</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;        }</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;    }</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160; </div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;    @Override</div>
+<div class="line"><a name="l00331"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#a0536f458946f275ff19199b68a6354d8">  331</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../da/d1a/a25065.html#a0536f458946f275ff19199b68a6354d8">resetAuthentication</a>() {</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">updater</a>.getEntity().setAuthUserId(<span class="keyword">null</span>);</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;        <a class="code" href="../../dc/d4e/a27345.html">AuthenticationSessionUtils</a>.<a class="code" href="../../dc/d4e/a27345.html#a8ea585dc0909605c2c04163506ad8421">clearAuthenticationProgress</a>(<a class="code" href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">session</a>, <span class="keyword">this</span>);</div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;        <a class="code" href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">update</a>();</div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;    }</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160; </div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;    @Override</div>
+<div class="line"><a name="l00338"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ababc5bebc07b38572e63008329101610">  338</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../da/d1a/a25065.html#ababc5bebc07b38572e63008329101610">equals</a>(Object o) {</div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span> == o || o instanceof <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> that &amp;&amp; that.<a class="code" href="../../df/d6d/a32461.html#a4580a434406477384d1deef04aa91687">getTabId</a>().equals(<a class="code" href="../../da/d1a/a25065.html#a685b3a5b28ca3c9baab7158e2e457126">getTabId</a>());</div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160; </div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;    }</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160; </div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;    @Override</div>
+<div class="line"><a name="l00344"></a><span class="lineno"><a class="line" href="../../da/d1a/a25065.html#ab08c1e02bb3c0c6d9c38ac0880eeb156">  344</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../da/d1a/a25065.html#ab08c1e02bb3c0c6d9c38ac0880eeb156">hashCode</a>() {</div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d1a/a25065.html#a685b3a5b28ca3c9baab7158e2e457126">getTabId</a>().hashCode();</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;    }</div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160; </div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160;}</div>
+<div class="ttc" id="aa19865_html"><div class="ttname"><a href="../../d4/daf/a19865.html">org.keycloak.common.Profile</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00046">Profile.java:46</a></div></div>
+<div class="ttc" id="aa19865_html_a1ff6426b52b3c604373e733024cc80f7"><div class="ttname"><a href="../../d4/daf/a19865.html#a1ff6426b52b3c604373e733024cc80f7">org.keycloak.common.Profile.isFeatureEnabled</a></div><div class="ttdeci">static boolean isFeatureEnabled(Feature feature)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00494">Profile.java:494</a></div></div>
+<div class="ttc" id="aa19869_html"><div class="ttname"><a href="../../da/d8e/a19869.html">org.keycloak.common.Profile.Feature</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00050">Profile.java:50</a></div></div>
+<div class="ttc" id="aa19869_html_a43b00b6144be4ec0748121b966dac171"><div class="ttname"><a href="../../da/d8e/a19869.html#a43b00b6144be4ec0748121b966dac171">org.keycloak.common.Profile.Feature.TRANSIENT_USERS</a></div><div class="ttdeci">TRANSIENT_USERS</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d87/a00539_source.html#l00119">Profile.java:119</a></div></div>
+<div class="ttc" id="aa25065_html"><div class="ttname"><a href="../../da/d1a/a25065.html">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00046">AuthenticationSessionAdapter.java:46</a></div></div>
+<div class="ttc" id="aa25065_html_a04a784ba1d91a3c35d4ec2f6e0b81a8b"><div class="ttname"><a href="../../da/d1a/a25065.html#a04a784ba1d91a3c35d4ec2f6e0b81a8b">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getAuthenticatedUser</a></div><div class="ttdeci">UserModel getAuthenticatedUser()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00291">AuthenticationSessionAdapter.java:291</a></div></div>
+<div class="ttc" id="aa25065_html_a0536f458946f275ff19199b68a6354d8"><div class="ttname"><a href="../../da/d1a/a25065.html#a0536f458946f275ff19199b68a6354d8">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.resetAuthentication</a></div><div class="ttdeci">void resetAuthentication()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00331">AuthenticationSessionAdapter.java:331</a></div></div>
+<div class="ttc" id="aa25065_html_a09c61e3c2c894771866c634cbdefee51"><div class="ttname"><a href="../../da/d1a/a25065.html#a09c61e3c2c894771866c634cbdefee51">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setProtocol</a></div><div class="ttdeci">void setProtocol(String protocol)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00130">AuthenticationSessionAdapter.java:130</a></div></div>
+<div class="ttc" id="aa25065_html_a1078eca9f1b630d75cb45095cbb04a50"><div class="ttname"><a href="../../da/d1a/a25065.html#a1078eca9f1b630d75cb45095cbb04a50">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.userCacheKey</a></div><div class="ttdeci">final String userCacheKey</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00052">AuthenticationSessionAdapter.java:52</a></div></div>
+<div class="ttc" id="aa25065_html_a128d7043f86f49b8d9e104317466238f"><div class="ttname"><a href="../../da/d1a/a25065.html#a128d7043f86f49b8d9e104317466238f">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.clearClientNotes</a></div><div class="ttdeci">void clearClientNotes()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00172">AuthenticationSessionAdapter.java:172</a></div></div>
+<div class="ttc" id="aa25065_html_a1881f5e9089ea1835a78c394289ae5c1"><div class="ttname"><a href="../../da/d1a/a25065.html#a1881f5e9089ea1835a78c394289ae5c1">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.addRequiredAction</a></div><div class="ttdeci">void addRequiredAction(UserModel.RequiredAction action)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00262">AuthenticationSessionAdapter.java:262</a></div></div>
+<div class="ttc" id="aa25065_html_a1c10e6a05e54486de064d5d0fba86cf9"><div class="ttname"><a href="../../da/d1a/a25065.html#a1c10e6a05e54486de064d5d0fba86cf9">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getExecutionStatus</a></div><div class="ttdeci">Map&lt; String, AuthenticationSessionModel.ExecutionStatus &gt; getExecutionStatus()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00272">AuthenticationSessionAdapter.java:272</a></div></div>
+<div class="ttc" id="aa25065_html_a1d8b50c2769811cf9a6dcfb938fa496e"><div class="ttname"><a href="../../da/d1a/a25065.html#a1d8b50c2769811cf9a6dcfb938fa496e">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getClientNote</a></div><div class="ttdeci">String getClientNote(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00136">AuthenticationSessionAdapter.java:136</a></div></div>
+<div class="ttc" id="aa25065_html_a2206fb2df5fe46fdb8c9103c1c7c555d"><div class="ttname"><a href="../../da/d1a/a25065.html#a2206fb2df5fe46fdb8c9103c1c7c555d">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.removeRequiredAction</a></div><div class="ttdeci">void removeRequiredAction(UserModel.RequiredAction action)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00267">AuthenticationSessionAdapter.java:267</a></div></div>
+<div class="ttc" id="aa25065_html_a2300c6ada0f4b362cfc1448dc92d015c"><div class="ttname"><a href="../../da/d1a/a25065.html#a2300c6ada0f4b362cfc1448dc92d015c">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.addRequiredAction</a></div><div class="ttdeci">void addRequiredAction(String action)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00248">AuthenticationSessionAdapter.java:248</a></div></div>
+<div class="ttc" id="aa25065_html_a267d91beb78246cc539112ddc70a8e30"><div class="ttname"><a href="../../da/d1a/a25065.html#a267d91beb78246cc539112ddc70a8e30">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setExecutionStatus</a></div><div class="ttdeci">void setExecutionStatus(String authenticator, AuthenticationSessionModel.ExecutionStatus status)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00278">AuthenticationSessionAdapter.java:278</a></div></div>
+<div class="ttc" id="aa25065_html_a28a4e784ddde2a74a1de48dee8e7dc65"><div class="ttname"><a href="../../da/d1a/a25065.html#a28a4e784ddde2a74a1de48dee8e7dc65">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setClientNote</a></div><div class="ttdeci">void setClientNote(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00141">AuthenticationSessionAdapter.java:141</a></div></div>
+<div class="ttc" id="aa25065_html_a3b763c27bc09972dc0cdc5da8eff81c3"><div class="ttname"><a href="../../da/d1a/a25065.html#a3b763c27bc09972dc0cdc5da8eff81c3">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getRequiredActions</a></div><div class="ttdeci">Set&lt; String &gt; getRequiredActions()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00243">AuthenticationSessionAdapter.java:243</a></div></div>
+<div class="ttc" id="aa25065_html_a3c872f8b16f8c466162c12b10dac6a47"><div class="ttname"><a href="../../da/d1a/a25065.html#a3c872f8b16f8c466162c12b10dac6a47">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.removeRequiredAction</a></div><div class="ttdeci">void removeRequiredAction(String action)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00255">AuthenticationSessionAdapter.java:255</a></div></div>
+<div class="ttc" id="aa25065_html_a3d365dd721ff78ec9d6d6b53821ab452"><div class="ttname"><a href="../../da/d1a/a25065.html#a3d365dd721ff78ec9d6d6b53821ab452">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00078">AuthenticationSessionAdapter.java:78</a></div></div>
+<div class="ttc" id="aa25065_html_a447f6084bb3c4a52184579c87c67f44b"><div class="ttname"><a href="../../da/d1a/a25065.html#a447f6084bb3c4a52184579c87c67f44b">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setUserSessionNote</a></div><div class="ttdeci">void setUserSessionNote(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00212">AuthenticationSessionAdapter.java:212</a></div></div>
+<div class="ttc" id="aa25065_html_a45e5ab23876355b9807ad87023f11b64"><div class="ttname"><a href="../../da/d1a/a25065.html#a45e5ab23876355b9807ad87023f11b64">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.tabId</a></div><div class="ttdeci">final String tabId</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00051">AuthenticationSessionAdapter.java:51</a></div></div>
+<div class="ttc" id="aa25065_html_a5be2b237305c8ab074d3d4f98174662f"><div class="ttname"><a href="../../da/d1a/a25065.html#a5be2b237305c8ab074d3d4f98174662f">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setRedirectUri</a></div><div class="ttdeci">void setRedirectUri(String uri)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00093">AuthenticationSessionAdapter.java:93</a></div></div>
+<div class="ttc" id="aa25065_html_a6442c5835812d4ab3ab11a0d3e39580b"><div class="ttname"><a href="../../da/d1a/a25065.html#a6442c5835812d4ab3ab11a0d3e39580b">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.clearAuthNotes</a></div><div class="ttdeci">void clearAuthNotes()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00206">AuthenticationSessionAdapter.java:206</a></div></div>
+<div class="ttc" id="aa25065_html_a65c30691f4e6ca13cfa70f8d7ca76d07"><div class="ttname"><a href="../../da/d1a/a25065.html#a65c30691f4e6ca13cfa70f8d7ca76d07">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setAction</a></div><div class="ttdeci">void setAction(String action)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00105">AuthenticationSessionAdapter.java:105</a></div></div>
+<div class="ttc" id="aa25065_html_a660874b12d6f73b8acd22351f6271771"><div class="ttname"><a href="../../da/d1a/a25065.html#a660874b12d6f73b8acd22351f6271771">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getAuthNote</a></div><div class="ttdeci">String getAuthNote(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00178">AuthenticationSessionAdapter.java:178</a></div></div>
+<div class="ttc" id="aa25065_html_a6632705ddd208b02736bc3cb59e71840"><div class="ttname"><a href="../../da/d1a/a25065.html#a6632705ddd208b02736bc3cb59e71840">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.clearExecutionStatus</a></div><div class="ttdeci">void clearExecutionStatus()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00285">AuthenticationSessionAdapter.java:285</a></div></div>
+<div class="ttc" id="aa25065_html_a685b3a5b28ca3c9baab7158e2e457126"><div class="ttname"><a href="../../da/d1a/a25065.html#a685b3a5b28ca3c9baab7158e2e457126">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getTabId</a></div><div class="ttdeci">String getTabId()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00067">AuthenticationSessionAdapter.java:67</a></div></div>
+<div class="ttc" id="aa25065_html_a746e365e2ff6683a9a05b7ec57947a7a"><div class="ttname"><a href="../../da/d1a/a25065.html#a746e365e2ff6683a9a05b7ec57947a7a">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.parent</a></div><div class="ttdeci">final RootAuthenticationSessionModel parent</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00049">AuthenticationSessionAdapter.java:49</a></div></div>
+<div class="ttc" id="aa25065_html_a780a1c3f0e61a3c158118d71cc746084"><div class="ttname"><a href="../../da/d1a/a25065.html#a780a1c3f0e61a3c158118d71cc746084">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getAction</a></div><div class="ttdeci">String getAction()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00100">AuthenticationSessionAdapter.java:100</a></div></div>
+<div class="ttc" id="aa25065_html_a7903c18a40527499b15fc4cb07bcd2a2"><div class="ttname"><a href="../../da/d1a/a25065.html#a7903c18a40527499b15fc4cb07bcd2a2">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getProtocol</a></div><div class="ttdeci">String getProtocol()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00125">AuthenticationSessionAdapter.java:125</a></div></div>
+<div class="ttc" id="aa25065_html_a83cc44266441f1a16c25864a462eadb5"><div class="ttname"><a href="../../da/d1a/a25065.html#a83cc44266441f1a16c25864a462eadb5">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.updater</a></div><div class="ttdeci">final SessionEntityUpdater&lt; AuthenticationSessionEntity &gt; updater</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00050">AuthenticationSessionAdapter.java:50</a></div></div>
+<div class="ttc" id="aa25065_html_a897ae81346ceabd4c06c705b09dedf99"><div class="ttname"><a href="../../da/d1a/a25065.html#a897ae81346ceabd4c06c705b09dedf99">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.removeClientNote</a></div><div class="ttdeci">void removeClientNote(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00156">AuthenticationSessionAdapter.java:156</a></div></div>
+<div class="ttc" id="aa25065_html_a940ac0374300f1a4fbe8a7ffb406ed27"><div class="ttname"><a href="../../da/d1a/a25065.html#a940ac0374300f1a4fbe8a7ffb406ed27">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getRedirectUri</a></div><div class="ttdeci">String getRedirectUri()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00088">AuthenticationSessionAdapter.java:88</a></div></div>
+<div class="ttc" id="aa25065_html_a9f61d520cde30511983b991acc84c098"><div class="ttname"><a href="../../da/d1a/a25065.html#a9f61d520cde30511983b991acc84c098">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.clearUserSessionNotes</a></div><div class="ttdeci">void clearUserSessionNotes()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00236">AuthenticationSessionAdapter.java:236</a></div></div>
+<div class="ttc" id="aa25065_html_aaa50be938f579c96f5c9019828692570"><div class="ttname"><a href="../../da/d1a/a25065.html#aaa50be938f579c96f5c9019828692570">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.removeAuthNote</a></div><div class="ttdeci">void removeAuthNote(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00198">AuthenticationSessionAdapter.java:198</a></div></div>
+<div class="ttc" id="aa25065_html_aaca78114912e18b1e430636e2a9e526e"><div class="ttname"><a href="../../da/d1a/a25065.html#aaca78114912e18b1e430636e2a9e526e">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setClientScopes</a></div><div class="ttdeci">void setClientScopes(Set&lt; String &gt; clientScopes)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00119">AuthenticationSessionAdapter.java:119</a></div></div>
+<div class="ttc" id="aa25065_html_ab08c1e02bb3c0c6d9c38ac0880eeb156"><div class="ttname"><a href="../../da/d1a/a25065.html#ab08c1e02bb3c0c6d9c38ac0880eeb156">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.hashCode</a></div><div class="ttdeci">int hashCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00344">AuthenticationSessionAdapter.java:344</a></div></div>
+<div class="ttc" id="aa25065_html_ab9ceef634393c75d6763ed71f98a7f4c"><div class="ttname"><a href="../../da/d1a/a25065.html#ab9ceef634393c75d6763ed71f98a7f4c">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setAuthNote</a></div><div class="ttdeci">void setAuthNote(String name, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00183">AuthenticationSessionAdapter.java:183</a></div></div>
+<div class="ttc" id="aa25065_html_ababc5bebc07b38572e63008329101610"><div class="ttname"><a href="../../da/d1a/a25065.html#ababc5bebc07b38572e63008329101610">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.equals</a></div><div class="ttdeci">boolean equals(Object o)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00338">AuthenticationSessionAdapter.java:338</a></div></div>
+<div class="ttc" id="aa25065_html_abdc03c0edb457e81756a202999a8a2a7"><div class="ttname"><a href="../../da/d1a/a25065.html#abdc03c0edb457e81756a202999a8a2a7">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.update</a></div><div class="ttdeci">void update()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00062">AuthenticationSessionAdapter.java:62</a></div></div>
+<div class="ttc" id="aa25065_html_ac4103cd0474e2afc4be9de4eddedd3c8"><div class="ttname"><a href="../../da/d1a/a25065.html#ac4103cd0474e2afc4be9de4eddedd3c8">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.AuthenticationSessionAdapter</a></div><div class="ttdeci">AuthenticationSessionAdapter(KeycloakSession session, RootAuthenticationSessionModel parent, SessionEntityUpdater&lt; AuthenticationSessionEntity &gt; updater, String tabId)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00054">AuthenticationSessionAdapter.java:54</a></div></div>
+<div class="ttc" id="aa25065_html_ac89bafbd7679b4f738f4d4064c534b9f"><div class="ttname"><a href="../../da/d1a/a25065.html#ac89bafbd7679b4f738f4d4064c534b9f">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getClientScopes</a></div><div class="ttdeci">Set&lt; String &gt; getClientScopes()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00111">AuthenticationSessionAdapter.java:111</a></div></div>
+<div class="ttc" id="aa25065_html_ae61f6d96ec493fc6de3cf9a25a2466ef"><div class="ttname"><a href="../../da/d1a/a25065.html#ae61f6d96ec493fc6de3cf9a25a2466ef">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getClientNotes</a></div><div class="ttdeci">Map&lt; String, String &gt; getClientNotes()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00164">AuthenticationSessionAdapter.java:164</a></div></div>
+<div class="ttc" id="aa25065_html_ae6336476dd1b38c8658b7abcfdef1a7f"><div class="ttname"><a href="../../da/d1a/a25065.html#ae6336476dd1b38c8658b7abcfdef1a7f">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getUserSessionNotes</a></div><div class="ttdeci">Map&lt; String, String &gt; getUserSessionNotes()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00228">AuthenticationSessionAdapter.java:228</a></div></div>
+<div class="ttc" id="aa25065_html_ae863a81bf4522bf8b2163b0e90a44c76"><div class="ttname"><a href="../../da/d1a/a25065.html#ae863a81bf4522bf8b2163b0e90a44c76">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getClient</a></div><div class="ttdeci">ClientModel getClient()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00083">AuthenticationSessionAdapter.java:83</a></div></div>
+<div class="ttc" id="aa25065_html_aed6470f4647aa3d0a30b429767063974"><div class="ttname"><a href="../../da/d1a/a25065.html#aed6470f4647aa3d0a30b429767063974">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.getParentSession</a></div><div class="ttdeci">RootAuthenticationSessionModel getParentSession()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00072">AuthenticationSessionAdapter.java:72</a></div></div>
+<div class="ttc" id="aa25065_html_af62dd0b27803f80daeee13598352d20f"><div class="ttname"><a href="../../da/d1a/a25065.html#af62dd0b27803f80daeee13598352d20f">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00048">AuthenticationSessionAdapter.java:48</a></div></div>
+<div class="ttc" id="aa25065_html_af6572bdedcaf740ed21a4130f0bbfce9"><div class="ttname"><a href="../../da/d1a/a25065.html#af6572bdedcaf740ed21a4130f0bbfce9">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter.setAuthenticatedUser</a></div><div class="ttdeci">void setAuthenticatedUser(UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00313">AuthenticationSessionAdapter.java:313</a></div></div>
+<div class="ttc" id="aa25557_html"><div class="ttname"><a href="../../d0/d41/a25557.html">org.keycloak.models.sessions.infinispan.SessionEntityUpdater</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a04124_source.html#l00028">SessionEntityUpdater.java:28</a></div></div>
+<div class="ttc" id="aa27345_html"><div class="ttname"><a href="../../dc/d4e/a27345.html">org.keycloak.models.session.AuthenticationSessionUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00012">AuthenticationSessionUtils.java:12</a></div></div>
+<div class="ttc" id="aa27345_html_a1f549b552afe3e3c4cf14a4d38f74e2c"><div class="ttname"><a href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">org.keycloak.models.session.AuthenticationSessionUtils.getUserCacheKey</a></div><div class="ttdeci">static String getUserCacheKey(String rootSessionId, String tabId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00035">AuthenticationSessionUtils.java:35</a></div></div>
+<div class="ttc" id="aa27345_html_a8ea585dc0909605c2c04163506ad8421"><div class="ttname"><a href="../../dc/d4e/a27345.html#a8ea585dc0909605c2c04163506ad8421">org.keycloak.models.session.AuthenticationSessionUtils.clearAuthenticationProgress</a></div><div class="ttdeci">static void clearAuthenticationProgress(KeycloakSession session, AuthenticationSessionModel authSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00025">AuthenticationSessionUtils.java:25</a></div></div>
+<div class="ttc" id="aa27345_html_aa37184054bae531e408bf3dd79f4e634"><div class="ttname"><a href="../../dc/d4e/a27345.html#aa37184054bae531e408bf3dd79f4e634">org.keycloak.models.session.AuthenticationSessionUtils.validateUserChange</a></div><div class="ttdeci">static void validateUserChange(String selectedUserId, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00017">AuthenticationSessionUtils.java:17</a></div></div>
+<div class="ttc" id="aa27345_html_ac382615cda2d15224c5495f138ca2cc9"><div class="ttname"><a href="../../dc/d4e/a27345.html#ac382615cda2d15224c5495f138ca2cc9">org.keycloak.models.session.AuthenticationSessionUtils.cacheLightweightUser</a></div><div class="ttdeci">static void cacheLightweightUser(KeycloakSession session, AuthenticationSessionModel authSession, LightweightUserAdapter user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00039">AuthenticationSessionUtils.java:39</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a8874573770b248e309a9cce1c1779791"><div class="ttname"><a href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">org.keycloak.models.KeycloakSession.getAttribute</a></div><div class="ttdeci">Object getAttribute(String attribute)</div></div>
+<div class="ttc" id="aa31989_html_a9ba046b332be9970686a2dec6fa732f9"><div class="ttname"><a href="../../dd/dde/a31989.html#a9ba046b332be9970686a2dec6fa732f9">org.keycloak.models.KeycloakSession.users</a></div><div class="ttdeci">UserProvider users()</div></div>
+<div class="ttc" id="aa32041_html_a3fe4108f6be63f672bcc2d037c651117"><div class="ttname"><a href="../../d9/d41/a32041.html#a3fe4108f6be63f672bcc2d037c651117">org.keycloak.models.Model.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_ac7f686bba6bec07ebbef847e0597a50b"><div class="ttname"><a href="../../d9/d0e/a32137.html#ac7f686bba6bec07ebbef847e0597a50b">org.keycloak.models.RealmModel.getClientById</a></div><div class="ttdeci">ClientModel getClientById(String id)</div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32277_html_d3/de5/a32289"><div class="ttname"><a href="../../d2/d1d/a32277.html#d3/de5/a32289">org.keycloak.models.UserModel.RequiredAction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00250">UserModel.java:250</a></div></div>
+<div class="ttc" id="aa32461_html"><div class="ttname"><a href="../../df/d6d/a32461.html">org.keycloak.sessions.AuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dc2/a08393_source.html#l00032">AuthenticationSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32461_html_a4580a434406477384d1deef04aa91687"><div class="ttname"><a href="../../df/d6d/a32461.html#a4580a434406477384d1deef04aa91687">org.keycloak.sessions.AuthenticationSessionModel.getTabId</a></div><div class="ttdeci">String getTabId()</div></div>
+<div class="ttc" id="aa32481_html"><div class="ttname"><a href="../../dc/d58/a32481.html">org.keycloak.sessions.RootAuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/df7/a08402_source.html#l00031">RootAuthenticationSessionModel.java:31</a></div></div>
+<div class="ttc" id="aa32481_html_a124797233ef68d4cf1aac26d5828d6bf"><div class="ttname"><a href="../../dc/d58/a32481.html#a124797233ef68d4cf1aac26d5828d6bf">org.keycloak.sessions.RootAuthenticationSessionModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32481_html_a32c64e9d9fdfb4f9c2ff90557f9107fc"><div class="ttname"><a href="../../dc/d58/a32481.html#a32c64e9d9fdfb4f9c2ff90557f9107fc">org.keycloak.sessions.RootAuthenticationSessionModel.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa32529_html_ab692a87a011721655bb7a49351aefdd8"><div class="ttname"><a href="../../d9/d10/a32529.html#ab692a87a011721655bb7a49351aefdd8">org.keycloak.storage.user.UserLookupProvider.getUserById</a></div><div class="ttdeci">UserModel getUserById(RealmModel realm, String id)</div></div>
+<div class="ttc" id="aa34061_html"><div class="ttname"><a href="../../d3/dd4/a34061.html">org.keycloak.models.light.LightweightUserAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/db1/a09491_source.html#l00067">LightweightUserAdapter.java:67</a></div></div>
+<div class="ttc" id="aa34061_html_a76fe8c1d116df3c98a333ccb9a54af9a"><div class="ttname"><a href="../../d3/dd4/a34061.html#a76fe8c1d116df3c98a333ccb9a54af9a">org.keycloak.models.light.LightweightUserAdapter.serialize</a></div><div class="ttdeci">String serialize()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/db1/a09491_source.html#l00125">LightweightUserAdapter.java:125</a></div></div>
+<div class="ttc" id="aa34061_html_accad54c993b20c28369da6b0f3efd0bc"><div class="ttname"><a href="../../d3/dd4/a34061.html#accad54c993b20c28369da6b0f3efd0bc">org.keycloak.models.light.LightweightUserAdapter.fromString</a></div><div class="ttdeci">static LightweightUserAdapter fromString(KeycloakSession session, RealmModel realm, String serializedForm)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/db1/a09491_source.html#l00106">LightweightUserAdapter.java:106</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_158a9be4d7a7e7a73a06d199c32686f9.html">infinispan</a></li><li class="navelem"><a class="el" href="../../dir_058c2c6893310d0d611793bf26f117a1.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a5d9f17e237d93d6a87b5a2f83be5698.html">main</a></li><li class="navelem"><a class="el" href="../../dir_469a193e31e736ff8ff72799913975fd.html">java</a></li><li class="navelem"><a class="el" href="../../dir_ff394452765380addf6f0ad1ca19d096.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ea08991efadbca121a6eac11566e7807.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_d4ae747ae22285a69f5fdeaebac2d2fb.html">models</a></li><li class="navelem"><a class="el" href="../../dir_60c6e6ae87de5103f4dc37595ab22cb6.html">sessions</a></li><li class="navelem"><a class="el" href="../../dir_01aea3cd2efd111dfe8c915c9ee5aba4.html">infinispan</a></li><li class="navelem"><a class="el" href="../../db/d07/a03779.html">AuthenticationSessionAdapter.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

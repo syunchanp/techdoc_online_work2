@@ -1,0 +1,27 @@
+var a40961 =
+[
+    [ "AuthenticationSessionManager", "d9/df4/a40961.html#ab2b2017db4a6ea09540c6e4aca835018", null ],
+    [ "AuthSessionCookie", "d9/df4/a40961.html#aca39901f86b8931bc27740eb17c2c8d5", null ],
+    [ "createAuthenticationSession", "d9/df4/a40961.html#adb68eedf084ff98415f849b1bbb454b1", null ],
+    [ "decodeBase64AndValidateSignature", "d9/df4/a40961.html#a484a44bda2c246692fa7742fb7391bba", null ],
+    [ "getAuthenticationSessionByEncodedIdAndClient", "d9/df4/a40961.html#aea3dc9f5cccb518544e26ff767403d9d", null ],
+    [ "getAuthenticationSessionByIdAndClient", "d9/df4/a40961.html#a1c8c986b158c4003e6eac3006683cd44", null ],
+    [ "getAuthSessionCookies", "d9/df4/a40961.html#aa885cd7c3797766bc35f876bb17edf3b", null ],
+    [ "getCurrentAuthenticationSession", "d9/df4/a40961.html#a764c546a5d5dd074e5ed7d7fdd5d9115", null ],
+    [ "getCurrentRootAuthenticationSession", "d9/df4/a40961.html#a1136335c8bb51615a29337d132c86701", null ],
+    [ "getUserSession", "d9/df4/a40961.html#a4e93d5c0266ee1361d67256b260253c1", null ],
+    [ "getUserSessionFromAuthenticationCookie", "d9/df4/a40961.html#adc89d1efb18968441c7ac1da7e5d55a5", null ],
+    [ "getUserSessionFromIdentityCookie", "d9/df4/a40961.html#a2d02e8c04ccb3362fda58ba1764605fa", null ],
+    [ "getUserSessionProvider", "d9/df4/a40961.html#a91909d28ba86191270f4ebfb923c995e", null ],
+    [ "reEncodeAuthSessionCookie", "d9/df4/a40961.html#a34d80d3e8fbbb9f98afd0a7f33e39f7e", null ],
+    [ "removeAuthenticationSession", "d9/df4/a40961.html#ab385772234a78341f03dc376ac0ac98a", null ],
+    [ "removeTabIdInAuthenticationSession", "d9/df4/a40961.html#ad6f6765c879edac84ed04c4b165ac63e", null ],
+    [ "setAuthSessionCookie", "d9/df4/a40961.html#adaf6d5664ce3cd37c017921302a3351a", null ],
+    [ "setAuthSessionIdHashCookie", "d9/df4/a40961.html#ac7973d5a917136456d486d115194142a", null ],
+    [ "signAndEncodeToBase64AuthSessionId", "d9/df4/a40961.html#a23e60d590eeac3c087f7b5b0b084b507", null ],
+    [ "updateAuthenticationSessionAfterSuccessfulAuthentication", "d9/df4/a40961.html#aaf764ce86d3a6c9b907676d6441f3475", null ],
+    [ "validateAuthSessionIdSignature", "d9/df4/a40961.html#aca11b785cab16656a7877c4b43f4bf5e", null ],
+    [ "BASE_64_ENCODER_NO_PADDING", "d9/df4/a40961.html#af31ad22aba26df7fb1aab60097a4ba55", null ],
+    [ "log", "d9/df4/a40961.html#a31bf6c15986de12bd0b15734178bfbb5", null ],
+    [ "session", "d9/df4/a40961.html#a821490cc246deae4a1e32b77f51a3465", null ]
+];

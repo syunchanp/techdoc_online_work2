@@ -1,0 +1,164 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: core/src/main/java/org/keycloak/jose/jwk/AKPUtils.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d8/d1c/a00824_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AKPUtils.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d8/d1c/a00824.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.jose.jwk;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.security.KeyFactory;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.security.PublicKey;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.security.spec.EncodedKeySpec;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.security.spec.X509EncodedKeySpec;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.Algorithm;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d4/d5e/a20381.html">   16</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d4/d5e/a20381.html">AKPUtils</a> {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;    <span class="comment">// See AKPJWKTest to generate new prefixes</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../d4/d5e/a20381.html#a948708e9ec6843f32bb89d2a007cd8d7">   19</a></span>&#160;    <span class="keyword">static</span> <span class="keyword">final</span> Map&lt;String, byte[]&gt; <a class="code" href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">PREFIXES</a> = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    <span class="keyword">static</span> {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        <a class="code" href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">PREFIXES</a>.put(<a class="code" href="../../da/dfe/a17408.html#dd/d30/a20201">Algorithm</a>.<a class="code" href="../../da/dfe/a17408.html#ae54874fa59e506e2863e5a0b6561e4de">ML_DSA_44</a>, <span class="keyword">new</span> <span class="keywordtype">byte</span>[] { 48, -126, 5, 50, 48, 11, 6, 9, 96, -122, 72, 1, 101, 3, 4, 3, 17, 3, -126, 5, 33, 0, });</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        <a class="code" href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">PREFIXES</a>.put(<a class="code" href="../../da/dfe/a17408.html#dd/d30/a20201">Algorithm</a>.<a class="code" href="../../da/dfe/a17408.html#ad57040df8e06b772a8125a4bb74b1b8b">ML_DSA_65</a>, <span class="keyword">new</span> <span class="keywordtype">byte</span>[] { 48, -126, 7, -78, 48, 11, 6, 9, 96, -122, 72, 1, 101, 3, 4, 3, 18, 3, -126, 7, -95, 0, });</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        <a class="code" href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">PREFIXES</a>.put(<a class="code" href="../../da/dfe/a17408.html#dd/d30/a20201">Algorithm</a>.<a class="code" href="../../da/dfe/a17408.html#a588d698e8f41f4da65cc8d376a722d11">ML_DSA_87</a>, <span class="keyword">new</span> <span class="keywordtype">byte</span>[] { 48, -126, 10, 50, 48, 11, 6, 9, 96, -122, 72, 1, 101, 3, 4, 3, 19, 3, -126, 10, 33, 0, });</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    }</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d4/d5e/a20381.html#a5413a07af0ec6da8813589073b3090e2">   26</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> PublicKey <a class="code" href="../../d4/d5e/a20381.html#a5413a07af0ec6da8813589073b3090e2">fromEncodedPub</a>(String publicKey, String algorithm) {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;            <span class="keywordtype">byte</span>[] prefix = <a class="code" href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">PREFIXES</a>.get(algorithm);</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            <span class="keywordtype">byte</span>[] keyWithPadding = <a class="code" href="../../d4/d5e/a20381.html#a3f8377faa39fcfa3212f926d892829ad">combine</a>(prefix, Base64.getUrlDecoder().decode(publicKey));</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            EncodedKeySpec keySpec = <span class="keyword">new</span> X509EncodedKeySpec(keyWithPadding);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            KeyFactory keyFactory = KeyFactory.getInstance(algorithm);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;            <span class="keywordflow">return</span> keyFactory.generatePublic(keySpec);</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d4/d5e/a20381.html#a9cfaa451ad05686764aa6dd2f24946a1">   40</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../d4/d5e/a20381.html#a9cfaa451ad05686764aa6dd2f24946a1">toEncodedPub</a>(PublicKey publicKey, String algorithm) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <span class="keywordtype">byte</span>[] prefix = <a class="code" href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">PREFIXES</a>.get(algorithm);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordtype">byte</span>[] keyOutWithoutPadding = <a class="code" href="../../d4/d5e/a20381.html#a2bb5b50cd2fd084ce827a1df18d6ae91">removePadding</a>(publicKey.getEncoded(), prefix.length);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">return</span> Base64.getUrlEncoder().withoutPadding().encodeToString(keyOutWithoutPadding);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    }</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160; </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="line" href="../../d4/d5e/a20381.html#a3f8377faa39fcfa3212f926d892829ad">   46</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../d4/d5e/a20381.html#a3f8377faa39fcfa3212f926d892829ad">combine</a>(<span class="keywordtype">byte</span>[] first, <span class="keywordtype">byte</span>[] second) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keywordtype">byte</span>[] c = <span class="keyword">new</span> <span class="keywordtype">byte</span>[first.length + second.length];</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        System.arraycopy(first, 0, c, 0, first.length);</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        System.arraycopy(second, 0, c, first.length, second.length);</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <span class="keywordflow">return</span> c;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    }</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d4/d5e/a20381.html#a2bb5b50cd2fd084ce827a1df18d6ae91">   53</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">byte</span>[] <a class="code" href="../../d4/d5e/a20381.html#a2bb5b50cd2fd084ce827a1df18d6ae91">removePadding</a>(<span class="keywordtype">byte</span>[] bytes, <span class="keywordtype">int</span> length) {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordtype">byte</span>[] b = <span class="keyword">new</span> <span class="keywordtype">byte</span>[bytes.length - length];</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        System.arraycopy(bytes, length, b, 0, bytes.length - length);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">return</span> b;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    }</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;}</div>
+<div class="ttc" id="aa17408_html_a588d698e8f41f4da65cc8d376a722d11"><div class="ttname"><a href="../../da/dfe/a17408.html#a588d698e8f41f4da65cc8d376a722d11">org.keycloak.crypto.Algorithm.ML_DSA_87</a></div><div class="ttdeci">String ML_DSA_87</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d7e/a68681_source.html#l00060">Algorithm.java:60</a></div></div>
+<div class="ttc" id="aa17408_html_ad57040df8e06b772a8125a4bb74b1b8b"><div class="ttname"><a href="../../da/dfe/a17408.html#ad57040df8e06b772a8125a4bb74b1b8b">org.keycloak.crypto.Algorithm.ML_DSA_65</a></div><div class="ttdeci">String ML_DSA_65</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d7e/a68681_source.html#l00059">Algorithm.java:59</a></div></div>
+<div class="ttc" id="aa17408_html_ae54874fa59e506e2863e5a0b6561e4de"><div class="ttname"><a href="../../da/dfe/a17408.html#ae54874fa59e506e2863e5a0b6561e4de">org.keycloak.crypto.Algorithm.ML_DSA_44</a></div><div class="ttdeci">String ML_DSA_44</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d7e/a68681_source.html#l00058">Algorithm.java:58</a></div></div>
+<div class="ttc" id="aa17408_html_dd/d30/a20201"><div class="ttname"><a href="../../da/dfe/a17408.html#dd/d30/a20201">org.keycloak.crypto.Algorithm</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d7e/a68681_source.html#l00021">Algorithm.java:21</a></div></div>
+<div class="ttc" id="aa20381_html"><div class="ttname"><a href="../../d4/d5e/a20381.html">org.keycloak.jose.jwk.AKPUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d1c/a00824_source.html#l00016">AKPUtils.java:16</a></div></div>
+<div class="ttc" id="aa20381_html_a02e959cd09dbd7672777b1db3c794afb"><div class="ttname"><a href="../../d4/d5e/a20381.html#a02e959cd09dbd7672777b1db3c794afb">org.keycloak.jose.jwk.AKPUtils.PREFIXES</a></div><div class="ttdeci">static final Map&lt; String, byte[]&gt; PREFIXES</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d1c/a00824_source.html#l00019">AKPUtils.java:19</a></div></div>
+<div class="ttc" id="aa20381_html_a2bb5b50cd2fd084ce827a1df18d6ae91"><div class="ttname"><a href="../../d4/d5e/a20381.html#a2bb5b50cd2fd084ce827a1df18d6ae91">org.keycloak.jose.jwk.AKPUtils.removePadding</a></div><div class="ttdeci">static byte[] removePadding(byte[] bytes, int length)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d1c/a00824_source.html#l00053">AKPUtils.java:53</a></div></div>
+<div class="ttc" id="aa20381_html_a3f8377faa39fcfa3212f926d892829ad"><div class="ttname"><a href="../../d4/d5e/a20381.html#a3f8377faa39fcfa3212f926d892829ad">org.keycloak.jose.jwk.AKPUtils.combine</a></div><div class="ttdeci">static byte[] combine(byte[] first, byte[] second)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d1c/a00824_source.html#l00046">AKPUtils.java:46</a></div></div>
+<div class="ttc" id="aa20381_html_a5413a07af0ec6da8813589073b3090e2"><div class="ttname"><a href="../../d4/d5e/a20381.html#a5413a07af0ec6da8813589073b3090e2">org.keycloak.jose.jwk.AKPUtils.fromEncodedPub</a></div><div class="ttdeci">static PublicKey fromEncodedPub(String publicKey, String algorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d1c/a00824_source.html#l00026">AKPUtils.java:26</a></div></div>
+<div class="ttc" id="aa20381_html_a9cfaa451ad05686764aa6dd2f24946a1"><div class="ttname"><a href="../../d4/d5e/a20381.html#a9cfaa451ad05686764aa6dd2f24946a1">org.keycloak.jose.jwk.AKPUtils.toEncodedPub</a></div><div class="ttdeci">static String toEncodedPub(PublicKey publicKey, String algorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d1c/a00824_source.html#l00040">AKPUtils.java:40</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_4270bfced15e0e73154b13468c7c9ad9.html">core</a></li><li class="navelem"><a class="el" href="../../dir_90fd98a0ba30abf7a6068a44995d2d6b.html">src</a></li><li class="navelem"><a class="el" href="../../dir_3fdb55be625affb78b03858da3433959.html">main</a></li><li class="navelem"><a class="el" href="../../dir_6d0f1805523af42a675fba128cf43f17.html">java</a></li><li class="navelem"><a class="el" href="../../dir_711b1d9f4f2cedd2d49233fbe0249f3f.html">org</a></li><li class="navelem"><a class="el" href="../../dir_de1071d124167e44edfa174f314c2806.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_7a5a6cc65734c203e274742054a5a209.html">jose</a></li><li class="navelem"><a class="el" href="../../dir_c7591e7e81addf90aa8a65f8348ed433.html">jwk</a></li><li class="navelem"><a class="el" href="../../d8/d1c/a00824.html">AKPUtils.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

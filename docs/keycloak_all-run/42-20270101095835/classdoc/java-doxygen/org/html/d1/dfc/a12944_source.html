@@ -1,0 +1,232 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/protocol/oidc/resourceindicators/ResourceIndicatorsPostProcessor.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/dfc/a12944_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ResourceIndicatorsPostProcessor.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/dfc/a12944.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.protocol.oidc.resourceindicators;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> org.keycloak.OAuth2Constants;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> org.keycloak.OAuthErrorException;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.Constants;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.token.TokenInterceptorException;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.token.TokenPostProcessor;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.token.TokenPostProcessorContext;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html">   12</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../db/d59/a39361.html">ResourceIndicatorsPostProcessor</a> <span class="keyword">implements</span> <a class="code" href="../../de/d75/a39381.html">TokenPostProcessor</a> {</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">   14</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">session</a>;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#a7246377ba4b9c7636eefe60644bddeff">   16</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../db/d59/a39361.html#a7246377ba4b9c7636eefe60644bddeff">ResourceIndicatorsPostProcessor</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">session</a>) {</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;        this.session = <a class="code" href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">session</a>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;    }</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    @Override</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#aecac0220d961762dbaf84b31f1ebc1cf">   21</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../db/d59/a39361.html#aecac0220d961762dbaf84b31f1ebc1cf">process</a>(<a class="code" href="../../da/ddf/a17986.html#ac31181145f40a6681997799280110cd1">TokenPostProcessorContext</a> context) {</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        String requestedResource = context.clientSessionCtx().getAttribute(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a98a2ba6b60d83319a67e7bce7858ec3f">RESOURCE</a>, String.class);</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        <span class="keywordflow">if</span> (requestedResource != <span class="keyword">null</span> &amp;&amp; !<a class="code" href="../../d7/d46/a39369.html">ResourceIndicatorValidation</a>.<a class="code" href="../../d7/d46/a39369.html#ab9fc748b16fdfc34a020ef7390d2ca08">isValidResourceIndicator</a>(requestedResource)) {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d8a/a39373.html">TokenInterceptorException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad90dd78b68acc7fc04cb663bc9b3d1b8">INVALID_TARGET</a>, <a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#a48193206895a7285db2d1923089e0e8c">ERROR_INVALID_RESOURCE</a>);</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        }</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        String grantType = context.clientSessionCtx().getAttribute(<a class="code" href="../../d8/dfe/a33989.html">Constants</a>.<a class="code" href="../../d8/dfe/a33989.html#a039ded6b0ee1b3025245f99b72e3d4fd">GRANT_TYPE</a>, String.class);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;        <span class="keywordtype">boolean</span> originalResourceParamRequired = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        String originalResourceParam = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a305289eac1084c00fe00394ce8332866">AUTHORIZATION_CODE</a>.equals(grantType)) {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            originalResourceParam = context.code().getResource();</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            originalResourceParamRequired = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#ac397104e6a1b5e35fa9dfba5702fce49">REFRESH_TOKEN</a>.equals(grantType)) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            originalResourceParam = (String) context.requestRefreshToken().getOtherClaims().get(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a98a2ba6b60d83319a67e7bce7858ec3f">RESOURCE</a>);</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            originalResourceParamRequired = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        <span class="keywordflow">if</span> (originalResourceParam == <span class="keyword">null</span> &amp;&amp; requestedResource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        }</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <span class="keywordflow">if</span> (originalResourceParamRequired) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordflow">if</span> (originalResourceParam == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d8a/a39373.html">TokenInterceptorException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad90dd78b68acc7fc04cb663bc9b3d1b8">INVALID_TARGET</a>, <a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#abbd6974ee037e373c3e1633d1c9928c0">ERROR_NOT_MATCHING</a>);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;            <span class="keywordflow">if</span> (requestedResource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;                requestedResource = originalResourceParam;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!requestedResource.equals(originalResourceParam)){</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d8a/a39373.html">TokenInterceptorException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad90dd78b68acc7fc04cb663bc9b3d1b8">INVALID_TARGET</a>, <a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#abbd6974ee037e373c3e1633d1c9928c0">ERROR_NOT_MATCHING</a>);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        String audienceToSet;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../db/d59/a39361.html#ac386fec6e8453341f60315cfd29ea635">isClientUrn</a>(requestedResource)) {</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;            audienceToSet = <a class="code" href="../../db/d59/a39361.html#ad6856c1556abf3ea7ed8a7441e7e3c7b">findAudienceByClientUrn</a>(requestedResource, context.accessToken().getAudience());</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            audienceToSet = <a class="code" href="../../db/d59/a39361.html#a16851f004a9cae8439b26ec15cdb821d">findAudienceByClientAttribute</a>(requestedResource, context.accessToken().getAudience());</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <span class="keywordflow">if</span> (audienceToSet == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../dc/d8a/a39373.html">TokenInterceptorException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#ad90dd78b68acc7fc04cb663bc9b3d1b8">INVALID_TARGET</a>, <a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#a48193206895a7285db2d1923089e0e8c">ERROR_INVALID_RESOURCE</a>);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        context.refreshToken().getOtherClaims().put(<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a98a2ba6b60d83319a67e7bce7858ec3f">RESOURCE</a>, requestedResource);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        context.accessToken().audience(audienceToSet);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#ac386fec6e8453341f60315cfd29ea635">   70</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../db/d59/a39361.html#ac386fec6e8453341f60315cfd29ea635">isClientUrn</a>(String resource) {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> resource.startsWith(<a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#a04eb117488ba3d08ce5d245799af0933">URN_CLIENT_PREFIX</a>);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#ad6856c1556abf3ea7ed8a7441e7e3c7b">   74</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../db/d59/a39361.html#ad6856c1556abf3ea7ed8a7441e7e3c7b">findAudienceByClientUrn</a>(String resource, String[] audience) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        String requestedClientId = resource.substring(<a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#a04eb117488ba3d08ce5d245799af0933">URN_CLIENT_PREFIX</a>.length());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../db/d59/a39361.html#a9d50e81f68e0d986ddc7e5859aefcedf">find</a>(requestedClientId, audience);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;    }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#a16851f004a9cae8439b26ec15cdb821d">   79</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../db/d59/a39361.html#a16851f004a9cae8439b26ec15cdb821d">findAudienceByClientAttribute</a>(String resource, String[] audience) {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        <span class="keywordflow">for</span> (String a : audience) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client = <a class="code" href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">session</a>.<a class="code" href="../../dd/dde/a31989.html#aa0abdacb5a2dce4ee0dc38023f15a1ed">clients</a>().<a class="code" href="../../d0/d95/a32485.html#afcb0c89d5459c9a44a05821922a6b65d">getClientByClientId</a>(<a class="code" href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">getRealm</a>(), a);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <span class="keywordflow">if</span> (client != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                String clientResourceUrl = client.<a class="code" href="../../d4/d9a/a31761.html#a6c28cfeb9b3a73cf1bb5b576c12f8a13">getAttribute</a>(<a class="code" href="../../d7/dc5/a17985.html#df/d62/a39357">ResourceIndicatorConstants</a>.<a class="code" href="../../d7/dc5/a17985.html#ac585251b37bdf3b8ccf373ee792232db">CLIENT_RESOURCE_URL_ATTRIBUTE</a>);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                <span class="keywordflow">if</span> (resource.equals(clientResourceUrl)) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                    <span class="keywordflow">return</span> resource;</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../db/d59/a39361.html#a9d50e81f68e0d986ddc7e5859aefcedf">   92</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../db/d59/a39361.html#a9d50e81f68e0d986ddc7e5859aefcedf">find</a>(String search, String[] array) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">for</span> (String a : array) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            <span class="keywordflow">if</span> (a.equals(search)) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                <span class="keywordflow">return</span> a;</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        }</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    }</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160; </div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;}</div>
+<div class="ttc" id="aa17985_html_a04eb117488ba3d08ce5d245799af0933"><div class="ttname"><a href="../../d7/dc5/a17985.html#a04eb117488ba3d08ce5d245799af0933">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorConstants.URN_CLIENT_PREFIX</a></div><div class="ttdeci">String URN_CLIENT_PREFIX</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d33/a12941_source.html#l00006">ResourceIndicatorConstants.java:6</a></div></div>
+<div class="ttc" id="aa17985_html_a48193206895a7285db2d1923089e0e8c"><div class="ttname"><a href="../../d7/dc5/a17985.html#a48193206895a7285db2d1923089e0e8c">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorConstants.ERROR_INVALID_RESOURCE</a></div><div class="ttdeci">String ERROR_INVALID_RESOURCE</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d33/a12941_source.html#l00005">ResourceIndicatorConstants.java:5</a></div></div>
+<div class="ttc" id="aa17985_html_abbd6974ee037e373c3e1633d1c9928c0"><div class="ttname"><a href="../../d7/dc5/a17985.html#abbd6974ee037e373c3e1633d1c9928c0">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorConstants.ERROR_NOT_MATCHING</a></div><div class="ttdeci">String ERROR_NOT_MATCHING</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d33/a12941_source.html#l00004">ResourceIndicatorConstants.java:4</a></div></div>
+<div class="ttc" id="aa17985_html_ac585251b37bdf3b8ccf373ee792232db"><div class="ttname"><a href="../../d7/dc5/a17985.html#ac585251b37bdf3b8ccf373ee792232db">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorConstants.CLIENT_RESOURCE_URL_ATTRIBUTE</a></div><div class="ttdeci">String CLIENT_RESOURCE_URL_ATTRIBUTE</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d33/a12941_source.html#l00007">ResourceIndicatorConstants.java:7</a></div></div>
+<div class="ttc" id="aa17985_html_df/d62/a39357"><div class="ttname"><a href="../../d7/dc5/a17985.html#df/d62/a39357">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorConstants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d33/a12941_source.html#l00003">ResourceIndicatorConstants.java:3</a></div></div>
+<div class="ttc" id="aa17986_html_ac31181145f40a6681997799280110cd1"><div class="ttname"><a href="../../da/ddf/a17986.html#ac31181145f40a6681997799280110cd1">org.keycloak.protocol.oidc.token.TokenPostProcessorContext</a></div><div class="ttdeci">record TokenPostProcessorContext(OAuth2Code code, RefreshToken requestRefreshToken, RefreshToken refreshToken, AccessToken accessToken, ClientSessionContext clientSessionCtx)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d95/a12962_source.html#l00008">TokenPostProcessorContext.java:8</a></div></div>
+<div class="ttc" id="aa20501_html"><div class="ttname"><a href="../../da/db7/a20501.html">org.keycloak.OAuth2Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00027">OAuth2Constants.java:27</a></div></div>
+<div class="ttc" id="aa20501_html_a305289eac1084c00fe00394ce8332866"><div class="ttname"><a href="../../da/db7/a20501.html#a305289eac1084c00fe00394ce8332866">org.keycloak.OAuth2Constants.AUTHORIZATION_CODE</a></div><div class="ttdeci">String AUTHORIZATION_CODE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00069">OAuth2Constants.java:69</a></div></div>
+<div class="ttc" id="aa20501_html_a98a2ba6b60d83319a67e7bce7858ec3f"><div class="ttname"><a href="../../da/db7/a20501.html#a98a2ba6b60d83319a67e7bce7858ec3f">org.keycloak.OAuth2Constants.RESOURCE</a></div><div class="ttdeci">String RESOURCE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00129">OAuth2Constants.java:129</a></div></div>
+<div class="ttc" id="aa20501_html_ac397104e6a1b5e35fa9dfba5702fce49"><div class="ttname"><a href="../../da/db7/a20501.html#ac397104e6a1b5e35fa9dfba5702fce49">org.keycloak.OAuth2Constants.REFRESH_TOKEN</a></div><div class="ttdeci">String REFRESH_TOKEN</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00065">OAuth2Constants.java:65</a></div></div>
+<div class="ttc" id="aa20505_html"><div class="ttname"><a href="../../d2/dd5/a20505.html">org.keycloak.OAuthErrorException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00024">OAuthErrorException.java:24</a></div></div>
+<div class="ttc" id="aa20505_html_ad90dd78b68acc7fc04cb663bc9b3d1b8"><div class="ttname"><a href="../../d2/dd5/a20505.html#ad90dd78b68acc7fc04cb663bc9b3d1b8">org.keycloak.OAuthErrorException.INVALID_TARGET</a></div><div class="ttdeci">static final String INVALID_TARGET</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00064">OAuthErrorException.java:64</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_a6c28cfeb9b3a73cf1bb5b576c12f8a13"><div class="ttname"><a href="../../d4/d9a/a31761.html#a6c28cfeb9b3a73cf1bb5b576c12f8a13">org.keycloak.models.ClientModel.getAttribute</a></div><div class="ttdeci">String getAttribute(String name)</div></div>
+<div class="ttc" id="aa31985_html_a65f96abac3301140a4a6b6eab3931595"><div class="ttname"><a href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">org.keycloak.models.KeycloakContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aa0abdacb5a2dce4ee0dc38023f15a1ed"><div class="ttname"><a href="../../dd/dde/a31989.html#aa0abdacb5a2dce4ee0dc38023f15a1ed">org.keycloak.models.KeycloakSession.clients</a></div><div class="ttdeci">ClientProvider clients()</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32485_html_afcb0c89d5459c9a44a05821922a6b65d"><div class="ttname"><a href="../../d0/d95/a32485.html#afcb0c89d5459c9a44a05821922a6b65d">org.keycloak.storage.client.ClientLookupProvider.getClientByClientId</a></div><div class="ttdeci">ClientModel getClientByClientId(RealmModel realm, String clientId)</div></div>
+<div class="ttc" id="aa33989_html"><div class="ttname"><a href="../../d8/dfe/a33989.html">org.keycloak.models.Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d95/a68603_source.html#l00031">Constants.java:31</a></div></div>
+<div class="ttc" id="aa33989_html_a039ded6b0ee1b3025245f99b72e3d4fd"><div class="ttname"><a href="../../d8/dfe/a33989.html#a039ded6b0ee1b3025245f99b72e3d4fd">org.keycloak.models.Constants.GRANT_TYPE</a></div><div class="ttdeci">static final String GRANT_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d95/a68603_source.html#l00223">Constants.java:223</a></div></div>
+<div class="ttc" id="aa39361_html"><div class="ttname"><a href="../../db/d59/a39361.html">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00012">ResourceIndicatorsPostProcessor.java:12</a></div></div>
+<div class="ttc" id="aa39361_html_a16851f004a9cae8439b26ec15cdb821d"><div class="ttname"><a href="../../db/d59/a39361.html#a16851f004a9cae8439b26ec15cdb821d">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.findAudienceByClientAttribute</a></div><div class="ttdeci">String findAudienceByClientAttribute(String resource, String[] audience)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00079">ResourceIndicatorsPostProcessor.java:79</a></div></div>
+<div class="ttc" id="aa39361_html_a7246377ba4b9c7636eefe60644bddeff"><div class="ttname"><a href="../../db/d59/a39361.html#a7246377ba4b9c7636eefe60644bddeff">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.ResourceIndicatorsPostProcessor</a></div><div class="ttdeci">ResourceIndicatorsPostProcessor(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00016">ResourceIndicatorsPostProcessor.java:16</a></div></div>
+<div class="ttc" id="aa39361_html_a7d5aa83a72a97fe392c0e70fbffc1007"><div class="ttname"><a href="../../db/d59/a39361.html#a7d5aa83a72a97fe392c0e70fbffc1007">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00014">ResourceIndicatorsPostProcessor.java:14</a></div></div>
+<div class="ttc" id="aa39361_html_a9d50e81f68e0d986ddc7e5859aefcedf"><div class="ttname"><a href="../../db/d59/a39361.html#a9d50e81f68e0d986ddc7e5859aefcedf">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.find</a></div><div class="ttdeci">String find(String search, String[] array)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00092">ResourceIndicatorsPostProcessor.java:92</a></div></div>
+<div class="ttc" id="aa39361_html_ac386fec6e8453341f60315cfd29ea635"><div class="ttname"><a href="../../db/d59/a39361.html#ac386fec6e8453341f60315cfd29ea635">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.isClientUrn</a></div><div class="ttdeci">boolean isClientUrn(String resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00070">ResourceIndicatorsPostProcessor.java:70</a></div></div>
+<div class="ttc" id="aa39361_html_ad6856c1556abf3ea7ed8a7441e7e3c7b"><div class="ttname"><a href="../../db/d59/a39361.html#ad6856c1556abf3ea7ed8a7441e7e3c7b">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.findAudienceByClientUrn</a></div><div class="ttdeci">String findAudienceByClientUrn(String resource, String[] audience)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00074">ResourceIndicatorsPostProcessor.java:74</a></div></div>
+<div class="ttc" id="aa39361_html_aecac0220d961762dbaf84b31f1ebc1cf"><div class="ttname"><a href="../../db/d59/a39361.html#aecac0220d961762dbaf84b31f1ebc1cf">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorsPostProcessor.process</a></div><div class="ttdeci">void process(TokenPostProcessorContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dfc/a12944_source.html#l00021">ResourceIndicatorsPostProcessor.java:21</a></div></div>
+<div class="ttc" id="aa39369_html"><div class="ttname"><a href="../../d7/d46/a39369.html">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorValidation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d97/a12950_source.html#l00007">ResourceIndicatorValidation.java:7</a></div></div>
+<div class="ttc" id="aa39369_html_ab9fc748b16fdfc34a020ef7390d2ca08"><div class="ttname"><a href="../../d7/d46/a39369.html#ab9fc748b16fdfc34a020ef7390d2ca08">org.keycloak.protocol.oidc.resourceindicators.ResourceIndicatorValidation.isValidResourceIndicator</a></div><div class="ttdeci">static boolean isValidResourceIndicator(String resourceIndicator)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d97/a12950_source.html#l00014">ResourceIndicatorValidation.java:14</a></div></div>
+<div class="ttc" id="aa39373_html"><div class="ttname"><a href="../../dc/d8a/a39373.html">org.keycloak.protocol.oidc.token.TokenInterceptorException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d5c/a12953_source.html#l00003">TokenInterceptorException.java:3</a></div></div>
+<div class="ttc" id="aa39381_html"><div class="ttname"><a href="../../de/d75/a39381.html">org.keycloak.protocol.oidc.token.TokenPostProcessor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/df1/a12959_source.html#l00005">TokenPostProcessor.java:5</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_49ba866aadf72ae25b2211813190aae3.html">protocol</a></li><li class="navelem"><a class="el" href="../../dir_70998d9a93277817864baa2b0f464f62.html">oidc</a></li><li class="navelem"><a class="el" href="../../dir_3141750438285eed22754b78c5700e9e.html">resourceindicators</a></li><li class="navelem"><a class="el" href="../../d1/dfc/a12944.html">ResourceIndicatorsPostProcessor.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

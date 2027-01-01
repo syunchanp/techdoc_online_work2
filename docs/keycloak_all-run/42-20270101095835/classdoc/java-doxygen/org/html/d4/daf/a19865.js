@@ -1,0 +1,45 @@
+var a19865 =
+[
+    [ "Feature", "da/d8e/a19869.html", "da/d8e/a19869" ],
+    [ "FeatureUpdatePolicy", "d4/daf/a19865.html#da/dd9/a19881", [
+      [ "ROLLING", "d4/daf/a19865.html#ababca18eba58965fe19a45bad5f12a57", null ],
+      [ "ROLLING_NO_UPGRADE", "d4/daf/a19865.html#a02ed01c6122dadc00a8acef6258c23c0", null ],
+      [ "SHUTDOWN", "d4/daf/a19865.html#ac7e9761cbd23f851ea0e45444987a32b", null ]
+    ] ],
+    [ "ProfileName", "d4/daf/a19865.html#d9/d3e/a19877", [
+      [ "DEFAULT", "d4/daf/a19865.html#acd48f0e9ae567e391dc37e54caf21fcd", null ],
+      [ "PREVIEW", "d4/daf/a19865.html#a8b53b4c04c65c5ac711442a79dff0b60", null ]
+    ] ],
+    [ "Profile", "d4/daf/a19865.html#ab225de82cafcb095cce98077115b288b", null ],
+    [ "configure", "d4/daf/a19865.html#afcdcbbcaaddfbe3b66026d140d6c3bda", null ],
+    [ "defaults", "d4/daf/a19865.html#a7a2294cef04a3d2ebb9f07c1f530b08a", null ],
+    [ "getAllFeatures", "d4/daf/a19865.html#a2f5ee5c1baa96a6dbf32fafc4f0142d2", null ],
+    [ "getAllUnversionedFeatureNames", "d4/daf/a19865.html#a8ca29053d638954e3626b87542f7230e", null ],
+    [ "getDeprecatedFeatures", "d4/daf/a19865.html#a0f95c13d7d9317c84a68922b70e09292", null ],
+    [ "getDisableableUnversionedFeatureNames", "d4/daf/a19865.html#a9f906fd5e1aaff5ac74218cd38aee80c", null ],
+    [ "getDisabledFeatures", "d4/daf/a19865.html#a1d1f2eaa33f1214d3878e9b08cea5e83", null ],
+    [ "getEnabledFeatures", "d4/daf/a19865.html#ab9352d3168f7e10670c9e50391dcda20", null ],
+    [ "getExperimentalFeatures", "d4/daf/a19865.html#a1fd1784d0b7c376502bc52f13943530e", null ],
+    [ "getFeatureConfig", "d4/daf/a19865.html#a5fdc7bf32e7e15a8f7b88a2adf0339cf", null ],
+    [ "getFeatures", "d4/daf/a19865.html#ae97e45108a9d042a0faa75c2fcdc1dfa", null ],
+    [ "getFeatures", "d4/daf/a19865.html#a50b10f7b65a44f947ac655203d4d9157", null ],
+    [ "getFeatureVersions", "d4/daf/a19865.html#a94ef84c0e22e974b30334d1a2dc94e29", null ],
+    [ "getInstance", "d4/daf/a19865.html#a4af04b6ff6ec7a756bf63eae9e47e917", null ],
+    [ "getName", "d4/daf/a19865.html#a801ee50b254a088ef8c506c8929dd24e", null ],
+    [ "getOrderedFeatures", "d4/daf/a19865.html#a897b89462db11563712bb7236b88d440", null ],
+    [ "getPreviewFeatures", "d4/daf/a19865.html#a92263f172e3e6c3600e38170a4984c7d", null ],
+    [ "init", "d4/daf/a19865.html#ae896510210f1c409a3d7bef3a291f891", null ],
+    [ "isAnyVersionOfFeatureEnabled", "d4/daf/a19865.html#a5ee847ff2769f359528129edc2ebdb0d", null ],
+    [ "isEnabledByDefault", "d4/daf/a19865.html#aa78ad3fd76136f9ee2dcb6175bfd9b53", null ],
+    [ "isFeatureEnabled", "d4/daf/a19865.html#a1ff6426b52b3c604373e733024cc80f7", null ],
+    [ "logUnsupportedFeatures", "d4/daf/a19865.html#a8e837cc375852167c5244074242366c3", null ],
+    [ "logUnsupportedFeatures", "d4/daf/a19865.html#a824a27b3d1fb5489cc182fa436f218eb", null ],
+    [ "reset", "d4/daf/a19865.html#a051cad4b239d4dc69dbe0ed001a930e7", null ],
+    [ "verifyConfig", "d4/daf/a19865.html#a28cc83cf9f052e51e9af9ac696d9b0a8", null ],
+    [ "CURRENT", "d4/daf/a19865.html#a3e3df7d36a52c8bd0ec19d67c4072289", null ],
+    [ "ESSENTIAL_FEATURES", "d4/daf/a19865.html#ad0c0ea68e5fce1c457f17da0f688b38f", null ],
+    [ "FEATURES", "d4/daf/a19865.html#a5cc517525c024f4ed86d736ba10912cb", null ],
+    [ "features", "d4/daf/a19865.html#af68784f0b8583fdfe31da768e2870776", null ],
+    [ "logger", "d4/daf/a19865.html#a7f7162dea6534b18078a4f1ecf7e1356", null ],
+    [ "profileName", "d4/daf/a19865.html#acff0e5f8dfbb45f39bcef8f89bdcc15c", null ]
+];

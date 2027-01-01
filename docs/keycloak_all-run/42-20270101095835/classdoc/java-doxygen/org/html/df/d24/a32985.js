@@ -1,0 +1,26 @@
+var a32985 =
+[
+    [ "FilterOption", "d2/dd5/a32989.html", "d2/dd5/a32989" ],
+    [ "getAttribute", "df/d24/a32985.html#ae2f666babb184f32e89bc5c0e550459c", null ],
+    [ "getAttributes", "df/d24/a32985.html#a5c2720aace392102cfba41ef3586d63f", null ],
+    [ "getDisplayName", "df/d24/a32985.html#ab94716aed98d8333a8109dd8aa965dfa", null ],
+    [ "getIconUri", "df/d24/a32985.html#afae7e5870a8b9be231022ca189f2d929", null ],
+    [ "getId", "df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f", null ],
+    [ "getName", "df/d24/a32985.html#ab741b55150eea55e25998f213f746bf7", null ],
+    [ "getOwner", "df/d24/a32985.html#a4075dc3ef7cf7059ee60f80a614d897f", null ],
+    [ "getResourceServer", "df/d24/a32985.html#a7b982ca727c6390abdda0dd39b4e983f", null ],
+    [ "getScopes", "df/d24/a32985.html#ad3489e66f97dd8822a97d95b1546644d", null ],
+    [ "getSingleAttribute", "df/d24/a32985.html#a910256de1d17edb37af3dbe7352dbbb5", null ],
+    [ "getType", "df/d24/a32985.html#a63715a7381fa61699247a521daeed08e", null ],
+    [ "getUris", "df/d24/a32985.html#ab31b8beff49c9abb50604c96f50c34e9", null ],
+    [ "isOwnerManagedAccess", "df/d24/a32985.html#a5a3cda590be22ff6116d0e9c3edd251b", null ],
+    [ "removeAttribute", "df/d24/a32985.html#a65b4f963bbe47f114274b9b4a933626c", null ],
+    [ "setAttribute", "df/d24/a32985.html#a8269c10386d4b194435c6cba2923863f", null ],
+    [ "setDisplayName", "df/d24/a32985.html#a025e87c8f8bd24b04b73d2a999e2fbbc", null ],
+    [ "setIconUri", "df/d24/a32985.html#a34528e26687d8f4656c8620698beea52", null ],
+    [ "setName", "df/d24/a32985.html#ae2e6668b484473e93476a83eb93fd98c", null ],
+    [ "setOwnerManagedAccess", "df/d24/a32985.html#a87888b19a3d6a59d3b1ec5fbd9c317ae", null ],
+    [ "setType", "df/d24/a32985.html#ac14cdee5f19b259a9eecd16ae326ff6f", null ],
+    [ "updateScopes", "df/d24/a32985.html#a67431332fe468f4b689ec6133a88166e", null ],
+    [ "updateUris", "df/d24/a32985.html#ae12a84ad231645f0273b11de297a9d7f", null ]
+];

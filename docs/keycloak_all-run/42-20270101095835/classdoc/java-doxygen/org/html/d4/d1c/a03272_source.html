@@ -1,0 +1,377 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/infinispan/src/main/java/org/keycloak/jgroups/certificates/CertificateReloadManager.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d4/d1c/a03272_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">CertificateReloadManager.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d4/d1c/a03272.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2025 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d3/d77/a17546.html">   18</a></span>&#160;<span class="keyword">package </span>org.keycloak.jgroups.certificates;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.lang.invoke.MethodHandles;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.time.Duration;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.concurrent.ScheduledExecutorService;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.concurrent.ScheduledFuture;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.concurrent.TimeUnit;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.concurrent.locks.ReentrantLock;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.KeycloakModelUtils;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.spi.infinispan.JGroupsCertificateProvider;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.infinispan.commons.api.Lifecycle;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.infinispan.factories.KnownComponentNames;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.infinispan.factories.annotations.ComponentName;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.infinispan.factories.annotations.Inject;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.infinispan.factories.annotations.Start;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.infinispan.factories.annotations.Stop;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.infinispan.factories.scopes.Scope;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.infinispan.factories.scopes.Scopes;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.infinispan.manager.EmbeddedCacheManager;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.infinispan.notifications.Listener;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.infinispan.notifications.cachemanagerlistener.CacheManagerNotifier;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> org.infinispan.notifications.cachemanagerlistener.annotation.Merged;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> org.infinispan.notifications.cachemanagerlistener.annotation.ViewChanged;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> org.infinispan.notifications.cachemanagerlistener.event.ViewChangedEvent;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> org.infinispan.remoting.transport.Address;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">import</span> org.infinispan.util.concurrent.BlockingManager;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;@Scope(Scopes.GLOBAL)</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;@Listener</div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html">   68</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/d38/a24353.html">CertificateReloadManager</a> <span class="keyword">implements</span> Lifecycle {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">   70</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a> = Logger.getLogger(MethodHandles.lookup().lookupClass());</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a41de9888c83d0013e03740e5bd59944f">   71</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Duration <a class="code" href="../../d6/d38/a24353.html#a41de9888c83d0013e03740e5bd59944f">RETRY_WAIT_TIME</a> = Duration.ofMinutes(1);</div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ab25091887be1e4093a2ec15edfc7fb87">   72</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Duration <a class="code" href="../../d6/d38/a24353.html#ab25091887be1e4093a2ec15edfc7fb87">BOOT_PERIOD</a> = Duration.ofMillis(500);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">   74</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>;</div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">   75</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d6/d38/a24353.html#aecf4a1d84e476bb007870be4a448e683">AutoCloseableLock</a> <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>;</div>
+<div class="line"><a name="l00076"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">   76</a></span>&#160;    <span class="keyword">private</span> ScheduledFuture&lt;?&gt; <a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a>;</div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">   77</a></span>&#160;    <span class="keyword">private</span> ScheduledFuture&lt;?&gt; <a class="code" href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">bootFuture</a>;</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#aed90d3e61d816df695211ede8f44577c">   79</a></span>&#160;    @Inject EmbeddedCacheManager <a class="code" href="../../d6/d38/a24353.html#aed90d3e61d816df695211ede8f44577c">cacheManager</a>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ab83f2221417945309bdaf643fbaacf77">   80</a></span>&#160;    @Inject CacheManagerNotifier <a class="code" href="../../d6/d38/a24353.html#ab83f2221417945309bdaf643fbaacf77">notifier</a>;</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ae515bafce5973118d90ba79d6c706d79">   81</a></span>&#160;    @Inject BlockingManager <a class="code" href="../../d6/d38/a24353.html#ae515bafce5973118d90ba79d6c706d79">blockingManager</a>;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    @ComponentName(KnownComponentNames.EXPIRATION_SCHEDULED_EXECUTOR)</div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#afeb4ff2e8659ea619627a9faf0cbb601">   83</a></span>&#160;    @Inject ScheduledExecutorService <a class="code" href="../../d6/d38/a24353.html#afeb4ff2e8659ea619627a9faf0cbb601">scheduledExecutorService</a>;</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a939578aa62c6886685f9bfc5709d80c1">   85</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d38/a24353.html#a939578aa62c6886685f9bfc5709d80c1">CertificateReloadManager</a>(<a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>) {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        this.sessionFactory = <a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a> = <span class="keyword">new</span> <a class="code" href="../../d6/d38/a24353.html#aecf4a1d84e476bb007870be4a448e683">AutoCloseableLock</a>(<span class="keyword">new</span> ReentrantLock());</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    @Start</div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ab1ea3db689ffeddafdd17fa8bde25e44">   92</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#ab1ea3db689ffeddafdd17fa8bde25e44">start</a>() {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.info(<span class="stringliteral">&quot;Starting JGroups certificate reload manager&quot;</span>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ab83f2221417945309bdaf643fbaacf77">notifier</a>.addListener(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a0ece6537069abce2b066cfd9f408fe82">scheduleNextRotation</a>();</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">try</span>(<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="comment">// It is invoked before JGroups starts; it schedules a fast pace reload of the certificate.</span></div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;            <span class="comment">// It is canceled when it gets a view from JGroups.</span></div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <span class="comment">// This is here to prevent the case when a node joins during a rotation process.</span></div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">bootFuture</a> = <a class="code" href="../../d6/d38/a24353.html#afeb4ff2e8659ea619627a9faf0cbb601">scheduledExecutorService</a>.scheduleAtFixedRate(() -&gt; <a class="code" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">runBlocking</a>(this::bootReload, <span class="stringliteral">&quot;boot-reload&quot;</span>), <a class="code" href="../../d6/d38/a24353.html#ab25091887be1e4093a2ec15edfc7fb87">BOOT_PERIOD</a>.toMillis(), <a class="code" href="../../d6/d38/a24353.html#ab25091887be1e4093a2ec15edfc7fb87">BOOT_PERIOD</a>.toMillis(), TimeUnit.MILLISECONDS);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;    @Override</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    @Stop</div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#aaaac73249fc2dd85a9d3608e3edae9f9">  109</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#aaaac73249fc2dd85a9d3608e3edae9f9">stop</a>() {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.info(<span class="stringliteral">&quot;Stopping JGroups certificate reload manager&quot;</span>);</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ab83f2221417945309bdaf643fbaacf77">notifier</a>.removeListener(<span class="keyword">this</span>);</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;            }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a>.cancel(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a980d28d626c30bcd453cc94cf59ef7e2">  124</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a980d28d626c30bcd453cc94cf59ef7e2">rotateCertificate</a>() {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.info(<span class="stringliteral">&quot;Rotating JGroups certificate&quot;</span>);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a3a9f35fd0fd6ff8fe96c36ef4d4814fc">runJobInTransaction</a>(<a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>, <a class="code" href="../../d6/d38/a24353.html#a2dd4c0d058a8fc1e1fcd29e30c6d5782">CertificateReloadManager::replaceCertificateInTransaction</a>);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#aeec96c3ced9a91548288958e6713907b">sendReloadNotification</a>();</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;        } <span class="keywordflow">catch</span> (RuntimeException e) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.warn(<span class="stringliteral">&quot;Failed to rotate JGroups certificate&quot;</span>, e);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#ad1f12ab5eb7edb111349ddbd149752b9">retry</a>(this::rotateCertificate, <span class="stringliteral">&quot;retry-rotate&quot;</span>);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00139"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a0dbe0ced8b119a8afb33769ab2d219df">  139</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a0dbe0ced8b119a8afb33769ab2d219df">reloadCertificate</a>() {</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.info(<span class="stringliteral">&quot;Reloading JGroups Certificate&quot;</span>);</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">bootFuture</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                <a class="code" href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">bootFuture</a>.cancel(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;                <a class="code" href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">bootFuture</a> = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;            <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a3a9f35fd0fd6ff8fe96c36ef4d4814fc">runJobInTransaction</a>(<a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>, <a class="code" href="../../d6/d38/a24353.html#a44f668e866d6566c1eaaa5b69dc6db5c">CertificateReloadManager::loadCertificateInTransaction</a>);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        } <span class="keywordflow">catch</span> (RuntimeException e) {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.warn(<span class="stringliteral">&quot;Failed to reload JGroups certificate&quot;</span>, e);</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#ad1f12ab5eb7edb111349ddbd149752b9">retry</a>(this::reloadCertificate, <span class="stringliteral">&quot;retry-reload&quot;</span>);</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        } <span class="keywordflow">finally</span> {</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a0ece6537069abce2b066cfd9f408fe82">scheduleNextRotation</a>();</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        }</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;    }</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160; </div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;    @ViewChanged</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    @Merged</div>
+<div class="line"><a name="l00158"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ab732b56d3cd45b747bcda87ec5f177ff">  158</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#ab732b56d3cd45b747bcda87ec5f177ff">onViewChanged</a>(ViewChangedEvent event) {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.debug(<span class="stringliteral">&quot;On view changed&quot;</span>);</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        <span class="comment">// probably a waste to reload, but if we have a partition, we reload the most recent certificate stored.</span></div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">runBlocking</a>(this::reloadCertificate, <span class="stringliteral">&quot;on-view-changed&quot;</span>);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;    }</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;    <span class="comment">// testing purpose</span></div>
+<div class="line"><a name="l00165"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a28899c39a36c9d8135bdc580e4abc9a4">  165</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d38/a24353.html#a28899c39a36c9d8135bdc580e4abc9a4">isCoordinator</a>() {</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d38/a24353.html#aed90d3e61d816df695211ede8f44577c">cacheManager</a>.isCoordinator();</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;    }</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160; </div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;    <span class="comment">// testing purpose</span></div>
+<div class="line"><a name="l00170"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a6aa83d35400e870c03f8ecfb56fb94e0">  170</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/d38/a24353.html#a6aa83d35400e870c03f8ecfb56fb94e0">hasRotationTask</a>() {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a> != <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        }</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;    }</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160; </div>
+<div class="line"><a name="l00177"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a68e42688008e6147242d8e2a21e13e5c">  177</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a68e42688008e6147242d8e2a21e13e5c">bootReload</a>() {</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.debug(<span class="stringliteral">&quot;[Boot] reloading certificate.&quot;</span>);</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a3a9f35fd0fd6ff8fe96c36ef4d4814fc">runJobInTransaction</a>(<a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>, <a class="code" href="../../d6/d38/a24353.html#a44f668e866d6566c1eaaa5b69dc6db5c">CertificateReloadManager::loadCertificateInTransaction</a>);</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;        } <span class="keywordflow">catch</span> (RuntimeException e) {</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.warn(<span class="stringliteral">&quot;Exception on boot reload cycle. Ignoring it.&quot;</span>, e);</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;        }</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;    }</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160; </div>
+<div class="line"><a name="l00187"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a8c7101e5bf31dc93735a47ccb7b23688">  187</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a8c7101e5bf31dc93735a47ccb7b23688">onCertificateReloadResponse</a>(Address address, Void unused, Throwable throwable) {</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        <span class="keywordflow">if</span> (throwable != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.warnf(throwable, <span class="stringliteral">&quot;Node %s failed to handle JGroups certificate reload notification.&quot;</span>, address);</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#ad1f12ab5eb7edb111349ddbd149752b9">retry</a>(() -&gt; <a class="code" href="../../d6/d38/a24353.html#aeec96c3ced9a91548288958e6713907b">sendReloadNotification</a>(address), <span class="stringliteral">&quot;retry-notification&quot;</span>);</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;        }</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;    }</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160; </div>
+<div class="line"><a name="l00194"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a0ece6537069abce2b066cfd9f408fe82">  194</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a0ece6537069abce2b066cfd9f408fe82">scheduleNextRotation</a>() {</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>.lock();</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="keywordflow">try</span> (<a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>) {</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;                <a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a>.cancel(<span class="keyword">false</span>);</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;            }</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            <span class="keywordflow">if</span> (!<a class="code" href="../../d6/d38/a24353.html#a28899c39a36c9d8135bdc580e4abc9a4">isCoordinator</a>()) {</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;            }</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160; </div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;            var delay = <a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#ab9499c8ee7a5c0d75cc24b72178abb17">runJobInTransactionWithResult</a>(<a class="code" href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">sessionFactory</a>, <a class="code" href="../../d6/d38/a24353.html#a56314a6f263744b19d1133804639d7c6">CertificateReloadManager::nextRotationDelay</a>);</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.debugf(<span class="stringliteral">&quot;Next rotation in %s&quot;</span>, delay);</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;            <span class="keywordflow">if</span> (delay.isZero()) {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;                <a class="code" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">runBlocking</a>(this::rotateCertificate, <span class="stringliteral">&quot;rotate&quot;</span>);</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;            }</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">scheduledFuture</a> = <a class="code" href="../../d6/d38/a24353.html#afeb4ff2e8659ea619627a9faf0cbb601">scheduledExecutorService</a>.schedule(() -&gt; <a class="code" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">runBlocking</a>(this::rotateCertificate, <span class="stringliteral">&quot;rotate&quot;</span>), delay.toSeconds(), TimeUnit.SECONDS);</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;        }</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;    }</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160; </div>
+<div class="line"><a name="l00214"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a2dd4c0d058a8fc1e1fcd29e30c6d5782">  214</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a2dd4c0d058a8fc1e1fcd29e30c6d5782">replaceCertificateInTransaction</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d8/d5f/a25741.html">JGroupsCertificateProvider</a>.class).rotateCertificate();</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;    }</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160; </div>
+<div class="line"><a name="l00218"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a44f668e866d6566c1eaaa5b69dc6db5c">  218</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a44f668e866d6566c1eaaa5b69dc6db5c">loadCertificateInTransaction</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;        session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d8/d5f/a25741.html">JGroupsCertificateProvider</a>.class).reloadCertificate();</div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;    }</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a56314a6f263744b19d1133804639d7c6">  222</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> Duration <a class="code" href="../../d6/d38/a24353.html#a56314a6f263744b19d1133804639d7c6">nextRotationDelay</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;        <span class="keywordflow">return</span> session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d8/d5f/a25741.html">JGroupsCertificateProvider</a>.class).nextRotation();</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;    }</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160; </div>
+<div class="line"><a name="l00226"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#aeec96c3ced9a91548288958e6713907b">  226</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#aeec96c3ced9a91548288958e6713907b">sendReloadNotification</a>() {</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#aed90d3e61d816df695211ede8f44577c">cacheManager</a>.executor()</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;                .allNodeSubmission()</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;                .submitConsumer(<a class="code" href="../../d1/d2f/a24377.html">ReloadCertificateFunction</a>.<a class="code" href="../../d1/d2f/a24377.html#a328d2511bc9c2b2ba36ce532591fc085">getInstance</a>(), this::onCertificateReloadResponse);</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;    }</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160; </div>
+<div class="line"><a name="l00232"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a3e7938b426d6b79efbb5b40d6f28f83c">  232</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a3e7938b426d6b79efbb5b40d6f28f83c">sendReloadNotification</a>(Address destination) {</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#aed90d3e61d816df695211ede8f44577c">cacheManager</a>.executor()</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;                .filterTargets(destination::equals)</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;                .submitConsumer(<a class="code" href="../../d1/d2f/a24377.html">ReloadCertificateFunction</a>.<a class="code" href="../../d1/d2f/a24377.html#a328d2511bc9c2b2ba36ce532591fc085">getInstance</a>(), this::onCertificateReloadResponse);</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;    }</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160; </div>
+<div class="line"><a name="l00241"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">  241</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">runBlocking</a>(Runnable runnable, String traceId) {</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#ae515bafce5973118d90ba79d6c706d79">blockingManager</a>.runBlocking(runnable, traceId).exceptionally(t -&gt; {</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;            <a class="code" href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">logger</a>.warnf(t, <span class="stringliteral">&quot;Unexpected failure in JGroups certificate task &#39;%s&#39;&quot;</span>, traceId);</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        });</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;    }</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160; </div>
+<div class="line"><a name="l00248"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#ad1f12ab5eb7edb111349ddbd149752b9">  248</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#ad1f12ab5eb7edb111349ddbd149752b9">retry</a>(Runnable runnable, String traceId) {</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;        <a class="code" href="../../d6/d38/a24353.html#afeb4ff2e8659ea619627a9faf0cbb601">scheduledExecutorService</a>.schedule(() -&gt; <a class="code" href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">runBlocking</a>(runnable, traceId), <a class="code" href="../../d6/d38/a24353.html#a41de9888c83d0013e03740e5bd59944f">RETRY_WAIT_TIME</a>.toSeconds(), TimeUnit.SECONDS);</div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;    }</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160; </div>
+<div class="line"><a name="l00252"></a><span class="lineno"><a class="line" href="../../d6/d38/a24353.html#aecf4a1d84e476bb007870be4a448e683">  252</a></span>&#160;    <span class="keyword">private</span> record <a class="code" href="../../d6/d38/a24353.html#aecf4a1d84e476bb007870be4a448e683">AutoCloseableLock</a>(ReentrantLock innerLock) implements AutoCloseable {</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160; </div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">lock</a>() {</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;            innerLock.lock();</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;        }</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160; </div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        @Override</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> close() {</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;            innerLock.unlock();</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;        }</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;    }</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160; </div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;}</div>
+<div class="ttc" id="aa24353_html"><div class="ttname"><a href="../../d6/d38/a24353.html">org.keycloak.jgroups.certificates.CertificateReloadManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00068">CertificateReloadManager.java:68</a></div></div>
+<div class="ttc" id="aa24353_html_a05c7960801930ca53f5c27889ff84dfd"><div class="ttname"><a href="../../d6/d38/a24353.html#a05c7960801930ca53f5c27889ff84dfd">org.keycloak.jgroups.certificates.CertificateReloadManager.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00070">CertificateReloadManager.java:70</a></div></div>
+<div class="ttc" id="aa24353_html_a0dbe0ced8b119a8afb33769ab2d219df"><div class="ttname"><a href="../../d6/d38/a24353.html#a0dbe0ced8b119a8afb33769ab2d219df">org.keycloak.jgroups.certificates.CertificateReloadManager.reloadCertificate</a></div><div class="ttdeci">void reloadCertificate()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00139">CertificateReloadManager.java:139</a></div></div>
+<div class="ttc" id="aa24353_html_a0ece6537069abce2b066cfd9f408fe82"><div class="ttname"><a href="../../d6/d38/a24353.html#a0ece6537069abce2b066cfd9f408fe82">org.keycloak.jgroups.certificates.CertificateReloadManager.scheduleNextRotation</a></div><div class="ttdeci">void scheduleNextRotation()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00194">CertificateReloadManager.java:194</a></div></div>
+<div class="ttc" id="aa24353_html_a28899c39a36c9d8135bdc580e4abc9a4"><div class="ttname"><a href="../../d6/d38/a24353.html#a28899c39a36c9d8135bdc580e4abc9a4">org.keycloak.jgroups.certificates.CertificateReloadManager.isCoordinator</a></div><div class="ttdeci">boolean isCoordinator()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00165">CertificateReloadManager.java:165</a></div></div>
+<div class="ttc" id="aa24353_html_a2dd4c0d058a8fc1e1fcd29e30c6d5782"><div class="ttname"><a href="../../d6/d38/a24353.html#a2dd4c0d058a8fc1e1fcd29e30c6d5782">org.keycloak.jgroups.certificates.CertificateReloadManager.replaceCertificateInTransaction</a></div><div class="ttdeci">static void replaceCertificateInTransaction(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00214">CertificateReloadManager.java:214</a></div></div>
+<div class="ttc" id="aa24353_html_a2f9126a5d9883cb45025570bcf036543"><div class="ttname"><a href="../../d6/d38/a24353.html#a2f9126a5d9883cb45025570bcf036543">org.keycloak.jgroups.certificates.CertificateReloadManager.bootFuture</a></div><div class="ttdeci">ScheduledFuture&lt;?&gt; bootFuture</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00077">CertificateReloadManager.java:77</a></div></div>
+<div class="ttc" id="aa24353_html_a2fe11f071f0edb66df5826dfa3886520"><div class="ttname"><a href="../../d6/d38/a24353.html#a2fe11f071f0edb66df5826dfa3886520">org.keycloak.jgroups.certificates.CertificateReloadManager.sessionFactory</a></div><div class="ttdeci">final KeycloakSessionFactory sessionFactory</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00074">CertificateReloadManager.java:74</a></div></div>
+<div class="ttc" id="aa24353_html_a3425333799f187577a252c1158e76ccd"><div class="ttname"><a href="../../d6/d38/a24353.html#a3425333799f187577a252c1158e76ccd">org.keycloak.jgroups.certificates.CertificateReloadManager.runBlocking</a></div><div class="ttdeci">void runBlocking(Runnable runnable, String traceId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00241">CertificateReloadManager.java:241</a></div></div>
+<div class="ttc" id="aa24353_html_a3e7938b426d6b79efbb5b40d6f28f83c"><div class="ttname"><a href="../../d6/d38/a24353.html#a3e7938b426d6b79efbb5b40d6f28f83c">org.keycloak.jgroups.certificates.CertificateReloadManager.sendReloadNotification</a></div><div class="ttdeci">void sendReloadNotification(Address destination)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00232">CertificateReloadManager.java:232</a></div></div>
+<div class="ttc" id="aa24353_html_a41de9888c83d0013e03740e5bd59944f"><div class="ttname"><a href="../../d6/d38/a24353.html#a41de9888c83d0013e03740e5bd59944f">org.keycloak.jgroups.certificates.CertificateReloadManager.RETRY_WAIT_TIME</a></div><div class="ttdeci">static final Duration RETRY_WAIT_TIME</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00071">CertificateReloadManager.java:71</a></div></div>
+<div class="ttc" id="aa24353_html_a44f668e866d6566c1eaaa5b69dc6db5c"><div class="ttname"><a href="../../d6/d38/a24353.html#a44f668e866d6566c1eaaa5b69dc6db5c">org.keycloak.jgroups.certificates.CertificateReloadManager.loadCertificateInTransaction</a></div><div class="ttdeci">static void loadCertificateInTransaction(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00218">CertificateReloadManager.java:218</a></div></div>
+<div class="ttc" id="aa24353_html_a56314a6f263744b19d1133804639d7c6"><div class="ttname"><a href="../../d6/d38/a24353.html#a56314a6f263744b19d1133804639d7c6">org.keycloak.jgroups.certificates.CertificateReloadManager.nextRotationDelay</a></div><div class="ttdeci">static Duration nextRotationDelay(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00222">CertificateReloadManager.java:222</a></div></div>
+<div class="ttc" id="aa24353_html_a68e42688008e6147242d8e2a21e13e5c"><div class="ttname"><a href="../../d6/d38/a24353.html#a68e42688008e6147242d8e2a21e13e5c">org.keycloak.jgroups.certificates.CertificateReloadManager.bootReload</a></div><div class="ttdeci">void bootReload()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00177">CertificateReloadManager.java:177</a></div></div>
+<div class="ttc" id="aa24353_html_a6aa83d35400e870c03f8ecfb56fb94e0"><div class="ttname"><a href="../../d6/d38/a24353.html#a6aa83d35400e870c03f8ecfb56fb94e0">org.keycloak.jgroups.certificates.CertificateReloadManager.hasRotationTask</a></div><div class="ttdeci">boolean hasRotationTask()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00170">CertificateReloadManager.java:170</a></div></div>
+<div class="ttc" id="aa24353_html_a8c7101e5bf31dc93735a47ccb7b23688"><div class="ttname"><a href="../../d6/d38/a24353.html#a8c7101e5bf31dc93735a47ccb7b23688">org.keycloak.jgroups.certificates.CertificateReloadManager.onCertificateReloadResponse</a></div><div class="ttdeci">void onCertificateReloadResponse(Address address, Void unused, Throwable throwable)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00187">CertificateReloadManager.java:187</a></div></div>
+<div class="ttc" id="aa24353_html_a939578aa62c6886685f9bfc5709d80c1"><div class="ttname"><a href="../../d6/d38/a24353.html#a939578aa62c6886685f9bfc5709d80c1">org.keycloak.jgroups.certificates.CertificateReloadManager.CertificateReloadManager</a></div><div class="ttdeci">CertificateReloadManager(KeycloakSessionFactory sessionFactory)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00085">CertificateReloadManager.java:85</a></div></div>
+<div class="ttc" id="aa24353_html_a980d28d626c30bcd453cc94cf59ef7e2"><div class="ttname"><a href="../../d6/d38/a24353.html#a980d28d626c30bcd453cc94cf59ef7e2">org.keycloak.jgroups.certificates.CertificateReloadManager.rotateCertificate</a></div><div class="ttdeci">void rotateCertificate()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00124">CertificateReloadManager.java:124</a></div></div>
+<div class="ttc" id="aa24353_html_aaaac73249fc2dd85a9d3608e3edae9f9"><div class="ttname"><a href="../../d6/d38/a24353.html#aaaac73249fc2dd85a9d3608e3edae9f9">org.keycloak.jgroups.certificates.CertificateReloadManager.stop</a></div><div class="ttdeci">void stop()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00109">CertificateReloadManager.java:109</a></div></div>
+<div class="ttc" id="aa24353_html_ab1ea3db689ffeddafdd17fa8bde25e44"><div class="ttname"><a href="../../d6/d38/a24353.html#ab1ea3db689ffeddafdd17fa8bde25e44">org.keycloak.jgroups.certificates.CertificateReloadManager.start</a></div><div class="ttdeci">void start()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00092">CertificateReloadManager.java:92</a></div></div>
+<div class="ttc" id="aa24353_html_ab25091887be1e4093a2ec15edfc7fb87"><div class="ttname"><a href="../../d6/d38/a24353.html#ab25091887be1e4093a2ec15edfc7fb87">org.keycloak.jgroups.certificates.CertificateReloadManager.BOOT_PERIOD</a></div><div class="ttdeci">static final Duration BOOT_PERIOD</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00072">CertificateReloadManager.java:72</a></div></div>
+<div class="ttc" id="aa24353_html_ab732b56d3cd45b747bcda87ec5f177ff"><div class="ttname"><a href="../../d6/d38/a24353.html#ab732b56d3cd45b747bcda87ec5f177ff">org.keycloak.jgroups.certificates.CertificateReloadManager.onViewChanged</a></div><div class="ttdeci">void onViewChanged(ViewChangedEvent event)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00158">CertificateReloadManager.java:158</a></div></div>
+<div class="ttc" id="aa24353_html_ab83f2221417945309bdaf643fbaacf77"><div class="ttname"><a href="../../d6/d38/a24353.html#ab83f2221417945309bdaf643fbaacf77">org.keycloak.jgroups.certificates.CertificateReloadManager.notifier</a></div><div class="ttdeci">CacheManagerNotifier notifier</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00080">CertificateReloadManager.java:80</a></div></div>
+<div class="ttc" id="aa24353_html_ad1f12ab5eb7edb111349ddbd149752b9"><div class="ttname"><a href="../../d6/d38/a24353.html#ad1f12ab5eb7edb111349ddbd149752b9">org.keycloak.jgroups.certificates.CertificateReloadManager.retry</a></div><div class="ttdeci">void retry(Runnable runnable, String traceId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00248">CertificateReloadManager.java:248</a></div></div>
+<div class="ttc" id="aa24353_html_ae30f3b6ff78e26e5a1de917a7cfe6b30"><div class="ttname"><a href="../../d6/d38/a24353.html#ae30f3b6ff78e26e5a1de917a7cfe6b30">org.keycloak.jgroups.certificates.CertificateReloadManager.lock</a></div><div class="ttdeci">final AutoCloseableLock lock</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00075">CertificateReloadManager.java:75</a></div></div>
+<div class="ttc" id="aa24353_html_ae515bafce5973118d90ba79d6c706d79"><div class="ttname"><a href="../../d6/d38/a24353.html#ae515bafce5973118d90ba79d6c706d79">org.keycloak.jgroups.certificates.CertificateReloadManager.blockingManager</a></div><div class="ttdeci">BlockingManager blockingManager</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00081">CertificateReloadManager.java:81</a></div></div>
+<div class="ttc" id="aa24353_html_aecf4a1d84e476bb007870be4a448e683"><div class="ttname"><a href="../../d6/d38/a24353.html#aecf4a1d84e476bb007870be4a448e683">org.keycloak.jgroups.certificates.CertificateReloadManager.AutoCloseableLock</a></div><div class="ttdeci">record AutoCloseableLock(ReentrantLock innerLock) implements AutoCloseable</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00252">CertificateReloadManager.java:252</a></div></div>
+<div class="ttc" id="aa24353_html_aed90d3e61d816df695211ede8f44577c"><div class="ttname"><a href="../../d6/d38/a24353.html#aed90d3e61d816df695211ede8f44577c">org.keycloak.jgroups.certificates.CertificateReloadManager.cacheManager</a></div><div class="ttdeci">EmbeddedCacheManager cacheManager</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00079">CertificateReloadManager.java:79</a></div></div>
+<div class="ttc" id="aa24353_html_aeec96c3ced9a91548288958e6713907b"><div class="ttname"><a href="../../d6/d38/a24353.html#aeec96c3ced9a91548288958e6713907b">org.keycloak.jgroups.certificates.CertificateReloadManager.sendReloadNotification</a></div><div class="ttdeci">void sendReloadNotification()</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00226">CertificateReloadManager.java:226</a></div></div>
+<div class="ttc" id="aa24353_html_af5eafe52946312162df330707c18a6e4"><div class="ttname"><a href="../../d6/d38/a24353.html#af5eafe52946312162df330707c18a6e4">org.keycloak.jgroups.certificates.CertificateReloadManager.scheduledFuture</a></div><div class="ttdeci">ScheduledFuture&lt;?&gt; scheduledFuture</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00076">CertificateReloadManager.java:76</a></div></div>
+<div class="ttc" id="aa24353_html_afeb4ff2e8659ea619627a9faf0cbb601"><div class="ttname"><a href="../../d6/d38/a24353.html#afeb4ff2e8659ea619627a9faf0cbb601">org.keycloak.jgroups.certificates.CertificateReloadManager.scheduledExecutorService</a></div><div class="ttdeci">ScheduledExecutorService scheduledExecutorService</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d1c/a03272_source.html#l00083">CertificateReloadManager.java:83</a></div></div>
+<div class="ttc" id="aa24377_html"><div class="ttname"><a href="../../d1/d2f/a24377.html">org.keycloak.jgroups.certificates.ReloadCertificateFunction</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d85/a03290_source.html#l00033">ReloadCertificateFunction.java:33</a></div></div>
+<div class="ttc" id="aa24377_html_a328d2511bc9c2b2ba36ce532591fc085"><div class="ttname"><a href="../../d1/d2f/a24377.html#a328d2511bc9c2b2ba36ce532591fc085">org.keycloak.jgroups.certificates.ReloadCertificateFunction.getInstance</a></div><div class="ttdeci">static ReloadCertificateFunction getInstance()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d85/a03290_source.html#l00040">ReloadCertificateFunction.java:40</a></div></div>
+<div class="ttc" id="aa25741_html"><div class="ttname"><a href="../../d8/d5f/a25741.html">org.keycloak.spi.infinispan.JGroupsCertificateProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dcc/a04250_source.html#l00037">JGroupsCertificateProvider.java:37</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa34189_html"><div class="ttname"><a href="../../da/da8/a34189.html">org.keycloak.models.utils.KeycloakModelUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00111">KeycloakModelUtils.java:111</a></div></div>
+<div class="ttc" id="aa34189_html_a3a9f35fd0fd6ff8fe96c36ef4d4814fc"><div class="ttname"><a href="../../da/da8/a34189.html#a3a9f35fd0fd6ff8fe96c36ef4d4814fc">org.keycloak.models.utils.KeycloakModelUtils.runJobInTransaction</a></div><div class="ttdeci">static void runJobInTransaction(KeycloakSessionFactory factory, KeycloakSessionTask task)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00346">KeycloakModelUtils.java:346</a></div></div>
+<div class="ttc" id="aa34189_html_ab9499c8ee7a5c0d75cc24b72178abb17"><div class="ttname"><a href="../../da/da8/a34189.html#ab9499c8ee7a5c0d75cc24b72178abb17">org.keycloak.models.utils.KeycloakModelUtils.runJobInTransactionWithResult</a></div><div class="ttdeci">static&lt; V &gt; V runJobInTransactionWithResult(KeycloakSessionFactory factory, final KeycloakSessionTaskWithResult&lt; V &gt; callable)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00449">KeycloakModelUtils.java:449</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_158a9be4d7a7e7a73a06d199c32686f9.html">infinispan</a></li><li class="navelem"><a class="el" href="../../dir_058c2c6893310d0d611793bf26f117a1.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a5d9f17e237d93d6a87b5a2f83be5698.html">main</a></li><li class="navelem"><a class="el" href="../../dir_469a193e31e736ff8ff72799913975fd.html">java</a></li><li class="navelem"><a class="el" href="../../dir_ff394452765380addf6f0ad1ca19d096.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ea08991efadbca121a6eac11566e7807.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_71d51f2d54e64cfba5a48b26bc0ebc0a.html">jgroups</a></li><li class="navelem"><a class="el" href="../../dir_6b119c64fe915612de56b8d6cf74e70d.html">certificates</a></li><li class="navelem"><a class="el" href="../../d4/d1c/a03272.html">CertificateReloadManager.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

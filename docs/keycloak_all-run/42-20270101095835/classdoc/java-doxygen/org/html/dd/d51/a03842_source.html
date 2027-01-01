@@ -1,0 +1,400 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/infinispan/src/main/java/org/keycloak/models/sessions/infinispan/changes/remote/updater/authsession/RootAuthenticationSessionUpdater.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/d51/a03842_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">RootAuthenticationSessionUpdater.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/d51/a03842.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2024 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../df/dd5/a17571.html">   17</a></span>&#160;<span class="keyword">package </span>org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Comparator;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.function.Consumer;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Base64Url;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.SecretGenerator;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.Time;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.SessionEntityUpdater;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.changes.remote.updater.Expiration;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.entities.AuthenticationSessionEntity;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.entities.RootAuthenticationSessionEntity;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> org.keycloak.models.sessions.infinispan.util.SessionTimeouts;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.AuthenticationSessionModel;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.RootAuthenticationSessionModel;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html">   43</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d9/de8/a25153.html">RootAuthenticationSessionUpdater</a> <span class="keyword">extends</span> <a class="code" href="../../d4/d4d/a25157.html">BaseUpdater</a>&lt;String, RootAuthenticationSessionEntity&gt; implements <a class="code" href="../../dc/d58/a32481.html">RootAuthenticationSessionModel</a> {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#ac963a2bf71b06755cc2ce0d46520d5ca">   45</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keyword">static</span> Comparator&lt;Map.Entry&lt;String, <a class="code" href="../../d7/da1/a25273.html">AuthenticationSessionEntity</a>&gt;&gt; <a class="code" href="../../d9/de8/a25153.html#ac963a2bf71b06755cc2ce0d46520d5ca">TIMESTAMP_COMPARATOR</a> =</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;            Comparator.comparingInt(e -&gt; e.getValue().getTimestamp());</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">   48</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> List&lt;Consumer&lt;RootAuthenticationSessionEntity&gt;&gt; <a class="code" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">changes</a>;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">   50</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">   51</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a835c7b9b5605f4fcd5389c66cc1e39c2">   54</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">int</span> <a class="code" href="../../d9/de8/a25153.html#a835c7b9b5605f4fcd5389c66cc1e39c2">authSessionsLimit</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a6886da5cbbb2764f5a483c7b9ec0fee2">   55</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d9/de8/a25153.html#a6886da5cbbb2764f5a483c7b9ec0fee2">RootAuthenticationSessionUpdater</a>(String key, <a class="code" href="../../db/d83/a25289.html">RootAuthenticationSessionEntity</a> entity, <span class="keywordtype">long</span> version, <a class="code" href="../../d4/d4d/a25157.html#d7/ddd/a25161">UpdaterState</a> <a class="code" href="../../d4/d4d/a25157.html#a3d9fe87bf8147e791c7d915b30fc8056">initialState</a>) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        super(key, entity, version, <a class="code" href="../../d4/d4d/a25157.html#a3d9fe87bf8147e791c7d915b30fc8056">initialState</a>);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">if</span> (entity == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            assert <a class="code" href="../../d4/d4d/a25157.html#a3d9fe87bf8147e791c7d915b30fc8056">initialState</a> == <a class="code" href="../../d4/d4d/a25157.html#d7/ddd/a25161">UpdaterState</a>.<a class="code" href="../../d4/d4d/a25157.html#a83a5e25f7369220cc3dd195e9e7439d3">DELETED</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <a class="code" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">changes</a> = List.of();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">changes</a> = <span class="keyword">new</span> ArrayList&lt;&gt;(4);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    }</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a076593dcb3e0145a0ddb78c044b7e485">   65</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de8/a25153.html#a076593dcb3e0145a0ddb78c044b7e485">initialize</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>, <span class="keywordtype">int</span> <a class="code" href="../../d9/de8/a25153.html#a835c7b9b5605f4fcd5389c66cc1e39c2">authSessionsLimit</a>) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        this.session = <a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        this.realm = <a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        this.authSessionsLimit = <a class="code" href="../../d9/de8/a25153.html#a835c7b9b5605f4fcd5389c66cc1e39c2">authSessionsLimit</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;    }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#acf1bebdcbaea310ee2c3511ab555f03b">   74</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/de8/a25153.html#acf1bebdcbaea310ee2c3511ab555f03b">isInitialized</a>() {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a> != <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    @Override</div>
+<div class="line"><a name="l00080"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#ae3b07286cc4b749663990e41dd59a44e">   80</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d9/de8/a25153.html#ae3b07286cc4b749663990e41dd59a44e">isUnchanged</a>() {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">changes</a>.isEmpty();</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a80ca7718118fbcc294e6763bafa608c2">   84</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d9/de8/a25153.html">RootAuthenticationSessionUpdater</a> <a class="code" href="../../d9/de8/a25153.html#a80ca7718118fbcc294e6763bafa608c2">create</a>(String key, <a class="code" href="../../db/d83/a25289.html">RootAuthenticationSessionEntity</a> entity) {</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/de8/a25153.html#a6886da5cbbb2764f5a483c7b9ec0fee2">RootAuthenticationSessionUpdater</a>(key, Objects.requireNonNull(entity), <a class="code" href="../../dd/da4/a25177.html#a00a6aeaef3b94e7221c5c5d852d2e2df">NO_VERSION</a>, <a class="code" href="../../d4/d4d/a25157.html#d7/ddd/a25161">UpdaterState</a>.<a class="code" href="../../d4/d4d/a25157.html#a8b6c025bbecf5c26db45f84097833df8">CREATED</a>);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#ac5c34c435fd89bf5925dc4cd33cc86f6">   88</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d9/de8/a25153.html">RootAuthenticationSessionUpdater</a> <a class="code" href="../../d9/de8/a25153.html#ac5c34c435fd89bf5925dc4cd33cc86f6">wrap</a>(String key, <a class="code" href="../../db/d83/a25289.html">RootAuthenticationSessionEntity</a> value, <span class="keywordtype">long</span> version) {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/de8/a25153.html#a6886da5cbbb2764f5a483c7b9ec0fee2">RootAuthenticationSessionUpdater</a>(key, Objects.requireNonNull(value), version, <a class="code" href="../../d4/d4d/a25157.html#d7/ddd/a25161">UpdaterState</a>.<a class="code" href="../../d4/d4d/a25157.html#a52c405c9de54121b12340cc7296522aa">READ</a>);</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#aadab9dc698f428021d4d996642feb68b">   92</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d9/de8/a25153.html">RootAuthenticationSessionUpdater</a> <span class="keyword">delete</span>(String key) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d9/de8/a25153.html#a6886da5cbbb2764f5a483c7b9ec0fee2">RootAuthenticationSessionUpdater</a>(key, <span class="keyword">null</span>, <a class="code" href="../../dd/da4/a25177.html#a00a6aeaef3b94e7221c5c5d852d2e2df">NO_VERSION</a>, <a class="code" href="../../d4/d4d/a25157.html#d7/ddd/a25161">UpdaterState</a>.<a class="code" href="../../d4/d4d/a25157.html#a83a5e25f7369220cc3dd195e9e7439d3">DELETED</a>);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    @Override</div>
+<div class="line"><a name="l00097"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#afff78f73094df0b0434753ed5af8e74e">   97</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d5/d12/a03851.html#a8cd165b09d7bc4958c1bec417c6d74b5">Expiration</a> <a class="code" href="../../d9/de8/a25153.html#afff78f73094df0b0434753ed5af8e74e">computeExpiration</a>() {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d5/d12/a03851.html#a8cd165b09d7bc4958c1bec417c6d74b5">Expiration</a>(</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                <a class="code" href="../../d6/d2f/a25677.html">SessionTimeouts</a>.<a class="code" href="../../d6/d2f/a25677.html#a85dc8bcdf69297c87d323e26a8dbeef9">getAuthSessionMaxIdleMS</a>(<a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>, <span class="keyword">null</span>, <a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>()),</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                <a class="code" href="../../d6/d2f/a25677.html">SessionTimeouts</a>.<a class="code" href="../../d6/d2f/a25677.html#af70be628b805ef5efb222fa9e7eb99ba">getAuthSessionLifespanMS</a>(<a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>, <span class="keyword">null</span>, <a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>()));</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;    }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    @Override</div>
+<div class="line"><a name="l00104"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a44429b07e01a59c48334e4a40bde2233">  104</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../db/d83/a25289.html">RootAuthenticationSessionEntity</a> <a class="code" href="../../d9/de8/a25153.html#a44429b07e01a59c48334e4a40bde2233">apply</a>(String ignored, <a class="code" href="../../db/d83/a25289.html">RootAuthenticationSessionEntity</a> cachedEntity) {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        assert !<a class="code" href="../../d4/d4d/a25157.html#a0b432514b85fc8bf5c4fed7274abb1f3">isDeleted</a>();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        assert !<a class="code" href="../../d4/d4d/a25157.html#a2c81f9d93ff9d5c94b024aba99ee897a">isReadOnly</a>();</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">if</span> (cachedEntity == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="comment">//entity removed</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">changes</a>.forEach(c -&gt; c.accept(cachedEntity));</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        <span class="keywordflow">return</span> cachedEntity.<a class="code" href="../../db/d83/a25289.html#afd3662d486a92a083dca1b7b915659af">getAuthenticationSessions</a>().isEmpty() ? null : cachedEntity;</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;    }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160; </div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;    @Override</div>
+<div class="line"><a name="l00117"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a58a9d271a6d3cabe220a735fb265ed02">  117</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d9/de8/a25153.html#a58a9d271a6d3cabe220a735fb265ed02">getId</a>() {</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d4/d4d/a25157.html#a24c288b80b9a9b6f5527f5d6d2f55f28">getKey</a>();</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    }</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    @Override</div>
+<div class="line"><a name="l00122"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a8b8dab645eb0b187d7f30898902d47aa">  122</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../d9/de8/a25153.html#a8b8dab645eb0b187d7f30898902d47aa">getRealm</a>() {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>;</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    }</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160; </div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    @Override</div>
+<div class="line"><a name="l00127"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a134a3ab7fad37393c1103a60c8b971cb">  127</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d9/de8/a25153.html#a134a3ab7fad37393c1103a60c8b971cb">getTimestamp</a>() {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>().getTimestamp();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;    @Override</div>
+<div class="line"><a name="l00132"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a3d10359b87f22bcc50e3ffe5b1c602d3">  132</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de8/a25153.html#a3d10359b87f22bcc50e3ffe5b1c602d3">setTimestamp</a>(<span class="keywordtype">int</span> timestamp) {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">addAndApplyChange</a>(entity -&gt; entity.setTimestamp(timestamp));</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;    }</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    @Override</div>
+<div class="line"><a name="l00137"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">  137</a></span>&#160;    <span class="keyword">public</span> Map&lt;String, AuthenticationSessionModel&gt; <a class="code" href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">getAuthenticationSessions</a>() {</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        Map&lt;String, AuthenticationSessionModel&gt; result = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordflow">for</span> (Map.Entry&lt;String, <a class="code" href="../../d7/da1/a25273.html">AuthenticationSessionEntity</a>&gt; entry : <a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>().<a class="code" href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">getAuthenticationSessions</a>().entrySet()) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;            String tabId = entry.getKey();</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            result.put(tabId, <span class="keyword">new</span> <a class="code" href="../../da/d1a/a25065.html">AuthenticationSessionAdapter</a>(<a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>, <span class="keyword">this</span>, <span class="keyword">new</span> <a class="code" href="../../d9/de8/a25153.html#ab51299d0a0030f9fc4e1f26c01b5549a">AuthenticationSessionUpdater</a>(<span class="keyword">this</span>, tabId, entry.getValue()), tabId));</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;        <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    }</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160; </div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    @Override</div>
+<div class="line"><a name="l00149"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a5ff3ba5da27c720c9cefb0653bf78f5e">  149</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> <a class="code" href="../../d9/de8/a25153.html#a5ff3ba5da27c720c9cefb0653bf78f5e">getAuthenticationSession</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, String tabId) {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        <span class="keywordflow">if</span> (client == <span class="keyword">null</span> || tabId == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160; </div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> authSession = <a class="code" href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">getAuthenticationSessions</a>().get(tabId);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <span class="keywordflow">if</span> (authSession != <span class="keyword">null</span> &amp;&amp; client.equals(authSession.<a class="code" href="../../dd/d86/a32469.html#a27f03cd518aa86d7b27987b3a67925e7">getClient</a>())) {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            <a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a7107eb69309c9240c0c91468cb0a9a1c">setAuthenticationSession</a>(authSession);</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            <span class="keywordflow">return</span> authSession;</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        }</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;    }</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160; </div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;    @Override</div>
+<div class="line"><a name="l00164"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#ab724286944a542e7ba61b4404ad970d4">  164</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> <a class="code" href="../../d9/de8/a25153.html#ab724286944a542e7ba61b4404ad970d4">createAuthenticationSession</a>(<a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client) {</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        Objects.requireNonNull(client, <span class="stringliteral">&quot;client&quot;</span>);</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160; </div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;        <a class="code" href="../../d7/da1/a25273.html">AuthenticationSessionEntity</a> authSessionEntity = <span class="keyword">new</span> <a class="code" href="../../d7/da1/a25273.html">AuthenticationSessionEntity</a>();</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        authSessionEntity.<a class="code" href="../../d7/da1/a25273.html#adb7c5fcc472e28fba7a240561ffb6eeb">setClientUUID</a>(client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        String newTabId = <a class="code" href="../../d5/d7f/a19897.html">Base64Url</a>.<a class="code" href="../../d5/d7f/a19897.html#a49d797208ee78e946146c34acbde34ee">encode</a>(<a class="code" href="../../df/d54/a20097.html">SecretGenerator</a>.<a class="code" href="../../df/d54/a20097.html#ac0472ea07b8ff9fee52117c7cab473b0">getInstance</a>().<a class="code" href="../../df/d54/a20097.html#a7bba5724d881cc4f6dd0279fe6c34906">randomBytes</a>(8));</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;        <span class="keywordtype">int</span> timestamp = <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>();</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160; </div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">addAndApplyChange</a>(entity -&gt; {</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;            Map&lt;String, AuthenticationSessionEntity&gt; authenticationSessions = entity.getAuthenticationSessions();</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;            <span class="keywordflow">if</span> (authenticationSessions.size() &gt;= <a class="code" href="../../d9/de8/a25153.html#a835c7b9b5605f4fcd5389c66cc1e39c2">authSessionsLimit</a> &amp;&amp; !authenticationSessions.containsKey(newTabId)) {</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;                authenticationSessions.entrySet().stream()</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;                        .min(TIMESTAMP_COMPARATOR)</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;                        .map(Map.Entry::getKey)</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;                        .ifPresent(authenticationSessions::remove);</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;            }</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;            authSessionEntity.<a class="code" href="../../d7/da1/a25273.html#a7ed9a8c0b1ca59eeda1caef3d947ab89">setTimestamp</a>(timestamp);</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            authenticationSessions.put(newTabId, authSessionEntity);</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;            <span class="comment">// Update our timestamp when adding new authenticationSession</span></div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;            entity.setTimestamp(timestamp);</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;        });</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160; </div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;        <a class="code" href="../../da/d1a/a25065.html">AuthenticationSessionAdapter</a> authSession = <span class="keyword">new</span> <a class="code" href="../../da/d1a/a25065.html">AuthenticationSessionAdapter</a>(<a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>, <span class="keyword">this</span>, <span class="keyword">new</span> <a class="code" href="../../d9/de8/a25153.html#ab51299d0a0030f9fc4e1f26c01b5549a">AuthenticationSessionUpdater</a>(<span class="keyword">this</span>, newTabId, authSessionEntity), newTabId);</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">session</a>.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a7107eb69309c9240c0c91468cb0a9a1c">setAuthenticationSession</a>(authSession);</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        <span class="keywordflow">return</span> authSession;</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;    }</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160; </div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;    @Override</div>
+<div class="line"><a name="l00193"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a1afb3648af650076d28f8e73487b692f">  193</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de8/a25153.html#a1afb3648af650076d28f8e73487b692f">removeAuthenticationSessionByTabId</a>(String tabId) {</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>().<a class="code" href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">getAuthenticationSessions</a>().<span class="keyword">remove</span>(tabId) != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>().<a class="code" href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">getAuthenticationSessions</a>().isEmpty()) {</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;                <a class="code" href="../../d4/d4d/a25157.html#a4d96078fc5c833dd0196fd58b6eb85cb">markDeleted</a>();</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;                <span class="keywordtype">int</span> currentTime = <a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>();</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;                <a class="code" href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">addAndApplyChange</a>(entity -&gt; {</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;                    entity.getAuthenticationSessions().<span class="keyword">remove</span>(tabId);</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;                    entity.setTimestamp(currentTime);</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;                });</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;            }</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160;        }</div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;    }</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160; </div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;    @Override</div>
+<div class="line"><a name="l00208"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a5f53198425201c86c5228d086e19e1a9">  208</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de8/a25153.html#a5f53198425201c86c5228d086e19e1a9">restartSession</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> <a class="code" href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">realm</a>) {</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">addAndApplyChange</a>(entity -&gt;  {</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;            entity.getAuthenticationSessions().clear();</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;            entity.setTimestamp(<a class="code" href="../../d4/d32/a20137.html">Time</a>.<a class="code" href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">currentTime</a>());</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        });</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;    }</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160; </div>
+<div class="line"><a name="l00215"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">  215</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">addAndApplyChange</a>(Consumer&lt;RootAuthenticationSessionEntity&gt; change) {</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        <a class="code" href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">changes</a>.add(change);</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;        change.accept(<a class="code" href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">getValue</a>());</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;    }</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160; </div>
+<div class="line"><a name="l00220"></a><span class="lineno"><a class="line" href="../../d9/de8/a25153.html#ab51299d0a0030f9fc4e1f26c01b5549a">  220</a></span>&#160;    <span class="keyword">private</span> record <a class="code" href="../../d9/de8/a25153.html#ab51299d0a0030f9fc4e1f26c01b5549a">AuthenticationSessionUpdater</a>(<a class="code" href="../../d9/de8/a25153.html">RootAuthenticationSessionUpdater</a> updater, String tabId, <a class="code" href="../../d7/da1/a25273.html">AuthenticationSessionEntity</a> authenticationSession) implements <a class="code" href="../../d0/d41/a25557.html">SessionEntityUpdater&lt;AuthenticationSessionEntity&gt;</a> {</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;        @Override</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;        <span class="keyword">public</span> <a class="code" href="../../d7/da1/a25273.html">AuthenticationSessionEntity</a> getEntity() {</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;            <span class="keywordflow">return</span> authenticationSession;</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        }</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        @Override</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> onEntityUpdated() {</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;            updater.addAndApplyChange(entity-&gt; {</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;                entity.getAuthenticationSessions().put(tabId, authenticationSession);</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;            });</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;        }</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160; </div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;        @Override</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> onEntityRemoved() {</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160; </div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        }</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;    }</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160; </div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160; </div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;}</div>
+<div class="ttc" id="aa03851_html_a8cd165b09d7bc4958c1bec417c6d74b5"><div class="ttname"><a href="../../d5/d12/a03851.html#a8cd165b09d7bc4958c1bec417c6d74b5">org.keycloak.models.sessions.infinispan.changes.remote.updater.Expiration</a></div><div class="ttdeci">record Expiration(long maxIdle, long lifespan)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d12/a03851_source.html#l00027">Expiration.java:27</a></div></div>
+<div class="ttc" id="aa19897_html"><div class="ttname"><a href="../../d5/d7f/a19897.html">org.keycloak.common.util.Base64Url</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/deb/a00545_source.html#l00027">Base64Url.java:27</a></div></div>
+<div class="ttc" id="aa19897_html_a49d797208ee78e946146c34acbde34ee"><div class="ttname"><a href="../../d5/d7f/a19897.html#a49d797208ee78e946146c34acbde34ee">org.keycloak.common.util.Base64Url.encode</a></div><div class="ttdeci">static String encode(byte[] bytes)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/deb/a00545_source.html#l00032">Base64Url.java:32</a></div></div>
+<div class="ttc" id="aa20097_html"><div class="ttname"><a href="../../df/d54/a20097.html">org.keycloak.common.util.SecretGenerator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00008">SecretGenerator.java:8</a></div></div>
+<div class="ttc" id="aa20097_html_a7bba5724d881cc4f6dd0279fe6c34906"><div class="ttname"><a href="../../df/d54/a20097.html#a7bba5724d881cc4f6dd0279fe6c34906">org.keycloak.common.util.SecretGenerator.randomBytes</a></div><div class="ttdeci">byte[] randomBytes()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00091">SecretGenerator.java:91</a></div></div>
+<div class="ttc" id="aa20097_html_ac0472ea07b8ff9fee52117c7cab473b0"><div class="ttname"><a href="../../df/d54/a20097.html#ac0472ea07b8ff9fee52117c7cab473b0">org.keycloak.common.util.SecretGenerator.getInstance</a></div><div class="ttdeci">static SecretGenerator getInstance()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/df2/a00656_source.html#l00039">SecretGenerator.java:39</a></div></div>
+<div class="ttc" id="aa20137_html"><div class="ttname"><a href="../../d4/d32/a20137.html">org.keycloak.common.util.Time</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00025">Time.java:25</a></div></div>
+<div class="ttc" id="aa20137_html_ae7dee7dc1c72036dbd5b60cfda8f9eb1"><div class="ttname"><a href="../../d4/d32/a20137.html#ae7dee7dc1c72036dbd5b60cfda8f9eb1">org.keycloak.common.util.Time.currentTime</a></div><div class="ttdeci">static int currentTime()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d73/a00674_source.html#l00033">Time.java:33</a></div></div>
+<div class="ttc" id="aa25065_html"><div class="ttname"><a href="../../da/d1a/a25065.html">org.keycloak.models.sessions.infinispan.AuthenticationSessionAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d07/a03779_source.html#l00046">AuthenticationSessionAdapter.java:46</a></div></div>
+<div class="ttc" id="aa25153_html"><div class="ttname"><a href="../../d9/de8/a25153.html">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00043">RootAuthenticationSessionUpdater.java:43</a></div></div>
+<div class="ttc" id="aa25153_html_a076593dcb3e0145a0ddb78c044b7e485"><div class="ttname"><a href="../../d9/de8/a25153.html#a076593dcb3e0145a0ddb78c044b7e485">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.initialize</a></div><div class="ttdeci">synchronized void initialize(KeycloakSession session, RealmModel realm, int authSessionsLimit)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00065">RootAuthenticationSessionUpdater.java:65</a></div></div>
+<div class="ttc" id="aa25153_html_a134a3ab7fad37393c1103a60c8b971cb"><div class="ttname"><a href="../../d9/de8/a25153.html#a134a3ab7fad37393c1103a60c8b971cb">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.getTimestamp</a></div><div class="ttdeci">int getTimestamp()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00127">RootAuthenticationSessionUpdater.java:127</a></div></div>
+<div class="ttc" id="aa25153_html_a1afb3648af650076d28f8e73487b692f"><div class="ttname"><a href="../../d9/de8/a25153.html#a1afb3648af650076d28f8e73487b692f">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.removeAuthenticationSessionByTabId</a></div><div class="ttdeci">void removeAuthenticationSessionByTabId(String tabId)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00193">RootAuthenticationSessionUpdater.java:193</a></div></div>
+<div class="ttc" id="aa25153_html_a3d10359b87f22bcc50e3ffe5b1c602d3"><div class="ttname"><a href="../../d9/de8/a25153.html#a3d10359b87f22bcc50e3ffe5b1c602d3">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.setTimestamp</a></div><div class="ttdeci">void setTimestamp(int timestamp)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00132">RootAuthenticationSessionUpdater.java:132</a></div></div>
+<div class="ttc" id="aa25153_html_a44429b07e01a59c48334e4a40bde2233"><div class="ttname"><a href="../../d9/de8/a25153.html#a44429b07e01a59c48334e4a40bde2233">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.apply</a></div><div class="ttdeci">RootAuthenticationSessionEntity apply(String ignored, RootAuthenticationSessionEntity cachedEntity)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00104">RootAuthenticationSessionUpdater.java:104</a></div></div>
+<div class="ttc" id="aa25153_html_a58a9d271a6d3cabe220a735fb265ed02"><div class="ttname"><a href="../../d9/de8/a25153.html#a58a9d271a6d3cabe220a735fb265ed02">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00117">RootAuthenticationSessionUpdater.java:117</a></div></div>
+<div class="ttc" id="aa25153_html_a5959cc5de32c701210732c84bd6f806d"><div class="ttname"><a href="../../d9/de8/a25153.html#a5959cc5de32c701210732c84bd6f806d">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.getAuthenticationSessions</a></div><div class="ttdeci">Map&lt; String, AuthenticationSessionModel &gt; getAuthenticationSessions()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00137">RootAuthenticationSessionUpdater.java:137</a></div></div>
+<div class="ttc" id="aa25153_html_a5f53198425201c86c5228d086e19e1a9"><div class="ttname"><a href="../../d9/de8/a25153.html#a5f53198425201c86c5228d086e19e1a9">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.restartSession</a></div><div class="ttdeci">void restartSession(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00208">RootAuthenticationSessionUpdater.java:208</a></div></div>
+<div class="ttc" id="aa25153_html_a5ff3ba5da27c720c9cefb0653bf78f5e"><div class="ttname"><a href="../../d9/de8/a25153.html#a5ff3ba5da27c720c9cefb0653bf78f5e">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.getAuthenticationSession</a></div><div class="ttdeci">AuthenticationSessionModel getAuthenticationSession(ClientModel client, String tabId)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00149">RootAuthenticationSessionUpdater.java:149</a></div></div>
+<div class="ttc" id="aa25153_html_a6886da5cbbb2764f5a483c7b9ec0fee2"><div class="ttname"><a href="../../d9/de8/a25153.html#a6886da5cbbb2764f5a483c7b9ec0fee2">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.RootAuthenticationSessionUpdater</a></div><div class="ttdeci">RootAuthenticationSessionUpdater(String key, RootAuthenticationSessionEntity entity, long version, UpdaterState initialState)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00055">RootAuthenticationSessionUpdater.java:55</a></div></div>
+<div class="ttc" id="aa25153_html_a7d3b557aa2be5d818e6ea02b8fd65d31"><div class="ttname"><a href="../../d9/de8/a25153.html#a7d3b557aa2be5d818e6ea02b8fd65d31">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.addAndApplyChange</a></div><div class="ttdeci">void addAndApplyChange(Consumer&lt; RootAuthenticationSessionEntity &gt; change)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00215">RootAuthenticationSessionUpdater.java:215</a></div></div>
+<div class="ttc" id="aa25153_html_a80ca7718118fbcc294e6763bafa608c2"><div class="ttname"><a href="../../d9/de8/a25153.html#a80ca7718118fbcc294e6763bafa608c2">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.create</a></div><div class="ttdeci">static RootAuthenticationSessionUpdater create(String key, RootAuthenticationSessionEntity entity)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00084">RootAuthenticationSessionUpdater.java:84</a></div></div>
+<div class="ttc" id="aa25153_html_a835c7b9b5605f4fcd5389c66cc1e39c2"><div class="ttname"><a href="../../d9/de8/a25153.html#a835c7b9b5605f4fcd5389c66cc1e39c2">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.authSessionsLimit</a></div><div class="ttdeci">int authSessionsLimit</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00054">RootAuthenticationSessionUpdater.java:54</a></div></div>
+<div class="ttc" id="aa25153_html_a8b8dab645eb0b187d7f30898902d47aa"><div class="ttname"><a href="../../d9/de8/a25153.html#a8b8dab645eb0b187d7f30898902d47aa">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00122">RootAuthenticationSessionUpdater.java:122</a></div></div>
+<div class="ttc" id="aa25153_html_a9bc796b962ad76db1b978f610eabfa12"><div class="ttname"><a href="../../d9/de8/a25153.html#a9bc796b962ad76db1b978f610eabfa12">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.changes</a></div><div class="ttdeci">final List&lt; Consumer&lt; RootAuthenticationSessionEntity &gt; &gt; changes</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00048">RootAuthenticationSessionUpdater.java:48</a></div></div>
+<div class="ttc" id="aa25153_html_a9eed6f63d4a1f5fd4f10d0fd5928ae81"><div class="ttname"><a href="../../d9/de8/a25153.html#a9eed6f63d4a1f5fd4f10d0fd5928ae81">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.session</a></div><div class="ttdeci">KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00051">RootAuthenticationSessionUpdater.java:51</a></div></div>
+<div class="ttc" id="aa25153_html_ab51299d0a0030f9fc4e1f26c01b5549a"><div class="ttname"><a href="../../d9/de8/a25153.html#ab51299d0a0030f9fc4e1f26c01b5549a">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.AuthenticationSessionUpdater</a></div><div class="ttdeci">record AuthenticationSessionUpdater(RootAuthenticationSessionUpdater updater, String tabId, AuthenticationSessionEntity authenticationSession) implements SessionEntityUpdater&lt; AuthenticationSessionEntity &gt;</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00220">RootAuthenticationSessionUpdater.java:220</a></div></div>
+<div class="ttc" id="aa25153_html_ab724286944a542e7ba61b4404ad970d4"><div class="ttname"><a href="../../d9/de8/a25153.html#ab724286944a542e7ba61b4404ad970d4">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.createAuthenticationSession</a></div><div class="ttdeci">AuthenticationSessionModel createAuthenticationSession(ClientModel client)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00164">RootAuthenticationSessionUpdater.java:164</a></div></div>
+<div class="ttc" id="aa25153_html_ac5c34c435fd89bf5925dc4cd33cc86f6"><div class="ttname"><a href="../../d9/de8/a25153.html#ac5c34c435fd89bf5925dc4cd33cc86f6">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.wrap</a></div><div class="ttdeci">static RootAuthenticationSessionUpdater wrap(String key, RootAuthenticationSessionEntity value, long version)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00088">RootAuthenticationSessionUpdater.java:88</a></div></div>
+<div class="ttc" id="aa25153_html_ac613c979c1f0e494e01a3895b93211eb"><div class="ttname"><a href="../../d9/de8/a25153.html#ac613c979c1f0e494e01a3895b93211eb">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.realm</a></div><div class="ttdeci">RealmModel realm</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00050">RootAuthenticationSessionUpdater.java:50</a></div></div>
+<div class="ttc" id="aa25153_html_ac963a2bf71b06755cc2ce0d46520d5ca"><div class="ttname"><a href="../../d9/de8/a25153.html#ac963a2bf71b06755cc2ce0d46520d5ca">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.TIMESTAMP_COMPARATOR</a></div><div class="ttdeci">static final Comparator&lt; Map.Entry&lt; String, AuthenticationSessionEntity &gt; &gt; TIMESTAMP_COMPARATOR</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00045">RootAuthenticationSessionUpdater.java:45</a></div></div>
+<div class="ttc" id="aa25153_html_acf1bebdcbaea310ee2c3511ab555f03b"><div class="ttname"><a href="../../d9/de8/a25153.html#acf1bebdcbaea310ee2c3511ab555f03b">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.isInitialized</a></div><div class="ttdeci">synchronized boolean isInitialized()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00074">RootAuthenticationSessionUpdater.java:74</a></div></div>
+<div class="ttc" id="aa25153_html_ae3b07286cc4b749663990e41dd59a44e"><div class="ttname"><a href="../../d9/de8/a25153.html#ae3b07286cc4b749663990e41dd59a44e">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.isUnchanged</a></div><div class="ttdeci">boolean isUnchanged()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00080">RootAuthenticationSessionUpdater.java:80</a></div></div>
+<div class="ttc" id="aa25153_html_afff78f73094df0b0434753ed5af8e74e"><div class="ttname"><a href="../../d9/de8/a25153.html#afff78f73094df0b0434753ed5af8e74e">org.keycloak.models.sessions.infinispan.changes.remote.updater.authsession.RootAuthenticationSessionUpdater.computeExpiration</a></div><div class="ttdeci">Expiration computeExpiration()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d51/a03842_source.html#l00097">RootAuthenticationSessionUpdater.java:97</a></div></div>
+<div class="ttc" id="aa25157_html"><div class="ttname"><a href="../../d4/d4d/a25157.html">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00032">BaseUpdater.java:32</a></div></div>
+<div class="ttc" id="aa25157_html_a0b432514b85fc8bf5c4fed7274abb1f3"><div class="ttname"><a href="../../d4/d4d/a25157.html#a0b432514b85fc8bf5c4fed7274abb1f3">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.isDeleted</a></div><div class="ttdeci">final boolean isDeleted()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00064">BaseUpdater.java:64</a></div></div>
+<div class="ttc" id="aa25157_html_a24c288b80b9a9b6f5527f5d6d2f55f28"><div class="ttname"><a href="../../d4/d4d/a25157.html#a24c288b80b9a9b6f5527f5d6d2f55f28">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.getKey</a></div><div class="ttdeci">final K getKey()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00049">BaseUpdater.java:49</a></div></div>
+<div class="ttc" id="aa25157_html_a2c81f9d93ff9d5c94b024aba99ee897a"><div class="ttname"><a href="../../d4/d4d/a25157.html#a2c81f9d93ff9d5c94b024aba99ee897a">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.isReadOnly</a></div><div class="ttdeci">final boolean isReadOnly()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00074">BaseUpdater.java:74</a></div></div>
+<div class="ttc" id="aa25157_html_a3d9fe87bf8147e791c7d915b30fc8056"><div class="ttname"><a href="../../d4/d4d/a25157.html#a3d9fe87bf8147e791c7d915b30fc8056">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.initialState</a></div><div class="ttdeci">final UpdaterState initialState</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00037">BaseUpdater.java:37</a></div></div>
+<div class="ttc" id="aa25157_html_a4d96078fc5c833dd0196fd58b6eb85cb"><div class="ttname"><a href="../../d4/d4d/a25157.html#a4d96078fc5c833dd0196fd58b6eb85cb">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.markDeleted</a></div><div class="ttdeci">final void markDeleted()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00084">BaseUpdater.java:84</a></div></div>
+<div class="ttc" id="aa25157_html_a52c405c9de54121b12340cc7296522aa"><div class="ttname"><a href="../../d4/d4d/a25157.html#a52c405c9de54121b12340cc7296522aa">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.UpdaterState.READ</a></div><div class="ttdeci">READ</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00149">BaseUpdater.java:149</a></div></div>
+<div class="ttc" id="aa25157_html_a83a5e25f7369220cc3dd195e9e7439d3"><div class="ttname"><a href="../../d4/d4d/a25157.html#a83a5e25f7369220cc3dd195e9e7439d3">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.UpdaterState.DELETED</a></div><div class="ttdeci">DELETED</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00145">BaseUpdater.java:145</a></div></div>
+<div class="ttc" id="aa25157_html_a8b6c025bbecf5c26db45f84097833df8"><div class="ttname"><a href="../../d4/d4d/a25157.html#a8b6c025bbecf5c26db45f84097833df8">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.UpdaterState.CREATED</a></div><div class="ttdeci">CREATED</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00141">BaseUpdater.java:141</a></div></div>
+<div class="ttc" id="aa25157_html_aef8288f7efac44dee79bc44d2bd31434"><div class="ttname"><a href="../../d4/d4d/a25157.html#aef8288f7efac44dee79bc44d2bd31434">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.getValue</a></div><div class="ttdeci">final V getValue()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00054">BaseUpdater.java:54</a></div></div>
+<div class="ttc" id="aa25157_html_d7/ddd/a25161"><div class="ttname"><a href="../../d4/d4d/a25157.html#d7/ddd/a25161">org.keycloak.models.sessions.infinispan.changes.remote.updater.BaseUpdater.UpdaterState</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a03845_source.html#l00137">BaseUpdater.java:137</a></div></div>
+<div class="ttc" id="aa25177_html_a00a6aeaef3b94e7221c5c5d852d2e2df"><div class="ttname"><a href="../../dd/da4/a25177.html#a00a6aeaef3b94e7221c5c5d852d2e2df">org.keycloak.models.sessions.infinispan.changes.remote.updater.Updater.NO_VERSION</a></div><div class="ttdeci">int NO_VERSION</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d62/a03860_source.html#l00034">Updater.java:34</a></div></div>
+<div class="ttc" id="aa25273_html"><div class="ttname"><a href="../../d7/da1/a25273.html">org.keycloak.models.sessions.infinispan.entities.AuthenticationSessionEntity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dd9/a03929_source.html#l00035">AuthenticationSessionEntity.java:35</a></div></div>
+<div class="ttc" id="aa25273_html_a7ed9a8c0b1ca59eeda1caef3d947ab89"><div class="ttname"><a href="../../d7/da1/a25273.html#a7ed9a8c0b1ca59eeda1caef3d947ab89">org.keycloak.models.sessions.infinispan.entities.AuthenticationSessionEntity.setTimestamp</a></div><div class="ttdeci">void setTimestamp(int timestamp)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dd9/a03929_source.html#l00115">AuthenticationSessionEntity.java:115</a></div></div>
+<div class="ttc" id="aa25273_html_adb7c5fcc472e28fba7a240561ffb6eeb"><div class="ttname"><a href="../../d7/da1/a25273.html#adb7c5fcc472e28fba7a240561ffb6eeb">org.keycloak.models.sessions.infinispan.entities.AuthenticationSessionEntity.setClientUUID</a></div><div class="ttdeci">void setClientUUID(String clientUUID)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/dd9/a03929_source.html#l00097">AuthenticationSessionEntity.java:97</a></div></div>
+<div class="ttc" id="aa25289_html"><div class="ttname"><a href="../../db/d83/a25289.html">org.keycloak.models.sessions.infinispan.entities.RootAuthenticationSessionEntity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d61/a03950_source.html#l00036">RootAuthenticationSessionEntity.java:36</a></div></div>
+<div class="ttc" id="aa25289_html_afd3662d486a92a083dca1b7b915659af"><div class="ttname"><a href="../../db/d83/a25289.html#afd3662d486a92a083dca1b7b915659af">org.keycloak.models.sessions.infinispan.entities.RootAuthenticationSessionEntity.getAuthenticationSessions</a></div><div class="ttdeci">Map&lt; String, AuthenticationSessionEntity &gt; getAuthenticationSessions()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d61/a03950_source.html#l00073">RootAuthenticationSessionEntity.java:73</a></div></div>
+<div class="ttc" id="aa25557_html"><div class="ttname"><a href="../../d0/d41/a25557.html">org.keycloak.models.sessions.infinispan.SessionEntityUpdater</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d7f/a04124_source.html#l00028">SessionEntityUpdater.java:28</a></div></div>
+<div class="ttc" id="aa25677_html"><div class="ttname"><a href="../../d6/d2f/a25677.html">org.keycloak.models.sessions.infinispan.util.SessionTimeouts</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2d/a04211_source.html#l00036">SessionTimeouts.java:36</a></div></div>
+<div class="ttc" id="aa25677_html_a85dc8bcdf69297c87d323e26a8dbeef9"><div class="ttname"><a href="../../d6/d2f/a25677.html#a85dc8bcdf69297c87d323e26a8dbeef9">org.keycloak.models.sessions.infinispan.util.SessionTimeouts.getAuthSessionMaxIdleMS</a></div><div class="ttdeci">static long getAuthSessionMaxIdleMS(RealmModel realm, ClientModel client, RootAuthenticationSessionEntity entity)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2d/a04211_source.html#l00244">SessionTimeouts.java:244</a></div></div>
+<div class="ttc" id="aa25677_html_af70be628b805ef5efb222fa9e7eb99ba"><div class="ttname"><a href="../../d6/d2f/a25677.html#af70be628b805ef5efb222fa9e7eb99ba">org.keycloak.models.sessions.infinispan.util.SessionTimeouts.getAuthSessionLifespanMS</a></div><div class="ttdeci">static long getAuthSessionLifespanMS(RealmModel realm, ClientModel client, RootAuthenticationSessionEntity entity)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d2d/a04211_source.html#l00240">SessionTimeouts.java:240</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_ad30dc8a80cc2c30d8cdb384a7a46620c"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">org.keycloak.models.ClientModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31985_html_a7107eb69309c9240c0c91468cb0a9a1c"><div class="ttname"><a href="../../dc/d54/a31985.html#a7107eb69309c9240c0c91468cb0a9a1c">org.keycloak.models.KeycloakContext.setAuthenticationSession</a></div><div class="ttdeci">void setAuthenticationSession(AuthenticationSessionModel authenticationSession)</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32461_html"><div class="ttname"><a href="../../df/d6d/a32461.html">org.keycloak.sessions.AuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dc2/a08393_source.html#l00032">AuthenticationSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32469_html_a27f03cd518aa86d7b27987b3a67925e7"><div class="ttname"><a href="../../dd/d86/a32469.html#a27f03cd518aa86d7b27987b3a67925e7">org.keycloak.sessions.CommonClientSessionModel.getClient</a></div><div class="ttdeci">ClientModel getClient()</div></div>
+<div class="ttc" id="aa32481_html"><div class="ttname"><a href="../../dc/d58/a32481.html">org.keycloak.sessions.RootAuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/df7/a08402_source.html#l00031">RootAuthenticationSessionModel.java:31</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_158a9be4d7a7e7a73a06d199c32686f9.html">infinispan</a></li><li class="navelem"><a class="el" href="../../dir_058c2c6893310d0d611793bf26f117a1.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a5d9f17e237d93d6a87b5a2f83be5698.html">main</a></li><li class="navelem"><a class="el" href="../../dir_469a193e31e736ff8ff72799913975fd.html">java</a></li><li class="navelem"><a class="el" href="../../dir_ff394452765380addf6f0ad1ca19d096.html">org</a></li><li class="navelem"><a class="el" href="../../dir_ea08991efadbca121a6eac11566e7807.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_d4ae747ae22285a69f5fdeaebac2d2fb.html">models</a></li><li class="navelem"><a class="el" href="../../dir_60c6e6ae87de5103f4dc37595ab22cb6.html">sessions</a></li><li class="navelem"><a class="el" href="../../dir_01aea3cd2efd111dfe8c915c9ee5aba4.html">infinispan</a></li><li class="navelem"><a class="el" href="../../dir_53d410c24e84d6f9d008b6ed464ef3d5.html">changes</a></li><li class="navelem"><a class="el" href="../../dir_314f6298401cddcec3e814ba781dd5cc.html">remote</a></li><li class="navelem"><a class="el" href="../../dir_291100cba28940baf7008afbd3b02860.html">updater</a></li><li class="navelem"><a class="el" href="../../dir_304092c9f195566cc8d057705b215daf.html">authsession</a></li><li class="navelem"><a class="el" href="../../dd/d51/a03842.html">RootAuthenticationSessionUpdater.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

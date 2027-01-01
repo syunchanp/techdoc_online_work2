@@ -1,0 +1,296 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/exportimport/ExportImportManager.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/d16/a69605_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">ExportImportManager.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/d16/a69605.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.exportimport;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.io.File;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.io.IOException;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.nio.file.Files;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.nio.file.Path;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.nio.file.Paths;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.Config;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSessionFactory;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> org.keycloak.provider.ProviderFactory;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.exportimport.ExportImportConfig.PROVIDER;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.exportimport.ExportImportConfig.PROVIDER_DEFAULT;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html">   45</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/da9/a37253.html">ExportImportManager</a> {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#afca1e7eab56778c38f34c14a58a54f69">   47</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d6/da9/a37253.html#afca1e7eab56778c38f34c14a58a54f69">logger</a> = Logger.getLogger(<a class="code" href="../../d6/da9/a37253.html">ExportImportManager</a>.class);</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#afa6d490e67c0c0a3e7dc28f5326ed89b">   49</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d5/d1d/a31993.html">KeycloakSessionFactory</a> <a class="code" href="../../d6/da9/a37253.html#afa6d490e67c0c0a3e7dc28f5326ed89b">sessionFactory</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">   50</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">   52</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d1/d42/a33761.html">ExportProvider</a> <a class="code" href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">exportProvider</a>;</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">   53</a></span>&#160;    <span class="keyword">private</span> List&lt;ImportProvider&gt; <a class="code" href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">importProviders</a> = List.of();</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#a116c123bbcf3f741d1942deaa3c14eeb">   55</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/da9/a37253.html#a116c123bbcf3f741d1942deaa3c14eeb">ExportImportManager</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        this.sessionFactory = <a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf02473024ed262708a9f5796a6a90a2">getKeycloakSessionFactory</a>();</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        this.session = <a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160; </div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        String exportImportAction = <a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a751163540d4b4fe9274de2036a0acff9">getAction</a>();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a7c1db03992506986fe89adbed836bb4a">ACTION_EXPORT</a>.equals(exportImportAction)) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <span class="comment">// Future Refactoring: If the system properties are no longer needed for integration tests, refactor to use</span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="comment">// a default provider in its standard way.</span></div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="comment">// Setting this to &quot;provider&quot; doesn&#39;t work yet when instrumenting Keycloak with Quarkus as it leads to</span></div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;            <span class="comment">// &quot;java.lang.NullPointerException: Cannot invoke &quot;String.indexOf(String)&quot; because &quot;value&quot; is null&quot;</span></div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;            <span class="comment">// when calling &quot;Config.getProvider()&quot; from &quot;KeycloakProcessor.loadFactories()&quot;</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            String providerId = System.getProperty(PROVIDER, <a class="code" href="../../d5/d7c/a20169.html">Config</a>.<a class="code" href="../../d5/d7c/a20169.html#a6b9988615f483e161a9dac2070b04b97">scope</a>(<span class="stringliteral">&quot;export&quot;</span>).<a class="code" href="../../dc/d22/a20185.html#a942602692cde8a1c64cd8e9594b49a09">get</a>(<span class="stringliteral">&quot;exporter&quot;</span>, PROVIDER_DEFAULT));</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <a class="code" href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">exportProvider</a> = <a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d1/d42/a33761.html">ExportProvider</a>.class, providerId);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">exportProvider</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Export provider &#39;&quot;</span> + providerId + <span class="stringliteral">&quot;&#39; not found&quot;</span>);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a2eb51aca3f6a0bc10275c829401a28f3">ACTION_IMPORT</a>.equals(exportImportAction)) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            String providerId = System.getProperty(PROVIDER, <a class="code" href="../../d5/d7c/a20169.html">Config</a>.<a class="code" href="../../d5/d7c/a20169.html#a6b9988615f483e161a9dac2070b04b97">scope</a>(<span class="stringliteral">&quot;import&quot;</span>).<a class="code" href="../../dc/d22/a20185.html#a942602692cde8a1c64cd8e9594b49a09">get</a>(<span class="stringliteral">&quot;importer&quot;</span>, PROVIDER_DEFAULT));</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <a class="code" href="../../d3/dae/a33773.html">ImportProvider</a> importProvider = <a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d3/dae/a33773.html">ImportProvider</a>.class, providerId);</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            <span class="keywordflow">if</span> (importProvider == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Import provider &#39;&quot;</span> + providerId + <span class="stringliteral">&quot;&#39; not found&quot;</span>);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <a class="code" href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">importProviders</a> = List.of(importProvider);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#aaaa40090bd946f4ad5902de7337c8385">getDir</a>().isPresent()) { <span class="comment">// import at startup</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a8a5133829d73a0cbceea3fe6076f8b9e">setStrategy</a>(<a class="code" href="../../d3/db7/a33785.html">Strategy</a>.<a class="code" href="../../d3/db7/a33785.html#a86197d46acd0424ac05bafe44b91e730">IGNORE_EXISTING</a>);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;            <a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a2ae5d7a1d6ca08f0eff279ddd2c1e56e">setReplacePlaceholders</a>(<span class="keyword">true</span>);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            <span class="comment">// enables logging of what is imported</span></div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a1333bd24c9811e641c36cdc2c0d0182a">setAction</a>(<a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a2eb51aca3f6a0bc10275c829401a28f3">ACTION_IMPORT</a>);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <a class="code" href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">importProviders</a> = <a class="code" href="../../d6/da9/a37253.html#ac45cbfbc604255a8451bc778afd7bc6f">getStartupImportProviders</a>();</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#ad91de24ba8b20bd8736aa16159cca705">   88</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/da9/a37253.html#ad91de24ba8b20bd8736aa16159cca705">isImportMasterIncluded</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">importProviders</a>.stream().anyMatch(provider -&gt; {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;                    <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                        <span class="keywordflow">return</span> provider.isMasterRealmExported();</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                    } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                        <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to run import&quot;</span>, e);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                });</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#a030174254d1063572854bdc5885b9452">   98</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d6/da9/a37253.html#a030174254d1063572854bdc5885b9452">isRunExport</a>() {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">exportProvider</a> != <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#abfe26e19d9b1f11843a617ab64b4f211">  102</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/da9/a37253.html#abfe26e19d9b1f11843a617ab64b4f211">runImport</a>() {</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <a class="code" href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">importProviders</a>.forEach(ip -&gt; {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                ip.importModel();</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to run import&quot;</span>, e);</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            }</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        });</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#ac45cbfbc604255a8451bc778afd7bc6f">  112</a></span>&#160;    <span class="keyword">private</span> List&lt;ImportProvider&gt; <a class="code" href="../../d6/da9/a37253.html#ac45cbfbc604255a8451bc778afd7bc6f">getStartupImportProviders</a>() {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        var dirProp = <a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#aaaa40090bd946f4ad5902de7337c8385">getDir</a>();</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keywordflow">if</span> (dirProp.isEmpty()) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="keywordflow">return</span> List.of();</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;        String dir = dirProp.get();</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        Stream&lt;ProviderFactory&gt; factories = <a class="code" href="../../d6/da9/a37253.html#afa6d490e67c0c0a3e7dc28f5326ed89b">sessionFactory</a>.<a class="code" href="../../d5/d1d/a31993.html#ad22b1637e48eab63969e932a65563e5f">getProviderFactoriesStream</a>(<a class="code" href="../../d3/dae/a33773.html">ImportProvider</a>.class);</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> factories.flatMap(<a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a> -&gt; {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;            String providerId = <a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>.getId();</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            <span class="keywordflow">if</span> (<span class="stringliteral">&quot;dir&quot;</span>.equals(providerId)) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                <span class="keywordflow">return</span> Stream.of(<a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../d3/dae/a33773.html">ImportProvider</a>.class, providerId));</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <span class="keywordflow">if</span> (<span class="stringliteral">&quot;singleFile&quot;</span>.equals(providerId)) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                Set&lt;String&gt; filesToImport = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                File[] files = Paths.get(dir).toFile().listFiles();</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                Objects.requireNonNull(files, <span class="stringliteral">&quot;directory not found&quot;</span>);</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                <span class="keywordflow">for</span> (File file : files) {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                    Path filePath = file.toPath();</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                    <span class="keywordflow">if</span> (!(Files.exists(filePath) &amp;&amp; Files.isRegularFile(filePath) &amp;&amp; filePath.toString().endsWith(<span class="stringliteral">&quot;.json&quot;</span>))) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                        <a class="code" href="../../d6/da9/a37253.html#afca1e7eab56778c38f34c14a58a54f69">logger</a>.debugf(<span class="stringliteral">&quot;Ignoring import file because it is not a valid file: %s&quot;</span>, file);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                        <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                    }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                    String fileName = file.getName();</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;                    <span class="keywordflow">if</span> (fileName.contains(<span class="stringliteral">&quot;-realm.json&quot;</span>) || fileName.contains(<span class="stringliteral">&quot;-users-&quot;</span>)) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;                        <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;                    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;                    filesToImport.add(file.getAbsolutePath());</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;                }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a> instanceof <a class="code" href="../../d3/d2b/a33777.html">ImportProviderFactory</a>) {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;                    <span class="keywordflow">return</span> filesToImport.stream().map(file -&gt; ((<a class="code" href="../../d3/d2b/a33777.html">ImportProviderFactory</a>)<a class="code" href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a>).create(<a class="code" href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">session</a>, Map.of(<a class="code" href="../../df/d5f/a37249.html">ExportImportConfig</a>.<a class="code" href="../../df/d5f/a37249.html#a85d9af4bcd325ea70922f8bdef137d52">FILE</a>, file)));</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;                }</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            }</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;            <span class="keywordflow">return</span> Stream.empty();</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        }).toList();</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;    }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno"><a class="line" href="../../d6/da9/a37253.html#ad69891c6e142e3afb0788a801d4fc0a9">  157</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d6/da9/a37253.html#ad69891c6e142e3afb0788a801d4fc0a9">runExport</a>() {</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            <a class="code" href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">exportProvider</a>.<a class="code" href="../../d1/d42/a33761.html#aadfee2895b66618d3ea73a47955d252a">exportModel</a>();</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;        } <span class="keywordflow">catch</span> (IOException e) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Failed to run export&quot;</span>, e);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        }</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;    }</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160; </div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;}</div>
+<div class="ttc" id="aa04103_html_af5c3d7b585da2535689e8dd7757f07ff"><div class="ttname"><a href="../../de/d1c/a04103.html#af5c3d7b585da2535689e8dd7757f07ff">factory</a></div><div class="ttdeci">final UpdaterFactory&lt; K, V, T &gt; factory</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d1c/a04103_source.html#l00056">RemoteChangeLogTransaction.java:56</a></div></div>
+<div class="ttc" id="aa20169_html"><div class="ttname"><a href="../../d5/d7c/a20169.html">org.keycloak.Config</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00034">Config.java:34</a></div></div>
+<div class="ttc" id="aa20169_html_a6b9988615f483e161a9dac2070b04b97"><div class="ttname"><a href="../../d5/d7c/a20169.html#a6b9988615f483e161a9dac2070b04b97">org.keycloak.Config.scope</a></div><div class="ttdeci">static Scope scope(String... scope)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/db5/a68666_source.html#l00072">Config.java:72</a></div></div>
+<div class="ttc" id="aa20185_html_a942602692cde8a1c64cd8e9594b49a09"><div class="ttname"><a href="../../dc/d22/a20185.html#a942602692cde8a1c64cd8e9594b49a09">org.keycloak.Config.Scope.get</a></div><div class="ttdeci">String get(String key)</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf02473024ed262708a9f5796a6a90a2"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf02473024ed262708a9f5796a6a90a2">org.keycloak.models.KeycloakSession.getKeycloakSessionFactory</a></div><div class="ttdeci">KeycloakSessionFactory getKeycloakSessionFactory()</div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa31993_html"><div class="ttname"><a href="../../d5/d1d/a31993.html">org.keycloak.models.KeycloakSessionFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d47/a08147_source.html#l00035">KeycloakSessionFactory.java:35</a></div></div>
+<div class="ttc" id="aa31993_html_ad22b1637e48eab63969e932a65563e5f"><div class="ttname"><a href="../../d5/d1d/a31993.html#ad22b1637e48eab63969e932a65563e5f">org.keycloak.models.KeycloakSessionFactory.getProviderFactoriesStream</a></div><div class="ttdeci">Stream&lt; ProviderFactory &gt; getProviderFactoriesStream(Class&lt;? extends Provider &gt; clazz)</div></div>
+<div class="ttc" id="aa33761_html"><div class="ttname"><a href="../../d1/d42/a33761.html">org.keycloak.exportimport.ExportProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dc7/a09278_source.html#l00027">ExportProvider.java:27</a></div></div>
+<div class="ttc" id="aa33761_html_aadfee2895b66618d3ea73a47955d252a"><div class="ttname"><a href="../../d1/d42/a33761.html#aadfee2895b66618d3ea73a47955d252a">org.keycloak.exportimport.ExportProvider.exportModel</a></div><div class="ttdeci">void exportModel()</div></div>
+<div class="ttc" id="aa33773_html"><div class="ttname"><a href="../../d3/dae/a33773.html">org.keycloak.exportimport.ImportProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/de3/a09287_source.html#l00027">ImportProvider.java:27</a></div></div>
+<div class="ttc" id="aa33777_html"><div class="ttname"><a href="../../d3/d2b/a33777.html">org.keycloak.exportimport.ImportProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/dcf/a09290_source.html#l00028">ImportProviderFactory.java:28</a></div></div>
+<div class="ttc" id="aa33785_html"><div class="ttname"><a href="../../d3/db7/a33785.html">org.keycloak.exportimport.Strategy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a09296_source.html#l00023">Strategy.java:23</a></div></div>
+<div class="ttc" id="aa33785_html_a86197d46acd0424ac05bafe44b91e730"><div class="ttname"><a href="../../d3/db7/a33785.html#a86197d46acd0424ac05bafe44b91e730">org.keycloak.exportimport.Strategy.IGNORE_EXISTING</a></div><div class="ttdeci">IGNORE_EXISTING</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a09296_source.html#l00025">Strategy.java:25</a></div></div>
+<div class="ttc" id="aa37249_html"><div class="ttname"><a href="../../df/d5f/a37249.html">org.keycloak.exportimport.ExportImportConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00027">ExportImportConfig.java:27</a></div></div>
+<div class="ttc" id="aa37249_html_a1333bd24c9811e641c36cdc2c0d0182a"><div class="ttname"><a href="../../df/d5f/a37249.html#a1333bd24c9811e641c36cdc2c0d0182a">org.keycloak.exportimport.ExportImportConfig.setAction</a></div><div class="ttdeci">static Closeable setAction(String exportImportAction)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00079">ExportImportConfig.java:79</a></div></div>
+<div class="ttc" id="aa37249_html_a2ae5d7a1d6ca08f0eff279ddd2c1e56e"><div class="ttname"><a href="../../df/d5f/a37249.html#a2ae5d7a1d6ca08f0eff279ddd2c1e56e">org.keycloak.exportimport.ExportImportConfig.setReplacePlaceholders</a></div><div class="ttdeci">static void setReplacePlaceholders(boolean replacePlaceholders)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00108">ExportImportConfig.java:108</a></div></div>
+<div class="ttc" id="aa37249_html_a2eb51aca3f6a0bc10275c829401a28f3"><div class="ttname"><a href="../../df/d5f/a37249.html#a2eb51aca3f6a0bc10275c829401a28f3">org.keycloak.exportimport.ExportImportConfig.ACTION_IMPORT</a></div><div class="ttdeci">static final String ACTION_IMPORT</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00032">ExportImportConfig.java:32</a></div></div>
+<div class="ttc" id="aa37249_html_a751163540d4b4fe9274de2036a0acff9"><div class="ttname"><a href="../../df/d5f/a37249.html#a751163540d4b4fe9274de2036a0acff9">org.keycloak.exportimport.ExportImportConfig.getAction</a></div><div class="ttdeci">static String getAction()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00063">ExportImportConfig.java:63</a></div></div>
+<div class="ttc" id="aa37249_html_a7c1db03992506986fe89adbed836bb4a"><div class="ttname"><a href="../../df/d5f/a37249.html#a7c1db03992506986fe89adbed836bb4a">org.keycloak.exportimport.ExportImportConfig.ACTION_EXPORT</a></div><div class="ttdeci">static final String ACTION_EXPORT</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00031">ExportImportConfig.java:31</a></div></div>
+<div class="ttc" id="aa37249_html_a85d9af4bcd325ea70922f8bdef137d52"><div class="ttname"><a href="../../df/d5f/a37249.html#a85d9af4bcd325ea70922f8bdef137d52">org.keycloak.exportimport.ExportImportConfig.FILE</a></div><div class="ttdeci">static final String FILE</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00046">ExportImportConfig.java:46</a></div></div>
+<div class="ttc" id="aa37249_html_a8a5133829d73a0cbceea3fe6076f8b9e"><div class="ttname"><a href="../../df/d5f/a37249.html#a8a5133829d73a0cbceea3fe6076f8b9e">org.keycloak.exportimport.ExportImportConfig.setStrategy</a></div><div class="ttdeci">static String setStrategy(Strategy strategy)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00071">ExportImportConfig.java:71</a></div></div>
+<div class="ttc" id="aa37249_html_aaaa40090bd946f4ad5902de7337c8385"><div class="ttname"><a href="../../df/d5f/a37249.html#aaaa40090bd946f4ad5902de7337c8385">org.keycloak.exportimport.ExportImportConfig.getDir</a></div><div class="ttdeci">static Optional&lt; String &gt; getDir()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d71/a11534_source.html#l00075">ExportImportConfig.java:75</a></div></div>
+<div class="ttc" id="aa37253_html"><div class="ttname"><a href="../../d6/da9/a37253.html">org.keycloak.exportimport.ExportImportManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00045">ExportImportManager.java:45</a></div></div>
+<div class="ttc" id="aa37253_html_a030174254d1063572854bdc5885b9452"><div class="ttname"><a href="../../d6/da9/a37253.html#a030174254d1063572854bdc5885b9452">org.keycloak.exportimport.ExportImportManager.isRunExport</a></div><div class="ttdeci">boolean isRunExport()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00098">ExportImportManager.java:98</a></div></div>
+<div class="ttc" id="aa37253_html_a116c123bbcf3f741d1942deaa3c14eeb"><div class="ttname"><a href="../../d6/da9/a37253.html#a116c123bbcf3f741d1942deaa3c14eeb">org.keycloak.exportimport.ExportImportManager.ExportImportManager</a></div><div class="ttdeci">ExportImportManager(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00055">ExportImportManager.java:55</a></div></div>
+<div class="ttc" id="aa37253_html_a20dc84e9dd9ea5633f18cf5aea252a3a"><div class="ttname"><a href="../../d6/da9/a37253.html#a20dc84e9dd9ea5633f18cf5aea252a3a">org.keycloak.exportimport.ExportImportManager.exportProvider</a></div><div class="ttdeci">ExportProvider exportProvider</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00052">ExportImportManager.java:52</a></div></div>
+<div class="ttc" id="aa37253_html_a2c2d05be518440aa7cc08ca79bb28450"><div class="ttname"><a href="../../d6/da9/a37253.html#a2c2d05be518440aa7cc08ca79bb28450">org.keycloak.exportimport.ExportImportManager.importProviders</a></div><div class="ttdeci">List&lt; ImportProvider &gt; importProviders</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00053">ExportImportManager.java:53</a></div></div>
+<div class="ttc" id="aa37253_html_abfe26e19d9b1f11843a617ab64b4f211"><div class="ttname"><a href="../../d6/da9/a37253.html#abfe26e19d9b1f11843a617ab64b4f211">org.keycloak.exportimport.ExportImportManager.runImport</a></div><div class="ttdeci">void runImport()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00102">ExportImportManager.java:102</a></div></div>
+<div class="ttc" id="aa37253_html_ac45cbfbc604255a8451bc778afd7bc6f"><div class="ttname"><a href="../../d6/da9/a37253.html#ac45cbfbc604255a8451bc778afd7bc6f">org.keycloak.exportimport.ExportImportManager.getStartupImportProviders</a></div><div class="ttdeci">List&lt; ImportProvider &gt; getStartupImportProviders()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00112">ExportImportManager.java:112</a></div></div>
+<div class="ttc" id="aa37253_html_acd5c1793348fd55af96d1306f29913fb"><div class="ttname"><a href="../../d6/da9/a37253.html#acd5c1793348fd55af96d1306f29913fb">org.keycloak.exportimport.ExportImportManager.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00050">ExportImportManager.java:50</a></div></div>
+<div class="ttc" id="aa37253_html_ad69891c6e142e3afb0788a801d4fc0a9"><div class="ttname"><a href="../../d6/da9/a37253.html#ad69891c6e142e3afb0788a801d4fc0a9">org.keycloak.exportimport.ExportImportManager.runExport</a></div><div class="ttdeci">void runExport()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00157">ExportImportManager.java:157</a></div></div>
+<div class="ttc" id="aa37253_html_ad91de24ba8b20bd8736aa16159cca705"><div class="ttname"><a href="../../d6/da9/a37253.html#ad91de24ba8b20bd8736aa16159cca705">org.keycloak.exportimport.ExportImportManager.isImportMasterIncluded</a></div><div class="ttdeci">boolean isImportMasterIncluded()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00088">ExportImportManager.java:88</a></div></div>
+<div class="ttc" id="aa37253_html_afa6d490e67c0c0a3e7dc28f5326ed89b"><div class="ttname"><a href="../../d6/da9/a37253.html#afa6d490e67c0c0a3e7dc28f5326ed89b">org.keycloak.exportimport.ExportImportManager.sessionFactory</a></div><div class="ttdeci">final KeycloakSessionFactory sessionFactory</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00049">ExportImportManager.java:49</a></div></div>
+<div class="ttc" id="aa37253_html_afca1e7eab56778c38f34c14a58a54f69"><div class="ttname"><a href="../../d6/da9/a37253.html#afca1e7eab56778c38f34c14a58a54f69">org.keycloak.exportimport.ExportImportManager.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a69605_source.html#l00047">ExportImportManager.java:47</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_819aa7d9fee66bd45a7cef967600d7e7.html">exportimport</a></li><li class="navelem"><a class="el" href="../../dc/d16/a69605.html">ExportImportManager.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

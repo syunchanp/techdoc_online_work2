@@ -1,0 +1,290 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/services/clientpolicy/executor/JWTClaimEnforcerExecutor.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d0/d49/a13529_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">JWTClaimEnforcerExecutor.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d0/d49/a13529.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2025 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.services.clientpolicy.executor;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.OAuth2Constants;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.OAuthErrorException;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.JWSInput;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.JWSInputException;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.JWTAuthorizationGrantValidationContext;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.protocol.oidc.TokenExchangeContext;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.ClientPolicyExecutorConfigurationRepresentation;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.ClientPolicyContext;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.ClientPolicyException;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.JWTAuthorizationGrantContext;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.services.clientpolicy.context.TokenExchangeRequestContext;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> org.keycloak.utils.StringUtil;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.annotation.JsonProperty;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.core.type.TypeReference;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html">   38</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d2/df0/a40353.html">JWTClaimEnforcerExecutor</a> <span class="keyword">implements</span> <a class="code" href="../../dd/dcc/a34917.html">ClientPolicyExecutorProvider</a>&lt;JWTClaimEnforcerExecutor.Configuration&gt; {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a5905624a21b6f8a069abe616bbf9c71e">   40</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d2/df0/a40353.html#a5905624a21b6f8a069abe616bbf9c71e">session</a>;</div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#ac710abe5d392c2294fa704828fdf9352">   41</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../df/d73/a40357.html">Configuration</a> <a class="code" href="../../d2/df0/a40353.html#ac710abe5d392c2294fa704828fdf9352">configuration</a>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a77f33329ad17460567cf1b86d691415a">   43</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d2/df0/a40353.html#a77f33329ad17460567cf1b86d691415a">JWTClaimEnforcerExecutor</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../d2/df0/a40353.html#a5905624a21b6f8a069abe616bbf9c71e">session</a>) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        this.session = <a class="code" href="../../d2/df0/a40353.html#a5905624a21b6f8a069abe616bbf9c71e">session</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    @Override</div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#adbc85ffdbe651e04f2f014fba00e1261">   48</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/df0/a40353.html#adbc85ffdbe651e04f2f014fba00e1261">setupConfiguration</a>(<a class="code" href="../../d2/df0/a40353.html">JWTClaimEnforcerExecutor</a>.<a class="code" href="../../df/d73/a40357.html">Configuration</a> <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        this.configuration = <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    @Override</div>
+<div class="line"><a name="l00053"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#ae6c57be9371183c01d67a8bc3674081a">   53</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d2/df0/a40353.html#ae6c57be9371183c01d67a8bc3674081a">getProviderId</a>() {</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../da/d92/a40361.html">JWTClaimEnforcerExecutorFactory</a>.<a class="code" href="../../da/d92/a40361.html#ab20f652739893dd58e4044d6c9650c93">PROVIDER_ID</a>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    @Override</div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a63d149db75dd3034f0b7cdfdfe8d5da0">   58</a></span>&#160;    <span class="keyword">public</span> Class&lt;Configuration&gt; <a class="code" href="../../d2/df0/a40353.html#a63d149db75dd3034f0b7cdfdfe8d5da0">getExecutorConfigurationClass</a>() {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../df/d73/a40357.html">Configuration</a>.class;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html">   62</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class </span><a class="code" href="../../df/d73/a40357.html">Configuration</a> <span class="keyword">extends</span> <a class="code" href="../../d6/dbe/a20969.html">ClientPolicyExecutorConfigurationRepresentation</a> {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        @JsonProperty(<span class="stringliteral">&quot;claim-name&quot;</span>)</div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html#aa34ff61a46581bc2a586dea170d4834a">   65</a></span>&#160;        protected String <a class="code" href="../../df/d73/a40357.html#aa34ff61a46581bc2a586dea170d4834a">claimName</a>;</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        @JsonProperty(&quot;allowed-value&quot;)</div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html#a8ce691d3db7eda207a14351e33128962">   68</a></span>&#160;        protected String <a class="code" href="../../df/d73/a40357.html#a8ce691d3db7eda207a14351e33128962">allowedValue</a>;</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html#ac2f6ea81fa0ffec6470e46573e5a05cd">   70</a></span>&#160;        public String <a class="code" href="../../df/d73/a40357.html#ac2f6ea81fa0ffec6470e46573e5a05cd">getClaimName</a>() {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d73/a40357.html#aa34ff61a46581bc2a586dea170d4834a">claimName</a>;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html#a54fdbabcba23a0fd7398c5c1a05ef4f0">   74</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/d73/a40357.html#a54fdbabcba23a0fd7398c5c1a05ef4f0">setClaimName</a>(String <a class="code" href="../../df/d73/a40357.html#aa34ff61a46581bc2a586dea170d4834a">claimName</a>) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            this.claimName = <a class="code" href="../../df/d73/a40357.html#aa34ff61a46581bc2a586dea170d4834a">claimName</a>;</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html#a05a592f176507630c9390fac8ba9b632">   78</a></span>&#160;        <span class="keyword">public</span> String <a class="code" href="../../df/d73/a40357.html#a05a592f176507630c9390fac8ba9b632">getAllowedValue</a>() {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../df/d73/a40357.html#a8ce691d3db7eda207a14351e33128962">allowedValue</a>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../df/d73/a40357.html#a2e972c73160ec79ff1663dcecb63bc9d">   82</a></span>&#160;        <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../df/d73/a40357.html#a2e972c73160ec79ff1663dcecb63bc9d">setAllowedValue</a>(String <a class="code" href="../../df/d73/a40357.html#a8ce691d3db7eda207a14351e33128962">allowedValue</a>) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            this.allowedValue = <a class="code" href="../../df/d73/a40357.html#a8ce691d3db7eda207a14351e33128962">allowedValue</a>;</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        }</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    @Override</div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a861842a0fb0d738b615740e078d21464">   88</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/df0/a40353.html#a861842a0fb0d738b615740e078d21464">executeOnEvent</a>(<a class="code" href="../../de/d42/a32441.html">ClientPolicyContext</a> context) <span class="keywordflow">throws</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">switch</span> (context.getEvent()) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            <span class="keywordflow">case</span> JWT_AUTHORIZATION_GRANT -&gt; {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;                <a class="code" href="../../db/de1/a40149.html">JWTAuthorizationGrantContext</a> jwtAuthnGrantContext = ((<a class="code" href="../../db/de1/a40149.html">JWTAuthorizationGrantContext</a>) context);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                <a class="code" href="../../dd/d42/a34709.html">JWTAuthorizationGrantValidationContext</a> jwtContext = jwtAuthnGrantContext.<a class="code" href="../../db/de1/a40149.html#a7483a4b4349cef70717e3812fa8d45ec">getAuthorizationGrantContext</a>();</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                <a class="code" href="../../d2/df0/a40353.html#a6fbefdefccb982df4cf6afb07c709b9e">checkClaims</a>(<a class="code" href="../../d2/df0/a40353.html#a81c18a742cd3a2dbb878e1cb73f3c8fc">getAccessTokenMapFromJWTString</a>(jwtContext.<a class="code" href="../../dd/d42/a34709.html#a32f13d354a1d158ec91f4e8aa0bca284">getAssertion</a>()));</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            <span class="keywordflow">case</span> TOKEN_EXCHANGE_REQUEST -&gt; {</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;                <a class="code" href="../../de/d18/a34733.html">TokenExchangeContext</a> tokenExchangeContext = ((<a class="code" href="../../dd/d7f/a40189.html">TokenExchangeRequestContext</a>) context).getTokenExchangeContext();</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                <span class="keywordflow">if</span> (!<a class="code" href="../../da/db7/a20501.html">OAuth2Constants</a>.<a class="code" href="../../da/db7/a20501.html#a414cbfe6538b484c34f02b0c6c0f3f54">ACCESS_TOKEN_TYPE</a>.equals(tokenExchangeContext.<a class="code" href="../../de/d18/a34733.html#a25e5afed26d2cf50ba184c2b14ef5fbe">getParams</a>().<a class="code" href="../../d6/d13/a34737.html#acc68f1f7fb0d2ca4178b75ee2fbabbd6">getSubjectTokenType</a>())) {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>, <span class="stringliteral">&quot;Parameter &#39;subject_token&#39; should be access_token for the executor&quot;</span>);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                }</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                <a class="code" href="../../d2/df0/a40353.html#a6fbefdefccb982df4cf6afb07c709b9e">checkClaims</a>(<a class="code" href="../../d2/df0/a40353.html#a81c18a742cd3a2dbb878e1cb73f3c8fc">getAccessTokenMapFromJWTString</a>(tokenExchangeContext.<a class="code" href="../../de/d18/a34733.html#a25e5afed26d2cf50ba184c2b14ef5fbe">getParams</a>().<a class="code" href="../../d6/d13/a34737.html#a4298733fd57e66e8a77119fc38df392f">getSubjectToken</a>()));</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a81c18a742cd3a2dbb878e1cb73f3c8fc">  105</a></span>&#160;    <span class="keyword">private</span>  Map&lt;String, Object&gt; <a class="code" href="../../d2/df0/a40353.html#a81c18a742cd3a2dbb878e1cb73f3c8fc">getAccessTokenMapFromJWTString</a>(String jwt) <span class="keywordflow">throws</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> {</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">new</span>  <a class="code" href="../../db/d3e/a20469.html">JWSInput</a>(jwt).<a class="code" href="../../db/d3e/a20469.html#a5be2e4a18e31acfdd3ee0f8f17de844f">readJsonContent</a>(<span class="keyword">new</span> TypeReference&lt;&gt;() {});</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d0/d4e/a20473.html">JWSInputException</a> e) {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>, <span class="stringliteral">&quot;JWT is not valid&quot;</span>);</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;    }</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160; </div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a6fbefdefccb982df4cf6afb07c709b9e">  113</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d2/df0/a40353.html#a6fbefdefccb982df4cf6afb07c709b9e">checkClaims</a>(Map&lt;String, Object&gt; tokenMap) <span class="keywordflow">throws</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a> {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        String claimName = <a class="code" href="../../d2/df0/a40353.html#ac710abe5d392c2294fa704828fdf9352">configuration</a>.<a class="code" href="../../df/d73/a40357.html#ac2f6ea81fa0ffec6470e46573e5a05cd">getClaimName</a>();</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;        <span class="comment">// Validate configuration</span></div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        <span class="keywordflow">if</span> (claimName == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>,  <span class="stringliteral">&quot;Invalid configuration&quot;</span>);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        }</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160; </div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        String allowedValue = <a class="code" href="../../d2/df0/a40353.html#ac710abe5d392c2294fa704828fdf9352">configuration</a>.<a class="code" href="../../df/d73/a40357.html#a05a592f176507630c9390fac8ba9b632">getAllowedValue</a>();</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="comment">// Extract claim value</span></div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        Object claimValue = tokenMap.get(claimName);</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        <span class="keywordflow">if</span> (claimValue == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>, <span class="stringliteral">&quot;Required claim &#39;&quot;</span> + claimName + <span class="stringliteral">&quot;&#39; is missing from the token&quot;</span>);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        <span class="comment">// If allowedValue is empty validate only if the claim exists</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a807e92b2c876e7c08cd159ffbfbb8cee">isBlank</a>(allowedValue)) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160; </div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        <span class="comment">//allow only numbers or strings</span></div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d2/df0/a40353.html#a31bf0fe8b9730c839bd7179eb13dc681">isAllowedClaimType</a>(claimValue)) {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>, <span class="stringliteral">&quot;Value type for claim &#39;&quot;</span> + claimName + <span class="stringliteral">&quot;&#39; not allowed&quot;</span>);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160; </div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        String stringValue = String.valueOf(claimValue);</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160; </div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;        <span class="keywordflow">if</span> (!stringValue.matches(allowedValue)) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d8c/a32449.html">ClientPolicyException</a>(<a class="code" href="../../d2/dd5/a20505.html">OAuthErrorException</a>.<a class="code" href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">INVALID_REQUEST</a>, <span class="stringliteral">&quot;Value for claim &#39;&quot;</span> + claimName + <span class="stringliteral">&quot;&#39; not allowed&quot;</span>);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;        }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;    }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160; </div>
+<div class="line"><a name="l00145"></a><span class="lineno"><a class="line" href="../../d2/df0/a40353.html#a31bf0fe8b9730c839bd7179eb13dc681">  145</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d2/df0/a40353.html#a31bf0fe8b9730c839bd7179eb13dc681">isAllowedClaimType</a>(Object claimValue) {</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;        <span class="keywordflow">return</span> claimValue instanceof String || claimValue instanceof Number;</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;    }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa20469_html"><div class="ttname"><a href="../../db/d3e/a20469.html">org.keycloak.jose.jws.JWSInput</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00033">JWSInput.java:33</a></div></div>
+<div class="ttc" id="aa20469_html_a5be2e4a18e31acfdd3ee0f8f17de844f"><div class="ttname"><a href="../../db/d3e/a20469.html#a5be2e4a18e31acfdd3ee0f8f17de844f">org.keycloak.jose.jws.JWSInput.readJsonContent</a></div><div class="ttdeci">public&lt; T &gt; T readJsonContent(Class&lt; T &gt; type)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00096">JWSInput.java:96</a></div></div>
+<div class="ttc" id="aa20473_html"><div class="ttname"><a href="../../d0/d4e/a20473.html">org.keycloak.jose.jws.JWSInputException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a00884_source.html#l00023">JWSInputException.java:23</a></div></div>
+<div class="ttc" id="aa20501_html"><div class="ttname"><a href="../../da/db7/a20501.html">org.keycloak.OAuth2Constants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00027">OAuth2Constants.java:27</a></div></div>
+<div class="ttc" id="aa20501_html_a414cbfe6538b484c34f02b0c6c0f3f54"><div class="ttname"><a href="../../da/db7/a20501.html#a414cbfe6538b484c34f02b0c6c0f3f54">org.keycloak.OAuth2Constants.ACCESS_TOKEN_TYPE</a></div><div class="ttdeci">String ACCESS_TOKEN_TYPE</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5b/a00905_source.html#l00139">OAuth2Constants.java:139</a></div></div>
+<div class="ttc" id="aa20505_html"><div class="ttname"><a href="../../d2/dd5/a20505.html">org.keycloak.OAuthErrorException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00024">OAuthErrorException.java:24</a></div></div>
+<div class="ttc" id="aa20505_html_a6d71769ded26773279ed9cdbb9e94b69"><div class="ttname"><a href="../../d2/dd5/a20505.html#a6d71769ded26773279ed9cdbb9e94b69">org.keycloak.OAuthErrorException.INVALID_REQUEST</a></div><div class="ttdeci">static final String INVALID_REQUEST</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d85/a00908_source.html#l00026">OAuthErrorException.java:26</a></div></div>
+<div class="ttc" id="aa20969_html"><div class="ttname"><a href="../../d6/dbe/a20969.html">org.keycloak.representations.idm.ClientPolicyExecutorConfigurationRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d19/a01190_source.html#l00032">ClientPolicyExecutorConfigurationRepresentation.java:32</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32441_html"><div class="ttname"><a href="../../de/d42/a32441.html">org.keycloak.services.clientpolicy.ClientPolicyContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d6b/a08378_source.html#l00027">ClientPolicyContext.java:27</a></div></div>
+<div class="ttc" id="aa32449_html"><div class="ttname"><a href="../../d4/d8c/a32449.html">org.keycloak.services.clientpolicy.ClientPolicyException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dca/a08384_source.html#l00031">ClientPolicyException.java:31</a></div></div>
+<div class="ttc" id="aa32637_html"><div class="ttname"><a href="../../d7/d58/a32637.html">org.keycloak.utils.StringUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df4/a69569_source.html#l00021">StringUtil.java:21</a></div></div>
+<div class="ttc" id="aa32637_html_a807e92b2c876e7c08cd159ffbfbb8cee"><div class="ttname"><a href="../../d7/d58/a32637.html#a807e92b2c876e7c08cd159ffbfbb8cee">org.keycloak.utils.StringUtil.isBlank</a></div><div class="ttdeci">static boolean isBlank(String str)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df4/a69569_source.html#l00026">StringUtil.java:26</a></div></div>
+<div class="ttc" id="aa34709_html"><div class="ttname"><a href="../../dd/d42/a34709.html">org.keycloak.protocol.oidc.JWTAuthorizationGrantValidationContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dc0/a09920_source.html#l00009">JWTAuthorizationGrantValidationContext.java:9</a></div></div>
+<div class="ttc" id="aa34709_html_a32f13d354a1d158ec91f4e8aa0bca284"><div class="ttname"><a href="../../dd/d42/a34709.html#a32f13d354a1d158ec91f4e8aa0bca284">org.keycloak.protocol.oidc.JWTAuthorizationGrantValidationContext.getAssertion</a></div><div class="ttdeci">String getAssertion()</div></div>
+<div class="ttc" id="aa34733_html"><div class="ttname"><a href="../../de/d18/a34733.html">org.keycloak.protocol.oidc.TokenExchangeContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00040">TokenExchangeContext.java:40</a></div></div>
+<div class="ttc" id="aa34733_html_a25e5afed26d2cf50ba184c2b14ef5fbe"><div class="ttname"><a href="../../de/d18/a34733.html#a25e5afed26d2cf50ba184c2b14ef5fbe">org.keycloak.protocol.oidc.TokenExchangeContext.getParams</a></div><div class="ttdeci">Params getParams()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00124">TokenExchangeContext.java:124</a></div></div>
+<div class="ttc" id="aa34737_html_a4298733fd57e66e8a77119fc38df392f"><div class="ttname"><a href="../../d6/d13/a34737.html#a4298733fd57e66e8a77119fc38df392f">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getSubjectToken</a></div><div class="ttdeci">String getSubjectToken()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00170">TokenExchangeContext.java:170</a></div></div>
+<div class="ttc" id="aa34737_html_acc68f1f7fb0d2ca4178b75ee2fbabbd6"><div class="ttname"><a href="../../d6/d13/a34737.html#acc68f1f7fb0d2ca4178b75ee2fbabbd6">org.keycloak.protocol.oidc.TokenExchangeContext.Params.getSubjectTokenType</a></div><div class="ttdeci">String getSubjectTokenType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d49/a09938_source.html#l00174">TokenExchangeContext.java:174</a></div></div>
+<div class="ttc" id="aa34917_html"><div class="ttname"><a href="../../dd/dcc/a34917.html">org.keycloak.services.clientpolicy.executor.ClientPolicyExecutorProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d7d/a10073_source.html#l00034">ClientPolicyExecutorProvider.java:34</a></div></div>
+<div class="ttc" id="aa40149_html"><div class="ttname"><a href="../../db/de1/a40149.html">org.keycloak.services.clientpolicy.context.JWTAuthorizationGrantContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1a/a13409_source.html#l00028">JWTAuthorizationGrantContext.java:28</a></div></div>
+<div class="ttc" id="aa40149_html_a7483a4b4349cef70717e3812fa8d45ec"><div class="ttname"><a href="../../db/de1/a40149.html#a7483a4b4349cef70717e3812fa8d45ec">org.keycloak.services.clientpolicy.context.JWTAuthorizationGrantContext.getAuthorizationGrantContext</a></div><div class="ttdeci">JWTAuthorizationGrantValidationContext getAuthorizationGrantContext()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1a/a13409_source.html#l00045">JWTAuthorizationGrantContext.java:45</a></div></div>
+<div class="ttc" id="aa40189_html"><div class="ttname"><a href="../../dd/d7f/a40189.html">org.keycloak.services.clientpolicy.context.TokenExchangeRequestContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d36/a13439_source.html#l00027">TokenExchangeRequestContext.java:27</a></div></div>
+<div class="ttc" id="aa40353_html"><div class="ttname"><a href="../../d2/df0/a40353.html">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00038">JWTClaimEnforcerExecutor.java:38</a></div></div>
+<div class="ttc" id="aa40353_html_a31bf0fe8b9730c839bd7179eb13dc681"><div class="ttname"><a href="../../d2/df0/a40353.html#a31bf0fe8b9730c839bd7179eb13dc681">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.isAllowedClaimType</a></div><div class="ttdeci">boolean isAllowedClaimType(Object claimValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00145">JWTClaimEnforcerExecutor.java:145</a></div></div>
+<div class="ttc" id="aa40353_html_a5905624a21b6f8a069abe616bbf9c71e"><div class="ttname"><a href="../../d2/df0/a40353.html#a5905624a21b6f8a069abe616bbf9c71e">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00040">JWTClaimEnforcerExecutor.java:40</a></div></div>
+<div class="ttc" id="aa40353_html_a63d149db75dd3034f0b7cdfdfe8d5da0"><div class="ttname"><a href="../../d2/df0/a40353.html#a63d149db75dd3034f0b7cdfdfe8d5da0">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.getExecutorConfigurationClass</a></div><div class="ttdeci">Class&lt; Configuration &gt; getExecutorConfigurationClass()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00058">JWTClaimEnforcerExecutor.java:58</a></div></div>
+<div class="ttc" id="aa40353_html_a6fbefdefccb982df4cf6afb07c709b9e"><div class="ttname"><a href="../../d2/df0/a40353.html#a6fbefdefccb982df4cf6afb07c709b9e">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.checkClaims</a></div><div class="ttdeci">void checkClaims(Map&lt; String, Object &gt; tokenMap)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00113">JWTClaimEnforcerExecutor.java:113</a></div></div>
+<div class="ttc" id="aa40353_html_a77f33329ad17460567cf1b86d691415a"><div class="ttname"><a href="../../d2/df0/a40353.html#a77f33329ad17460567cf1b86d691415a">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.JWTClaimEnforcerExecutor</a></div><div class="ttdeci">JWTClaimEnforcerExecutor(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00043">JWTClaimEnforcerExecutor.java:43</a></div></div>
+<div class="ttc" id="aa40353_html_a81c18a742cd3a2dbb878e1cb73f3c8fc"><div class="ttname"><a href="../../d2/df0/a40353.html#a81c18a742cd3a2dbb878e1cb73f3c8fc">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.getAccessTokenMapFromJWTString</a></div><div class="ttdeci">Map&lt; String, Object &gt; getAccessTokenMapFromJWTString(String jwt)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00105">JWTClaimEnforcerExecutor.java:105</a></div></div>
+<div class="ttc" id="aa40353_html_a861842a0fb0d738b615740e078d21464"><div class="ttname"><a href="../../d2/df0/a40353.html#a861842a0fb0d738b615740e078d21464">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.executeOnEvent</a></div><div class="ttdeci">void executeOnEvent(ClientPolicyContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00088">JWTClaimEnforcerExecutor.java:88</a></div></div>
+<div class="ttc" id="aa40353_html_ac710abe5d392c2294fa704828fdf9352"><div class="ttname"><a href="../../d2/df0/a40353.html#ac710abe5d392c2294fa704828fdf9352">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.configuration</a></div><div class="ttdeci">Configuration configuration</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00041">JWTClaimEnforcerExecutor.java:41</a></div></div>
+<div class="ttc" id="aa40353_html_adbc85ffdbe651e04f2f014fba00e1261"><div class="ttname"><a href="../../d2/df0/a40353.html#adbc85ffdbe651e04f2f014fba00e1261">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.setupConfiguration</a></div><div class="ttdeci">void setupConfiguration(JWTClaimEnforcerExecutor.Configuration config)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00048">JWTClaimEnforcerExecutor.java:48</a></div></div>
+<div class="ttc" id="aa40353_html_ae6c57be9371183c01d67a8bc3674081a"><div class="ttname"><a href="../../d2/df0/a40353.html#ae6c57be9371183c01d67a8bc3674081a">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.getProviderId</a></div><div class="ttdeci">String getProviderId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00053">JWTClaimEnforcerExecutor.java:53</a></div></div>
+<div class="ttc" id="aa40357_html"><div class="ttname"><a href="../../df/d73/a40357.html">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00062">JWTClaimEnforcerExecutor.java:62</a></div></div>
+<div class="ttc" id="aa40357_html_a05a592f176507630c9390fac8ba9b632"><div class="ttname"><a href="../../df/d73/a40357.html#a05a592f176507630c9390fac8ba9b632">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration.getAllowedValue</a></div><div class="ttdeci">String getAllowedValue()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00078">JWTClaimEnforcerExecutor.java:78</a></div></div>
+<div class="ttc" id="aa40357_html_a2e972c73160ec79ff1663dcecb63bc9d"><div class="ttname"><a href="../../df/d73/a40357.html#a2e972c73160ec79ff1663dcecb63bc9d">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration.setAllowedValue</a></div><div class="ttdeci">void setAllowedValue(String allowedValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00082">JWTClaimEnforcerExecutor.java:82</a></div></div>
+<div class="ttc" id="aa40357_html_a54fdbabcba23a0fd7398c5c1a05ef4f0"><div class="ttname"><a href="../../df/d73/a40357.html#a54fdbabcba23a0fd7398c5c1a05ef4f0">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration.setClaimName</a></div><div class="ttdeci">void setClaimName(String claimName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00074">JWTClaimEnforcerExecutor.java:74</a></div></div>
+<div class="ttc" id="aa40357_html_a8ce691d3db7eda207a14351e33128962"><div class="ttname"><a href="../../df/d73/a40357.html#a8ce691d3db7eda207a14351e33128962">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration.allowedValue</a></div><div class="ttdeci">String allowedValue</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00068">JWTClaimEnforcerExecutor.java:68</a></div></div>
+<div class="ttc" id="aa40357_html_aa34ff61a46581bc2a586dea170d4834a"><div class="ttname"><a href="../../df/d73/a40357.html#aa34ff61a46581bc2a586dea170d4834a">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration.claimName</a></div><div class="ttdeci">String claimName</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00065">JWTClaimEnforcerExecutor.java:65</a></div></div>
+<div class="ttc" id="aa40357_html_ac2f6ea81fa0ffec6470e46573e5a05cd"><div class="ttname"><a href="../../df/d73/a40357.html#ac2f6ea81fa0ffec6470e46573e5a05cd">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutor.Configuration.getClaimName</a></div><div class="ttdeci">String getClaimName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d49/a13529_source.html#l00070">JWTClaimEnforcerExecutor.java:70</a></div></div>
+<div class="ttc" id="aa40361_html"><div class="ttname"><a href="../../da/d92/a40361.html">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutorFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/de2/a13532_source.html#l00026">JWTClaimEnforcerExecutorFactory.java:26</a></div></div>
+<div class="ttc" id="aa40361_html_ab20f652739893dd58e4044d6c9650c93"><div class="ttname"><a href="../../da/d92/a40361.html#ab20f652739893dd58e4044d6c9650c93">org.keycloak.services.clientpolicy.executor.JWTClaimEnforcerExecutorFactory.PROVIDER_ID</a></div><div class="ttdeci">static final String PROVIDER_ID</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/de2/a13532_source.html#l00028">JWTClaimEnforcerExecutorFactory.java:28</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_3ae91fb3fe24eb64b0b1816f51653f43.html">services</a></li><li class="navelem"><a class="el" href="../../dir_a799037760ec96845cde0db9c1e2c2a5.html">clientpolicy</a></li><li class="navelem"><a class="el" href="../../dir_598151c2384e497a5976f24d64ef1544.html">executor</a></li><li class="navelem"><a class="el" href="../../d0/d49/a13529.html">JWTClaimEnforcerExecutor.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: crypto/default/src/main/java/org/keycloak/crypto/hash/Argon2PasswordHashProvider.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/d08/a01682_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">Argon2PasswordHashProvider.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/d08/a01682.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.crypto.hash;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.concurrent.Semaphore;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.common.util.MultivaluedHashMap;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.credential.hash.PasswordHashProvider;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.credential.hash.Salt;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.models.PasswordPolicy;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.PasswordCredentialModel;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.PasswordCredentialData;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.models.credential.dto.PasswordSecretData;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.tracing.TracingProviderUtil;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.bouncycastle.crypto.generators.Argon2BytesGenerator;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory.MEMORY_KEY;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory.PARALLELISM_KEY;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory.TYPE_KEY;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory.VERSION_KEY;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html">   27</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d3/d01/a21817.html">Argon2PasswordHashProvider</a> <span class="keyword">implements</span> <a class="code" href="../../d2/d8b/a31637.html">PasswordHashProvider</a> {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a53c3b0db7e36753d0d81ea6cf023f125">   29</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d3/d01/a21817.html#a53c3b0db7e36753d0d81ea6cf023f125">logger</a> = Logger.getLogger(<a class="code" href="../../d3/d01/a21817.html">Argon2PasswordHashProvider</a>.class);</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">   30</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>;</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">   31</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> String <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>;</div>
+<div class="line"><a name="l00032"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">   32</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>;</div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">   33</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">   34</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>;</div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>;</div>
+<div class="line"><a name="l00036"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a36d6ba50664a6b133a26e41efb13f71a">   36</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Semaphore <a class="code" href="../../d3/d01/a21817.html#a36d6ba50664a6b133a26e41efb13f71a">cpuCoreSemaphore</a>;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a11840d04dbc09bbd3011dd473ba2cd8c">   38</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d01/a21817.html#a11840d04dbc09bbd3011dd473ba2cd8c">Argon2PasswordHashProvider</a>(String <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>, String <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>, Semaphore <a class="code" href="../../d3/d01/a21817.html#a36d6ba50664a6b133a26e41efb13f71a">cpuCoreSemaphore</a>) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        this.version = <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        this.type = <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        this.hashLength = <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        this.memory = <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        this.iterations = <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        this.parallelism = <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        this.cpuCoreSemaphore = <a class="code" href="../../d3/d01/a21817.html#a36d6ba50664a6b133a26e41efb13f71a">cpuCoreSemaphore</a>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    @Override</div>
+<div class="line"><a name="l00049"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a9f9c65bc0b5468f969285b9e3f86c82f">   49</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/d01/a21817.html#a9f9c65bc0b5468f969285b9e3f86c82f">policyCheck</a>(<a class="code" href="../../d3/d1e/a32117.html">PasswordPolicy</a> policy, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;        <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> data = credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>();</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/d01/a21817.html#af6a473fcfcad5493cc76c93d6b67abae">expectedIterations</a>(policy != <span class="keyword">null</span> ? policy.<a class="code" href="../../d3/d1e/a32117.html#aaeac9716dc31ff6372707d5b36e9509d">getHashIterations</a>() : -1) == data.<a class="code" href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">getHashIterations</a>() &amp;&amp;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;                <a class="code" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">checkCredData</a>(TYPE_KEY, <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>, data) &amp;&amp;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;                <a class="code" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">checkCredData</a>(VERSION_KEY, <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>, data) &amp;&amp;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;                <a class="code" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">checkCredData</a>(<a class="code" href="../../d4/d44/a21821.html">Argon2PasswordHashProviderFactory</a>.<a class="code" href="../../d4/d44/a21821.html#af8fec6742be8a389fefe38ee82c4b54d">HASH_LENGTH_KEY</a>, <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>, data) &amp;&amp;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;                <a class="code" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">checkCredData</a>(MEMORY_KEY, <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>, data) &amp;&amp;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;                <a class="code" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">checkCredData</a>(PARALLELISM_KEY, <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>, data);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    @Override</div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a97efcdb79a64f93b52fa2fa0f78febd5">   66</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> <a class="code" href="../../d3/d01/a21817.html#a97efcdb79a64f93b52fa2fa0f78febd5">encodedCredential</a>(String rawPassword, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>) {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a> &gt; 100) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <a class="code" href="../../d3/d01/a21817.html#a53c3b0db7e36753d0d81ea6cf023f125">logger</a>.warn(<span class="stringliteral">&quot;Iterations for Argon should be less than 100, using default&quot;</span>);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        }</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a> = <a class="code" href="../../d3/d01/a21817.html#af6a473fcfcad5493cc76c93d6b67abae">expectedIterations</a>(<a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordtype">byte</span>[] salt = <a class="code" href="../../db/dce/a33521.html">Salt</a>.<a class="code" href="../../db/dce/a33521.html#aa8053accef3b7772008703fdd74de4b3">generateSalt</a>();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        String encoded = <a class="code" href="../../d3/d01/a21817.html#ab224c8fafc3e895b0b728a596cd2e78a">encode</a>(rawPassword, salt, <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>, <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>, <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>, <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>, <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>, <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>);</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        Map&lt;String, List&lt;String&gt;&gt; additionalParameters = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        additionalParameters.put(VERSION_KEY, Collections.singletonList(<a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>));</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        additionalParameters.put(TYPE_KEY, Collections.singletonList(<a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>));</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        additionalParameters.put(<a class="code" href="../../d4/d44/a21821.html">Argon2PasswordHashProviderFactory</a>.<a class="code" href="../../d4/d44/a21821.html#af8fec6742be8a389fefe38ee82c4b54d">HASH_LENGTH_KEY</a>, Collections.singletonList(Integer.toString(<a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>)));</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        additionalParameters.put(MEMORY_KEY, Collections.singletonList(Integer.toString(<a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>)));</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        additionalParameters.put(PARALLELISM_KEY, Collections.singletonList(Integer.toString(<a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>)));</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a>.<a class="code" href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">createFromValues</a>(<a class="code" href="../../d4/d44/a21821.html">Argon2PasswordHashProviderFactory</a>.<a class="code" href="../../d4/d44/a21821.html#a6994952bae8c88cc347a7566d2ea7997">ID</a>, salt, <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>, additionalParameters, encoded);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;    }</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160; </div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    @Override</div>
+<div class="line"><a name="l00086"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#ae919e63b58434fec6f7737effa816f80">   86</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/d01/a21817.html#ae919e63b58434fec6f7737effa816f80">verify</a>(String rawPassword, <a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> data = credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>();</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <a class="code" href="../../df/d24/a20025.html">MultivaluedHashMap&lt;String, String&gt;</a> parameters = data.<a class="code" href="../../df/d04/a31821.html#afd8502d8b937c1454b0d8bf001ece5d7">getAdditionalParameters</a>();</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <a class="code" href="../../da/d15/a31825.html">PasswordSecretData</a> secretData = credential.<a class="code" href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">getPasswordSecretData</a>();</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160; </div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        String <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a> = parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(VERSION_KEY);</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        String <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a> = parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(TYPE_KEY);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a> = Integer.parseInt(parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(<a class="code" href="../../d4/d44/a21821.html">Argon2PasswordHashProviderFactory</a>.<a class="code" href="../../d4/d44/a21821.html#af8fec6742be8a389fefe38ee82c4b54d">HASH_LENGTH_KEY</a>));</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a> = Integer.parseInt(parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(PARALLELISM_KEY));</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a> = Integer.parseInt(parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(MEMORY_KEY));</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a> = data.<a class="code" href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">getHashIterations</a>();</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        String encoded = <a class="code" href="../../d3/d01/a21817.html#ab224c8fafc3e895b0b728a596cd2e78a">encode</a>(rawPassword, secretData.<a class="code" href="../../da/d15/a31825.html#aa30f7de1db479cbf0ccd024fa72575f9">getSalt</a>(), <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>, <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>, <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>, <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>, <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>, <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>);</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <span class="keywordflow">return</span> encoded.equals(secretData.<a class="code" href="../../da/d15/a31825.html#af723158a3a686fe1d5de585c1e41b146">getValue</a>());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;    }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;    @Override</div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#af79bad33012b4be6d97f334caee322b9">  103</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d3/d01/a21817.html#af79bad33012b4be6d97f334caee322b9">credentialHashingStrength</a>(<a class="code" href="../../d6/de2/a31861.html">PasswordCredentialModel</a> credential) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <a class="code" href="../../df/d24/a20025.html">MultivaluedHashMap&lt;String, String&gt;</a> parameters = credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>().<a class="code" href="../../df/d04/a31821.html#afd8502d8b937c1454b0d8bf001ece5d7">getAdditionalParameters</a>();</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <span class="keywordflow">return</span> String.format(<span class="stringliteral">&quot;Argon2%s-%s[m=%s,t=%d,p=%s]&quot;</span>, parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(TYPE_KEY), parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(VERSION_KEY), parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(MEMORY_KEY), credential.<a class="code" href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">getPasswordCredentialData</a>().<a class="code" href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">getHashIterations</a>(), parameters.<a class="code" href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">getFirst</a>(PARALLELISM_KEY));</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#ab224c8fafc3e895b0b728a596cd2e78a">  108</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../d3/d01/a21817.html#ab224c8fafc3e895b0b728a596cd2e78a">encode</a>(String rawPassword, <span class="keywordtype">byte</span>[] salt, String <a class="code" href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">version</a>, String <a class="code" href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">type</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">hashLength</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">parallelism</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">memory</a>, <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">iterations</a>) {</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        var tracing = <a class="code" href="../../d6/da8/a35153.html">TracingProviderUtil</a>.<a class="code" href="../../d6/da8/a35153.html#af6c7a00b72f78643b4b458e35bfea3e9">getTracingProvider</a>();</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="keywordflow">return</span> tracing.<a class="code" href="../../dd/d9c/a35145.html#a87150d705478719d3bba6acf989f2dd8">trace</a>(<a class="code" href="../../d3/d01/a21817.html">Argon2PasswordHashProvider</a>.class, <span class="stringliteral">&quot;encode&quot;</span>, span -&gt; {</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;            try {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                cpuCoreSemaphore.acquire();</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                try {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;                    org.bouncycastle.crypto.params.Argon2Parameters parameters = new org.bouncycastle.crypto.params.Argon2Parameters.Builder(Argon2Parameters.getTypeValue(type))</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                            .withVersion(Argon2Parameters.getVersionValue(version))</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;                            .withSalt(salt)</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                            .withParallelism(parallelism)</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                            .withMemoryAsKB(memory)</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                            .withIterations(iterations).build();</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                    Argon2BytesGenerator generator = new Argon2BytesGenerator();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                    generator.init(parameters);</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                    byte[] result = new byte[hashLength];</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                    generator.generateBytes(rawPassword.toCharArray(), result);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                    return Base64.getEncoder().encodeToString(result);</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                } finally {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                    cpuCoreSemaphore.release();</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;                }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            } catch (InterruptedException e) {</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                Thread.currentThread().interrupt();</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(e);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            }</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        });</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;    }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#af6a473fcfcad5493cc76c93d6b67abae">  142</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">int</span> <a class="code" href="../../d3/d01/a21817.html#af6a473fcfcad5493cc76c93d6b67abae">expectedIterations</a>(<span class="keywordtype">int</span> policyIterations) {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordflow">return</span> policyIterations == -1 || policyIterations &gt; 100 ? this.iterations : policyIterations;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">  146</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">checkCredData</a>(String key, <span class="keywordtype">int</span> expectedValue, <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> data) {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        String s = data.<a class="code" href="../../df/d04/a31821.html#afd8502d8b937c1454b0d8bf001ece5d7">getAdditionalParameters</a>().getFirst(key);</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        Integer v = s != <span class="keyword">null</span> ? Integer.parseInt(s) : <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <span class="keywordflow">return</span> v != <span class="keyword">null</span> &amp;&amp; expectedValue == v;</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;    }</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#a39558764f3c3396680f58570ee6f1120">  152</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../d3/d01/a21817.html#a39558764f3c3396680f58570ee6f1120">checkCredData</a>(String key, String expectedValue, <a class="code" href="../../df/d04/a31821.html">PasswordCredentialData</a> data) {</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        String s = data.<a class="code" href="../../df/d04/a31821.html#afd8502d8b937c1454b0d8bf001ece5d7">getAdditionalParameters</a>().getFirst(key);</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;        <span class="keywordflow">return</span> expectedValue.equals(s);</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;    }</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160; </div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;    @Override</div>
+<div class="line"><a name="l00158"></a><span class="lineno"><a class="line" href="../../d3/d01/a21817.html#aaa97923e1c92ab7e4f2d4af8aee5b7bc">  158</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d3/d01/a21817.html#aaa97923e1c92ab7e4f2d4af8aee5b7bc">close</a>() {</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;    }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;}</div>
+<div class="ttc" id="aa20025_html"><div class="ttname"><a href="../../df/d24/a20025.html">org.keycloak.common.util.MultivaluedHashMap</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d80/a00614_source.html#l00029">MultivaluedHashMap.java:30</a></div></div>
+<div class="ttc" id="aa20029_html_a65736aac7cab15928cb0ce86340e2dde"><div class="ttname"><a href="../../db/dc4/a20029.html#a65736aac7cab15928cb0ce86340e2dde">org.keycloak.common.util.MultivaluedMap.getFirst</a></div><div class="ttdeci">default V getFirst(K key)</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/dc4/a00617_source.html#l00058">MultivaluedMap.java:58</a></div></div>
+<div class="ttc" id="aa21817_html"><div class="ttname"><a href="../../d3/d01/a21817.html">org.keycloak.crypto.hash.Argon2PasswordHashProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00027">Argon2PasswordHashProvider.java:27</a></div></div>
+<div class="ttc" id="aa21817_html_a11840d04dbc09bbd3011dd473ba2cd8c"><div class="ttname"><a href="../../d3/d01/a21817.html#a11840d04dbc09bbd3011dd473ba2cd8c">org.keycloak.crypto.hash.Argon2PasswordHashProvider.Argon2PasswordHashProvider</a></div><div class="ttdeci">Argon2PasswordHashProvider(String version, String type, int hashLength, int memory, int iterations, int parallelism, Semaphore cpuCoreSemaphore)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00038">Argon2PasswordHashProvider.java:38</a></div></div>
+<div class="ttc" id="aa21817_html_a1aa537302759ad1fa729fee4cc7dc38b"><div class="ttname"><a href="../../d3/d01/a21817.html#a1aa537302759ad1fa729fee4cc7dc38b">org.keycloak.crypto.hash.Argon2PasswordHashProvider.parallelism</a></div><div class="ttdeci">final int parallelism</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00035">Argon2PasswordHashProvider.java:35</a></div></div>
+<div class="ttc" id="aa21817_html_a36d6ba50664a6b133a26e41efb13f71a"><div class="ttname"><a href="../../d3/d01/a21817.html#a36d6ba50664a6b133a26e41efb13f71a">org.keycloak.crypto.hash.Argon2PasswordHashProvider.cpuCoreSemaphore</a></div><div class="ttdeci">final Semaphore cpuCoreSemaphore</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00036">Argon2PasswordHashProvider.java:36</a></div></div>
+<div class="ttc" id="aa21817_html_a39558764f3c3396680f58570ee6f1120"><div class="ttname"><a href="../../d3/d01/a21817.html#a39558764f3c3396680f58570ee6f1120">org.keycloak.crypto.hash.Argon2PasswordHashProvider.checkCredData</a></div><div class="ttdeci">boolean checkCredData(String key, String expectedValue, PasswordCredentialData data)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00152">Argon2PasswordHashProvider.java:152</a></div></div>
+<div class="ttc" id="aa21817_html_a53c3b0db7e36753d0d81ea6cf023f125"><div class="ttname"><a href="../../d3/d01/a21817.html#a53c3b0db7e36753d0d81ea6cf023f125">org.keycloak.crypto.hash.Argon2PasswordHashProvider.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00029">Argon2PasswordHashProvider.java:29</a></div></div>
+<div class="ttc" id="aa21817_html_a542d2616ce27fe5cf038040d485f9cb8"><div class="ttname"><a href="../../d3/d01/a21817.html#a542d2616ce27fe5cf038040d485f9cb8">org.keycloak.crypto.hash.Argon2PasswordHashProvider.memory</a></div><div class="ttdeci">final int memory</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00033">Argon2PasswordHashProvider.java:33</a></div></div>
+<div class="ttc" id="aa21817_html_a5ca60824cd256cc70a1bd08de47efc15"><div class="ttname"><a href="../../d3/d01/a21817.html#a5ca60824cd256cc70a1bd08de47efc15">org.keycloak.crypto.hash.Argon2PasswordHashProvider.hashLength</a></div><div class="ttdeci">final int hashLength</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00032">Argon2PasswordHashProvider.java:32</a></div></div>
+<div class="ttc" id="aa21817_html_a66f05af2acde57b8723f3d82abe4336f"><div class="ttname"><a href="../../d3/d01/a21817.html#a66f05af2acde57b8723f3d82abe4336f">org.keycloak.crypto.hash.Argon2PasswordHashProvider.iterations</a></div><div class="ttdeci">final int iterations</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00034">Argon2PasswordHashProvider.java:34</a></div></div>
+<div class="ttc" id="aa21817_html_a742f0907b71f9daf89d07029802f4cb8"><div class="ttname"><a href="../../d3/d01/a21817.html#a742f0907b71f9daf89d07029802f4cb8">org.keycloak.crypto.hash.Argon2PasswordHashProvider.checkCredData</a></div><div class="ttdeci">boolean checkCredData(String key, int expectedValue, PasswordCredentialData data)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00146">Argon2PasswordHashProvider.java:146</a></div></div>
+<div class="ttc" id="aa21817_html_a97efcdb79a64f93b52fa2fa0f78febd5"><div class="ttname"><a href="../../d3/d01/a21817.html#a97efcdb79a64f93b52fa2fa0f78febd5">org.keycloak.crypto.hash.Argon2PasswordHashProvider.encodedCredential</a></div><div class="ttdeci">PasswordCredentialModel encodedCredential(String rawPassword, int iterations)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00066">Argon2PasswordHashProvider.java:66</a></div></div>
+<div class="ttc" id="aa21817_html_a9f9c65bc0b5468f969285b9e3f86c82f"><div class="ttname"><a href="../../d3/d01/a21817.html#a9f9c65bc0b5468f969285b9e3f86c82f">org.keycloak.crypto.hash.Argon2PasswordHashProvider.policyCheck</a></div><div class="ttdeci">boolean policyCheck(PasswordPolicy policy, PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00049">Argon2PasswordHashProvider.java:49</a></div></div>
+<div class="ttc" id="aa21817_html_aaa97923e1c92ab7e4f2d4af8aee5b7bc"><div class="ttname"><a href="../../d3/d01/a21817.html#aaa97923e1c92ab7e4f2d4af8aee5b7bc">org.keycloak.crypto.hash.Argon2PasswordHashProvider.close</a></div><div class="ttdeci">void close()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00158">Argon2PasswordHashProvider.java:158</a></div></div>
+<div class="ttc" id="aa21817_html_ab224c8fafc3e895b0b728a596cd2e78a"><div class="ttname"><a href="../../d3/d01/a21817.html#ab224c8fafc3e895b0b728a596cd2e78a">org.keycloak.crypto.hash.Argon2PasswordHashProvider.encode</a></div><div class="ttdeci">String encode(String rawPassword, byte[] salt, String version, String type, int hashLength, int parallelism, int memory, int iterations)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00108">Argon2PasswordHashProvider.java:108</a></div></div>
+<div class="ttc" id="aa21817_html_ae919e63b58434fec6f7737effa816f80"><div class="ttname"><a href="../../d3/d01/a21817.html#ae919e63b58434fec6f7737effa816f80">org.keycloak.crypto.hash.Argon2PasswordHashProvider.verify</a></div><div class="ttdeci">boolean verify(String rawPassword, PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00086">Argon2PasswordHashProvider.java:86</a></div></div>
+<div class="ttc" id="aa21817_html_af672b50b5322a28a03ae8ba32cf600d5"><div class="ttname"><a href="../../d3/d01/a21817.html#af672b50b5322a28a03ae8ba32cf600d5">org.keycloak.crypto.hash.Argon2PasswordHashProvider.version</a></div><div class="ttdeci">final String version</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00030">Argon2PasswordHashProvider.java:30</a></div></div>
+<div class="ttc" id="aa21817_html_af6a473fcfcad5493cc76c93d6b67abae"><div class="ttname"><a href="../../d3/d01/a21817.html#af6a473fcfcad5493cc76c93d6b67abae">org.keycloak.crypto.hash.Argon2PasswordHashProvider.expectedIterations</a></div><div class="ttdeci">int expectedIterations(int policyIterations)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00142">Argon2PasswordHashProvider.java:142</a></div></div>
+<div class="ttc" id="aa21817_html_af79bad33012b4be6d97f334caee322b9"><div class="ttname"><a href="../../d3/d01/a21817.html#af79bad33012b4be6d97f334caee322b9">org.keycloak.crypto.hash.Argon2PasswordHashProvider.credentialHashingStrength</a></div><div class="ttdeci">String credentialHashingStrength(PasswordCredentialModel credential)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00103">Argon2PasswordHashProvider.java:103</a></div></div>
+<div class="ttc" id="aa21817_html_afc7204f01e5b457a175c35e7a8686f47"><div class="ttname"><a href="../../d3/d01/a21817.html#afc7204f01e5b457a175c35e7a8686f47">org.keycloak.crypto.hash.Argon2PasswordHashProvider.type</a></div><div class="ttdeci">final String type</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d08/a01682_source.html#l00031">Argon2PasswordHashProvider.java:31</a></div></div>
+<div class="ttc" id="aa21821_html"><div class="ttname"><a href="../../d4/d44/a21821.html">org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d96/a01685_source.html#l00017">Argon2PasswordHashProviderFactory.java:17</a></div></div>
+<div class="ttc" id="aa21821_html_a6994952bae8c88cc347a7566d2ea7997"><div class="ttname"><a href="../../d4/d44/a21821.html#a6994952bae8c88cc347a7566d2ea7997">org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory.ID</a></div><div class="ttdeci">static final String ID</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d96/a01685_source.html#l00019">Argon2PasswordHashProviderFactory.java:19</a></div></div>
+<div class="ttc" id="aa21821_html_af8fec6742be8a389fefe38ee82c4b54d"><div class="ttname"><a href="../../d4/d44/a21821.html#af8fec6742be8a389fefe38ee82c4b54d">org.keycloak.crypto.hash.Argon2PasswordHashProviderFactory.HASH_LENGTH_KEY</a></div><div class="ttdeci">static final String HASH_LENGTH_KEY</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d96/a01685_source.html#l00022">Argon2PasswordHashProviderFactory.java:22</a></div></div>
+<div class="ttc" id="aa31637_html"><div class="ttname"><a href="../../d2/d8b/a31637.html">org.keycloak.credential.hash.PasswordHashProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/ddc/a07961_source.html#l00028">PasswordHashProvider.java:28</a></div></div>
+<div class="ttc" id="aa31821_html"><div class="ttname"><a href="../../df/d04/a31821.html">org.keycloak.models.credential.dto.PasswordCredentialData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00011">PasswordCredentialData.java:11</a></div></div>
+<div class="ttc" id="aa31821_html_ac3d6823afcc2ee967f8441d4cb64c62b"><div class="ttname"><a href="../../df/d04/a31821.html#ac3d6823afcc2ee967f8441d4cb64c62b">org.keycloak.models.credential.dto.PasswordCredentialData.getHashIterations</a></div><div class="ttdeci">int getHashIterations()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00041">PasswordCredentialData.java:41</a></div></div>
+<div class="ttc" id="aa31821_html_afd8502d8b937c1454b0d8bf001ece5d7"><div class="ttname"><a href="../../df/d04/a31821.html#afd8502d8b937c1454b0d8bf001ece5d7">org.keycloak.models.credential.dto.PasswordCredentialData.getAdditionalParameters</a></div><div class="ttdeci">MultivaluedHashMap&lt; String, String &gt; getAdditionalParameters()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/dd0/a08060_source.html#l00054">PasswordCredentialData.java:54</a></div></div>
+<div class="ttc" id="aa31825_html"><div class="ttname"><a href="../../da/d15/a31825.html">org.keycloak.models.credential.dto.PasswordSecretData</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dad/a08063_source.html#l00014">PasswordSecretData.java:14</a></div></div>
+<div class="ttc" id="aa31825_html_aa30f7de1db479cbf0ccd024fa72575f9"><div class="ttname"><a href="../../da/d15/a31825.html#aa30f7de1db479cbf0ccd024fa72575f9">org.keycloak.models.credential.dto.PasswordSecretData.getSalt</a></div><div class="ttdeci">byte[] getSalt()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dad/a08063_source.html#l00059">PasswordSecretData.java:59</a></div></div>
+<div class="ttc" id="aa31825_html_af723158a3a686fe1d5de585c1e41b146"><div class="ttname"><a href="../../da/d15/a31825.html#af723158a3a686fe1d5de585c1e41b146">org.keycloak.models.credential.dto.PasswordSecretData.getValue</a></div><div class="ttdeci">String getValue()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/dad/a08063_source.html#l00055">PasswordSecretData.java:55</a></div></div>
+<div class="ttc" id="aa31861_html"><div class="ttname"><a href="../../d6/de2/a31861.html">org.keycloak.models.credential.PasswordCredentialModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00014">PasswordCredentialModel.java:14</a></div></div>
+<div class="ttc" id="aa31861_html_a752452df91165f982fcacea53bde930a"><div class="ttname"><a href="../../d6/de2/a31861.html#a752452df91165f982fcacea53bde930a">org.keycloak.models.credential.PasswordCredentialModel.getPasswordSecretData</a></div><div class="ttdeci">PasswordSecretData getPasswordSecretData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00075">PasswordCredentialModel.java:75</a></div></div>
+<div class="ttc" id="aa31861_html_a9ee77a4625e3b3d397a8866424d733c5"><div class="ttname"><a href="../../d6/de2/a31861.html#a9ee77a4625e3b3d397a8866424d733c5">org.keycloak.models.credential.PasswordCredentialModel.createFromValues</a></div><div class="ttdeci">static PasswordCredentialModel createFromValues(PasswordCredentialData credentialData, PasswordSecretData secretData)</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00027">PasswordCredentialModel.java:27</a></div></div>
+<div class="ttc" id="aa31861_html_af2537f2dd69f763fb6c2e6363fab2e53"><div class="ttname"><a href="../../d6/de2/a31861.html#af2537f2dd69f763fb6c2e6363fab2e53">org.keycloak.models.credential.PasswordCredentialModel.getPasswordCredentialData</a></div><div class="ttdeci">PasswordCredentialData getPasswordCredentialData()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/df3/a08087_source.html#l00071">PasswordCredentialModel.java:71</a></div></div>
+<div class="ttc" id="aa32117_html"><div class="ttname"><a href="../../d3/d1e/a32117.html">org.keycloak.models.PasswordPolicy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dbb/a08207_source.html#l00034">PasswordPolicy.java:34</a></div></div>
+<div class="ttc" id="aa32117_html_aaeac9716dc31ff6372707d5b36e9509d"><div class="ttname"><a href="../../d3/d1e/a32117.html#aaeac9716dc31ff6372707d5b36e9509d">org.keycloak.models.PasswordPolicy.getHashIterations</a></div><div class="ttdeci">int getHashIterations()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dbb/a08207_source.html#l00092">PasswordPolicy.java:92</a></div></div>
+<div class="ttc" id="aa33521_html"><div class="ttname"><a href="../../db/dce/a33521.html">org.keycloak.credential.hash.Salt</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/de5/a09113_source.html#l00005">Salt.java:5</a></div></div>
+<div class="ttc" id="aa33521_html_aa8053accef3b7772008703fdd74de4b3"><div class="ttname"><a href="../../db/dce/a33521.html#aa8053accef3b7772008703fdd74de4b3">org.keycloak.credential.hash.Salt.generateSalt</a></div><div class="ttdeci">static byte[] generateSalt()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/de5/a09113_source.html#l00007">Salt.java:7</a></div></div>
+<div class="ttc" id="aa35145_html_a87150d705478719d3bba6acf989f2dd8"><div class="ttname"><a href="../../dd/d9c/a35145.html#a87150d705478719d3bba6acf989f2dd8">org.keycloak.tracing.TracingProvider.trace</a></div><div class="ttdeci">void trace(String tracerName, String spanName, Consumer&lt; Span &gt; execution)</div></div>
+<div class="ttc" id="aa35153_html"><div class="ttname"><a href="../../d6/da8/a35153.html">org.keycloak.tracing.TracingProviderUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d9b/a10247_source.html#l00025">TracingProviderUtil.java:25</a></div></div>
+<div class="ttc" id="aa35153_html_af6c7a00b72f78643b4b458e35bfea3e9"><div class="ttname"><a href="../../d6/da8/a35153.html#af6c7a00b72f78643b4b458e35bfea3e9">org.keycloak.tracing.TracingProviderUtil.getTracingProvider</a></div><div class="ttdeci">static TracingProvider getTracingProvider(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d9b/a10247_source.html#l00030">TracingProviderUtil.java:30</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_53403d93963d3f5d2fcffd0698f5bddb.html">crypto</a></li><li class="navelem"><a class="el" href="../../dir_709e0b0c34ecc30e8f6ba0baa2d30b44.html">default</a></li><li class="navelem"><a class="el" href="../../dir_06ad500054f2045cee5fea74721fd7c7.html">src</a></li><li class="navelem"><a class="el" href="../../dir_468f9e5a958bc283e38d6dcf86853b78.html">main</a></li><li class="navelem"><a class="el" href="../../dir_4e78b2e2bbf8cb1b1e927e71b576c34c.html">java</a></li><li class="navelem"><a class="el" href="../../dir_4ffbae3d7b9b1bd7b8304e2e361423a9.html">org</a></li><li class="navelem"><a class="el" href="../../dir_230fce7744d0e0214b88785bc337910c.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_a798a6545a2f35d6273c54f9247532b5.html">crypto</a></li><li class="navelem"><a class="el" href="../../dir_bca70e3fa514c8df9691c8d6e3829ac8.html">hash</a></li><li class="navelem"><a class="el" href="../../dd/d08/a01682.html">Argon2PasswordHashProvider.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

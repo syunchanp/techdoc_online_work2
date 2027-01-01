@@ -1,0 +1,172 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/storage-private/src/main/java/org/keycloak/models/session/AuthenticationSessionUtils.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d2/d63/a05306_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">AuthenticationSessionUtils.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d2/d63/a05306.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno"><a class="line" href="../../d4/db6/a17635.html">    1</a></span>&#160;<span class="keyword">package </span>org.keycloak.models.session;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160; </div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserModel;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.light.LightweightUserAdapter;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.AuthenticationSessionModel;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160; </div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.Constants.SESSION_NOTE_LIGHTWEIGHT_USER;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno"><a class="line" href="../../dc/d4e/a27345.html">   12</a></span>&#160;<span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../dc/d4e/a27345.html">AuthenticationSessionUtils</a> {</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno"><a class="line" href="../../dc/d4e/a27345.html#a5c8ca629f099c028d98b51979842a46e">   14</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dc/d4e/a27345.html#a5c8ca629f099c028d98b51979842a46e">AuthenticationSessionUtils</a>() {</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;    }</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../dc/d4e/a27345.html#aa37184054bae531e408bf3dd79f4e634">   17</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d4e/a27345.html#aa37184054bae531e408bf3dd79f4e634">validateUserChange</a>(String selectedUserId, <a class="code" href="../../d2/d1d/a32277.html">UserModel</a> user) {</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;        String requestedUserId = user == <span class="keyword">null</span> ? null : user.<a class="code" href="../../d9/d41/a32041.html#a3fe4108f6be63f672bcc2d037c651117">getId</a>();</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;        <span class="keywordtype">boolean</span> selectedUserChanges = selectedUserId != <span class="keyword">null</span> &amp;&amp; !selectedUserId.equals(requestedUserId);</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;        <span class="keywordflow">if</span> (selectedUserChanges) {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalStateException(<span class="stringliteral">&quot;The selected authentication session user cannot change without resetting authentication&quot;</span>);</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        }</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    }</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../dc/d4e/a27345.html#a8ea585dc0909605c2c04163506ad8421">   25</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d4e/a27345.html#a8ea585dc0909605c2c04163506ad8421">clearAuthenticationProgress</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> authSession) {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        session.<a class="code" href="../../dd/dde/a31989.html#adc6295385c18bd7e3c3bee85984f9eec">removeAttribute</a>(<a class="code" href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">getUserCacheKey</a>(authSession.<a class="code" href="../../df/d6d/a32461.html#a3699f001674aa91bba2db4292b278636">getParentSession</a>().<a class="code" href="../../dc/d58/a32481.html#a124797233ef68d4cf1aac26d5828d6bf">getId</a>(), authSession.<a class="code" href="../../df/d6d/a32461.html#a4580a434406477384d1deef04aa91687">getTabId</a>()));</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        authSession.<a class="code" href="../../df/d6d/a32461.html#a3af06835978c213d66cae5c72870e06e">clearExecutionStatus</a>();</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        authSession.<a class="code" href="../../df/d6d/a32461.html#a88e9002c4edad26093e92f9543fd752a">clearAuthNotes</a>();</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;        authSession.<a class="code" href="../../df/d6d/a32461.html#aeebf0244121f174b61e775de66b46f90">clearUserSessionNotes</a>();</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        <span class="keywordflow">for</span> (String requiredAction : Set.copyOf(authSession.<a class="code" href="../../df/d6d/a32461.html#a45463aa98d404d95295c61c862d95997">getRequiredActions</a>())) {</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;            authSession.<a class="code" href="../../df/d6d/a32461.html#a61d7cfd6de614cf1079ce20b54c1b36f">removeRequiredAction</a>(requiredAction);</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        }</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">   35</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> String <a class="code" href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">getUserCacheKey</a>(String rootSessionId, String tabId) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        <span class="keywordflow">return</span> <span class="stringliteral">&quot;authSession.user.&quot;</span> + rootSessionId + <span class="stringliteral">&quot;.&quot;</span> + tabId;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;    }</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../dc/d4e/a27345.html#ac382615cda2d15224c5495f138ca2cc9">   39</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d4e/a27345.html#ac382615cda2d15224c5495f138ca2cc9">cacheLightweightUser</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../df/d6d/a32461.html">AuthenticationSessionModel</a> authSession, <a class="code" href="../../d3/dd4/a34061.html">LightweightUserAdapter</a> user) {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;        String userCacheKey = <a class="code" href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">getUserCacheKey</a>(authSession.<a class="code" href="../../df/d6d/a32461.html#a3699f001674aa91bba2db4292b278636">getParentSession</a>().<a class="code" href="../../dc/d58/a32481.html#a124797233ef68d4cf1aac26d5828d6bf">getId</a>(), authSession.<a class="code" href="../../df/d6d/a32461.html#a4580a434406477384d1deef04aa91687">getTabId</a>());</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        session.<a class="code" href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">setAttribute</a>(userCacheKey, user);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        user.<a class="code" href="../../d3/dd4/a34061.html#a1a9e5d185f13c99658c10a5931a2d3b1">setUpdateHandler</a>(updatedUser -&gt; {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            <span class="comment">// Ensure there is no conflicting user model, only the latest lightweight user can be used.</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;            <span class="keywordtype">boolean</span> isCurrentUser = session.<a class="code" href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">getAttribute</a>(userCacheKey) == updatedUser;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordflow">if</span> (isCurrentUser) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;                authSession.<a class="code" href="../../df/d6d/a32461.html#ad6601e95a47c31f42e19e7fe9b01153b">setUserSessionNote</a>(SESSION_NOTE_LIGHTWEIGHT_USER, updatedUser.serialize());</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        });</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    }</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;}</div>
+<div class="ttc" id="aa27345_html"><div class="ttname"><a href="../../dc/d4e/a27345.html">org.keycloak.models.session.AuthenticationSessionUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00012">AuthenticationSessionUtils.java:12</a></div></div>
+<div class="ttc" id="aa27345_html_a1f549b552afe3e3c4cf14a4d38f74e2c"><div class="ttname"><a href="../../dc/d4e/a27345.html#a1f549b552afe3e3c4cf14a4d38f74e2c">org.keycloak.models.session.AuthenticationSessionUtils.getUserCacheKey</a></div><div class="ttdeci">static String getUserCacheKey(String rootSessionId, String tabId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00035">AuthenticationSessionUtils.java:35</a></div></div>
+<div class="ttc" id="aa27345_html_a5c8ca629f099c028d98b51979842a46e"><div class="ttname"><a href="../../dc/d4e/a27345.html#a5c8ca629f099c028d98b51979842a46e">org.keycloak.models.session.AuthenticationSessionUtils.AuthenticationSessionUtils</a></div><div class="ttdeci">AuthenticationSessionUtils()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00014">AuthenticationSessionUtils.java:14</a></div></div>
+<div class="ttc" id="aa27345_html_a8ea585dc0909605c2c04163506ad8421"><div class="ttname"><a href="../../dc/d4e/a27345.html#a8ea585dc0909605c2c04163506ad8421">org.keycloak.models.session.AuthenticationSessionUtils.clearAuthenticationProgress</a></div><div class="ttdeci">static void clearAuthenticationProgress(KeycloakSession session, AuthenticationSessionModel authSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00025">AuthenticationSessionUtils.java:25</a></div></div>
+<div class="ttc" id="aa27345_html_aa37184054bae531e408bf3dd79f4e634"><div class="ttname"><a href="../../dc/d4e/a27345.html#aa37184054bae531e408bf3dd79f4e634">org.keycloak.models.session.AuthenticationSessionUtils.validateUserChange</a></div><div class="ttdeci">static void validateUserChange(String selectedUserId, UserModel user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00017">AuthenticationSessionUtils.java:17</a></div></div>
+<div class="ttc" id="aa27345_html_ac382615cda2d15224c5495f138ca2cc9"><div class="ttname"><a href="../../dc/d4e/a27345.html#ac382615cda2d15224c5495f138ca2cc9">org.keycloak.models.session.AuthenticationSessionUtils.cacheLightweightUser</a></div><div class="ttdeci">static void cacheLightweightUser(KeycloakSession session, AuthenticationSessionModel authSession, LightweightUserAdapter user)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d63/a05306_source.html#l00039">AuthenticationSessionUtils.java:39</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a10bb4b24814035ddcf3b2692cfc6bcfa"><div class="ttname"><a href="../../dd/dde/a31989.html#a10bb4b24814035ddcf3b2692cfc6bcfa">org.keycloak.models.KeycloakSession.setAttribute</a></div><div class="ttdeci">void setAttribute(String name, Object value)</div></div>
+<div class="ttc" id="aa31989_html_a8874573770b248e309a9cce1c1779791"><div class="ttname"><a href="../../dd/dde/a31989.html#a8874573770b248e309a9cce1c1779791">org.keycloak.models.KeycloakSession.getAttribute</a></div><div class="ttdeci">Object getAttribute(String attribute)</div></div>
+<div class="ttc" id="aa31989_html_adc6295385c18bd7e3c3bee85984f9eec"><div class="ttname"><a href="../../dd/dde/a31989.html#adc6295385c18bd7e3c3bee85984f9eec">org.keycloak.models.KeycloakSession.removeAttribute</a></div><div class="ttdeci">Object removeAttribute(String attribute)</div></div>
+<div class="ttc" id="aa32041_html_a3fe4108f6be63f672bcc2d037c651117"><div class="ttname"><a href="../../d9/d41/a32041.html#a3fe4108f6be63f672bcc2d037c651117">org.keycloak.models.Model.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32277_html"><div class="ttname"><a href="../../d2/d1d/a32277.html">org.keycloak.models.UserModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d51/a08282_source.html#l00033">UserModel.java:33</a></div></div>
+<div class="ttc" id="aa32461_html"><div class="ttname"><a href="../../df/d6d/a32461.html">org.keycloak.sessions.AuthenticationSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/dc2/a08393_source.html#l00032">AuthenticationSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32461_html_a3699f001674aa91bba2db4292b278636"><div class="ttname"><a href="../../df/d6d/a32461.html#a3699f001674aa91bba2db4292b278636">org.keycloak.sessions.AuthenticationSessionModel.getParentSession</a></div><div class="ttdeci">RootAuthenticationSessionModel getParentSession()</div></div>
+<div class="ttc" id="aa32461_html_a3af06835978c213d66cae5c72870e06e"><div class="ttname"><a href="../../df/d6d/a32461.html#a3af06835978c213d66cae5c72870e06e">org.keycloak.sessions.AuthenticationSessionModel.clearExecutionStatus</a></div><div class="ttdeci">void clearExecutionStatus()</div></div>
+<div class="ttc" id="aa32461_html_a45463aa98d404d95295c61c862d95997"><div class="ttname"><a href="../../df/d6d/a32461.html#a45463aa98d404d95295c61c862d95997">org.keycloak.sessions.AuthenticationSessionModel.getRequiredActions</a></div><div class="ttdeci">Set&lt; String &gt; getRequiredActions()</div></div>
+<div class="ttc" id="aa32461_html_a4580a434406477384d1deef04aa91687"><div class="ttname"><a href="../../df/d6d/a32461.html#a4580a434406477384d1deef04aa91687">org.keycloak.sessions.AuthenticationSessionModel.getTabId</a></div><div class="ttdeci">String getTabId()</div></div>
+<div class="ttc" id="aa32461_html_a61d7cfd6de614cf1079ce20b54c1b36f"><div class="ttname"><a href="../../df/d6d/a32461.html#a61d7cfd6de614cf1079ce20b54c1b36f">org.keycloak.sessions.AuthenticationSessionModel.removeRequiredAction</a></div><div class="ttdeci">void removeRequiredAction(String action)</div></div>
+<div class="ttc" id="aa32461_html_a88e9002c4edad26093e92f9543fd752a"><div class="ttname"><a href="../../df/d6d/a32461.html#a88e9002c4edad26093e92f9543fd752a">org.keycloak.sessions.AuthenticationSessionModel.clearAuthNotes</a></div><div class="ttdeci">void clearAuthNotes()</div></div>
+<div class="ttc" id="aa32461_html_ad6601e95a47c31f42e19e7fe9b01153b"><div class="ttname"><a href="../../df/d6d/a32461.html#ad6601e95a47c31f42e19e7fe9b01153b">org.keycloak.sessions.AuthenticationSessionModel.setUserSessionNote</a></div><div class="ttdeci">void setUserSessionNote(String name, String value)</div></div>
+<div class="ttc" id="aa32461_html_aeebf0244121f174b61e775de66b46f90"><div class="ttname"><a href="../../df/d6d/a32461.html#aeebf0244121f174b61e775de66b46f90">org.keycloak.sessions.AuthenticationSessionModel.clearUserSessionNotes</a></div><div class="ttdeci">void clearUserSessionNotes()</div></div>
+<div class="ttc" id="aa32481_html_a124797233ef68d4cf1aac26d5828d6bf"><div class="ttname"><a href="../../dc/d58/a32481.html#a124797233ef68d4cf1aac26d5828d6bf">org.keycloak.sessions.RootAuthenticationSessionModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa34061_html"><div class="ttname"><a href="../../d3/dd4/a34061.html">org.keycloak.models.light.LightweightUserAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/db1/a09491_source.html#l00067">LightweightUserAdapter.java:67</a></div></div>
+<div class="ttc" id="aa34061_html_a1a9e5d185f13c99658c10a5931a2d3b1"><div class="ttname"><a href="../../d3/dd4/a34061.html#a1a9e5d185f13c99658c10a5931a2d3b1">org.keycloak.models.light.LightweightUserAdapter.setUpdateHandler</a></div><div class="ttdeci">void setUpdateHandler(Consumer&lt; LightweightUserAdapter &gt; updateHandler)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/db1/a09491_source.html#l00247">LightweightUserAdapter.java:247</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_dda2ca85bf381495172f7b344f1fb10e.html">storage-private</a></li><li class="navelem"><a class="el" href="../../dir_d3603e357865c4da315da910c2710548.html">src</a></li><li class="navelem"><a class="el" href="../../dir_1baed59147085e7e860c2509b860fbb2.html">main</a></li><li class="navelem"><a class="el" href="../../dir_a8d63605ad1b827609c00d576ae8be6a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_e059a4ec296b32c52977ca0aa8f99c36.html">org</a></li><li class="navelem"><a class="el" href="../../dir_743f2ecb1a96dd110dd68b20f64e8cbb.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_b57cf38fc85fb832e234134ae1b2f1b7.html">models</a></li><li class="navelem"><a class="el" href="../../dir_3aa5b148a122e58d16fa62dd17ab4493.html">session</a></li><li class="navelem"><a class="el" href="../../d2/d63/a05306.html">AuthenticationSessionUtils.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

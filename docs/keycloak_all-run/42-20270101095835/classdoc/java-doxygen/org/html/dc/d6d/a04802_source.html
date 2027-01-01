@@ -1,0 +1,234 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/jpa/src/main/java/org/keycloak/models/workflow/EventBasedWorkflow.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/d6d/a04802_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">EventBasedWorkflow.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/d6d/a04802.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.models.workflow;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> org.keycloak.component.ComponentModel;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.models.workflow.expression.BooleanConditionParser;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.models.workflow.expression.ConditionEvaluator;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.workflow.expression.EvaluatorUtils;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.workflow.expression.EventEvaluator;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.representations.workflows.WorkflowConstants;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.utils.StringUtil;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160; </div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.representations.workflows.WorkflowConstants.CONFIG_CANCEL_IN_PROGRESS;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.representations.workflows.WorkflowConstants.CONFIG_CONDITIONS;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.representations.workflows.WorkflowConstants.CONFIG_ON_EVENT;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.representations.workflows.WorkflowConstants.CONFIG_RESTART_IN_PROGRESS;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html">   17</a></span>&#160;<span class="keyword">final</span> <span class="keyword">class </span><a class="code" href="../../dc/d38/a26589.html">EventBasedWorkflow</a> {</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">   19</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>;</div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a30154ada09ef8211407d1b83b9a11dd5">   20</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d3/daa/a34329.html">ResourceType</a> <a class="code" href="../../dc/d38/a26589.html#a30154ada09ef8211407d1b83b9a11dd5">supportedType</a>;</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">   21</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d1/dcf/a31557.html">ComponentModel</a> <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#afffc426408ad1f9ca67bab2c25cf4ee6">   23</a></span>&#160;    <a class="code" href="../../dc/d38/a26589.html#afffc426408ad1f9ca67bab2c25cf4ee6">EventBasedWorkflow</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>, <a class="code" href="../../d3/daa/a34329.html">ResourceType</a> <a class="code" href="../../dc/d38/a26589.html#a30154ada09ef8211407d1b83b9a11dd5">supportedType</a>, <a class="code" href="../../d1/dcf/a31557.html">ComponentModel</a> <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>) {</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;        this.supportedType = <a class="code" href="../../dc/d38/a26589.html#a30154ada09ef8211407d1b83b9a11dd5">supportedType</a>;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        this.session = <a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        this.model = <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;    }</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a03641bc977da80903b1b10b8dec5ab8b">   29</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#a03641bc977da80903b1b10b8dec5ab8b">supports</a>(<a class="code" href="../../d3/daa/a34329.html">ResourceType</a> type) {</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d38/a26589.html#a30154ada09ef8211407d1b83b9a11dd5">supportedType</a> == type;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;    }</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a64bc3cdb56b7d07c2b0d151f003aef84">   40</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#a64bc3cdb56b7d07c2b0d151f003aef84">activate</a>(<a class="code" href="../../de/d0a/a34369.html">WorkflowExecutionContext</a> executionContext) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        <a class="code" href="../../d5/d49/a34353.html">WorkflowEvent</a> <span class="keyword">event</span> = executionContext.<a class="code" href="../../de/d0a/a34369.html#ab76648981ae34a579b3d0ff907794e90">getEvent</a>();</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">if</span> (event == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        }</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d38/a26589.html#a03641bc977da80903b1b10b8dec5ab8b">supports</a>(event.getResourceType()) &amp;&amp; <a class="code" href="../../dc/d38/a26589.html#a9fa524abd4ed089a5572b524503fe0e4">activateOnEvent</a>(executionContext) &amp;&amp; <a class="code" href="../../dc/d38/a26589.html#aba3f3380d8d8c8eef94f3b650f24c46d">validateResourceConditions</a>(executionContext);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a1c29923c2ce64c53ae30bb784d64eb86">   55</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#a1c29923c2ce64c53ae30bb784d64eb86">deactivate</a>(<a class="code" href="../../de/d0a/a34369.html">WorkflowExecutionContext</a> executionContext) {</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        String cancelInProgress = <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>.<a class="code" href="../../d1/dcf/a31557.html#a406dd052bd43c055414fbcc27a2c77f0">getConfig</a>().getFirst(CONFIG_CANCEL_IN_PROGRESS);</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d38/a26589.html#a7e0c76300efc50d24ba547f0327b4512">matchesConcurrencySetting</a>(executionContext, cancelInProgress);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;    }</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a123bcf02fd1eb36180bab7da17bd3ddb">   67</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#a123bcf02fd1eb36180bab7da17bd3ddb">restart</a>(<a class="code" href="../../de/d0a/a34369.html">WorkflowExecutionContext</a> executionContext) {</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        String restartInProgress = <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>.<a class="code" href="../../d1/dcf/a31557.html#a406dd052bd43c055414fbcc27a2c77f0">getConfig</a>().getFirst(CONFIG_RESTART_IN_PROGRESS);</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d38/a26589.html#a7e0c76300efc50d24ba547f0327b4512">matchesConcurrencySetting</a>(executionContext, restartInProgress);</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#aba3f3380d8d8c8eef94f3b650f24c46d">   79</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#aba3f3380d8d8c8eef94f3b650f24c46d">validateResourceConditions</a>(<a class="code" href="../../de/d0a/a34369.html">WorkflowExecutionContext</a> context) {</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        String conditions = <a class="code" href="../../dc/d38/a26589.html#ab6c96e720d06ce35af7236ebfbdc711e">getModel</a>().<a class="code" href="../../d1/dcf/a31557.html#a406dd052bd43c055414fbcc27a2c77f0">getConfig</a>().getFirst(CONFIG_CONDITIONS);</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(conditions)) {</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            BooleanConditionParser.EvaluatorContext evaluatorContext = <a class="code" href="../../da/d79/a26697.html">EvaluatorUtils</a>.<a class="code" href="../../da/d79/a26697.html#a50b518cc9461f31ad43ea1b27c656894">createEvaluatorContext</a>(<a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>, conditions);</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;            <a class="code" href="../../d8/d82/a26677.html">ConditionEvaluator</a> evaluator = <span class="keyword">new</span> <a class="code" href="../../d8/d82/a26677.html">ConditionEvaluator</a>(<a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>, context);</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <span class="keywordflow">return</span> evaluator.visit(evaluatorContext);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00096"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a9fa524abd4ed089a5572b524503fe0e4">   96</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#a9fa524abd4ed089a5572b524503fe0e4">activateOnEvent</a>(<a class="code" href="../../de/d0a/a34369.html">WorkflowExecutionContext</a> executionContext) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;        <span class="comment">// AD_HOC is a special case that always triggers the workflow regardless of the configured activation events</span></div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d0/d46/a21393.html">WorkflowConstants</a>.<a class="code" href="../../d0/d46/a21393.html#a8e4719839252fe4cebef545187814173">AD_HOC</a>.equals(executionContext.<a class="code" href="../../de/d0a/a34369.html#ab76648981ae34a579b3d0ff907794e90">getEvent</a>().<a class="code" href="../../d5/d49/a34353.html#ac5862a8a9d0cb37c2339c2c44784e814">getEventProviderId</a>())) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        }</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160; </div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        String eventConditions = <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>.<a class="code" href="../../d1/dcf/a31557.html#a406dd052bd43c055414fbcc27a2c77f0">getConfig</a>().getFirst(CONFIG_ON_EVENT);</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(eventConditions)) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            BooleanConditionParser.EvaluatorContext context = <a class="code" href="../../da/d79/a26697.html">EvaluatorUtils</a>.<a class="code" href="../../da/d79/a26697.html#a50b518cc9461f31ad43ea1b27c656894">createEvaluatorContext</a>(<a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>, eventConditions);</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            <a class="code" href="../../dd/dc6/a26701.html">EventEvaluator</a> eventEvaluator = <span class="keyword">new</span> <a class="code" href="../../dd/dc6/a26701.html">EventEvaluator</a>(<a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>, executionContext);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            <span class="keywordflow">return</span> eventEvaluator.visit(context);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00121"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#a7e0c76300efc50d24ba547f0327b4512">  121</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d38/a26589.html#a7e0c76300efc50d24ba547f0327b4512">matchesConcurrencySetting</a>(<a class="code" href="../../de/d0a/a34369.html">WorkflowExecutionContext</a> executionContext, String concurrencySetting) {</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <a class="code" href="../../d5/d49/a34353.html">WorkflowEvent</a> <span class="keyword">event</span> = executionContext.<a class="code" href="../../de/d0a/a34369.html#ab76648981ae34a579b3d0ff907794e90">getEvent</a>();</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;        <span class="keywordflow">if</span> (event == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        }</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160; </div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(concurrencySetting)) {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            <span class="comment">// if the setting is &quot;true&quot;, we decide based on the activation conditions but only if the workflow has activation events configured</span></div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;            <span class="keywordflow">if</span> (Boolean.parseBoolean(concurrencySetting)) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(<a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>.<a class="code" href="../../d1/dcf/a31557.html#a406dd052bd43c055414fbcc27a2c77f0">getConfig</a>().getFirst(CONFIG_ON_EVENT)) &amp;&amp; <a class="code" href="../../dc/d38/a26589.html#a64bc3cdb56b7d07c2b0d151f003aef84">activate</a>(executionContext);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;            }</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                <span class="comment">// the flag has an event expression - parse and evaluate it</span></div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                BooleanConditionParser.EvaluatorContext context = <a class="code" href="../../da/d79/a26697.html">EvaluatorUtils</a>.<a class="code" href="../../da/d79/a26697.html#a50b518cc9461f31ad43ea1b27c656894">createEvaluatorContext</a>(<a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>, concurrencySetting);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                <a class="code" href="../../dd/dc6/a26701.html">EventEvaluator</a> eventEvaluator = <span class="keyword">new</span> <a class="code" href="../../dd/dc6/a26701.html">EventEvaluator</a>(<a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>, executionContext);</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                <span class="keywordflow">return</span> eventEvaluator.visit(context);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;            }</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        }</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;    }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160; </div>
+<div class="line"><a name="l00142"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#ab6c96e720d06ce35af7236ebfbdc711e">  142</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d1/dcf/a31557.html">ComponentModel</a> <a class="code" href="../../dc/d38/a26589.html#ab6c96e720d06ce35af7236ebfbdc711e">getModel</a>() {</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">model</a>;</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno"><a class="line" href="../../dc/d38/a26589.html#ada28fadbd385cee3095265a1e95a5f9d">  146</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> <a class="code" href="../../dc/d38/a26589.html#ada28fadbd385cee3095265a1e95a5f9d">getSession</a>() {</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">session</a>;</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;    }</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;}</div>
+<div class="ttc" id="aa21393_html"><div class="ttname"><a href="../../d0/d46/a21393.html">org.keycloak.representations.workflows.WorkflowConstants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d48/a01472_source.html#l00003">WorkflowConstants.java:3</a></div></div>
+<div class="ttc" id="aa21393_html_a8e4719839252fe4cebef545187814173"><div class="ttname"><a href="../../d0/d46/a21393.html#a8e4719839252fe4cebef545187814173">org.keycloak.representations.workflows.WorkflowConstants.AD_HOC</a></div><div class="ttdeci">static final String AD_HOC</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d48/a01472_source.html#l00005">WorkflowConstants.java:5</a></div></div>
+<div class="ttc" id="aa26589_html"><div class="ttname"><a href="../../dc/d38/a26589.html">org.keycloak.models.workflow.EventBasedWorkflow</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00017">EventBasedWorkflow.java:17</a></div></div>
+<div class="ttc" id="aa26589_html_a00e15a8a09948d4968ce6711f2f1f621"><div class="ttname"><a href="../../dc/d38/a26589.html#a00e15a8a09948d4968ce6711f2f1f621">org.keycloak.models.workflow.EventBasedWorkflow.session</a></div><div class="ttdeci">final KeycloakSession session</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00019">EventBasedWorkflow.java:19</a></div></div>
+<div class="ttc" id="aa26589_html_a03641bc977da80903b1b10b8dec5ab8b"><div class="ttname"><a href="../../dc/d38/a26589.html#a03641bc977da80903b1b10b8dec5ab8b">org.keycloak.models.workflow.EventBasedWorkflow.supports</a></div><div class="ttdeci">boolean supports(ResourceType type)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00029">EventBasedWorkflow.java:29</a></div></div>
+<div class="ttc" id="aa26589_html_a123bcf02fd1eb36180bab7da17bd3ddb"><div class="ttname"><a href="../../dc/d38/a26589.html#a123bcf02fd1eb36180bab7da17bd3ddb">org.keycloak.models.workflow.EventBasedWorkflow.restart</a></div><div class="ttdeci">boolean restart(WorkflowExecutionContext executionContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00067">EventBasedWorkflow.java:67</a></div></div>
+<div class="ttc" id="aa26589_html_a1c29923c2ce64c53ae30bb784d64eb86"><div class="ttname"><a href="../../dc/d38/a26589.html#a1c29923c2ce64c53ae30bb784d64eb86">org.keycloak.models.workflow.EventBasedWorkflow.deactivate</a></div><div class="ttdeci">boolean deactivate(WorkflowExecutionContext executionContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00055">EventBasedWorkflow.java:55</a></div></div>
+<div class="ttc" id="aa26589_html_a30154ada09ef8211407d1b83b9a11dd5"><div class="ttname"><a href="../../dc/d38/a26589.html#a30154ada09ef8211407d1b83b9a11dd5">org.keycloak.models.workflow.EventBasedWorkflow.supportedType</a></div><div class="ttdeci">final ResourceType supportedType</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00020">EventBasedWorkflow.java:20</a></div></div>
+<div class="ttc" id="aa26589_html_a64bc3cdb56b7d07c2b0d151f003aef84"><div class="ttname"><a href="../../dc/d38/a26589.html#a64bc3cdb56b7d07c2b0d151f003aef84">org.keycloak.models.workflow.EventBasedWorkflow.activate</a></div><div class="ttdeci">boolean activate(WorkflowExecutionContext executionContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00040">EventBasedWorkflow.java:40</a></div></div>
+<div class="ttc" id="aa26589_html_a7e0c76300efc50d24ba547f0327b4512"><div class="ttname"><a href="../../dc/d38/a26589.html#a7e0c76300efc50d24ba547f0327b4512">org.keycloak.models.workflow.EventBasedWorkflow.matchesConcurrencySetting</a></div><div class="ttdeci">boolean matchesConcurrencySetting(WorkflowExecutionContext executionContext, String concurrencySetting)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00121">EventBasedWorkflow.java:121</a></div></div>
+<div class="ttc" id="aa26589_html_a9fa524abd4ed089a5572b524503fe0e4"><div class="ttname"><a href="../../dc/d38/a26589.html#a9fa524abd4ed089a5572b524503fe0e4">org.keycloak.models.workflow.EventBasedWorkflow.activateOnEvent</a></div><div class="ttdeci">boolean activateOnEvent(WorkflowExecutionContext executionContext)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00096">EventBasedWorkflow.java:96</a></div></div>
+<div class="ttc" id="aa26589_html_ab6c96e720d06ce35af7236ebfbdc711e"><div class="ttname"><a href="../../dc/d38/a26589.html#ab6c96e720d06ce35af7236ebfbdc711e">org.keycloak.models.workflow.EventBasedWorkflow.getModel</a></div><div class="ttdeci">ComponentModel getModel()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00142">EventBasedWorkflow.java:142</a></div></div>
+<div class="ttc" id="aa26589_html_aba3f3380d8d8c8eef94f3b650f24c46d"><div class="ttname"><a href="../../dc/d38/a26589.html#aba3f3380d8d8c8eef94f3b650f24c46d">org.keycloak.models.workflow.EventBasedWorkflow.validateResourceConditions</a></div><div class="ttdeci">boolean validateResourceConditions(WorkflowExecutionContext context)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00079">EventBasedWorkflow.java:79</a></div></div>
+<div class="ttc" id="aa26589_html_ada28fadbd385cee3095265a1e95a5f9d"><div class="ttname"><a href="../../dc/d38/a26589.html#ada28fadbd385cee3095265a1e95a5f9d">org.keycloak.models.workflow.EventBasedWorkflow.getSession</a></div><div class="ttdeci">KeycloakSession getSession()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00146">EventBasedWorkflow.java:146</a></div></div>
+<div class="ttc" id="aa26589_html_ae15d10325625b28beb6756521e9bfb7f"><div class="ttname"><a href="../../dc/d38/a26589.html#ae15d10325625b28beb6756521e9bfb7f">org.keycloak.models.workflow.EventBasedWorkflow.model</a></div><div class="ttdeci">final ComponentModel model</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00021">EventBasedWorkflow.java:21</a></div></div>
+<div class="ttc" id="aa26589_html_afffc426408ad1f9ca67bab2c25cf4ee6"><div class="ttname"><a href="../../dc/d38/a26589.html#afffc426408ad1f9ca67bab2c25cf4ee6">org.keycloak.models.workflow.EventBasedWorkflow.EventBasedWorkflow</a></div><div class="ttdeci">EventBasedWorkflow(KeycloakSession session, ResourceType supportedType, ComponentModel model)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d6d/a04802_source.html#l00023">EventBasedWorkflow.java:23</a></div></div>
+<div class="ttc" id="aa26677_html"><div class="ttname"><a href="../../d8/d82/a26677.html">org.keycloak.models.workflow.expression.ConditionEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d61/a04868_source.html#l00009">ConditionEvaluator.java:9</a></div></div>
+<div class="ttc" id="aa26697_html"><div class="ttname"><a href="../../da/d79/a26697.html">org.keycloak.models.workflow.expression.EvaluatorUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d48/a04883_source.html#l00013">EvaluatorUtils.java:13</a></div></div>
+<div class="ttc" id="aa26697_html_a50b518cc9461f31ad43ea1b27c656894"><div class="ttname"><a href="../../da/d79/a26697.html#a50b518cc9461f31ad43ea1b27c656894">org.keycloak.models.workflow.expression.EvaluatorUtils.createEvaluatorContext</a></div><div class="ttdeci">static EvaluatorContext createEvaluatorContext(String expression)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d48/a04883_source.html#l00022">EvaluatorUtils.java:22</a></div></div>
+<div class="ttc" id="aa26701_html"><div class="ttname"><a href="../../dd/dc6/a26701.html">org.keycloak.models.workflow.expression.EventEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d58/a04886_source.html#l00009">EventEvaluator.java:9</a></div></div>
+<div class="ttc" id="aa31557_html"><div class="ttname"><a href="../../d1/dcf/a31557.html">org.keycloak.component.ComponentModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d7c/a07916_source.html#l00037">ComponentModel.java:37</a></div></div>
+<div class="ttc" id="aa31557_html_a406dd052bd43c055414fbcc27a2c77f0"><div class="ttname"><a href="../../d1/dcf/a31557.html#a406dd052bd43c055414fbcc27a2c77f0">org.keycloak.component.ComponentModel.getConfig</a></div><div class="ttdeci">MultivaluedHashMap&lt; String, String &gt; getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d7c/a07916_source.html#l00079">ComponentModel.java:79</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32637_html"><div class="ttname"><a href="../../d7/d58/a32637.html">org.keycloak.utils.StringUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df4/a69569_source.html#l00021">StringUtil.java:21</a></div></div>
+<div class="ttc" id="aa32637_html_a79e13f59efded8dd4bc43ad7b70d2386"><div class="ttname"><a href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">org.keycloak.utils.StringUtil.isNotBlank</a></div><div class="ttdeci">static boolean isNotBlank(String str)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df4/a69569_source.html#l00033">StringUtil.java:33</a></div></div>
+<div class="ttc" id="aa34329_html"><div class="ttname"><a href="../../d3/daa/a34329.html">org.keycloak.models.workflow.ResourceType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d84/a68735_source.html#l00028">ResourceType.java:28</a></div></div>
+<div class="ttc" id="aa34353_html"><div class="ttname"><a href="../../d5/d49/a34353.html">org.keycloak.models.workflow.WorkflowEvent</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d31/a09692_source.html#l00003">WorkflowEvent.java:3</a></div></div>
+<div class="ttc" id="aa34353_html_ac5862a8a9d0cb37c2339c2c44784e814"><div class="ttname"><a href="../../d5/d49/a34353.html#ac5862a8a9d0cb37c2339c2c44784e814">org.keycloak.models.workflow.WorkflowEvent.getEventProviderId</a></div><div class="ttdeci">String getEventProviderId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d31/a09692_source.html#l00025">WorkflowEvent.java:25</a></div></div>
+<div class="ttc" id="aa34369_html"><div class="ttname"><a href="../../de/d0a/a34369.html">org.keycloak.models.workflow.WorkflowExecutionContext</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d96/a09704_source.html#l00006">WorkflowExecutionContext.java:6</a></div></div>
+<div class="ttc" id="aa34369_html_ab76648981ae34a579b3d0ff907794e90"><div class="ttname"><a href="../../de/d0a/a34369.html#ab76648981ae34a579b3d0ff907794e90">org.keycloak.models.workflow.WorkflowExecutionContext.getEvent</a></div><div class="ttdeci">WorkflowEvent getEvent()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_753facc0da4c87c995b7b3561fe59b4a.html">jpa</a></li><li class="navelem"><a class="el" href="../../dir_29fb3728cbacf02062d935875f6880f3.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a0f3ca03f3984c22a8fac22eadc8e659.html">main</a></li><li class="navelem"><a class="el" href="../../dir_f7faa8bd5c7e4910d249ee8831aa0d55.html">java</a></li><li class="navelem"><a class="el" href="../../dir_0a09bb8e767f4f36ee2ae866c9db4089.html">org</a></li><li class="navelem"><a class="el" href="../../dir_0b2d31bb9af0d8d979e0a4d27705a42c.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_62a136e100a67d2ad83162efbf4f86eb.html">models</a></li><li class="navelem"><a class="el" href="../../dir_85f5763a8c54b87fd45f85d785e87d4b.html">workflow</a></li><li class="navelem"><a class="el" href="../../dc/d6d/a04802.html">EventBasedWorkflow.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

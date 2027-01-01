@@ -1,0 +1,229 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/keys/loader/PublicKeyStorageManager.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('df/d18/a11747_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PublicKeyStorageManager.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../df/d18/a11747.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.keys.loader;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.security.PublicKey;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160; </div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.crypto.KeyWrapper;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jwk.JWK;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> org.keycloak.jose.jws.JWSInput;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> org.keycloak.keys.PublicKeyLoader;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> org.keycloak.keys.PublicKeyStorageProvider;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> org.keycloak.keys.PublicKeyStorageUtils;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> org.keycloak.utils.StringUtil;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160; </div>
+<div class="line"><a name="l00039"></a><span class="lineno"><a class="line" href="../../d1/d15/a37581.html">   39</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d1/d15/a37581.html">PublicKeyStorageManager</a> {</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d1/d15/a37581.html#a9985d83284b6dd2d368e0ad338b91fe8">   41</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d1/d15/a37581.html#a9985d83284b6dd2d368e0ad338b91fe8">logger</a> = Logger.getLogger(<a class="code" href="../../d1/d15/a37581.html">PublicKeyStorageManager</a>.class);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="line" href="../../d1/d15/a37581.html#a091c128b5ee4c85490130cc90b51bdfe">   43</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> PublicKey <a class="code" href="../../d1/d15/a37581.html#a091c128b5ee4c85490130cc90b51bdfe">getClientPublicKey</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, <a class="code" href="../../db/d3e/a20469.html">JWSInput</a> input) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <a class="code" href="../../d2/de4/a20245.html">KeyWrapper</a> keyWrapper = <a class="code" href="../../d1/d15/a37581.html#a2280e75cdab02a40ccc7a0fa35f20095">getClientPublicKeyWrapper</a>(session, client, input);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;        PublicKey publicKey = <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        <span class="keywordflow">if</span> (keyWrapper != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;            publicKey = (PublicKey)keyWrapper.<a class="code" href="../../d2/de4/a20245.html#aa16886fd0780f2072d0c2b6a56fd69ba">getPublicKey</a>();</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">return</span> publicKey;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../d1/d15/a37581.html#a2280e75cdab02a40ccc7a0fa35f20095">   52</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d2/de4/a20245.html">KeyWrapper</a> <a class="code" href="../../d1/d15/a37581.html#a2280e75cdab02a40ccc7a0fa35f20095">getClientPublicKeyWrapper</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, <a class="code" href="../../db/d3e/a20469.html">JWSInput</a> input) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        String kid = input.<a class="code" href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">getHeader</a>().<a class="code" href="../../d7/d42/a20465.html#af09180891c311912e53154df573f1e71">getKeyId</a>();</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        String alg = input.<a class="code" href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">getHeader</a>().<a class="code" href="../../d7/d42/a20465.html#a0780f9ef5ba66bd2d4ce694236775299">getRawAlgorithm</a>();</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <a class="code" href="../../dc/d3d/a33873.html">PublicKeyStorageProvider</a> keyStorage = session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../dc/d3d/a33873.html">PublicKeyStorageProvider</a>.class);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;        String modelKey = <a class="code" href="../../db/dff/a33885.html">PublicKeyStorageUtils</a>.<a class="code" href="../../db/dff/a33885.html#afde04c86d630c2be6ea2157c63f83176">getClientModelCacheKey</a>(client.<a class="code" href="../../d4/d9a/a31761.html#a4055cb664035d435cf3a2466fb206954">getRealm</a>().<a class="code" href="../../d9/d0e/a32137.html#aef5354e215b8cbabaed4d23459e0dff6">getId</a>(), client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>());</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;        <a class="code" href="../../d3/dc4/a37569.html">ClientPublicKeyLoader</a> loader = <span class="keyword">new</span> <a class="code" href="../../d3/dc4/a37569.html">ClientPublicKeyLoader</a>(session, client);</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">return</span> keyStorage.<a class="code" href="../../dc/d3d/a33873.html#ae19fda22852f5727baf6310b9711a680">getPublicKey</a>(modelKey, kid, alg, loader);</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../d1/d15/a37581.html#adaf536c387fe0acb28c01955a680f57d">   61</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d2/de4/a20245.html">KeyWrapper</a> <a class="code" href="../../d1/d15/a37581.html#adaf536c387fe0acb28c01955a680f57d">getClientPublicKeyWrapper</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client, <a class="code" href="../../dc/d93/a20405.html">JWK</a>.<a class="code" href="../../db/d5c/a20409.html">Use</a> keyUse, String algAlgorithm) {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;        <a class="code" href="../../dc/d3d/a33873.html">PublicKeyStorageProvider</a> keyStorage = session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../dc/d3d/a33873.html">PublicKeyStorageProvider</a>.class);</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        String modelKey = <a class="code" href="../../db/dff/a33885.html">PublicKeyStorageUtils</a>.<a class="code" href="../../db/dff/a33885.html#afde04c86d630c2be6ea2157c63f83176">getClientModelCacheKey</a>(client.<a class="code" href="../../d4/d9a/a31761.html#a4055cb664035d435cf3a2466fb206954">getRealm</a>().<a class="code" href="../../d9/d0e/a32137.html#aef5354e215b8cbabaed4d23459e0dff6">getId</a>(), client.<a class="code" href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">getId</a>(), keyUse);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <a class="code" href="../../d3/dc4/a37569.html">ClientPublicKeyLoader</a> loader = <span class="keyword">new</span> <a class="code" href="../../d3/dc4/a37569.html">ClientPublicKeyLoader</a>(session, client, keyUse);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> keyStorage.<a class="code" href="../../dc/d3d/a33873.html#aa1edba4a4b4349a97c44dd18f4948b7b">getFirstPublicKey</a>(modelKey, algAlgorithm, loader);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno"><a class="line" href="../../d1/d15/a37581.html#a350f118ac49aec43eda908399685c1ce">   68</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d2/de4/a20245.html">KeyWrapper</a> <a class="code" href="../../d1/d15/a37581.html#a350f118ac49aec43eda908399685c1ce">getIdentityProviderKeyWrapper</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../db/d5b/a36437.html">JWTAuthorizationGrantConfig</a> idpConfig, <a class="code" href="../../db/d3e/a20469.html">JWSInput</a> input) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        String kid = input.<a class="code" href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">getHeader</a>().<a class="code" href="../../d7/d42/a20465.html#af09180891c311912e53154df573f1e71">getKeyId</a>();</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        String alg = input.<a class="code" href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">getHeader</a>().<a class="code" href="../../d7/d42/a20465.html#a0780f9ef5ba66bd2d4ce694236775299">getRawAlgorithm</a>();</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <a class="code" href="../../dc/d3d/a33873.html">PublicKeyStorageProvider</a> keyStorage = session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../dc/d3d/a33873.html">PublicKeyStorageProvider</a>.class);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        String modelKey = <a class="code" href="../../db/dff/a33885.html">PublicKeyStorageUtils</a>.<a class="code" href="../../db/dff/a33885.html#a764cd4bb365e2b61200a0a7890c6c6f8">getIdpModelCacheKey</a>(realm.<a class="code" href="../../d9/d0e/a32137.html#aef5354e215b8cbabaed4d23459e0dff6">getId</a>(), idpConfig.<a class="code" href="../../db/d5b/a36437.html#a494fdc09ec1ed9395226a6a6316abaa3">getInternalId</a>());</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <a class="code" href="../../dd/d57/a33869.html">PublicKeyLoader</a> loader;</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        <span class="keywordflow">if</span> (idpConfig.<a class="code" href="../../db/d5b/a36437.html#a159a45bbcc13063de67a8e1b1a85ab4f">isUseJwksUrl</a>()) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            loader = <span class="keyword">new</span> <a class="code" href="../../d7/dde/a37577.html">OIDCIdentityProviderPublicKeyLoader</a>(session, idpConfig);</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            String pem = idpConfig.<a class="code" href="../../db/d5b/a36437.html#a39a4ca3d4fc8ddff06bcd0cd6318709c">getPublicKeySignatureVerifier</a>();</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(pem) &amp;&amp; pem.trim().startsWith(<span class="stringliteral">&quot;{&quot;</span>)) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                loader = <span class="keyword">new</span> <a class="code" href="../../d7/dde/a37577.html">OIDCIdentityProviderPublicKeyLoader</a>(session, idpConfig);</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(pem)) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;                loader = <span class="keyword">new</span> <a class="code" href="../../d6/d1c/a37573.html">HardcodedPublicKeyLoader</a>(</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;                        <a class="code" href="../../d7/d58/a32637.html">StringUtil</a>.<a class="code" href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">isNotBlank</a>(idpConfig.<a class="code" href="../../db/d5b/a36437.html#a48acab5daaa68e6b4a7bb80097548543">getPublicKeySignatureVerifierKeyId</a>())</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;                                ? idpConfig.<a class="code" href="../../db/d5b/a36437.html#a48acab5daaa68e6b4a7bb80097548543">getPublicKeySignatureVerifierKeyId</a>().trim()</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;                                : kid, pem, alg);</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;                <a class="code" href="../../d1/d15/a37581.html#a9985d83284b6dd2d368e0ad338b91fe8">logger</a>.warnf(<span class="stringliteral">&quot;No public key saved on identityProvider %s&quot;</span>, idpConfig.<a class="code" href="../../db/d5b/a36437.html#a035f40c068c95aea0e1aaf3fb86da5b4">getAlias</a>());</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;                <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">return</span> keyStorage.<a class="code" href="../../dc/d3d/a33873.html#ae19fda22852f5727baf6310b9711a680">getPublicKey</a>(modelKey, kid, alg, loader);</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;    }</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;}</div>
+<div class="ttc" id="aa20245_html"><div class="ttname"><a href="../../d2/de4/a20245.html">org.keycloak.crypto.KeyWrapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db2/a00737_source.html#l00029">KeyWrapper.java:29</a></div></div>
+<div class="ttc" id="aa20245_html_aa16886fd0780f2072d0c2b6a56fd69ba"><div class="ttname"><a href="../../d2/de4/a20245.html#aa16886fd0780f2072d0c2b6a56fd69ba">org.keycloak.crypto.KeyWrapper.getPublicKey</a></div><div class="ttdeci">Key getPublicKey()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/db2/a00737_source.html#l00164">KeyWrapper.java:164</a></div></div>
+<div class="ttc" id="aa20405_html"><div class="ttname"><a href="../../dc/d93/a20405.html">org.keycloak.jose.jwk.JWK</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d11/a00842_source.html#l00034">JWK.java:34</a></div></div>
+<div class="ttc" id="aa20409_html"><div class="ttname"><a href="../../db/d5c/a20409.html">org.keycloak.jose.jwk.JWK.Use</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d11/a00842_source.html#l00054">JWK.java:54</a></div></div>
+<div class="ttc" id="aa20465_html_a0780f9ef5ba66bd2d4ce694236775299"><div class="ttname"><a href="../../d7/d42/a20465.html#a0780f9ef5ba66bd2d4ce694236775299">org.keycloak.jose.jws.JWSHeader.getRawAlgorithm</a></div><div class="ttdeci">String getRawAlgorithm()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d69/a00878_source.html#l00091">JWSHeader.java:91</a></div></div>
+<div class="ttc" id="aa20465_html_af09180891c311912e53154df573f1e71"><div class="ttname"><a href="../../d7/d42/a20465.html#af09180891c311912e53154df573f1e71">org.keycloak.jose.jws.JWSHeader.getKeyId</a></div><div class="ttdeci">String getKeyId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d69/a00878_source.html#l00111">JWSHeader.java:111</a></div></div>
+<div class="ttc" id="aa20469_html"><div class="ttname"><a href="../../db/d3e/a20469.html">org.keycloak.jose.jws.JWSInput</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00033">JWSInput.java:33</a></div></div>
+<div class="ttc" id="aa20469_html_adce7fe5b0d4f42c5ab56adf9ead27963"><div class="ttname"><a href="../../db/d3e/a20469.html#adce7fe5b0d4f42c5ab56adf9ead27963">org.keycloak.jose.jws.JWSInput.getHeader</a></div><div class="ttdeci">JWSHeader getHeader()</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d41/a00881_source.html#l00084">JWSInput.java:84</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31761_html_a4055cb664035d435cf3a2466fb206954"><div class="ttname"><a href="../../d4/d9a/a31761.html#a4055cb664035d435cf3a2466fb206954">org.keycloak.models.ClientModel.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa31761_html_ad30dc8a80cc2c30d8cdb384a7a46620c"><div class="ttname"><a href="../../d4/d9a/a31761.html#ad30dc8a80cc2c30d8cdb384a7a46620c">org.keycloak.models.ClientModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_aef5354e215b8cbabaed4d23459e0dff6"><div class="ttname"><a href="../../d9/d0e/a32137.html#aef5354e215b8cbabaed4d23459e0dff6">org.keycloak.models.RealmModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32637_html"><div class="ttname"><a href="../../d7/d58/a32637.html">org.keycloak.utils.StringUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df4/a69569_source.html#l00021">StringUtil.java:21</a></div></div>
+<div class="ttc" id="aa32637_html_a79e13f59efded8dd4bc43ad7b70d2386"><div class="ttname"><a href="../../d7/d58/a32637.html#a79e13f59efded8dd4bc43ad7b70d2386">org.keycloak.utils.StringUtil.isNotBlank</a></div><div class="ttdeci">static boolean isNotBlank(String str)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/df4/a69569_source.html#l00033">StringUtil.java:33</a></div></div>
+<div class="ttc" id="aa33869_html"><div class="ttname"><a href="../../dd/d57/a33869.html">org.keycloak.keys.PublicKeyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d11/a09356_source.html#l00025">PublicKeyLoader.java:25</a></div></div>
+<div class="ttc" id="aa33873_html"><div class="ttname"><a href="../../dc/d3d/a33873.html">org.keycloak.keys.PublicKeyStorageProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/de5/a09359_source.html#l00029">PublicKeyStorageProvider.java:29</a></div></div>
+<div class="ttc" id="aa33873_html_aa1edba4a4b4349a97c44dd18f4948b7b"><div class="ttname"><a href="../../dc/d3d/a33873.html#aa1edba4a4b4349a97c44dd18f4948b7b">org.keycloak.keys.PublicKeyStorageProvider.getFirstPublicKey</a></div><div class="ttdeci">KeyWrapper getFirstPublicKey(String modelKey, String algorithm, PublicKeyLoader loader)</div></div>
+<div class="ttc" id="aa33873_html_ae19fda22852f5727baf6310b9711a680"><div class="ttname"><a href="../../dc/d3d/a33873.html#ae19fda22852f5727baf6310b9711a680">org.keycloak.keys.PublicKeyStorageProvider.getPublicKey</a></div><div class="ttdeci">KeyWrapper getPublicKey(String modelKey, String kid, String algorithm, PublicKeyLoader loader)</div></div>
+<div class="ttc" id="aa33885_html"><div class="ttname"><a href="../../db/dff/a33885.html">org.keycloak.keys.PublicKeyStorageUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d4a/a09368_source.html#l00025">PublicKeyStorageUtils.java:25</a></div></div>
+<div class="ttc" id="aa33885_html_a764cd4bb365e2b61200a0a7890c6c6f8"><div class="ttname"><a href="../../db/dff/a33885.html#a764cd4bb365e2b61200a0a7890c6c6f8">org.keycloak.keys.PublicKeyStorageUtils.getIdpModelCacheKey</a></div><div class="ttdeci">static String getIdpModelCacheKey(String realmId, String idpInternalId)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d4a/a09368_source.html#l00033">PublicKeyStorageUtils.java:33</a></div></div>
+<div class="ttc" id="aa33885_html_afde04c86d630c2be6ea2157c63f83176"><div class="ttname"><a href="../../db/dff/a33885.html#afde04c86d630c2be6ea2157c63f83176">org.keycloak.keys.PublicKeyStorageUtils.getClientModelCacheKey</a></div><div class="ttdeci">static String getClientModelCacheKey(String realmId, String clientUuid)</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d4a/a09368_source.html#l00029">PublicKeyStorageUtils.java:29</a></div></div>
+<div class="ttc" id="aa36437_html"><div class="ttname"><a href="../../db/d5b/a36437.html">org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/df0/a10994_source.html#l00010">JWTAuthorizationGrantConfig.java:10</a></div></div>
+<div class="ttc" id="aa36437_html_a035f40c068c95aea0e1aaf3fb86da5b4"><div class="ttname"><a href="../../db/d5b/a36437.html#a035f40c068c95aea0e1aaf3fb86da5b4">org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig.getAlias</a></div><div class="ttdeci">String getAlias()</div></div>
+<div class="ttc" id="aa36437_html_a159a45bbcc13063de67a8e1b1a85ab4f"><div class="ttname"><a href="../../db/d5b/a36437.html#a159a45bbcc13063de67a8e1b1a85ab4f">org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig.isUseJwksUrl</a></div><div class="ttdeci">default boolean isUseJwksUrl()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df0/a10994_source.html#l00091">JWTAuthorizationGrantConfig.java:91</a></div></div>
+<div class="ttc" id="aa36437_html_a39a4ca3d4fc8ddff06bcd0cd6318709c"><div class="ttname"><a href="../../db/d5b/a36437.html#a39a4ca3d4fc8ddff06bcd0cd6318709c">org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig.getPublicKeySignatureVerifier</a></div><div class="ttdeci">default String getPublicKeySignatureVerifier()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df0/a10994_source.html#l00067">JWTAuthorizationGrantConfig.java:67</a></div></div>
+<div class="ttc" id="aa36437_html_a48acab5daaa68e6b4a7bb80097548543"><div class="ttname"><a href="../../db/d5b/a36437.html#a48acab5daaa68e6b4a7bb80097548543">org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig.getPublicKeySignatureVerifierKeyId</a></div><div class="ttdeci">default String getPublicKeySignatureVerifierKeyId()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/df0/a10994_source.html#l00079">JWTAuthorizationGrantConfig.java:79</a></div></div>
+<div class="ttc" id="aa36437_html_a494fdc09ec1ed9395226a6a6316abaa3"><div class="ttname"><a href="../../db/d5b/a36437.html#a494fdc09ec1ed9395226a6a6316abaa3">org.keycloak.broker.jwtauthorizationgrant.JWTAuthorizationGrantConfig.getInternalId</a></div><div class="ttdeci">String getInternalId()</div></div>
+<div class="ttc" id="aa37569_html"><div class="ttname"><a href="../../d3/dc4/a37569.html">org.keycloak.keys.loader.ClientPublicKeyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/de2/a11738_source.html#l00051">ClientPublicKeyLoader.java:51</a></div></div>
+<div class="ttc" id="aa37573_html"><div class="ttname"><a href="../../d6/d1c/a37573.html">org.keycloak.keys.loader.HardcodedPublicKeyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0c/a11741_source.html#l00036">HardcodedPublicKeyLoader.java:36</a></div></div>
+<div class="ttc" id="aa37577_html"><div class="ttname"><a href="../../d7/dde/a37577.html">org.keycloak.keys.loader.OIDCIdentityProviderPublicKeyLoader</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d26/a11744_source.html#l00036">OIDCIdentityProviderPublicKeyLoader.java:36</a></div></div>
+<div class="ttc" id="aa37581_html"><div class="ttname"><a href="../../d1/d15/a37581.html">org.keycloak.keys.loader.PublicKeyStorageManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d18/a11747_source.html#l00039">PublicKeyStorageManager.java:39</a></div></div>
+<div class="ttc" id="aa37581_html_a091c128b5ee4c85490130cc90b51bdfe"><div class="ttname"><a href="../../d1/d15/a37581.html#a091c128b5ee4c85490130cc90b51bdfe">org.keycloak.keys.loader.PublicKeyStorageManager.getClientPublicKey</a></div><div class="ttdeci">static PublicKey getClientPublicKey(KeycloakSession session, ClientModel client, JWSInput input)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d18/a11747_source.html#l00043">PublicKeyStorageManager.java:43</a></div></div>
+<div class="ttc" id="aa37581_html_a2280e75cdab02a40ccc7a0fa35f20095"><div class="ttname"><a href="../../d1/d15/a37581.html#a2280e75cdab02a40ccc7a0fa35f20095">org.keycloak.keys.loader.PublicKeyStorageManager.getClientPublicKeyWrapper</a></div><div class="ttdeci">static KeyWrapper getClientPublicKeyWrapper(KeycloakSession session, ClientModel client, JWSInput input)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d18/a11747_source.html#l00052">PublicKeyStorageManager.java:52</a></div></div>
+<div class="ttc" id="aa37581_html_a350f118ac49aec43eda908399685c1ce"><div class="ttname"><a href="../../d1/d15/a37581.html#a350f118ac49aec43eda908399685c1ce">org.keycloak.keys.loader.PublicKeyStorageManager.getIdentityProviderKeyWrapper</a></div><div class="ttdeci">static KeyWrapper getIdentityProviderKeyWrapper(KeycloakSession session, RealmModel realm, JWTAuthorizationGrantConfig idpConfig, JWSInput input)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d18/a11747_source.html#l00068">PublicKeyStorageManager.java:68</a></div></div>
+<div class="ttc" id="aa37581_html_a9985d83284b6dd2d368e0ad338b91fe8"><div class="ttname"><a href="../../d1/d15/a37581.html#a9985d83284b6dd2d368e0ad338b91fe8">org.keycloak.keys.loader.PublicKeyStorageManager.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d18/a11747_source.html#l00041">PublicKeyStorageManager.java:41</a></div></div>
+<div class="ttc" id="aa37581_html_adaf536c387fe0acb28c01955a680f57d"><div class="ttname"><a href="../../d1/d15/a37581.html#adaf536c387fe0acb28c01955a680f57d">org.keycloak.keys.loader.PublicKeyStorageManager.getClientPublicKeyWrapper</a></div><div class="ttdeci">static KeyWrapper getClientPublicKeyWrapper(KeycloakSession session, ClientModel client, JWK.Use keyUse, String algAlgorithm)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d18/a11747_source.html#l00061">PublicKeyStorageManager.java:61</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_d66fc3982fbeb9b7dd8fef41754afe33.html">keys</a></li><li class="navelem"><a class="el" href="../../dir_c52dedf3e8f8dde2fba3df0556f44816.html">loader</a></li><li class="navelem"><a class="el" href="../../df/d18/a11747.html">PublicKeyStorageManager.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

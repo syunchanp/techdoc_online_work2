@@ -1,0 +1,25 @@
+var a24725 =
+[
+    [ "CachedRole", "d5/d2a/a24725.html#a462ec687dd572c1829092a988de45b11", null ],
+    [ "CompositeRolesRecord", "d5/d2a/a24725.html#a23e8c88fc4f54bc4761baf2730301f02", null ],
+    [ "getAttributes", "d5/d2a/a24725.html#ab19806ef596e6b13bf1c35a10e19d01f", null ],
+    [ "getCachedComposites", "d5/d2a/a24725.html#a41bbf6f991fe5cf821bb4d3a6edad8f3", null ],
+    [ "getCacheTimestamp", "d5/d2a/a24725.html#aa80a66623d7c06b051a3a77773ae5d16", null ],
+    [ "getComposites", "d5/d2a/a24725.html#afaff14eb0ef96fdac1999924d9a7984c", null ],
+    [ "getDescription", "d5/d2a/a24725.html#acd56aaeea52b261f44748ec546a23507", null ],
+    [ "getId", "d5/d2a/a24725.html#a79422884ff45955e7db28adb980370d3", null ],
+    [ "getName", "d5/d2a/a24725.html#a3fcda0d1511a704fc565a66893f31a5f", null ],
+    [ "getRealm", "d5/d2a/a24725.html#a35134d209182920ceb73da4357a92f0e", null ],
+    [ "getRevision", "d5/d2a/a24725.html#a70d11aac5292aa0a35d0428a404855b9", null ],
+    [ "isComposite", "d5/d2a/a24725.html#a7ccefa16a1a0c46acd7dc38ea7e28a4c", null ],
+    [ "setRevision", "d5/d2a/a24725.html#a36922397d2d8814a947e3f29b18ec617", null ],
+    [ "attributes", "d5/d2a/a24725.html#aa014994e528e41668a26bb0a63318358", null ],
+    [ "cachedComposites", "d5/d2a/a24725.html#a7550d26a65c030552d47b68c8fcf01fb", null ],
+    [ "cacheTimestamp", "d5/d2a/a24725.html#a4ddfc3b439b83f94e51151cac6d08852", null ],
+    [ "composites", "d5/d2a/a24725.html#af7968c779aee506606701838646df868", null ],
+    [ "description", "d5/d2a/a24725.html#a495565b8f270aedd8a2252f93d6f6a08", null ],
+    [ "id", "d5/d2a/a24725.html#aaeb72116a76aa52b15300d6d30654ea8", null ],
+    [ "name", "d5/d2a/a24725.html#a74d3871c6b9ee55294788ceeb56fbe35", null ],
+    [ "realm", "d5/d2a/a24725.html#ad2c887e3a2c18e43277e2b4863f3231f", null ],
+    [ "revision", "d5/d2a/a24725.html#a4672828441093b9cb244b57660c9ffc6", null ]
+];

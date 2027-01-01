@@ -1,0 +1,424 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/utils/GroupUtils.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d1/d6a/a14654_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">GroupUtils.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d1/d6a/a14654.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.utils;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Comparator;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.HashSet;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> java.util.Optional;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.fgap.AdminPermissionsSchema;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.keycloak.models.AdminRoles;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.keycloak.models.ClientModel;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.keycloak.models.GroupModel;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> org.keycloak.models.RoleModel;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.ModelToRepresentation;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.GroupRepresentation;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> org.keycloak.services.resources.admin.fgap.GroupPermissionEvaluator;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html">   27</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../db/d27/a42317.html">GroupUtils</a> {</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;    @FunctionalInterface</div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../de/d3a/a42321.html">   33</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">interface </span><a class="code" href="../../de/d3a/a42321.html">GroupToRepresentationMapper</a> {</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../de/d3a/a42321.html#abc3fd99b2cd3fd8e9e9790895dfe05d3">   34</a></span>&#160;        <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> <a class="code" href="../../de/d3a/a42321.html#abc3fd99b2cd3fd8e9e9790895dfe05d3">apply</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group);</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;    }</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    @FunctionalInterface</div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="../../d1/d97/a42325.html">   41</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">interface </span><a class="code" href="../../d1/d97/a42325.html">GroupFilter</a> {</div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../d1/d97/a42325.html#acac9d0822464028d3a96bad0f2f87f95">   42</a></span>&#160;        <span class="keywordtype">boolean</span> <a class="code" href="../../d1/d97/a42325.html#acac9d0822464028d3a96bad0f2f87f95">shouldInclude</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group);</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#ae306236c2c51730b5ae3d9807ad26990">   57</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> Stream&lt;GroupRepresentation&gt; <a class="code" href="../../db/d27/a42317.html#ae306236c2c51730b5ae3d9807ad26990">buildGroupHierarchy</a>(</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;            <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session,</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm,</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;            Stream&lt;GroupModel&gt; groups,</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;            <a class="code" href="../../de/d3a/a42321.html">GroupToRepresentationMapper</a> mapper,</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;            <a class="code" href="../../d1/d97/a42325.html">GroupFilter</a> filter,</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;            <span class="keywordtype">boolean</span> subGroupsCount) {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../db/d27/a42317.html#ae306236c2c51730b5ae3d9807ad26990">buildGroupHierarchy</a>(session, realm, groups, mapper, filter, subGroupsCount, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;    }</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160; </div>
+<div class="line"><a name="l00067"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a8898a4a77141152bdb3b99821e0e2fbc">   67</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> Stream&lt;GroupRepresentation&gt; <a class="code" href="../../db/d27/a42317.html#a8898a4a77141152bdb3b99821e0e2fbc">buildGroupHierarchy</a>(</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;            <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session,</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;            <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm,</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;            Stream&lt;GroupModel&gt; groups,</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;            <a class="code" href="../../de/d3a/a42321.html">GroupToRepresentationMapper</a> mapper,</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;            <a class="code" href="../../d1/d97/a42325.html">GroupFilter</a> filter,</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;            <span class="keywordtype">boolean</span> subGroupsCount,</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            String stopAtParentId) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160; </div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        Map&lt;String, GroupRepresentation&gt; groupIdToGroups = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        groups.forEach(group -&gt; {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;            <span class="comment">// Permission check using filter</span></div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;            <span class="keywordflow">if</span> (!filter.<a class="code" href="../../d1/d97/a42325.html#acac9d0822464028d3a96bad0f2f87f95">shouldInclude</a>(group)) {</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;                return;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;            }</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> currGroup = mapper.<a class="code" href="../../de/d3a/a42321.html#abc3fd99b2cd3fd8e9e9790895dfe05d3">apply</a>(group);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;            if (subGroupsCount) {</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;                <a class="code" href="../../db/d27/a42317.html#af3ac6f83d57cea0fcd2b2c94f0ae719e">populateSubGroupCount</a>(group, currGroup);</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;            }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;            groupIdToGroups.putIfAbsent(currGroup.getId(), currGroup);</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;            <span class="keywordflow">while</span> (currGroup.getParentId() != <span class="keyword">null</span> &amp;&amp; !currGroup.getParentId().equals(stopAtParentId)) {</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> parentModel = session.<a class="code" href="../../dd/dde/a31989.html#aef098b67d9650ed595cb75532d954867">groups</a>().<a class="code" href="../../d6/db9/a32493.html#a078e1a8a4f15ea1e970080b31acc47c9">getGroupById</a>(realm, currGroup.getParentId());</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160; </div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                <span class="keywordtype">boolean</span> canViewParent = filter.<a class="code" href="../../d1/d97/a42325.html#acac9d0822464028d3a96bad0f2f87f95">shouldInclude</a>(parentModel);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;                <span class="keywordflow">if</span> (!canViewParent) {</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;                    <span class="keywordflow">if</span> (!<a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">SCHEMA</a>.<a class="code" href="../../da/da3/a32909.html#aca3706409cd2c38a3b8824112ae77d5a">isAdminPermissionsEnabled</a>(realm)) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;                        groupIdToGroups.remove(currGroup.getId());</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;                        <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;                    }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;                }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160; </div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;                <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> parent = groupIdToGroups.computeIfAbsent(</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;                    currGroup.getParentId(),</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;                    id -&gt; canViewParent ?</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;                            mapper.<a class="code" href="../../de/d3a/a42321.html#abc3fd99b2cd3fd8e9e9790895dfe05d3">apply</a>(parentModel) :</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;                            <a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#ac296dc2b504b9784c7098149d92a5a45">groupToBriefRepresentation</a>(parentModel)</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;                );</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;                <span class="keywordflow">if</span> (subGroupsCount &amp;&amp; canViewParent) {</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;                    <a class="code" href="../../db/d27/a42317.html#af3ac6f83d57cea0fcd2b2c94f0ae719e">populateSubGroupCount</a>(parentModel, parent);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;                }</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160; </div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;                <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> finalCurrGroup = currGroup;</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;                <span class="comment">// Check the parent for existing subgroups that match the group we&#39;re currently operating on and merge them if needed</span></div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;                Optional&lt;GroupRepresentation&gt; duplicateGroup = parent.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>() == <span class="keyword">null</span> ?</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;                    Optional.empty() :</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;                    parent.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>().stream()</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;                        .filter(g -&gt; g.equals(finalCurrGroup))</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;                        .findFirst();</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;                <span class="keywordflow">if</span> (duplicateGroup.isPresent()) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;                    duplicateGroup.get().merge(currGroup);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;                    parent.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>().add(currGroup);</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;                }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;                groupIdToGroups.remove(currGroup.getId());</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;                currGroup = parent;</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            }</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        });</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160; </div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        <span class="keywordflow">if</span> (subGroupsCount) {</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;            groupIdToGroups.values().forEach(<a class="code" href="../../db/d27/a42317.html#a977dd636684f64380f5080a1755d0e71">GroupUtils::deriveSubGroupCountFromChildren</a>);</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        }</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160; </div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;        <span class="keywordflow">return</span> groupIdToGroups.values().stream()</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            .sorted(Comparator.comparing(<a class="code" href="../../d7/d87/a21045.html#af1ecbad2a9a93bd2b8dcd024283b52e7">GroupRepresentation::getName</a>));</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;    }</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a577ad80801ef01a23efcf682e699a3b1">  152</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Stream&lt;GroupRepresentation&gt; <a class="code" href="../../db/d27/a42317.html#a577ad80801ef01a23efcf682e699a3b1">populateGroupHierarchyFromSubGroups</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, Stream&lt;GroupModel&gt; groups, <span class="keywordtype">boolean</span> full, <a class="code" href="../../d9/de4/a41317.html">GroupPermissionEvaluator</a> groupEvaluator, <span class="keywordtype">boolean</span> subGroupsCount) {</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../db/d27/a42317.html#ae306236c2c51730b5ae3d9807ad26990">buildGroupHierarchy</a>(</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            session,</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;            realm,</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            groups,</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;            <span class="comment">// Mapper with permission-aware representation</span></div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;            group -&gt; <a class="code" href="../../db/d27/a42317.html#a55697b1b1c3d6f8aa9f09d8797d123d6">toRepresentation</a>(groupEvaluator, group, full),</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            groupEvaluator::canView,</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;            subGroupsCount</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        );</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;    }</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00172"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a32c1448835a336f7a5e58dbd4020a299">  172</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Stream&lt;GroupRepresentation&gt; <a class="code" href="../../db/d27/a42317.html#a32c1448835a336f7a5e58dbd4020a299">populateGroupHierarchyFromSubGroups</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, Stream&lt;GroupModel&gt; groups, <span class="keywordtype">boolean</span> full, <span class="keywordtype">boolean</span> subGroupsCount, String stopAtParentId) {</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../db/d27/a42317.html#ae306236c2c51730b5ae3d9807ad26990">buildGroupHierarchy</a>(</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;            session,</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;            realm,</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;            groups,</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            <span class="comment">// Simple mapper without permissions</span></div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;            group -&gt; full ?</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;                <a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">toRepresentation</a>(group, <span class="keyword">true</span>) :</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;                <a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#ac296dc2b504b9784c7098149d92a5a45">groupToBriefRepresentation</a>(group),</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            <span class="comment">// No filtering - always include all groups</span></div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;            group -&gt; <span class="keyword">true</span>,</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;            subGroupsCount,</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;            stopAtParentId</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;        );</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;    }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00188"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a977dd636684f64380f5080a1755d0e71">  188</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../db/d27/a42317.html#a977dd636684f64380f5080a1755d0e71">deriveSubGroupCountFromChildren</a>(<a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> group) {</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;        <span class="keywordflow">if</span> (group.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;            group.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>().forEach(<a class="code" href="../../db/d27/a42317.html#a977dd636684f64380f5080a1755d0e71">GroupUtils::deriveSubGroupCountFromChildren</a>);</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;            <span class="keywordflow">if</span> (group.<a class="code" href="../../d7/d87/a21045.html#a8f0314c289360c123a0695a8b6f87491">getSubGroupCount</a>() == <span class="keyword">null</span> &amp;&amp; !group.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>().isEmpty()) {</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;                group.<a class="code" href="../../d7/d87/a21045.html#a0c520b535fd72df98ab6c989b11423d1">setSubGroupCount</a>((<span class="keywordtype">long</span>) group.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>().size());</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            }</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        }</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;    }</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160; </div>
+<div class="line"><a name="l00206"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#af3ac6f83d57cea0fcd2b2c94f0ae719e">  206</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> <a class="code" href="../../db/d27/a42317.html#af3ac6f83d57cea0fcd2b2c94f0ae719e">populateSubGroupCount</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group, <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> representation) {</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        representation.<a class="code" href="../../d7/d87/a21045.html#a0c520b535fd72df98ab6c989b11423d1">setSubGroupCount</a>(group.<a class="code" href="../../d2/d3c/a31901.html#a4557cde2b25906d79941d920a701490f">getSubGroupsCount</a>());</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        <span class="keywordflow">return</span> representation;</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;    }</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160; </div>
+<div class="line"><a name="l00215"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#afd1e0126adae9d8f87f52cb985b646ac">  215</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../db/d27/a42317.html#afd1e0126adae9d8f87f52cb985b646ac">filterRolesInRepresentation</a>(<a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> rep, <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> auth) {</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        <span class="keywordflow">if</span> (rep.<a class="code" href="../../d7/d87/a21045.html#a9ca67b7a702eb7250e8e0ab1dc21dbcb">getClientRoles</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;            rep.<a class="code" href="../../d7/d87/a21045.html#a9ca67b7a702eb7250e8e0ab1dc21dbcb">getClientRoles</a>().entrySet().removeIf(entry -&gt; {</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;                <a class="code" href="../../d4/d9a/a31761.html">ClientModel</a> client = realm.<a class="code" href="../../d9/d0e/a32137.html#a3f15036ff141bd41cdf9f7ddc8b35c47">getClientByClientId</a>(entry.getKey());</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;                <span class="comment">// No client-level gate: canView(role) falls back to canMapRole(role),</span></div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;                <span class="comment">// which makes roles visible even without viewing the client. (PR #52754)</span></div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;                if (client == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;                    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;                }</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;                List&lt;String&gt; roles = entry.getValue();</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;                roles.removeIf(roleName -&gt; {</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;                    <a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role = session.<a class="code" href="../../dd/dde/a31989.html#a89173c9efc0cb95e63815f606af615bb">roles</a>().getClientRole(client, roleName);</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;                    <span class="keywordflow">return</span> role == <span class="keyword">null</span> || !auth.<a class="code" href="../../da/dbc/a41277.html#a1a572356202ea463b0e71d3296a6b2a5">roles</a>().canView(role);</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160;                });</div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;                <span class="keywordflow">return</span> roles.isEmpty();</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;            });</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;        }</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160; </div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        <span class="keywordflow">if</span> (rep.<a class="code" href="../../d7/d87/a21045.html#ac6acf4aa7796fdfc16b3858429af91ae">getRealmRoles</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;            rep.<a class="code" href="../../d7/d87/a21045.html#ac6acf4aa7796fdfc16b3858429af91ae">getRealmRoles</a>().removeIf(roleName -&gt; {</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;                <a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role = realm.<a class="code" href="../../d5/dbd/a32185.html#a0e42728b65983c37642bb5ad6f152159">getRole</a>(roleName);</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;                <span class="keywordflow">return</span> role == <span class="keyword">null</span> || !auth.<a class="code" href="../../da/dbc/a41277.html#a1a572356202ea463b0e71d3296a6b2a5">roles</a>().canView(role);</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;            });</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160;        }</div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160; </div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;        <span class="keywordflow">if</span> (rep.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;            rep.<a class="code" href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">getSubGroups</a>().forEach(sub -&gt; <a class="code" href="../../db/d27/a42317.html#afd1e0126adae9d8f87f52cb985b646ac">filterRolesInRepresentation</a>(sub, realm, session, auth));</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;        }</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;    }</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160; </div>
+<div class="line"><a name="l00250"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a13ea0b9531e42abbb74babfe68959957">  250</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../db/d27/a42317.html#a13ea0b9531e42abbb74babfe68959957">checkAdminGroupRoles</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group, <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> auth) {</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;        <span class="keywordflow">if</span> (!<a class="code" href="../../d0/dcd/a33937.html">AdminRoles</a>.<a class="code" href="../../d0/dcd/a33937.html#aeb6660b82a7091b2868fbfcd1cb5e601">groupHasAdminRoles</a>(group)) {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;        }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;        <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> current = group;</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;        <span class="keywordflow">while</span> (current != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;            current.<a class="code" href="../../d4/de1/a32193.html#addaf8608894e8185e63652551114305e">getRoleMappingsStream</a>().forEach(role -&gt; <a class="code" href="../../db/d27/a42317.html#a8a20a7a1921614c19da0731cd9efbe79">requireMapRoleRecursive</a>(role, auth, <span class="keyword">new</span> HashSet&lt;&gt;()));</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;            current = current.<a class="code" href="../../d2/d3c/a31901.html#a1edebce50c3a6b66788279418feae191">getParent</a>();</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        }</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;    }</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160; </div>
+<div class="line"><a name="l00261"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a8a20a7a1921614c19da0731cd9efbe79">  261</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../db/d27/a42317.html#a8a20a7a1921614c19da0731cd9efbe79">requireMapRoleRecursive</a>(<a class="code" href="../../d4/d13/a32197.html">RoleModel</a> role, <a class="code" href="../../da/dbc/a41277.html">AdminPermissionEvaluator</a> auth, Set&lt;String&gt; visited) {</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        <span class="keywordflow">if</span> (!visited.add(role.<a class="code" href="../../d4/d13/a32197.html#a4753ea2bca6289b7026c4eeca169338f">getId</a>())) {</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;        }</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d0/dcd/a33937.html">AdminRoles</a>.<a class="code" href="../../d0/dcd/a33937.html#ac025246723080d08ac5dc5d69f3e0fee">isAdminRole</a>(role)) {</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;            auth.<a class="code" href="../../da/dbc/a41277.html#a1a572356202ea463b0e71d3296a6b2a5">roles</a>().<a class="code" href="../../db/d66/a41377.html#a5a8900f3d90d70c779819827ba12602a">requireMapRole</a>(role);</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;        }</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160;        <span class="keywordflow">if</span> (role.<a class="code" href="../../d4/d13/a32197.html#a5d4e6524b409267f0a67043a22488400">isComposite</a>()) {</div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;            role.<a class="code" href="../../d4/d13/a32197.html#adddac2bcaa4258f844296610f4b5d1aa">getCompositesStream</a>().forEach(child -&gt; <a class="code" href="../../db/d27/a42317.html#a8a20a7a1921614c19da0731cd9efbe79">requireMapRoleRecursive</a>(child, auth, visited));</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;        }</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160;    }</div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160; </div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;    <span class="comment">//From org.keycloak.admin.ui.rest.GroupsResource</span></div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;    <span class="comment">// set fine-grained access for each group in the tree</span></div>
+<div class="line"><a name="l00275"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a55697b1b1c3d6f8aa9f09d8797d123d6">  275</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> <a class="code" href="../../db/d27/a42317.html#a55697b1b1c3d6f8aa9f09d8797d123d6">toRepresentation</a>(<a class="code" href="../../d9/de4/a41317.html">GroupPermissionEvaluator</a> groupsEvaluator, <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> groupTree, <span class="keywordtype">boolean</span> full) {</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160;        <a class="code" href="../../d7/d87/a21045.html">GroupRepresentation</a> rep = <a class="code" href="../../d6/dc8/a34197.html">ModelToRepresentation</a>.<a class="code" href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">toRepresentation</a>(groupTree, full);</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        rep.<a class="code" href="../../d7/d87/a21045.html#aab6249eecc630e9ee87553b5ab4c8b51">setAccess</a>(groupsEvaluator.<a class="code" href="../../d9/de4/a41317.html#ac98402da80600ff92df6a9e8b09aeb25">getAccess</a>(groupTree));</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;        <span class="keywordflow">return</span> rep;</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;    }</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160; </div>
+<div class="line"><a name="l00281"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a8dc088b1d4e57017b45f1b182d293f79">  281</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Set&lt;GroupMembership&gt; <a class="code" href="../../db/d27/a42317.html#a8dc088b1d4e57017b45f1b182d293f79">getAllMemberships</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, Collection&lt;GroupModel&gt; groups) {</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../db/d27/a42317.html#a8dc088b1d4e57017b45f1b182d293f79">getAllMemberships</a>(session, groups, <span class="keyword">true</span>);</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;    }</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160; </div>
+<div class="line"><a name="l00285"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a76fccd3533966ee001f7f635845aab61">  285</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> Set&lt;GroupMembership&gt; <a class="code" href="../../db/d27/a42317.html#a76fccd3533966ee001f7f635845aab61">getAllMemberships</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, Collection&lt;GroupModel&gt; groups, <span class="keywordtype">boolean</span> direct) {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;        Set&lt;GroupMembership&gt; memberships = <span class="keyword">new</span> HashSet&lt;&gt;();</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160; </div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group : groups) {</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;            <a class="code" href="../../db/d27/a42317.html#a570b3e711e7dcd1da6ea56d069994f4a">GroupMembership</a> membership = <span class="keyword">new</span> <a class="code" href="../../db/d27/a42317.html#a570b3e711e7dcd1da6ea56d069994f4a">GroupMembership</a>(group, direct);</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160; </div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;            <span class="keywordflow">if</span> (!memberships.add(membership)) {</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;            }</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160; </div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;            <span class="keywordflow">if</span> (group.getParentId() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;                <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm = session.<a class="code" href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">getContext</a>().<a class="code" href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">getRealm</a>();</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160;                <a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> parent = session.<a class="code" href="../../dd/dde/a31989.html#aef098b67d9650ed595cb75532d954867">groups</a>().<a class="code" href="../../d6/db9/a32493.html#a078e1a8a4f15ea1e970080b31acc47c9">getGroupById</a>(realm, group.getParentId());</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160; </div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160;                <span class="keywordflow">if</span> (parent != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;                    memberships.addAll(<a class="code" href="../../db/d27/a42317.html#a8dc088b1d4e57017b45f1b182d293f79">getAllMemberships</a>(session, List.of(parent), <span class="keyword">false</span>));</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;                }</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;            }</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160;        }</div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160; </div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;        <span class="keywordflow">return</span> memberships;</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;    }</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160; </div>
+<div class="line"><a name="l00308"></a><span class="lineno"><a class="line" href="../../db/d27/a42317.html#a570b3e711e7dcd1da6ea56d069994f4a">  308</a></span>&#160;    <span class="keyword">public</span> record <a class="code" href="../../db/d27/a42317.html#a570b3e711e7dcd1da6ea56d069994f4a">GroupMembership</a>(<a class="code" href="../../d2/d3c/a31901.html">GroupModel</a> group, <span class="keywordtype">boolean</span> direct) {</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160; </div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;        @Override</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">boolean</span> equals(Object o) {</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;            <span class="keywordflow">if</span> (!(o instanceof <a class="code" href="../../db/d27/a42317.html#a570b3e711e7dcd1da6ea56d069994f4a">GroupMembership</a> that)) <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;            <span class="keywordflow">return</span> Objects.equals(group, that.group);</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;        }</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160; </div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;        @Override</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;        <span class="keyword">public</span> <span class="keywordtype">int</span> hashCode() {</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;            <span class="keywordflow">return</span> Objects.hash(group);</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;        }</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;    }</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;}</div>
+<div class="ttc" id="aa21045_html"><div class="ttname"><a href="../../d7/d87/a21045.html">org.keycloak.representations.idm.GroupRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00032">GroupRepresentation.java:32</a></div></div>
+<div class="ttc" id="aa21045_html_a0c520b535fd72df98ab6c989b11423d1"><div class="ttname"><a href="../../d7/d87/a21045.html#a0c520b535fd72df98ab6c989b11423d1">org.keycloak.representations.idm.GroupRepresentation.setSubGroupCount</a></div><div class="ttdeci">void setSubGroupCount(Long subGroupCount)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00094">GroupRepresentation.java:94</a></div></div>
+<div class="ttc" id="aa21045_html_a0ee485b8b1f640af57d998be16b41605"><div class="ttname"><a href="../../d7/d87/a21045.html#a0ee485b8b1f640af57d998be16b41605">org.keycloak.representations.idm.GroupRepresentation.getSubGroups</a></div><div class="ttdeci">List&lt; GroupRepresentation &gt; getSubGroups()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00129">GroupRepresentation.java:129</a></div></div>
+<div class="ttc" id="aa21045_html_a8f0314c289360c123a0695a8b6f87491"><div class="ttname"><a href="../../d7/d87/a21045.html#a8f0314c289360c123a0695a8b6f87491">org.keycloak.representations.idm.GroupRepresentation.getSubGroupCount</a></div><div class="ttdeci">Long getSubGroupCount()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00090">GroupRepresentation.java:90</a></div></div>
+<div class="ttc" id="aa21045_html_a9ca67b7a702eb7250e8e0ab1dc21dbcb"><div class="ttname"><a href="../../d7/d87/a21045.html#a9ca67b7a702eb7250e8e0ab1dc21dbcb">org.keycloak.representations.idm.GroupRepresentation.getClientRoles</a></div><div class="ttdeci">Map&lt; String, List&lt; String &gt; &gt; getClientRoles()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00106">GroupRepresentation.java:106</a></div></div>
+<div class="ttc" id="aa21045_html_aab6249eecc630e9ee87553b5ab4c8b51"><div class="ttname"><a href="../../d7/d87/a21045.html#aab6249eecc630e9ee87553b5ab4c8b51">org.keycloak.representations.idm.GroupRepresentation.setAccess</a></div><div class="ttdeci">void setAccess(Map&lt; String, Boolean &gt; access)</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00144">GroupRepresentation.java:144</a></div></div>
+<div class="ttc" id="aa21045_html_ac6acf4aa7796fdfc16b3858429af91ae"><div class="ttname"><a href="../../d7/d87/a21045.html#ac6acf4aa7796fdfc16b3858429af91ae">org.keycloak.representations.idm.GroupRepresentation.getRealmRoles</a></div><div class="ttdeci">List&lt; String &gt; getRealmRoles()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00098">GroupRepresentation.java:98</a></div></div>
+<div class="ttc" id="aa21045_html_af1ecbad2a9a93bd2b8dcd024283b52e7"><div class="ttname"><a href="../../d7/d87/a21045.html#af1ecbad2a9a93bd2b8dcd024283b52e7">org.keycloak.representations.idm.GroupRepresentation.getName</a></div><div class="ttdeci">String getName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d8/ddf/a01238_source.html#l00058">GroupRepresentation.java:58</a></div></div>
+<div class="ttc" id="aa31761_html"><div class="ttname"><a href="../../d4/d9a/a31761.html">org.keycloak.models.ClientModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d28/a08036_source.html#l00032">ClientModel.java:32</a></div></div>
+<div class="ttc" id="aa31901_html"><div class="ttname"><a href="../../d2/d3c/a31901.html">org.keycloak.models.GroupModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d0d/a08108_source.html#l00031">GroupModel.java:31</a></div></div>
+<div class="ttc" id="aa31901_html_a1edebce50c3a6b66788279418feae191"><div class="ttname"><a href="../../d2/d3c/a31901.html#a1edebce50c3a6b66788279418feae191">org.keycloak.models.GroupModel.getParent</a></div><div class="ttdeci">GroupModel getParent()</div></div>
+<div class="ttc" id="aa31901_html_a4557cde2b25906d79941d920a701490f"><div class="ttname"><a href="../../d2/d3c/a31901.html#a4557cde2b25906d79941d920a701490f">org.keycloak.models.GroupModel.getSubGroupsCount</a></div><div class="ttdeci">default Long getSubGroupsCount()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d0d/a08108_source.html#l00333">GroupModel.java:333</a></div></div>
+<div class="ttc" id="aa31985_html_a65f96abac3301140a4a6b6eab3931595"><div class="ttname"><a href="../../dc/d54/a31985.html#a65f96abac3301140a4a6b6eab3931595">org.keycloak.models.KeycloakContext.getRealm</a></div><div class="ttdeci">RealmModel getRealm()</div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_a89173c9efc0cb95e63815f606af615bb"><div class="ttname"><a href="../../dd/dde/a31989.html#a89173c9efc0cb95e63815f606af615bb">org.keycloak.models.KeycloakSession.roles</a></div><div class="ttdeci">RoleProvider roles()</div></div>
+<div class="ttc" id="aa31989_html_ae39eb54c7cb1b8cd8d3699fecaa381c1"><div class="ttname"><a href="../../dd/dde/a31989.html#ae39eb54c7cb1b8cd8d3699fecaa381c1">org.keycloak.models.KeycloakSession.getContext</a></div><div class="ttdeci">KeycloakContext getContext()</div></div>
+<div class="ttc" id="aa31989_html_aef098b67d9650ed595cb75532d954867"><div class="ttname"><a href="../../dd/dde/a31989.html#aef098b67d9650ed595cb75532d954867">org.keycloak.models.KeycloakSession.groups</a></div><div class="ttdeci">GroupProvider groups()</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_a3f15036ff141bd41cdf9f7ddc8b35c47"><div class="ttname"><a href="../../d9/d0e/a32137.html#a3f15036ff141bd41cdf9f7ddc8b35c47">org.keycloak.models.RealmModel.getClientByClientId</a></div><div class="ttdeci">ClientModel getClientByClientId(String clientId)</div></div>
+<div class="ttc" id="aa32185_html_a0e42728b65983c37642bb5ad6f152159"><div class="ttname"><a href="../../d5/dbd/a32185.html#a0e42728b65983c37642bb5ad6f152159">org.keycloak.models.RoleContainerModel.getRole</a></div><div class="ttdeci">RoleModel getRole(String name)</div></div>
+<div class="ttc" id="aa32193_html_addaf8608894e8185e63652551114305e"><div class="ttname"><a href="../../d4/de1/a32193.html#addaf8608894e8185e63652551114305e">org.keycloak.models.RoleMapperModel.getRoleMappingsStream</a></div><div class="ttdeci">Stream&lt; RoleModel &gt; getRoleMappingsStream()</div></div>
+<div class="ttc" id="aa32197_html"><div class="ttname"><a href="../../d4/d13/a32197.html">org.keycloak.models.RoleModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00030">RoleModel.java:30</a></div></div>
+<div class="ttc" id="aa32197_html_a4753ea2bca6289b7026c4eeca169338f"><div class="ttname"><a href="../../d4/d13/a32197.html#a4753ea2bca6289b7026c4eeca169338f">org.keycloak.models.RoleModel.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32197_html_a5d4e6524b409267f0a67043a22488400"><div class="ttname"><a href="../../d4/d13/a32197.html#a5d4e6524b409267f0a67043a22488400">org.keycloak.models.RoleModel.isComposite</a></div><div class="ttdeci">boolean isComposite()</div></div>
+<div class="ttc" id="aa32197_html_adddac2bcaa4258f844296610f4b5d1aa"><div class="ttname"><a href="../../d4/d13/a32197.html#adddac2bcaa4258f844296610f4b5d1aa">org.keycloak.models.RoleModel.getCompositesStream</a></div><div class="ttdeci">default Stream&lt; RoleModel &gt; getCompositesStream()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d0e/a08240_source.html#l00126">RoleModel.java:126</a></div></div>
+<div class="ttc" id="aa32493_html_a078e1a8a4f15ea1e970080b31acc47c9"><div class="ttname"><a href="../../d6/db9/a32493.html#a078e1a8a4f15ea1e970080b31acc47c9">org.keycloak.storage.group.GroupLookupProvider.getGroupById</a></div><div class="ttdeci">GroupModel getGroupById(RealmModel realm, String id)</div></div>
+<div class="ttc" id="aa32909_html"><div class="ttname"><a href="../../da/da3/a32909.html">org.keycloak.authorization.fgap.AdminPermissionsSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00075">AdminPermissionsSchema.java:75</a></div></div>
+<div class="ttc" id="aa32909_html_aca3706409cd2c38a3b8824112ae77d5a"><div class="ttname"><a href="../../da/da3/a32909.html#aca3706409cd2c38a3b8824112ae77d5a">org.keycloak.authorization.fgap.AdminPermissionsSchema.isAdminPermissionsEnabled</a></div><div class="ttdeci">boolean isAdminPermissionsEnabled(RealmModel realm)</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00337">AdminPermissionsSchema.java:337</a></div></div>
+<div class="ttc" id="aa32909_html_af66033b16386e0bf9335999515c52aeb"><div class="ttname"><a href="../../da/da3/a32909.html#af66033b16386e0bf9335999515c52aeb">org.keycloak.authorization.fgap.AdminPermissionsSchema.SCHEMA</a></div><div class="ttdeci">static final AdminPermissionsSchema SCHEMA</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00117">AdminPermissionsSchema.java:117</a></div></div>
+<div class="ttc" id="aa33937_html"><div class="ttname"><a href="../../d0/dcd/a33937.html">org.keycloak.models.AdminRoles</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d43/a09404_source.html#l00030">AdminRoles.java:30</a></div></div>
+<div class="ttc" id="aa33937_html_ac025246723080d08ac5dc5d69f3e0fee"><div class="ttname"><a href="../../d0/dcd/a33937.html#ac025246723080d08ac5dc5d69f3e0fee">org.keycloak.models.AdminRoles.isAdminRole</a></div><div class="ttdeci">static boolean isAdminRole(RoleModel role)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d43/a09404_source.html#l00082">AdminRoles.java:82</a></div></div>
+<div class="ttc" id="aa33937_html_aeb6660b82a7091b2868fbfcd1cb5e601"><div class="ttname"><a href="../../d0/dcd/a33937.html#aeb6660b82a7091b2868fbfcd1cb5e601">org.keycloak.models.AdminRoles.groupHasAdminRoles</a></div><div class="ttdeci">static boolean groupHasAdminRoles(GroupModel group)</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d43/a09404_source.html#l00119">AdminRoles.java:119</a></div></div>
+<div class="ttc" id="aa34197_html"><div class="ttname"><a href="../../d6/dc8/a34197.html">org.keycloak.models.utils.ModelToRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dcb/a09587_source.html#l00148">ModelToRepresentation.java:148</a></div></div>
+<div class="ttc" id="aa34197_html_a548628377d19697bef6b85301bbd6a38"><div class="ttname"><a href="../../d6/dc8/a34197.html#a548628377d19697bef6b85301bbd6a38">org.keycloak.models.utils.ModelToRepresentation.toRepresentation</a></div><div class="ttdeci">static GroupRepresentation toRepresentation(GroupModel group, boolean full)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dcb/a09587_source.html#l00221">ModelToRepresentation.java:221</a></div></div>
+<div class="ttc" id="aa34197_html_ac296dc2b504b9784c7098149d92a5a45"><div class="ttname"><a href="../../d6/dc8/a34197.html#ac296dc2b504b9784c7098149d92a5a45">org.keycloak.models.utils.ModelToRepresentation.groupToBriefRepresentation</a></div><div class="ttdeci">static GroupRepresentation groupToBriefRepresentation(GroupModel g)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/dcb/a09587_source.html#l00217">ModelToRepresentation.java:217</a></div></div>
+<div class="ttc" id="aa41277_html"><div class="ttname"><a href="../../da/dbc/a41277.html">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d88/a14033_source.html#l00025">AdminPermissionEvaluator.java:25</a></div></div>
+<div class="ttc" id="aa41277_html_a1a572356202ea463b0e71d3296a6b2a5"><div class="ttname"><a href="../../da/dbc/a41277.html#a1a572356202ea463b0e71d3296a6b2a5">org.keycloak.services.resources.admin.fgap.AdminPermissionEvaluator.roles</a></div><div class="ttdeci">RolePermissionEvaluator roles()</div></div>
+<div class="ttc" id="aa41317_html"><div class="ttname"><a href="../../d9/de4/a41317.html">org.keycloak.services.resources.admin.fgap.GroupPermissionEvaluator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d24/a14057_source.html#l00030">GroupPermissionEvaluator.java:30</a></div></div>
+<div class="ttc" id="aa41317_html_ac98402da80600ff92df6a9e8b09aeb25"><div class="ttname"><a href="../../d9/de4/a41317.html#ac98402da80600ff92df6a9e8b09aeb25">org.keycloak.services.resources.admin.fgap.GroupPermissionEvaluator.getAccess</a></div><div class="ttdeci">Map&lt; String, Boolean &gt; getAccess(GroupModel group)</div></div>
+<div class="ttc" id="aa41377_html_a5a8900f3d90d70c779819827ba12602a"><div class="ttname"><a href="../../db/d66/a41377.html#a5a8900f3d90d70c779819827ba12602a">org.keycloak.services.resources.admin.fgap.RolePermissionEvaluator.requireMapRole</a></div><div class="ttdeci">void requireMapRole(RoleModel role)</div></div>
+<div class="ttc" id="aa42317_html"><div class="ttname"><a href="../../db/d27/a42317.html">org.keycloak.utils.GroupUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00027">GroupUtils.java:27</a></div></div>
+<div class="ttc" id="aa42317_html_a13ea0b9531e42abbb74babfe68959957"><div class="ttname"><a href="../../db/d27/a42317.html#a13ea0b9531e42abbb74babfe68959957">org.keycloak.utils.GroupUtils.checkAdminGroupRoles</a></div><div class="ttdeci">static void checkAdminGroupRoles(GroupModel group, AdminPermissionEvaluator auth)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00250">GroupUtils.java:250</a></div></div>
+<div class="ttc" id="aa42317_html_a32c1448835a336f7a5e58dbd4020a299"><div class="ttname"><a href="../../db/d27/a42317.html#a32c1448835a336f7a5e58dbd4020a299">org.keycloak.utils.GroupUtils.populateGroupHierarchyFromSubGroups</a></div><div class="ttdeci">static Stream&lt; GroupRepresentation &gt; populateGroupHierarchyFromSubGroups(KeycloakSession session, RealmModel realm, Stream&lt; GroupModel &gt; groups, boolean full, boolean subGroupsCount, String stopAtParentId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00172">GroupUtils.java:172</a></div></div>
+<div class="ttc" id="aa42317_html_a55697b1b1c3d6f8aa9f09d8797d123d6"><div class="ttname"><a href="../../db/d27/a42317.html#a55697b1b1c3d6f8aa9f09d8797d123d6">org.keycloak.utils.GroupUtils.toRepresentation</a></div><div class="ttdeci">static GroupRepresentation toRepresentation(GroupPermissionEvaluator groupsEvaluator, GroupModel groupTree, boolean full)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00275">GroupUtils.java:275</a></div></div>
+<div class="ttc" id="aa42317_html_a570b3e711e7dcd1da6ea56d069994f4a"><div class="ttname"><a href="../../db/d27/a42317.html#a570b3e711e7dcd1da6ea56d069994f4a">org.keycloak.utils.GroupUtils.GroupMembership</a></div><div class="ttdeci">record GroupMembership(GroupModel group, boolean direct)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00308">GroupUtils.java:308</a></div></div>
+<div class="ttc" id="aa42317_html_a577ad80801ef01a23efcf682e699a3b1"><div class="ttname"><a href="../../db/d27/a42317.html#a577ad80801ef01a23efcf682e699a3b1">org.keycloak.utils.GroupUtils.populateGroupHierarchyFromSubGroups</a></div><div class="ttdeci">static Stream&lt; GroupRepresentation &gt; populateGroupHierarchyFromSubGroups(KeycloakSession session, RealmModel realm, Stream&lt; GroupModel &gt; groups, boolean full, GroupPermissionEvaluator groupEvaluator, boolean subGroupsCount)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00152">GroupUtils.java:152</a></div></div>
+<div class="ttc" id="aa42317_html_a76fccd3533966ee001f7f635845aab61"><div class="ttname"><a href="../../db/d27/a42317.html#a76fccd3533966ee001f7f635845aab61">org.keycloak.utils.GroupUtils.getAllMemberships</a></div><div class="ttdeci">static Set&lt; GroupMembership &gt; getAllMemberships(KeycloakSession session, Collection&lt; GroupModel &gt; groups, boolean direct)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00285">GroupUtils.java:285</a></div></div>
+<div class="ttc" id="aa42317_html_a8898a4a77141152bdb3b99821e0e2fbc"><div class="ttname"><a href="../../db/d27/a42317.html#a8898a4a77141152bdb3b99821e0e2fbc">org.keycloak.utils.GroupUtils.buildGroupHierarchy</a></div><div class="ttdeci">static Stream&lt; GroupRepresentation &gt; buildGroupHierarchy(KeycloakSession session, RealmModel realm, Stream&lt; GroupModel &gt; groups, GroupToRepresentationMapper mapper, GroupFilter filter, boolean subGroupsCount, String stopAtParentId)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00067">GroupUtils.java:67</a></div></div>
+<div class="ttc" id="aa42317_html_a8a20a7a1921614c19da0731cd9efbe79"><div class="ttname"><a href="../../db/d27/a42317.html#a8a20a7a1921614c19da0731cd9efbe79">org.keycloak.utils.GroupUtils.requireMapRoleRecursive</a></div><div class="ttdeci">static void requireMapRoleRecursive(RoleModel role, AdminPermissionEvaluator auth, Set&lt; String &gt; visited)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00261">GroupUtils.java:261</a></div></div>
+<div class="ttc" id="aa42317_html_a8dc088b1d4e57017b45f1b182d293f79"><div class="ttname"><a href="../../db/d27/a42317.html#a8dc088b1d4e57017b45f1b182d293f79">org.keycloak.utils.GroupUtils.getAllMemberships</a></div><div class="ttdeci">static Set&lt; GroupMembership &gt; getAllMemberships(KeycloakSession session, Collection&lt; GroupModel &gt; groups)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00281">GroupUtils.java:281</a></div></div>
+<div class="ttc" id="aa42317_html_a977dd636684f64380f5080a1755d0e71"><div class="ttname"><a href="../../db/d27/a42317.html#a977dd636684f64380f5080a1755d0e71">org.keycloak.utils.GroupUtils.deriveSubGroupCountFromChildren</a></div><div class="ttdeci">static void deriveSubGroupCountFromChildren(GroupRepresentation group)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00188">GroupUtils.java:188</a></div></div>
+<div class="ttc" id="aa42317_html_ae306236c2c51730b5ae3d9807ad26990"><div class="ttname"><a href="../../db/d27/a42317.html#ae306236c2c51730b5ae3d9807ad26990">org.keycloak.utils.GroupUtils.buildGroupHierarchy</a></div><div class="ttdeci">static Stream&lt; GroupRepresentation &gt; buildGroupHierarchy(KeycloakSession session, RealmModel realm, Stream&lt; GroupModel &gt; groups, GroupToRepresentationMapper mapper, GroupFilter filter, boolean subGroupsCount)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00057">GroupUtils.java:57</a></div></div>
+<div class="ttc" id="aa42317_html_af3ac6f83d57cea0fcd2b2c94f0ae719e"><div class="ttname"><a href="../../db/d27/a42317.html#af3ac6f83d57cea0fcd2b2c94f0ae719e">org.keycloak.utils.GroupUtils.populateSubGroupCount</a></div><div class="ttdeci">static GroupRepresentation populateSubGroupCount(GroupModel group, GroupRepresentation representation)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00206">GroupUtils.java:206</a></div></div>
+<div class="ttc" id="aa42317_html_afd1e0126adae9d8f87f52cb985b646ac"><div class="ttname"><a href="../../db/d27/a42317.html#afd1e0126adae9d8f87f52cb985b646ac">org.keycloak.utils.GroupUtils.filterRolesInRepresentation</a></div><div class="ttdeci">static void filterRolesInRepresentation(GroupRepresentation rep, RealmModel realm, KeycloakSession session, AdminPermissionEvaluator auth)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00215">GroupUtils.java:215</a></div></div>
+<div class="ttc" id="aa42321_html"><div class="ttname"><a href="../../de/d3a/a42321.html">org.keycloak.utils.GroupUtils.GroupToRepresentationMapper</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00033">GroupUtils.java:33</a></div></div>
+<div class="ttc" id="aa42321_html_abc3fd99b2cd3fd8e9e9790895dfe05d3"><div class="ttname"><a href="../../de/d3a/a42321.html#abc3fd99b2cd3fd8e9e9790895dfe05d3">org.keycloak.utils.GroupUtils.GroupToRepresentationMapper.apply</a></div><div class="ttdeci">GroupRepresentation apply(GroupModel group)</div></div>
+<div class="ttc" id="aa42325_html"><div class="ttname"><a href="../../d1/d97/a42325.html">org.keycloak.utils.GroupUtils.GroupFilter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d6a/a14654_source.html#l00041">GroupUtils.java:41</a></div></div>
+<div class="ttc" id="aa42325_html_acac9d0822464028d3a96bad0f2f87f95"><div class="ttname"><a href="../../d1/d97/a42325.html#acac9d0822464028d3a96bad0f2f87f95">org.keycloak.utils.GroupUtils.GroupFilter.shouldInclude</a></div><div class="ttdeci">boolean shouldInclude(GroupModel group)</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_95cb32d84c2c84ffdcb90ff2a97838e2.html">utils</a></li><li class="navelem"><a class="el" href="../../d1/d6a/a14654.html">GroupUtils.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

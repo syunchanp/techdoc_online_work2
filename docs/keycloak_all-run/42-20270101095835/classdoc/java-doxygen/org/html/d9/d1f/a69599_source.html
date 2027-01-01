@@ -1,0 +1,217 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: server-spi-private/src/main/java/org/keycloak/http/simple/SimpleHttp.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d9/d1f/a69599_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SimpleHttp.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d9/d1f/a69599.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno"><a class="line" href="../../de/d2f/a17845.html">    1</a></span>&#160;<span class="keyword">package </span>org.keycloak.http.simple;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> org.keycloak.connections.httpclient.HttpClientProvider;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> org.keycloak.util.JsonSerialization;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.apache.http.client.HttpClient;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.apache.http.client.config.RequestConfig;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160; </div>
+<div class="line"><a name="l00011"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html">   11</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> {</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#aa9d3d5c093f36eef3b280bcf50846683">   13</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> ObjectMapper <a class="code" href="../../d6/d03/a33841.html#aa9d3d5c093f36eef3b280bcf50846683">DEFAULT_OBJECT_MAPPER</a> = <a class="code" href="../../db/da5/a21741.html">JsonSerialization</a>.<a class="code" href="../../db/da5/a21741.html#a583c44cbd783c9dfddaab0904666ca8a">mapper</a>;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#ac5e35922caba9d2d064be03b418c9ba7">   15</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> HttpClient <a class="code" href="../../d6/d03/a33841.html#ac5e35922caba9d2d064be03b418c9ba7">client</a>;</div>
+<div class="line"><a name="l00016"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">   16</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">long</span> <a class="code" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">maxConsumedResponseSize</a>;</div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a2c8cb91cd48f5ee867c53baa701f1af5">   17</a></span>&#160;    <span class="keyword">private</span> RequestConfig <a class="code" href="../../d6/d03/a33841.html#a2c8cb91cd48f5ee867c53baa701f1af5">requestConfig</a>;</div>
+<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a325d306f65aa8e8fb3a2052278bec7cc">   18</a></span>&#160;    <span class="keyword">private</span> ObjectMapper <a class="code" href="../../d6/d03/a33841.html#a325d306f65aa8e8fb3a2052278bec7cc">objectMapper</a>;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a4c3887f00668b15ca1706254dcebb1c2">   20</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d6/d03/a33841.html#a4c3887f00668b15ca1706254dcebb1c2">SimpleHttp</a>(HttpClient <a class="code" href="../../d6/d03/a33841.html#ac5e35922caba9d2d064be03b418c9ba7">client</a>, <span class="keywordtype">long</span> <a class="code" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">maxConsumedResponseSize</a>) {</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;        this.client = <a class="code" href="../../d6/d03/a33841.html#ac5e35922caba9d2d064be03b418c9ba7">client</a>;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;        this.maxConsumedResponseSize = <a class="code" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">maxConsumedResponseSize</a>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;        this.objectMapper = <a class="code" href="../../d6/d03/a33841.html#aa9d3d5c093f36eef3b280bcf50846683">DEFAULT_OBJECT_MAPPER</a>;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    }</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">   26</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> <a class="code" href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">create</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session) {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        <a class="code" href="../../db/d26/a33421.html">HttpClientProvider</a> provider = session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../db/d26/a33421.html">HttpClientProvider</a>.class);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d6/d03/a33841.html#a4c3887f00668b15ca1706254dcebb1c2">SimpleHttp</a>(provider.<a class="code" href="../../db/d26/a33421.html#ae07e5265f74ed5fc1453e48c763e2b3c">getHttpClient</a>(), provider.<a class="code" href="../../db/d26/a33421.html#a67990c7b3db37501ca9b6e23aa1eaa0e">getMaxConsumedResponseSize</a>());</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;    }</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160; </div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a69f9b047fbb5fbea00511aec229a4f35">   31</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> <a class="code" href="../../d6/d03/a33841.html#a69f9b047fbb5fbea00511aec229a4f35">create</a>(HttpClient httpClient) {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d6/d03/a33841.html#a4c3887f00668b15ca1706254dcebb1c2">SimpleHttp</a>(httpClient, <a class="code" href="../../db/d26/a33421.html">HttpClientProvider</a>.<a class="code" href="../../db/d26/a33421.html#a95e5946f766932eb7b96e8edd5158412">DEFAULT_MAX_CONSUMED_RESPONSE_SIZE</a>);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    }</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160; </div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a00f09c895e5f94f8b6cdded3dc3fb97d">   35</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> <a class="code" href="../../d6/d03/a33841.html#a00f09c895e5f94f8b6cdded3dc3fb97d">withRequestConfig</a>(RequestConfig <a class="code" href="../../d6/d03/a33841.html#a2c8cb91cd48f5ee867c53baa701f1af5">requestConfig</a>) {</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        this.requestConfig = <a class="code" href="../../d6/d03/a33841.html#a2c8cb91cd48f5ee867c53baa701f1af5">requestConfig</a>;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160; </div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a50814d70d7a88211b7eeb76fece340fe">   40</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> <a class="code" href="../../d6/d03/a33841.html#a50814d70d7a88211b7eeb76fece340fe">withObjectMapper</a>(ObjectMapper <a class="code" href="../../d6/d03/a33841.html#a325d306f65aa8e8fb3a2052278bec7cc">objectMapper</a>) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;        this.objectMapper = <a class="code" href="../../d6/d03/a33841.html#a325d306f65aa8e8fb3a2052278bec7cc">objectMapper</a>;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160; </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a21bc0aa8424dad75173b4ecaf59ffe89">   45</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d6/d03/a33841.html">SimpleHttp</a> <a class="code" href="../../d6/d03/a33841.html#a21bc0aa8424dad75173b4ecaf59ffe89">withMaxConsumedResponseSize</a>(<span class="keywordtype">long</span> <a class="code" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">maxConsumedResponseSize</a>) {</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        this.maxConsumedResponseSize = <a class="code" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">maxConsumedResponseSize</a>;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    }</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">   50</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(String url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a> method) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a>(url, method, <a class="code" href="../../d6/d03/a33841.html#ac5e35922caba9d2d064be03b418c9ba7">client</a>, <a class="code" href="../../d6/d03/a33841.html#a2c8cb91cd48f5ee867c53baa701f1af5">requestConfig</a>, <a class="code" href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">maxConsumedResponseSize</a>, <a class="code" href="../../d6/d03/a33841.html#a325d306f65aa8e8fb3a2052278bec7cc">objectMapper</a>);</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    }</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">   54</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">doGet</a>(String url) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#a0b08f20a2ae546f962fffb9bf9d0e6d4">GET</a>);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00058"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a2a7b722a7dd88c812f45a2131ee135de">   58</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#a2a7b722a7dd88c812f45a2131ee135de">doPost</a>(String url) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#a4a9f1f3b6b45846152fd303f3a63ee68">POST</a>);</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a143fb2dc31975951ca2fe3a2bbda77b4">   62</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#a143fb2dc31975951ca2fe3a2bbda77b4">doPut</a>(String url) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#ac1ad8ec7c46d4b4183cc6ac44de03b3e">PUT</a>);</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    }</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a05a1fda8bfde519216f8d387094c584d">   66</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#a05a1fda8bfde519216f8d387094c584d">doDelete</a>(String url) {</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#a8877a19b73c1da459586b9b5fbba52a3">DELETE</a>);</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a72860fd14e3804185a64bd87075a13b0">   70</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#a72860fd14e3804185a64bd87075a13b0">doHead</a>(String url) {</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#ab020ba4e44aadeb96b870cc7bedec926">HEAD</a>);</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    }</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#a42320ab6618b0a3250359a1a8d70561c">   74</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#a42320ab6618b0a3250359a1a8d70561c">doPatch</a>(String url) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#aa01d4ca0405538eceba6008e4514f528">PATCH</a>);</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../d6/d03/a33841.html#afc8833f2a55f5992d2b22dadbc5d4d1f">   78</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d4/dd1/a33849.html">SimpleHttpRequest</a> <a class="code" href="../../d6/d03/a33841.html#afc8833f2a55f5992d2b22dadbc5d4d1f">doOptions</a>(String url) {</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">doRequest</a>(url, <a class="code" href="../../de/d2f/a17845.html#df/dee/a33845">SimpleHttpMethod</a>.<a class="code" href="../../de/d2f/a17845.html#aac8c9c27fb7de9011a8940f294015ebb">OPTIONS</a>);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;}</div>
+<div class="ttc" id="aa17845_html_a0b08f20a2ae546f962fffb9bf9d0e6d4"><div class="ttname"><a href="../../de/d2f/a17845.html#a0b08f20a2ae546f962fffb9bf9d0e6d4">org.keycloak.http.simple.SimpleHttpMethod.GET</a></div><div class="ttdeci">GET</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00005">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_a4a9f1f3b6b45846152fd303f3a63ee68"><div class="ttname"><a href="../../de/d2f/a17845.html#a4a9f1f3b6b45846152fd303f3a63ee68">org.keycloak.http.simple.SimpleHttpMethod.POST</a></div><div class="ttdeci">POST</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00005">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_a8877a19b73c1da459586b9b5fbba52a3"><div class="ttname"><a href="../../de/d2f/a17845.html#a8877a19b73c1da459586b9b5fbba52a3">org.keycloak.http.simple.SimpleHttpMethod.DELETE</a></div><div class="ttdeci">DELETE</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00005">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_aa01d4ca0405538eceba6008e4514f528"><div class="ttname"><a href="../../de/d2f/a17845.html#aa01d4ca0405538eceba6008e4514f528">org.keycloak.http.simple.SimpleHttpMethod.PATCH</a></div><div class="ttdeci">PATCH</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00005">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_aac8c9c27fb7de9011a8940f294015ebb"><div class="ttname"><a href="../../de/d2f/a17845.html#aac8c9c27fb7de9011a8940f294015ebb">org.keycloak.http.simple.SimpleHttpMethod.OPTIONS</a></div><div class="ttdeci">OPTIONS</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00007">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_ab020ba4e44aadeb96b870cc7bedec926"><div class="ttname"><a href="../../de/d2f/a17845.html#ab020ba4e44aadeb96b870cc7bedec926">org.keycloak.http.simple.SimpleHttpMethod.HEAD</a></div><div class="ttdeci">HEAD</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00005">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_ac1ad8ec7c46d4b4183cc6ac44de03b3e"><div class="ttname"><a href="../../de/d2f/a17845.html#ac1ad8ec7c46d4b4183cc6ac44de03b3e">org.keycloak.http.simple.SimpleHttpMethod.PUT</a></div><div class="ttdeci">PUT</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00005">SimpleHttpMethod.java:5</a></div></div>
+<div class="ttc" id="aa17845_html_df/dee/a33845"><div class="ttname"><a href="../../de/d2f/a17845.html#df/dee/a33845">org.keycloak.http.simple.SimpleHttpMethod</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dc1/a09338_source.html#l00003">SimpleHttpMethod.java:3</a></div></div>
+<div class="ttc" id="aa21741_html"><div class="ttname"><a href="../../db/da5/a21741.html">org.keycloak.util.JsonSerialization</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00040">JsonSerialization.java:40</a></div></div>
+<div class="ttc" id="aa21741_html_a583c44cbd783c9dfddaab0904666ca8a"><div class="ttname"><a href="../../db/da5/a21741.html#a583c44cbd783c9dfddaab0904666ca8a">org.keycloak.util.JsonSerialization.mapper</a></div><div class="ttdeci">static final ObjectMapper mapper</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/da4/a01631_source.html#l00041">JsonSerialization.java:41</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa33421_html"><div class="ttname"><a href="../../db/d26/a33421.html">org.keycloak.connections.httpclient.HttpClientProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d15/a09044_source.html#l00030">HttpClientProvider.java:30</a></div></div>
+<div class="ttc" id="aa33421_html_a67990c7b3db37501ca9b6e23aa1eaa0e"><div class="ttname"><a href="../../db/d26/a33421.html#a67990c7b3db37501ca9b6e23aa1eaa0e">org.keycloak.connections.httpclient.HttpClientProvider.getMaxConsumedResponseSize</a></div><div class="ttdeci">default long getMaxConsumedResponseSize()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d15/a09044_source.html#l00102">HttpClientProvider.java:102</a></div></div>
+<div class="ttc" id="aa33421_html_a95e5946f766932eb7b96e8edd5158412"><div class="ttname"><a href="../../db/d26/a33421.html#a95e5946f766932eb7b96e8edd5158412">org.keycloak.connections.httpclient.HttpClientProvider.DEFAULT_MAX_CONSUMED_RESPONSE_SIZE</a></div><div class="ttdeci">long DEFAULT_MAX_CONSUMED_RESPONSE_SIZE</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d15/a09044_source.html#l00095">HttpClientProvider.java:95</a></div></div>
+<div class="ttc" id="aa33421_html_ae07e5265f74ed5fc1453e48c763e2b3c"><div class="ttname"><a href="../../db/d26/a33421.html#ae07e5265f74ed5fc1453e48c763e2b3c">org.keycloak.connections.httpclient.HttpClientProvider.getHttpClient</a></div><div class="ttdeci">CloseableHttpClient getHttpClient()</div></div>
+<div class="ttc" id="aa33841_html"><div class="ttname"><a href="../../d6/d03/a33841.html">org.keycloak.http.simple.SimpleHttp</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00011">SimpleHttp.java:11</a></div></div>
+<div class="ttc" id="aa33841_html_a00f09c895e5f94f8b6cdded3dc3fb97d"><div class="ttname"><a href="../../d6/d03/a33841.html#a00f09c895e5f94f8b6cdded3dc3fb97d">org.keycloak.http.simple.SimpleHttp.withRequestConfig</a></div><div class="ttdeci">SimpleHttp withRequestConfig(RequestConfig requestConfig)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00035">SimpleHttp.java:35</a></div></div>
+<div class="ttc" id="aa33841_html_a05a1fda8bfde519216f8d387094c584d"><div class="ttname"><a href="../../d6/d03/a33841.html#a05a1fda8bfde519216f8d387094c584d">org.keycloak.http.simple.SimpleHttp.doDelete</a></div><div class="ttdeci">SimpleHttpRequest doDelete(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00066">SimpleHttp.java:66</a></div></div>
+<div class="ttc" id="aa33841_html_a143fb2dc31975951ca2fe3a2bbda77b4"><div class="ttname"><a href="../../d6/d03/a33841.html#a143fb2dc31975951ca2fe3a2bbda77b4">org.keycloak.http.simple.SimpleHttp.doPut</a></div><div class="ttdeci">SimpleHttpRequest doPut(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00062">SimpleHttp.java:62</a></div></div>
+<div class="ttc" id="aa33841_html_a21bc0aa8424dad75173b4ecaf59ffe89"><div class="ttname"><a href="../../d6/d03/a33841.html#a21bc0aa8424dad75173b4ecaf59ffe89">org.keycloak.http.simple.SimpleHttp.withMaxConsumedResponseSize</a></div><div class="ttdeci">SimpleHttp withMaxConsumedResponseSize(long maxConsumedResponseSize)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00045">SimpleHttp.java:45</a></div></div>
+<div class="ttc" id="aa33841_html_a2a7b722a7dd88c812f45a2131ee135de"><div class="ttname"><a href="../../d6/d03/a33841.html#a2a7b722a7dd88c812f45a2131ee135de">org.keycloak.http.simple.SimpleHttp.doPost</a></div><div class="ttdeci">SimpleHttpRequest doPost(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00058">SimpleHttp.java:58</a></div></div>
+<div class="ttc" id="aa33841_html_a2c8cb91cd48f5ee867c53baa701f1af5"><div class="ttname"><a href="../../d6/d03/a33841.html#a2c8cb91cd48f5ee867c53baa701f1af5">org.keycloak.http.simple.SimpleHttp.requestConfig</a></div><div class="ttdeci">RequestConfig requestConfig</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00017">SimpleHttp.java:17</a></div></div>
+<div class="ttc" id="aa33841_html_a325d306f65aa8e8fb3a2052278bec7cc"><div class="ttname"><a href="../../d6/d03/a33841.html#a325d306f65aa8e8fb3a2052278bec7cc">org.keycloak.http.simple.SimpleHttp.objectMapper</a></div><div class="ttdeci">ObjectMapper objectMapper</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00018">SimpleHttp.java:18</a></div></div>
+<div class="ttc" id="aa33841_html_a42320ab6618b0a3250359a1a8d70561c"><div class="ttname"><a href="../../d6/d03/a33841.html#a42320ab6618b0a3250359a1a8d70561c">org.keycloak.http.simple.SimpleHttp.doPatch</a></div><div class="ttdeci">SimpleHttpRequest doPatch(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00074">SimpleHttp.java:74</a></div></div>
+<div class="ttc" id="aa33841_html_a4c3887f00668b15ca1706254dcebb1c2"><div class="ttname"><a href="../../d6/d03/a33841.html#a4c3887f00668b15ca1706254dcebb1c2">org.keycloak.http.simple.SimpleHttp.SimpleHttp</a></div><div class="ttdeci">SimpleHttp(HttpClient client, long maxConsumedResponseSize)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00020">SimpleHttp.java:20</a></div></div>
+<div class="ttc" id="aa33841_html_a50814d70d7a88211b7eeb76fece340fe"><div class="ttname"><a href="../../d6/d03/a33841.html#a50814d70d7a88211b7eeb76fece340fe">org.keycloak.http.simple.SimpleHttp.withObjectMapper</a></div><div class="ttdeci">SimpleHttp withObjectMapper(ObjectMapper objectMapper)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00040">SimpleHttp.java:40</a></div></div>
+<div class="ttc" id="aa33841_html_a6842e9756523a12d569ad55c9d449632"><div class="ttname"><a href="../../d6/d03/a33841.html#a6842e9756523a12d569ad55c9d449632">org.keycloak.http.simple.SimpleHttp.create</a></div><div class="ttdeci">static SimpleHttp create(KeycloakSession session)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00026">SimpleHttp.java:26</a></div></div>
+<div class="ttc" id="aa33841_html_a69f9b047fbb5fbea00511aec229a4f35"><div class="ttname"><a href="../../d6/d03/a33841.html#a69f9b047fbb5fbea00511aec229a4f35">org.keycloak.http.simple.SimpleHttp.create</a></div><div class="ttdeci">static SimpleHttp create(HttpClient httpClient)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00031">SimpleHttp.java:31</a></div></div>
+<div class="ttc" id="aa33841_html_a72860fd14e3804185a64bd87075a13b0"><div class="ttname"><a href="../../d6/d03/a33841.html#a72860fd14e3804185a64bd87075a13b0">org.keycloak.http.simple.SimpleHttp.doHead</a></div><div class="ttdeci">SimpleHttpRequest doHead(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00070">SimpleHttp.java:70</a></div></div>
+<div class="ttc" id="aa33841_html_a9fa02682e912f39f8638c84c7f6c76fc"><div class="ttname"><a href="../../d6/d03/a33841.html#a9fa02682e912f39f8638c84c7f6c76fc">org.keycloak.http.simple.SimpleHttp.doGet</a></div><div class="ttdeci">SimpleHttpRequest doGet(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00054">SimpleHttp.java:54</a></div></div>
+<div class="ttc" id="aa33841_html_aa9d3d5c093f36eef3b280bcf50846683"><div class="ttname"><a href="../../d6/d03/a33841.html#aa9d3d5c093f36eef3b280bcf50846683">org.keycloak.http.simple.SimpleHttp.DEFAULT_OBJECT_MAPPER</a></div><div class="ttdeci">static final ObjectMapper DEFAULT_OBJECT_MAPPER</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00013">SimpleHttp.java:13</a></div></div>
+<div class="ttc" id="aa33841_html_abc08fef1332aa70c85a2c21f73e8e098"><div class="ttname"><a href="../../d6/d03/a33841.html#abc08fef1332aa70c85a2c21f73e8e098">org.keycloak.http.simple.SimpleHttp.maxConsumedResponseSize</a></div><div class="ttdeci">long maxConsumedResponseSize</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00016">SimpleHttp.java:16</a></div></div>
+<div class="ttc" id="aa33841_html_ac5e35922caba9d2d064be03b418c9ba7"><div class="ttname"><a href="../../d6/d03/a33841.html#ac5e35922caba9d2d064be03b418c9ba7">org.keycloak.http.simple.SimpleHttp.client</a></div><div class="ttdeci">final HttpClient client</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00015">SimpleHttp.java:15</a></div></div>
+<div class="ttc" id="aa33841_html_ad8d2536fa723b429d9c77ea6c56e70dd"><div class="ttname"><a href="../../d6/d03/a33841.html#ad8d2536fa723b429d9c77ea6c56e70dd">org.keycloak.http.simple.SimpleHttp.doRequest</a></div><div class="ttdeci">SimpleHttpRequest doRequest(String url, SimpleHttpMethod method)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00050">SimpleHttp.java:50</a></div></div>
+<div class="ttc" id="aa33841_html_afc8833f2a55f5992d2b22dadbc5d4d1f"><div class="ttname"><a href="../../d6/d03/a33841.html#afc8833f2a55f5992d2b22dadbc5d4d1f">org.keycloak.http.simple.SimpleHttp.doOptions</a></div><div class="ttdeci">SimpleHttpRequest doOptions(String url)</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d1f/a69599_source.html#l00078">SimpleHttp.java:78</a></div></div>
+<div class="ttc" id="aa33849_html"><div class="ttname"><a href="../../d4/dd1/a33849.html">org.keycloak.http.simple.SimpleHttpRequest</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/de3/a09341_source.html#l00059">SimpleHttpRequest.java:59</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_a0eeeb15fc56ce1bc106ba7e79835cb2.html">server-spi-private</a></li><li class="navelem"><a class="el" href="../../dir_d66d4c730e59e909dd09ca32b513205c.html">src</a></li><li class="navelem"><a class="el" href="../../dir_763e251f262064c49552ecb706ff85b4.html">main</a></li><li class="navelem"><a class="el" href="../../dir_9a99141862b47b73620781e1fdb45b1a.html">java</a></li><li class="navelem"><a class="el" href="../../dir_80af6f5d9553249b52ff90dd37a36517.html">org</a></li><li class="navelem"><a class="el" href="../../dir_856b6bc88b631c83b19b7b2d0a08406d.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_2b5d9f1fc266280665b95a240727752d.html">http</a></li><li class="navelem"><a class="el" href="../../dir_e9be98592ecc8845fe9781bd25ea36d8.html">simple</a></li><li class="navelem"><a class="el" href="../../d9/d1f/a69599.html">SimpleHttp.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

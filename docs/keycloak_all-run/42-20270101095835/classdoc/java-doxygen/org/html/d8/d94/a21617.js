@@ -1,0 +1,27 @@
+var a21617 =
+[
+    [ "DisclosureFields", "db/d1c/a21621.html", "db/d1c/a21621" ],
+    [ "SdJwtVerificationContext", "d8/d94/a21617.html#a4723f485e11b61082454683ea4471601", null ],
+    [ "SdJwtVerificationContext", "d8/d94/a21617.html#a1bd4d7639a086cf3e4b2b17a46cc0606", null ],
+    [ "SdJwtVerificationContext", "d8/d94/a21617.html#a7f7483455e855e22ccfd96f995a1d9d1", null ],
+    [ "buildHolderVerifier", "d8/d94/a21617.html#aff6ad6bf31ea895b4a5c1831540c7208", null ],
+    [ "computeDigestDisclosureMap", "d8/d94/a21617.html#a4afe57f28bdce97f66d335788ca10b89", null ],
+    [ "markDigestAsVisited", "d8/d94/a21617.html#af63b6263657c7c850fcb6389aaeb05ec", null ],
+    [ "markSaltAsVisited", "d8/d94/a21617.html#a41688c107e6ba52b9f14c4d080ad8699", null ],
+    [ "validateArrayElementDigestDisclosureFormat", "d8/d94/a21617.html#ae01148e4826ce60089f2bdf84835ba1e", null ],
+    [ "validateDisclosuresDigests", "d8/d94/a21617.html#a6e4b31beb87a223e7b7d984eea05eeb5", null ],
+    [ "validateDisclosuresVisits", "d8/d94/a21617.html#ad9d6cfc12e11426f694b3c38a73885ff", null ],
+    [ "validateIssuerSignedJwt", "d8/d94/a21617.html#af1f10bf156d9681866447ff69691e8d6", null ],
+    [ "validateKeyBindingJwt", "d8/d94/a21617.html#af5b388b51725bcec3571aa44dac006fd", null ],
+    [ "validateKeyBindingJwtSdHashIntegrity", "d8/d94/a21617.html#a0994b7300a726b1a82c717a6a7dfbd34", null ],
+    [ "validateKeyBindingJwtTyp", "d8/d94/a21617.html#aa72e0a4b0634e81692f586ef3e235fb2", null ],
+    [ "validateSdArrayDigestDisclosureFormat", "d8/d94/a21617.html#afe7c188692731a15b5e9887ef8697b86", null ],
+    [ "validateViaRecursiveDisclosing", "d8/d94/a21617.html#ab4f2cd1a05c0e7acdf5c9c605d604db3", null ],
+    [ "verifyIssuance", "d8/d94/a21617.html#abc5ab28789645333cdd8eee9d6b98124", null ],
+    [ "verifyPresentation", "d8/d94/a21617.html#a7ae710a05dec032b43bf6bbb0400043d", null ],
+    [ "disclosures", "d8/d94/a21617.html#afa72394dbf2d82f06536eadd29ca92e4", null ],
+    [ "issuerSignedJwt", "d8/d94/a21617.html#a9657b68d650fbce8d1b17bc30f066955", null ],
+    [ "keyBindingJwt", "d8/d94/a21617.html#aa9d85e74d2e72f915fd65af3819cd858", null ],
+    [ "logger", "d8/d94/a21617.html#aac7fdf8948c2ceb6603b6fa23329830c", null ],
+    [ "sdJwtVpString", "d8/d94/a21617.html#a703e33ff2632af65c4ce7e8daeb1f5c5", null ]
+];

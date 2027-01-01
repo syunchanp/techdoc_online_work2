@@ -1,0 +1,163 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: services/src/main/java/org/keycloak/broker/oidc/IssuerValidation.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d3/dae/a11030_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">IssuerValidation.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d3/dae/a11030.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.broker.oidc;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160; </div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> org.keycloak.cache.AlternativeLookupProvider;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.IdentityProviderModel;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.IdentityProviderType;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.util.Strings;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.utils.KeycloakSessionUtil;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160; </div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.common.util.UriUtils.checkUrl;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.IdentityProviderModel.ISSUER;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160; </div>
+<div class="line"><a name="l00017"></a><span class="lineno"><a class="line" href="../../d8/d3d/a36493.html">   17</a></span>&#160;<span class="keyword">public</span> <span class="keyword">interface </span><a class="code" href="../../d8/d3d/a36493.html">IssuerValidation</a> {</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno"><a class="line" href="../../d8/d3d/a36493.html#af093c25941015739f37342e066d56862">   19</a></span>&#160;    Map&lt;String, String&gt; <a class="code" href="../../d8/d3d/a36493.html#af093c25941015739f37342e066d56862">getConfig</a>();</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160; </div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../d8/d3d/a36493.html#a830dc4b64a00900b2a71042e0ebf0026">   21</a></span>&#160;    String <a class="code" href="../../d8/d3d/a36493.html#a830dc4b64a00900b2a71042e0ebf0026">getInternalId</a>();</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
+<div class="line"><a name="l00023"></a><span class="lineno"><a class="line" href="../../d8/d3d/a36493.html#ac8e0a23796780cba63613dd4fbd47688">   23</a></span>&#160;    <span class="keywordtype">boolean</span> <a class="code" href="../../d8/d3d/a36493.html#ac8e0a23796780cba63613dd4fbd47688">isEnabled</a>();</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160; </div>
+<div class="line"><a name="l00025"></a><span class="lineno"><a class="line" href="../../d8/d3d/a36493.html#a8c32d9cab95d800b0cdb5431cd81c43a">   25</a></span>&#160;    <span class="keywordflow">default</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/d3d/a36493.html#a8c32d9cab95d800b0cdb5431cd81c43a">validateIssuer</a>(<a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm, <a class="code" href="../../d1/d3f/a31981.html">IdentityProviderType</a> type) {</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160; </div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;        String issuer = <a class="code" href="../../d8/d3d/a36493.html#af093c25941015739f37342e066d56862">getConfig</a>().get(ISSUER);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d7/dfc/a21753.html">Strings</a>.<a class="code" href="../../d7/dfc/a21753.html#a1c8be8bde3b943d3cf5d3f67f0d24ec6">isEmpty</a>(issuer)) {</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Issuer is required&quot;</span>);</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        }</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160; </div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;        checkUrl(realm.<a class="code" href="../../d9/d0e/a32137.html#a19b158c8fb603485fac59bccffbe7a1c">getSslRequired</a>(), issuer, <span class="stringliteral">&quot;Issuer&quot;</span>);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/d3d/a36493.html#ac8e0a23796780cba63613dd4fbd47688">isEnabled</a>()) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            <a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session = <a class="code" href="../../db/db4/a32633.html">KeycloakSessionUtil</a>.<a class="code" href="../../db/db4/a32633.html#ad12ab5b32f68dfc17269b10fb8b3707f">getKeycloakSession</a>();</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            <a class="code" href="../../da/df1/a33297.html">AlternativeLookupProvider</a> lookupProvider = session.<a class="code" href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">getProvider</a>(<a class="code" href="../../da/df1/a33297.html">AlternativeLookupProvider</a>.class);</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;            <span class="keywordflow">if</span> (lookupProvider != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;                <a class="code" href="../../d1/d9a/a31953.html">IdentityProviderModel</a> existingIdp = lookupProvider.<a class="code" href="../../da/df1/a33297.html#ac650479501b7833bd1bb4fdf09b0a612">lookupIdentityProviderFromIssuer</a>(session, type, <a class="code" href="../../d8/d3d/a36493.html#af093c25941015739f37342e066d56862">getConfig</a>().<span class="keyword">get</span>(ISSUER));</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;                <span class="keywordflow">if</span> (existingIdp != <span class="keyword">null</span> &amp;&amp; (<a class="code" href="../../d8/d3d/a36493.html#a830dc4b64a00900b2a71042e0ebf0026">getInternalId</a>() == <span class="keyword">null</span> || !Objects.equals(existingIdp.<a class="code" href="../../d1/d9a/a31953.html#ac14cf716dea27b6621494008513825a4">getInternalId</a>(), <a class="code" href="../../d8/d3d/a36493.html#a830dc4b64a00900b2a71042e0ebf0026">getInternalId</a>()))) {</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Issuer URL already used for IDP &#39;&quot;</span> + existingIdp.<a class="code" href="../../d1/d9a/a31953.html#a079918e212c5809f09a8e296342c1ffe">getAlias</a>() + <span class="stringliteral">&quot;&#39;, Issuer must be unique if the idp supports JWT Authorization Grant or Federated Client Authentication&quot;</span>);</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;                }</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;            }</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        }</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;}</div>
+<div class="ttc" id="aa21753_html"><div class="ttname"><a href="../../d7/dfc/a21753.html">org.keycloak.util.Strings</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d14/a01640_source.html#l00003">Strings.java:3</a></div></div>
+<div class="ttc" id="aa21753_html_a1c8be8bde3b943d3cf5d3f67f0d24ec6"><div class="ttname"><a href="../../d7/dfc/a21753.html#a1c8be8bde3b943d3cf5d3f67f0d24ec6">org.keycloak.util.Strings.isEmpty</a></div><div class="ttdeci">static Boolean isEmpty(String str)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d14/a01640_source.html#l00013">Strings.java:13</a></div></div>
+<div class="ttc" id="aa31953_html"><div class="ttname"><a href="../../d1/d9a/a31953.html">org.keycloak.models.IdentityProviderModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7d/a08123_source.html#l00033">IdentityProviderModel.java:33</a></div></div>
+<div class="ttc" id="aa31953_html_a079918e212c5809f09a8e296342c1ffe"><div class="ttname"><a href="../../d1/d9a/a31953.html#a079918e212c5809f09a8e296342c1ffe">org.keycloak.models.IdentityProviderModel.getAlias</a></div><div class="ttdeci">String getAlias()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7d/a08123_source.html#l00145">IdentityProviderModel.java:145</a></div></div>
+<div class="ttc" id="aa31953_html_ac14cf716dea27b6621494008513825a4"><div class="ttname"><a href="../../d1/d9a/a31953.html#ac14cf716dea27b6621494008513825a4">org.keycloak.models.IdentityProviderModel.getInternalId</a></div><div class="ttdeci">String getInternalId()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d7d/a08123_source.html#l00137">IdentityProviderModel.java:137</a></div></div>
+<div class="ttc" id="aa31981_html"><div class="ttname"><a href="../../d1/d3f/a31981.html">org.keycloak.models.IdentityProviderType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/da8/a08138_source.html#l00010">IdentityProviderType.java:10</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa31989_html_aaf9c2a194d9f6b3491f67f1ea58991de"><div class="ttname"><a href="../../dd/dde/a31989.html#aaf9c2a194d9f6b3491f67f1ea58991de">org.keycloak.models.KeycloakSession.getProvider</a></div><div class="ttdeci">&lt; T extends Provider &gt; T getProvider(Class&lt; T &gt; clazz)</div></div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32137_html_a19b158c8fb603485fac59bccffbe7a1c"><div class="ttname"><a href="../../d9/d0e/a32137.html#a19b158c8fb603485fac59bccffbe7a1c">org.keycloak.models.RealmModel.getSslRequired</a></div><div class="ttdeci">SslRequired getSslRequired()</div></div>
+<div class="ttc" id="aa32633_html"><div class="ttname"><a href="../../db/db4/a32633.html">org.keycloak.utils.KeycloakSessionUtil</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d3b/a08510_source.html#l00025">KeycloakSessionUtil.java:25</a></div></div>
+<div class="ttc" id="aa32633_html_ad12ab5b32f68dfc17269b10fb8b3707f"><div class="ttname"><a href="../../db/db4/a32633.html#ad12ab5b32f68dfc17269b10fb8b3707f">org.keycloak.utils.KeycloakSessionUtil.getKeycloakSession</a></div><div class="ttdeci">static KeycloakSession getKeycloakSession()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d3b/a08510_source.html#l00038">KeycloakSessionUtil.java:38</a></div></div>
+<div class="ttc" id="aa33297_html"><div class="ttname"><a href="../../da/df1/a33297.html">org.keycloak.cache.AlternativeLookupProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dd8/a08951_source.html#l00013">AlternativeLookupProvider.java:13</a></div></div>
+<div class="ttc" id="aa33297_html_ac650479501b7833bd1bb4fdf09b0a612"><div class="ttname"><a href="../../da/df1/a33297.html#ac650479501b7833bd1bb4fdf09b0a612">org.keycloak.cache.AlternativeLookupProvider.lookupIdentityProviderFromIssuer</a></div><div class="ttdeci">IdentityProviderModel lookupIdentityProviderFromIssuer(KeycloakSession session, IdentityProviderType type, String issuerUrl)</div></div>
+<div class="ttc" id="aa36493_html"><div class="ttname"><a href="../../d8/d3d/a36493.html">org.keycloak.broker.oidc.IssuerValidation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dae/a11030_source.html#l00017">IssuerValidation.java:17</a></div></div>
+<div class="ttc" id="aa36493_html_a830dc4b64a00900b2a71042e0ebf0026"><div class="ttname"><a href="../../d8/d3d/a36493.html#a830dc4b64a00900b2a71042e0ebf0026">org.keycloak.broker.oidc.IssuerValidation.getInternalId</a></div><div class="ttdeci">String getInternalId()</div></div>
+<div class="ttc" id="aa36493_html_a8c32d9cab95d800b0cdb5431cd81c43a"><div class="ttname"><a href="../../d8/d3d/a36493.html#a8c32d9cab95d800b0cdb5431cd81c43a">org.keycloak.broker.oidc.IssuerValidation.validateIssuer</a></div><div class="ttdeci">default void validateIssuer(RealmModel realm, IdentityProviderType type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/dae/a11030_source.html#l00025">IssuerValidation.java:25</a></div></div>
+<div class="ttc" id="aa36493_html_ac8e0a23796780cba63613dd4fbd47688"><div class="ttname"><a href="../../d8/d3d/a36493.html#ac8e0a23796780cba63613dd4fbd47688">org.keycloak.broker.oidc.IssuerValidation.isEnabled</a></div><div class="ttdeci">boolean isEnabled()</div></div>
+<div class="ttc" id="aa36493_html_af093c25941015739f37342e066d56862"><div class="ttname"><a href="../../d8/d3d/a36493.html#af093c25941015739f37342e066d56862">org.keycloak.broker.oidc.IssuerValidation.getConfig</a></div><div class="ttdeci">Map&lt; String, String &gt; getConfig()</div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_056ec8f0377ddc4293192cbc6b19c99c.html">services</a></li><li class="navelem"><a class="el" href="../../dir_33ef5fd00815597a47fa9d1acd8ac609.html">src</a></li><li class="navelem"><a class="el" href="../../dir_96a11b48b380bf37daadcbdd55d4dad6.html">main</a></li><li class="navelem"><a class="el" href="../../dir_af5ad35b948966a0e1f9c3d9b1b1760d.html">java</a></li><li class="navelem"><a class="el" href="../../dir_dda3ac66f54f0bdde15a8dd94277ac82.html">org</a></li><li class="navelem"><a class="el" href="../../dir_b72b4f181ae24493f7fdb7dfb56734da.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_546d78ddf758a698a28286b910acf084.html">broker</a></li><li class="navelem"><a class="el" href="../../dir_e541c8703962a4f39ff24f7aae78c136.html">oidc</a></li><li class="navelem"><a class="el" href="../../d3/dae/a11030.html">IssuerValidation.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

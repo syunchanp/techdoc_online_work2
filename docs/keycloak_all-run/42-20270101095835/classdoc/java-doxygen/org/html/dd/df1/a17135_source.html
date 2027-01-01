@@ -1,0 +1,305 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/util/saml/SessionStateChecker.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dd/df1/a17135_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">SessionStateChecker.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dd/df1/a17135.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.keycloak.testsuite.util.saml;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.HashMap;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.concurrent.atomic.AtomicReference;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160; </div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="keyword">import</span> org.keycloak.models.AuthenticatedClientSessionModel;</div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.keycloak.models.RealmModel;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.keycloak.models.UserSessionModel;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.keycloak.sessions.CommonClientSessionModel;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.keycloak.testsuite.client.KeycloakTestingClient;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.keycloak.testsuite.runonserver.FetchOnServer;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="keyword">import</span> org.infinispan.util.function.SerializableConsumer;</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">import</span> org.infinispan.util.function.SerializableFunction;</div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.hamcrest.MatcherAssert.assertThat;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.hamcrest.Matchers.equalTo;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.hamcrest.Matchers.hasSize;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.hamcrest.Matchers.notNullValue;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.hamcrest.Matchers.nullValue;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html">   24</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <span class="keyword">implements</span> Runnable {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160; </div>
+<div class="line"><a name="l00026"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">   26</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">realmName</a> = <span class="stringliteral">&quot;demo&quot;</span>;</div>
+<div class="line"><a name="l00027"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">   27</a></span>&#160;    <span class="keyword">private</span> AtomicReference&lt;String&gt; <a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a>;</div>
+<div class="line"><a name="l00028"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">   28</a></span>&#160;    <span class="keyword">private</span> AtomicReference&lt;String&gt; <a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a>;</div>
+<div class="line"><a name="l00029"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">   29</a></span>&#160;    <span class="keyword">private</span> String <a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a>;</div>
+<div class="line"><a name="l00030"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">   30</a></span>&#160;    <span class="keyword">private</span> SerializableConsumer&lt;UserSessionModel&gt; <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>;</div>
+<div class="line"><a name="l00031"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">   31</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, SerializableConsumer&lt;AuthenticatedClientSessionModel&gt;&gt; <a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a> = <span class="keyword">new</span> HashMap&lt;&gt;();</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">   33</a></span>&#160;    <span class="keyword">private</span> SerializableFunction&lt;KeycloakSession, String&gt; <a class="code" href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">userSessionIdProvider</a>;</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4">   34</a></span>&#160;    <span class="keyword">private</span> SerializableFunction&lt;KeycloakSession, String&gt; <a class="code" href="../../de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4">clientSessionIdProvider</a>;</div>
+<div class="line"><a name="l00035"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">   35</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d6/db2/a45745.html">KeycloakTestingClient</a>.<a class="code" href="../../de/d37/a45749.html">Server</a> <a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160; </div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a90184cd0b4533eb4200f1d0e1e394323">   38</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html#a90184cd0b4533eb4200f1d0e1e394323">SessionStateChecker</a>(<a class="code" href="../../d6/db2/a45745.html">KeycloakTestingClient</a>.<a class="code" href="../../de/d37/a45749.html">Server</a> <a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;        this.<a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a> = <a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    }</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160; </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#aad6ba6bcab8a22b9333a5b41cd92e1c8">   42</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#aad6ba6bcab8a22b9333a5b41cd92e1c8">realmName</a>(String <a class="code" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">realmName</a>) {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        this.realmName = <a class="code" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">realmName</a>;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160; </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a74c33ad3a3bca33cd1ae8697d72e8e26">   47</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#a74c33ad3a3bca33cd1ae8697d72e8e26">setUserSessionProvider</a>(SerializableFunction&lt;KeycloakSession, String&gt; sessionProvider) {</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;        this.userSessionIdProvider = sessionProvider;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    }</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a8c7e587e384f8cf962eb4a22544d6f30">   52</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#a8c7e587e384f8cf962eb4a22544d6f30">setClientSessionProvider</a>(SerializableFunction&lt;KeycloakSession, String&gt; sessionProvider) {</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        this.clientSessionIdProvider = sessionProvider;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;    }</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160; </div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a3413f09eebec428fbed5bdf0ff268767">   57</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#a3413f09eebec428fbed5bdf0ff268767">storeUserSessionId</a>(AtomicReference&lt;String&gt; <a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a>) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        this.userSessionIdStore = <a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a>;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
+<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a6aaf40379a41901cdb735a4bd9607088">   62</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#a6aaf40379a41901cdb735a4bd9607088">consumeClientSession</a>(String clientSessionId, SerializableConsumer&lt;AuthenticatedClientSessionModel&gt; consumer) {</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;        <a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a>.merge(clientSessionId, consumer, (consumer1, consumer2) -&gt; {</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;            <span class="keywordflow">return</span> (SerializableConsumer&lt;AuthenticatedClientSessionModel&gt;) clientSessionModel -&gt; {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;                consumer1.accept(clientSessionModel);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;                consumer2.accept(clientSessionModel);</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;            };</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;        });</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#aefc621b23f3167b6be548a544aba6d8d">   72</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#aefc621b23f3167b6be548a544aba6d8d">consumeUserSession</a>(SerializableConsumer&lt;UserSessionModel&gt; userSessionModelConsumer) {</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;            <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a> = userSessionModelConsumer;</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a> = <a class="code" href="../../de/d07/a46397.html#af732c6cebd7a8b5effc9668eb518dd01">mergeConsumers</a>(<a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>, userSessionModelConsumer);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        }</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160; </div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#af732c6cebd7a8b5effc9668eb518dd01">   82</a></span>&#160;    <span class="keyword">public</span> SerializableConsumer&lt;UserSessionModel&gt; <a class="code" href="../../de/d07/a46397.html#af732c6cebd7a8b5effc9668eb518dd01">mergeConsumers</a>(SerializableConsumer&lt;UserSessionModel&gt; consumer1, SerializableConsumer&lt;UserSessionModel&gt; consumer2) {</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">return</span> userSessionModel -&gt; {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;            consumer1.accept(userSessionModel);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;            consumer2.accept(userSessionModel);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        };</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    }</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160; </div>
+<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#ab094c470792499b45c9d62fb857ea1c5">   89</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#ab094c470792499b45c9d62fb857ea1c5">expectedAction</a>(String clientId, <a class="code" href="../../dd/d86/a32469.html">CommonClientSessionModel</a>.<a class="code" href="../../dd/d86/a32469.html#dc/d4d/a32473">Action</a> action) {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a>(clientId, clientSessionModel -&gt; {</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;            <span class="keywordflow">if</span> (action == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;                assertThat(clientSessionModel, notNullValue());</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;                assertThat(clientSessionModel.getAction(), nullValue());</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;                <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;            }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;            assertThat(clientSessionModel, notNullValue());</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            assertThat(clientSessionModel.getAction(), equalTo(action.name()));</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        });</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;    }</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a691e39002cc3579885c4023d2293925c">  103</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#a691e39002cc3579885c4023d2293925c">expectedState</a>(<a class="code" href="../../d6/d3f/a32297.html">UserSessionModel</a>.<a class="code" href="../../d8/db7/a32301.html">State</a> state) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;        <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>(userSessionModel -&gt; {</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;            assertThat(userSessionModel, notNullValue());</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;            assertThat(userSessionModel.getState(), equalTo(state));</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        });</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160; </div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a7314d8eeb560c648eb0934061af06d04">  112</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#a7314d8eeb560c648eb0934061af06d04">expectedNumberOfClientSessions</a>(<span class="keywordtype">int</span> expectedNumberOfClientSession) {</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>(userSession -&gt; assertThat(userSession.getAuthenticatedClientSessions().keySet(), hasSize(expectedNumberOfClientSession)));</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;    }</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160; </div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#ac3edd81fedaa90327d3f770047b570e9">  118</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#ac3edd81fedaa90327d3f770047b570e9">expectedUserSession</a>(AtomicReference&lt;String&gt; <a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a>) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        this.expectedUserSession = <a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a>;</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#aba0b4360393c51fcce4b69cc89affd03">  123</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../de/d07/a46397.html">SessionStateChecker</a> <a class="code" href="../../de/d07/a46397.html#aba0b4360393c51fcce4b69cc89affd03">expectedClientSession</a>(String <a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a>) {</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;        this.expectedClientSession = <a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a>;</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">this</span>;</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;    }</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160; </div>
+<div class="line"><a name="l00128"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#ade494db37ea57edcf837dde3b7ae4afb">  128</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d07/a46397.html#ade494db37ea57edcf837dde3b7ae4afb">run</a>() {</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        <a class="code" href="../../de/d07/a46397.html#ade494db37ea57edcf837dde3b7ae4afb">run</a>(<a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>, <a class="code" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">realmName</a>, <a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a>, <a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a>, <a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a>, <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>, <a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a>, <a class="code" href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">userSessionIdProvider</a>, <a class="code" href="../../de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4">clientSessionIdProvider</a>);</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    }</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160; </div>
+<div class="line"><a name="l00132"></a><span class="lineno"><a class="line" href="../../de/d07/a46397.html#a26887adb1cd21c27a0dd099fc0c1a57f">  132</a></span>&#160;    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keywordtype">void</span> <a class="code" href="../../de/d07/a46397.html#a26887adb1cd21c27a0dd099fc0c1a57f">run</a>(<a class="code" href="../../d6/db2/a45745.html">KeycloakTestingClient</a>.<a class="code" href="../../de/d37/a45749.html">Server</a> <a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>,</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;                           String <a class="code" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">realmName</a>,</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;                           AtomicReference&lt;String&gt; <a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a>,</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                           AtomicReference&lt;String&gt; <a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a>,</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                           String <a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a>,</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                           SerializableConsumer&lt;UserSessionModel&gt; <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>,</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;                           Map&lt;String, SerializableConsumer&lt;AuthenticatedClientSessionModel&gt;&gt; <a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a>,</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                           SerializableFunction&lt;KeycloakSession, String&gt; <a class="code" href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">userSessionIdProvider</a>,</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;                           SerializableFunction&lt;KeycloakSession, String&gt; <a class="code" href="../../de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4">clientSessionIdProvider</a>) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a> == <span class="keyword">null</span> || <a class="code" href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">userSessionIdProvider</a> == <span class="keyword">null</span>)</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> RuntimeException(<span class="stringliteral">&quot;Wrongly configured session checker&quot;</span>);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160; </div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;            String userSession = <a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>.fetchString((<a class="code" href="../../da/d20/a44929.html">FetchOnServer</a>) userSessionIdProvider::apply);</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;            <a class="code" href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">userSessionIdStore</a>.set(userSession.replace(<span class="stringliteral">&quot;\&quot;&quot;</span>, <span class="stringliteral">&quot;&quot;</span>));</div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;        }</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160; </div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        <a class="code" href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">server</a>.run(session -&gt; {</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;            String sessionId = <a class="code" href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">userSessionIdProvider</a>.apply(session);</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160; </div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;                assertThat(sessionId, equalTo(<a class="code" href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">expectedUserSession</a>.get()));</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160;            }</div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160; </div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a> != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;                String clientSession = <a class="code" href="../../de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4">clientSessionIdProvider</a>.apply(session);</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;                assertThat(clientSession, equalTo(<a class="code" href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">expectedClientSession</a>));</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;            }</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160; </div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;            <a class="code" href="../../d9/d0e/a32137.html">RealmModel</a> realm = session.realms().getRealmByName(<a class="code" href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">realmName</a>);</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;            <a class="code" href="../../d6/d3f/a32297.html">UserSessionModel</a> userSessionModel = session.sessions().getUserSession(realm, sessionId);</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a> != <span class="keyword">null</span>) <a class="code" href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">consumeUserSession</a>.accept(userSessionModel);</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160; </div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;            <span class="keywordflow">if</span> (!<a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a>.isEmpty()) {</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                <a class="code" href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">consumeClientSession</a>.forEach((<span class="keywordtype">id</span>, consumer) -&gt; consumer.accept(userSessionModel.<a class="code" href="../../d6/d3f/a32297.html#a8af95617c0dd1070137b5eb4afbf463f">getAuthenticatedClientSessionByClient</a>(<span class="keywordtype">id</span>)));</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;            }</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        });</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160; </div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160; </div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;    }</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160; </div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;}</div>
+<div class="ttc" id="aa32137_html"><div class="ttname"><a href="../../d9/d0e/a32137.html">org.keycloak.models.RealmModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d50/a08219_source.html#l00035">RealmModel.java:35</a></div></div>
+<div class="ttc" id="aa32297_html"><div class="ttname"><a href="../../d6/d3f/a32297.html">org.keycloak.models.UserSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/db3/a08288_source.html#l00032">UserSessionModel.java:32</a></div></div>
+<div class="ttc" id="aa32297_html_a8af95617c0dd1070137b5eb4afbf463f"><div class="ttname"><a href="../../d6/d3f/a32297.html#a8af95617c0dd1070137b5eb4afbf463f">org.keycloak.models.UserSessionModel.getAuthenticatedClientSessionByClient</a></div><div class="ttdeci">default AuthenticatedClientSessionModel getAuthenticatedClientSessionByClient(String clientUUID)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/db3/a08288_source.html#l00090">UserSessionModel.java:90</a></div></div>
+<div class="ttc" id="aa32301_html"><div class="ttname"><a href="../../d8/db7/a32301.html">org.keycloak.models.UserSessionModel.State</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/db3/a08288_source.html#l00114">UserSessionModel.java:114</a></div></div>
+<div class="ttc" id="aa32469_html"><div class="ttname"><a href="../../dd/d86/a32469.html">org.keycloak.sessions.CommonClientSessionModel</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d5f/a08399_source.html#l00035">CommonClientSessionModel.java:35</a></div></div>
+<div class="ttc" id="aa32469_html_dc/d4d/a32473"><div class="ttname"><a href="../../dd/d86/a32469.html#dc/d4d/a32473">org.keycloak.sessions.CommonClientSessionModel.Action</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/d5f/a08399_source.html#l00049">CommonClientSessionModel.java:49</a></div></div>
+<div class="ttc" id="aa44929_html"><div class="ttname"><a href="../../da/d20/a44929.html">org.keycloak.testsuite.runonserver.FetchOnServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/dd1/a69839_source.html#l00027">FetchOnServer.java:27</a></div></div>
+<div class="ttc" id="aa45745_html"><div class="ttname"><a href="../../d6/db2/a45745.html">org.keycloak.testsuite.client.KeycloakTestingClient</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc2/a16826_source.html#l00047">KeycloakTestingClient.java:47</a></div></div>
+<div class="ttc" id="aa45749_html"><div class="ttname"><a href="../../de/d37/a45749.html">org.keycloak.testsuite.client.KeycloakTestingClient.Server</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dc2/a16826_source.html#l00161">KeycloakTestingClient.java:161</a></div></div>
+<div class="ttc" id="aa46397_html"><div class="ttname"><a href="../../de/d07/a46397.html">org.keycloak.testsuite.util.saml.SessionStateChecker</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00024">SessionStateChecker.java:24</a></div></div>
+<div class="ttc" id="aa46397_html_a1f3a3651cc8614dbd1c1b93319ef40f4"><div class="ttname"><a href="../../de/d07/a46397.html#a1f3a3651cc8614dbd1c1b93319ef40f4">org.keycloak.testsuite.util.saml.SessionStateChecker.clientSessionIdProvider</a></div><div class="ttdeci">SerializableFunction&lt; KeycloakSession, String &gt; clientSessionIdProvider</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00034">SessionStateChecker.java:34</a></div></div>
+<div class="ttc" id="aa46397_html_a26887adb1cd21c27a0dd099fc0c1a57f"><div class="ttname"><a href="../../de/d07/a46397.html#a26887adb1cd21c27a0dd099fc0c1a57f">org.keycloak.testsuite.util.saml.SessionStateChecker.run</a></div><div class="ttdeci">static void run(KeycloakTestingClient.Server server, String realmName, AtomicReference&lt; String &gt; userSessionIdStore, AtomicReference&lt; String &gt; expectedUserSession, String expectedClientSession, SerializableConsumer&lt; UserSessionModel &gt; consumeUserSession, Map&lt; String, SerializableConsumer&lt; AuthenticatedClientSessionModel &gt;&gt; consumeClientSession, SerializableFunction&lt; KeycloakSession, String &gt; userSessionIdProvider, SerializableFunction&lt; KeycloakSession, String &gt; clientSessionIdProvider)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00132">SessionStateChecker.java:132</a></div></div>
+<div class="ttc" id="aa46397_html_a3413f09eebec428fbed5bdf0ff268767"><div class="ttname"><a href="../../de/d07/a46397.html#a3413f09eebec428fbed5bdf0ff268767">org.keycloak.testsuite.util.saml.SessionStateChecker.storeUserSessionId</a></div><div class="ttdeci">SessionStateChecker storeUserSessionId(AtomicReference&lt; String &gt; userSessionIdStore)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00057">SessionStateChecker.java:57</a></div></div>
+<div class="ttc" id="aa46397_html_a691e39002cc3579885c4023d2293925c"><div class="ttname"><a href="../../de/d07/a46397.html#a691e39002cc3579885c4023d2293925c">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedState</a></div><div class="ttdeci">SessionStateChecker expectedState(UserSessionModel.State state)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00103">SessionStateChecker.java:103</a></div></div>
+<div class="ttc" id="aa46397_html_a6aaf40379a41901cdb735a4bd9607088"><div class="ttname"><a href="../../de/d07/a46397.html#a6aaf40379a41901cdb735a4bd9607088">org.keycloak.testsuite.util.saml.SessionStateChecker.consumeClientSession</a></div><div class="ttdeci">SessionStateChecker consumeClientSession(String clientSessionId, SerializableConsumer&lt; AuthenticatedClientSessionModel &gt; consumer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00062">SessionStateChecker.java:62</a></div></div>
+<div class="ttc" id="aa46397_html_a7314d8eeb560c648eb0934061af06d04"><div class="ttname"><a href="../../de/d07/a46397.html#a7314d8eeb560c648eb0934061af06d04">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedNumberOfClientSessions</a></div><div class="ttdeci">SessionStateChecker expectedNumberOfClientSessions(int expectedNumberOfClientSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00112">SessionStateChecker.java:112</a></div></div>
+<div class="ttc" id="aa46397_html_a74c33ad3a3bca33cd1ae8697d72e8e26"><div class="ttname"><a href="../../de/d07/a46397.html#a74c33ad3a3bca33cd1ae8697d72e8e26">org.keycloak.testsuite.util.saml.SessionStateChecker.setUserSessionProvider</a></div><div class="ttdeci">SessionStateChecker setUserSessionProvider(SerializableFunction&lt; KeycloakSession, String &gt; sessionProvider)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00047">SessionStateChecker.java:47</a></div></div>
+<div class="ttc" id="aa46397_html_a8c7e587e384f8cf962eb4a22544d6f30"><div class="ttname"><a href="../../de/d07/a46397.html#a8c7e587e384f8cf962eb4a22544d6f30">org.keycloak.testsuite.util.saml.SessionStateChecker.setClientSessionProvider</a></div><div class="ttdeci">SessionStateChecker setClientSessionProvider(SerializableFunction&lt; KeycloakSession, String &gt; sessionProvider)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00052">SessionStateChecker.java:52</a></div></div>
+<div class="ttc" id="aa46397_html_a90184cd0b4533eb4200f1d0e1e394323"><div class="ttname"><a href="../../de/d07/a46397.html#a90184cd0b4533eb4200f1d0e1e394323">org.keycloak.testsuite.util.saml.SessionStateChecker.SessionStateChecker</a></div><div class="ttdeci">SessionStateChecker(KeycloakTestingClient.Server server)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00038">SessionStateChecker.java:38</a></div></div>
+<div class="ttc" id="aa46397_html_aa0c6e4a09d602ed7c20e4d9c7ed93c48"><div class="ttname"><a href="../../de/d07/a46397.html#aa0c6e4a09d602ed7c20e4d9c7ed93c48">org.keycloak.testsuite.util.saml.SessionStateChecker.realmName</a></div><div class="ttdeci">String realmName</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00026">SessionStateChecker.java:26</a></div></div>
+<div class="ttc" id="aa46397_html_aa0d82eeeec4c069490b19b788dd1ded0"><div class="ttname"><a href="../../de/d07/a46397.html#aa0d82eeeec4c069490b19b788dd1ded0">org.keycloak.testsuite.util.saml.SessionStateChecker.userSessionIdProvider</a></div><div class="ttdeci">SerializableFunction&lt; KeycloakSession, String &gt; userSessionIdProvider</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00033">SessionStateChecker.java:33</a></div></div>
+<div class="ttc" id="aa46397_html_aad6ba6bcab8a22b9333a5b41cd92e1c8"><div class="ttname"><a href="../../de/d07/a46397.html#aad6ba6bcab8a22b9333a5b41cd92e1c8">org.keycloak.testsuite.util.saml.SessionStateChecker.realmName</a></div><div class="ttdeci">SessionStateChecker realmName(String realmName)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00042">SessionStateChecker.java:42</a></div></div>
+<div class="ttc" id="aa46397_html_ab094c470792499b45c9d62fb857ea1c5"><div class="ttname"><a href="../../de/d07/a46397.html#ab094c470792499b45c9d62fb857ea1c5">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedAction</a></div><div class="ttdeci">SessionStateChecker expectedAction(String clientId, CommonClientSessionModel.Action action)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00089">SessionStateChecker.java:89</a></div></div>
+<div class="ttc" id="aa46397_html_ab81d9144521494730736ac47e94c255b"><div class="ttname"><a href="../../de/d07/a46397.html#ab81d9144521494730736ac47e94c255b">org.keycloak.testsuite.util.saml.SessionStateChecker.consumeClientSession</a></div><div class="ttdeci">final Map&lt; String, SerializableConsumer&lt; AuthenticatedClientSessionModel &gt; &gt; consumeClientSession</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00031">SessionStateChecker.java:31</a></div></div>
+<div class="ttc" id="aa46397_html_ab849640c0b930262f03f420a666f1746"><div class="ttname"><a href="../../de/d07/a46397.html#ab849640c0b930262f03f420a666f1746">org.keycloak.testsuite.util.saml.SessionStateChecker.server</a></div><div class="ttdeci">final KeycloakTestingClient.Server server</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00035">SessionStateChecker.java:35</a></div></div>
+<div class="ttc" id="aa46397_html_aba0b4360393c51fcce4b69cc89affd03"><div class="ttname"><a href="../../de/d07/a46397.html#aba0b4360393c51fcce4b69cc89affd03">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedClientSession</a></div><div class="ttdeci">SessionStateChecker expectedClientSession(String expectedClientSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00123">SessionStateChecker.java:123</a></div></div>
+<div class="ttc" id="aa46397_html_abd0fc65d628c023933d7a8225588a5d7"><div class="ttname"><a href="../../de/d07/a46397.html#abd0fc65d628c023933d7a8225588a5d7">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedUserSession</a></div><div class="ttdeci">AtomicReference&lt; String &gt; expectedUserSession</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00028">SessionStateChecker.java:28</a></div></div>
+<div class="ttc" id="aa46397_html_ac3edd81fedaa90327d3f770047b570e9"><div class="ttname"><a href="../../de/d07/a46397.html#ac3edd81fedaa90327d3f770047b570e9">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedUserSession</a></div><div class="ttdeci">SessionStateChecker expectedUserSession(AtomicReference&lt; String &gt; expectedUserSession)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00118">SessionStateChecker.java:118</a></div></div>
+<div class="ttc" id="aa46397_html_ac6d4e3c6140186c1243221aa9e5767eb"><div class="ttname"><a href="../../de/d07/a46397.html#ac6d4e3c6140186c1243221aa9e5767eb">org.keycloak.testsuite.util.saml.SessionStateChecker.userSessionIdStore</a></div><div class="ttdeci">AtomicReference&lt; String &gt; userSessionIdStore</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00027">SessionStateChecker.java:27</a></div></div>
+<div class="ttc" id="aa46397_html_ade494db37ea57edcf837dde3b7ae4afb"><div class="ttname"><a href="../../de/d07/a46397.html#ade494db37ea57edcf837dde3b7ae4afb">org.keycloak.testsuite.util.saml.SessionStateChecker.run</a></div><div class="ttdeci">void run()</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00128">SessionStateChecker.java:128</a></div></div>
+<div class="ttc" id="aa46397_html_aed711efb36054cfcf614a6905cc05e29"><div class="ttname"><a href="../../de/d07/a46397.html#aed711efb36054cfcf614a6905cc05e29">org.keycloak.testsuite.util.saml.SessionStateChecker.consumeUserSession</a></div><div class="ttdeci">SerializableConsumer&lt; UserSessionModel &gt; consumeUserSession</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00030">SessionStateChecker.java:30</a></div></div>
+<div class="ttc" id="aa46397_html_aefc621b23f3167b6be548a544aba6d8d"><div class="ttname"><a href="../../de/d07/a46397.html#aefc621b23f3167b6be548a544aba6d8d">org.keycloak.testsuite.util.saml.SessionStateChecker.consumeUserSession</a></div><div class="ttdeci">SessionStateChecker consumeUserSession(SerializableConsumer&lt; UserSessionModel &gt; userSessionModelConsumer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00072">SessionStateChecker.java:72</a></div></div>
+<div class="ttc" id="aa46397_html_af1fb2014458e2c7558218a0cdd1f699d"><div class="ttname"><a href="../../de/d07/a46397.html#af1fb2014458e2c7558218a0cdd1f699d">org.keycloak.testsuite.util.saml.SessionStateChecker.expectedClientSession</a></div><div class="ttdeci">String expectedClientSession</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00029">SessionStateChecker.java:29</a></div></div>
+<div class="ttc" id="aa46397_html_af732c6cebd7a8b5effc9668eb518dd01"><div class="ttname"><a href="../../de/d07/a46397.html#af732c6cebd7a8b5effc9668eb518dd01">org.keycloak.testsuite.util.saml.SessionStateChecker.mergeConsumers</a></div><div class="ttdeci">SerializableConsumer&lt; UserSessionModel &gt; mergeConsumers(SerializableConsumer&lt; UserSessionModel &gt; consumer1, SerializableConsumer&lt; UserSessionModel &gt; consumer2)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/df1/a17135_source.html#l00082">SessionStateChecker.java:82</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_9149c22d61f827031fb74d99d3cec555.html">testsuite</a></li><li class="navelem"><a class="el" href="../../dir_ae29c5f5b1c9a9cb40bf86cbcfbc187b.html">integration-arquillian</a></li><li class="navelem"><a class="el" href="../../dir_3b5449a832eb9f82331055b5e96ffeca.html">tests</a></li><li class="navelem"><a class="el" href="../../dir_ef2f20540924432d7b0f1ead1659ea4a.html">base</a></li><li class="navelem"><a class="el" href="../../dir_e97f9d7ffccb2068b385f43fc6a1b0e8.html">src</a></li><li class="navelem"><a class="el" href="../../dir_715af5bda4bfdbe00ea4bc0067d9f5b3.html">main</a></li><li class="navelem"><a class="el" href="../../dir_967861e01cadc820e25e4c11f5fce372.html">java</a></li><li class="navelem"><a class="el" href="../../dir_96172deda9115670dc05abbf38ec99c0.html">org</a></li><li class="navelem"><a class="el" href="../../dir_45e30c2667bd38fdc0be9fd7eeee8e4b.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_4eb16b737e92a151cba31b7dda608cfd.html">testsuite</a></li><li class="navelem"><a class="el" href="../../dir_0ab88df1ee4fbdb37ac7f3b66bd83f6c.html">util</a></li><li class="navelem"><a class="el" href="../../dir_e11b22511a35d7d92ab4ac46043537b7.html">saml</a></li><li class="navelem"><a class="el" href="../../dd/df1/a17135.html">SessionStateChecker.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

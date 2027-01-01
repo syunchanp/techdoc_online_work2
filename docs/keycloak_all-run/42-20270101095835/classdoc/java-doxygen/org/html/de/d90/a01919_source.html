@@ -1,0 +1,810 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/ldap/src/main/java/org/keycloak/storage/ldap/idm/store/ldap/LDAPIdentityStore.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('de/d90/a01919_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">LDAPIdentityStore.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../de/d90/a01919.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2016 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;<span class="keyword">package </span>org.keycloak.storage.ldap.idm.store.ldap;</div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.Base64;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.LinkedHashSet;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.NoSuchElementException;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> java.util.TreeSet;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> java.util.regex.Matcher;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> java.util.regex.Pattern;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> javax.naming.AuthenticationException;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> javax.naming.NameAlreadyBoundException;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> javax.naming.NameNotFoundException;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> javax.naming.NamingEnumeration;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> javax.naming.NamingException;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> javax.naming.directory.Attribute;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> javax.naming.directory.AttributeInUseException;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="keyword">import</span> javax.naming.directory.Attributes;</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> javax.naming.directory.BasicAttribute;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> javax.naming.directory.BasicAttributes;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> javax.naming.directory.DirContext;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> javax.naming.directory.ModificationItem;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> javax.naming.directory.NoSuchAttributeException;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> javax.naming.directory.SchemaViolationException;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">import</span> javax.naming.directory.SearchControls;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> javax.naming.directory.SearchResult;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="keyword">import</span> javax.naming.ldap.LdapName;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160; </div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="keyword">import</span> org.keycloak.models.KeycloakSession;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="keyword">import</span> org.keycloak.models.LDAPConstants;</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="keyword">import</span> org.keycloak.models.ModelException;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.LDAPCapabilityRepresentation;</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.LDAPCapabilityRepresentation.CapabilityType;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.LDAPConfig;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.model.LDAPDn;</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.model.LDAPObject;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.query.Condition;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.query.internal.EqualCondition;</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.query.internal.LDAPQuery;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.query.internal.LDAPQueryConditionsBuilder;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.idm.store.IdentityStore;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;<span class="keyword">import</span> org.keycloak.storage.ldap.mappers.LDAPOperationDecorator;</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;<span class="keyword">import</span> org.jboss.logging.Logger;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00075"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html">   75</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../d8/dd5/a22217.html">LDAPIdentityStore</a> <span class="keyword">implements</span> <a class="code" href="../../d2/d4b/a22185.html">IdentityStore</a> {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160; </div>
+<div class="line"><a name="l00077"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">   77</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Logger <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a> = Logger.getLogger(<a class="code" href="../../d8/dd5/a22217.html">LDAPIdentityStore</a>.class);</div>
+<div class="line"><a name="l00078"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a657e3712f5545123d120f3b9df02afe6">   78</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Pattern <a class="code" href="../../d8/dd5/a22217.html#a657e3712f5545123d120f3b9df02afe6">rangePattern</a> = Pattern.compile(<span class="stringliteral">&quot;([^;]+);range=([0-9]+)-([0-9]+|\\*)&quot;</span>);</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">   80</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d3/d9f/a22241.html">LDAPConfig</a> <a class="code" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">config</a>;</div>
+<div class="line"><a name="l00081"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">   81</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../db/d6e/a22221.html">LDAPOperationManager</a> <a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a>;</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160; </div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a381bc0aba668b657a5ac25037e21e613">   83</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d8/dd5/a22217.html#a381bc0aba668b657a5ac25037e21e613">LDAPIdentityStore</a>(<a class="code" href="../../dd/dde/a31989.html">KeycloakSession</a> session, <a class="code" href="../../d3/d9f/a22241.html">LDAPConfig</a> <a class="code" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">config</a>) {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        this.config = <a class="code" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">config</a>;</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        this.operationManager = <span class="keyword">new</span> <a class="code" href="../../db/d6e/a22221.html">LDAPOperationManager</a>(session, <a class="code" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">config</a>);</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    }</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160; </div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    @Override</div>
+<div class="line"><a name="l00089"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">   89</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d9f/a22241.html">LDAPConfig</a> <a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>() {</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;        <span class="keywordflow">return</span> this.<a class="code" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">config</a>;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;    }</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160; </div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    @Override</div>
+<div class="line"><a name="l00094"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#af9b476604994f78a597ca5f3ecada0a7">   94</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#af9b476604994f78a597ca5f3ecada0a7">add</a>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> ldapObject) {</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        <span class="comment">// id will be assigned by the ldap server</span></div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;        <span class="keywordflow">if</span> (ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1cd3cf23533e89911445de0515cad1b7">getUuid</a>() != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Can&#39;t add object with already assigned uuid&quot;</span>);</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;        }</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160; </div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        BasicAttributes ldapAttributes = <a class="code" href="../../d8/dd5/a22217.html#a5f6b6260767aabf2e77998850c89ffd7">extractAttributesForSaving</a>(ldapObject, <span class="keyword">true</span>);</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        ldapObject.<a class="code" href="../../d2/d3f/a22109.html#aad0e82b6c6ee2de0912e95e820e3353b">setUuid</a>(<a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a>.<a class="code" href="../../db/d6e/a22221.html#a0113674bf8a4a9e1fee86cc7ee466392">createSubContext</a>(ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>(), ldapAttributes));</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160; </div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.isDebugEnabled()) {</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Type with identifier [%s] and dn [%s] successfully added to LDAP store.&quot;</span>, ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1cd3cf23533e89911445de0515cad1b7">getUuid</a>(), ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>());</div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        }</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;    }</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160; </div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;    @Override</div>
+<div class="line"><a name="l00109"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a7cc39175d8937d56802cf438d3ac0b67">  109</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#a7cc39175d8937d56802cf438d3ac0b67">addMemberToGroup</a>(LdapName groupDn, String memberAttrName, String value) {</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;        <span class="comment">// do not check EMPTY_MEMBER_ATTRIBUTE_VALUE, we save one useless query</span></div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <span class="comment">// the value will be there forever for objectclasses that enforces the attribute as MUST</span></div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;        BasicAttribute attr = <span class="keyword">new</span> BasicAttribute(memberAttrName, value);</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160;        ModificationItem item = <span class="keyword">new</span> ModificationItem(DirContext.ADD_ATTRIBUTE, attr);</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a05b717216cc5076a6be638e62b8772b8">modifyAttributesNaming</a>(groupDn, <span class="keyword">new</span> ModificationItem[]{item}, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        } <span class="keywordflow">catch</span> (AttributeInUseException | NameAlreadyBoundException e) {</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Group %s already contains the member %s&quot;</span>, groupDn, value);</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        } <span class="keywordflow">catch</span> (NamingException e) {</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Could not modify attribute for DN [&quot;</span> + groupDn + <span class="stringliteral">&quot;]&quot;</span>, e);</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        }</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;    }</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160; </div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;    @Override</div>
+<div class="line"><a name="l00124"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#aa011458547a8d791601f90669d1efbff">  124</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#aa011458547a8d791601f90669d1efbff">removeMemberFromGroup</a>(LdapName groupDn, String memberAttrName, String value) {</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        BasicAttribute attr = <span class="keyword">new</span> BasicAttribute(memberAttrName, value);</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        ModificationItem item = <span class="keyword">new</span> ModificationItem(DirContext.REMOVE_ATTRIBUTE, attr);</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;            this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a05b717216cc5076a6be638e62b8772b8">modifyAttributesNaming</a>(groupDn, <span class="keyword">new</span> ModificationItem[]{item}, <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;        } <span class="keywordflow">catch</span> (NoSuchAttributeException e) {</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Group %s does not contain the member %s&quot;</span>, groupDn, value);</div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;        } <span class="keywordflow">catch</span> (SchemaViolationException e) {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;            <span class="comment">// schema violation removing one member =&gt; add the empty attribute, it cannot be other thing</span></div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.infof(<span class="stringliteral">&quot;Schema violation in group %s removing member %s. Trying adding empty member attribute.&quot;</span>, groupDn, value);</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;                this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a05b717216cc5076a6be638e62b8772b8">modifyAttributesNaming</a>(groupDn,</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;                        <span class="keyword">new</span> ModificationItem[]{item, <span class="keyword">new</span> ModificationItem(DirContext.ADD_ATTRIBUTE, <span class="keyword">new</span> BasicAttribute(memberAttrName, <a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a7df6280864218b2c4d0eb74a8e22543f">EMPTY_MEMBER_ATTRIBUTE_VALUE</a>))},</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;                        <span class="keyword">null</span>);</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;            } <span class="keywordflow">catch</span> (NamingException ex) {</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Could not modify attribute for DN [&quot;</span> + groupDn + <span class="stringliteral">&quot;]&quot;</span>, ex);</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            }</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;        } <span class="keywordflow">catch</span> (NamingException e) {</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Could not modify attribute for DN [&quot;</span> + groupDn + <span class="stringliteral">&quot;]&quot;</span>, e);</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;    }</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160; </div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160;    @Override</div>
+<div class="line"><a name="l00147"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a9e941b4e1eec711d2420cd9a01ef7fa3">  147</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#a9e941b4e1eec711d2420cd9a01ef7fa3">update</a>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> ldapObject) {</div>
+<div class="line"><a name="l00148"></a><span class="lineno">  148</span>&#160;        <a class="code" href="../../d8/dd5/a22217.html#a66ce84e65b2fd08bac46918c642da5ba">checkRename</a>(ldapObject);</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160; </div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        BasicAttributes updatedAttributes = <a class="code" href="../../d8/dd5/a22217.html#a5f6b6260767aabf2e77998850c89ffd7">extractAttributesForSaving</a>(ldapObject, <span class="keyword">false</span>);</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        NamingEnumeration&lt;Attribute&gt; attributes = updatedAttributes.getAll();</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160; </div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        this.operationManager.<a class="code" href="../../db/d6e/a22221.html#aa65ea100be149e9717a8c4abb3692c13">modifyAttributes</a>(ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>(), attributes);</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.isDebugEnabled()) {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Type with identifier [%s] and DN [%s] successfully updated to LDAP store.&quot;</span>, ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1cd3cf23533e89911445de0515cad1b7">getUuid</a>(), ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>());</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160;    }</div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160; </div>
+<div class="line"><a name="l00160"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a66ce84e65b2fd08bac46918c642da5ba">  160</a></span>&#160;    <span class="keyword">protected</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#a66ce84e65b2fd08bac46918c642da5ba">checkRename</a>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> ldapObject) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;        <a class="code" href="../../d1/d2a/a22101.html">LDAPDn</a>.<a class="code" href="../../d2/d22/a22105.html">RDN</a> firstRdn = ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#a1a8e44137170f80f78c0745a5a4f270f">getFirstRdn</a>();</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;        LdapName oldDn = ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>();</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160; </div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;        <span class="comment">// Detect which keys will need to be updated in RDN, which are new keys to be added, and which are to be removed</span></div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;        List&lt;String&gt; toUpdateKeys = firstRdn.getAllKeys();</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;        toUpdateKeys.retainAll(ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1ff8ee4ccd12ff4679e47f17a96b3ecb">getRdnAttributeNames</a>());</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160; </div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;        List&lt;String&gt; toRemoveKeys = firstRdn.getAllKeys();</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;        toRemoveKeys.removeAll(ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1ff8ee4ccd12ff4679e47f17a96b3ecb">getRdnAttributeNames</a>());</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160; </div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;        List&lt;String&gt; toAddKeys = <span class="keyword">new</span> ArrayList&lt;&gt;(ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1ff8ee4ccd12ff4679e47f17a96b3ecb">getRdnAttributeNames</a>());</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;        toAddKeys.removeAll(firstRdn.getAllKeys());</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160; </div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;        <span class="comment">// Go through all the keys in the oldRDN and doublecheck if they are changed or not</span></div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;        <span class="keywordtype">boolean</span> changed = <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;        <span class="keywordflow">for</span> (String attrKey : toUpdateKeys) {</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;            <span class="keywordflow">if</span> (ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a9a216fbe07daa14f8c6440da903bbfab">getReadOnlyAttributeNames</a>().contains(attrKey.toLowerCase())) {</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;            }</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160; </div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;            String rdnAttrVal = ldapObject.<a class="code" href="../../d2/d3f/a22109.html#ade6e4f741d77fd8006edcbc4c1efcf82">getAttributeAsString</a>(attrKey);</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160; </div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;            <span class="comment">// Could be the case when RDN attribute of the target object is not included in Keycloak mappers</span></div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160;            <span class="keywordflow">if</span> (rdnAttrVal == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;            }</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160; </div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;            String oldRdnAttrVal = firstRdn.getAttrValue(attrKey);</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160; </div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;            <span class="keywordflow">if</span> (!oldRdnAttrVal.equalsIgnoreCase(rdnAttrVal)) {</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;                changed = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;                firstRdn.setAttrValue(attrKey, rdnAttrVal);</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;            }</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;        }</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160; </div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;        <span class="comment">// Add new keys</span></div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        <span class="keywordflow">for</span> (String attrKey : toAddKeys) {</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160;            String rdnAttrVal = ldapObject.<a class="code" href="../../d2/d3f/a22109.html#ade6e4f741d77fd8006edcbc4c1efcf82">getAttributeAsString</a>(attrKey);</div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160; </div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            <span class="comment">// Could be the case when RDN attribute of the target object is not included in Keycloak mappers</span></div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;            <span class="keywordflow">if</span> (rdnAttrVal == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160;                <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;            }</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160; </div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;            changed = <span class="keyword">true</span>;</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160;            firstRdn.setAttrValue(attrKey, rdnAttrVal);</div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        }</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160; </div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;        <span class="comment">// Remove old keys</span></div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        <span class="keywordflow">for</span> (String attrKey : toRemoveKeys) {</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;            changed |= firstRdn.removeAttrValue(attrKey);</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;        }</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160; </div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;        <span class="keywordflow">if</span> (changed) {</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;            <a class="code" href="../../d1/d2a/a22101.html">LDAPDn</a> newLdapDn = ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#af413caa676aa892c88dc2176c4b04050">getParentDn</a>();</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;            newLdapDn.<a class="code" href="../../d1/d2a/a22101.html#ac61c39ba93bf29c2ef80566e9e70d992">addFirst</a>(firstRdn);</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160; </div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160;            LdapName newDn = newLdapDn.<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>();</div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160; </div>
+<div class="line"><a name="l00220"></a><span class="lineno">  220</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Renaming LDAP Object. Old DN: [%s], New DN: [%s]&quot;</span>, oldDn, newDn);</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160; </div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160;            <span class="comment">// In case, that there is conflict (For example already existing &quot;CN=John Anthony&quot;), the different DN is returned</span></div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;            newDn = this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a805517160a6e8279f59e801212edfe39">renameEntry</a>(oldDn, newDn, <span class="keyword">true</span>);</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160; </div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;            ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a409f7ddbaf0720c9335aca95da80237a">setDn</a>(<a class="code" href="../../d1/d2a/a22101.html">LDAPDn</a>.<a class="code" href="../../d1/d2a/a22101.html#a58db3a0343c0b837bc2e83562ff620da">fromLdapName</a>(newDn));</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160;        }</div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;    }</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160; </div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;    @Override</div>
+<div class="line"><a name="l00230"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a590904f139150996113e52fac64a331b">  230</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <span class="keyword">remove</span>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> ldapObject) {</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;        this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a87af9bcb48fd9a61ffbe15d72552671c">removeEntry</a>(ldapObject.getDn().getLdapName());</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160; </div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.isDebugEnabled()) {</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Type with identifier [%s] and DN [%s] successfully removed from LDAP store.&quot;</span>, ldapObject.getUuid(), ldapObject.getDn().toString());</div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;        }</div>
+<div class="line"><a name="l00236"></a><span class="lineno">  236</span>&#160;    }</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160; </div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160; </div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;    @Override</div>
+<div class="line"><a name="l00240"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#acf1b4b5cb2c8fe95fbd1a537fa4181c7">  240</a></span>&#160;    <span class="keyword">public</span> List&lt;LDAPObject&gt; <a class="code" href="../../d8/dd5/a22217.html#acf1b4b5cb2c8fe95fbd1a537fa4181c7">fetchQueryResults</a>(<a class="code" href="../../db/db0/a22145.html">LDAPQuery</a> identityQuery) {</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;        <span class="keywordflow">if</span> (identityQuery.<a class="code" href="../../db/db0/a22145.html#aa8663e351fe8c0b8339e8083431e33d6">getSorting</a>() != <span class="keyword">null</span> &amp;&amp; !identityQuery.<a class="code" href="../../db/db0/a22145.html#aa8663e351fe8c0b8339e8083431e33d6">getSorting</a>().isEmpty()) {</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;LDAP Identity Store does not yet support sorted queries.&quot;</span>);</div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        }</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160; </div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;        List&lt;LDAPObject&gt; results = <span class="keyword">new</span> ArrayList&lt;&gt;();</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160; </div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160;            LdapName baseDN = identityQuery.<a class="code" href="../../db/db0/a22145.html#a74f1c5c60525709d32eb8f906fc270d0">getSearchDn</a>();</div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160; </div>
+<div class="line"><a name="l00250"></a><span class="lineno">  250</span>&#160;            <span class="keywordflow">for</span> (<a class="code" href="../../d1/d6f/a22113.html">Condition</a> condition : identityQuery.<a class="code" href="../../db/db0/a22145.html#ae830db71845216dc6ab79148d4cde5ab">getConditions</a>()) {</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160; </div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;                <span class="comment">// Check if we are searching by ID</span></div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;                String uuidAttrName = <a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().<a class="code" href="../../d3/d9f/a22241.html#a3ae5d7410a6ca19660d0f97a6e0c802a">getUuidLDAPAttributeName</a>();</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160;                <span class="keywordflow">if</span> (condition instanceof <a class="code" href="../../d1/dbd/a22133.html">EqualCondition</a>) {</div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;                    <a class="code" href="../../d1/dbd/a22133.html">EqualCondition</a> equalCondition = (<a class="code" href="../../d1/dbd/a22133.html">EqualCondition</a>) condition;</div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;                    <span class="keywordflow">if</span> (equalCondition.<a class="code" href="../../d1/d3e/a22161.html#aea00145159755024c849c792c3fc10e6">getParameterName</a>().equalsIgnoreCase(uuidAttrName)) {</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160;                        SearchResult search = this.operationManager</div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;                                .<a class="code" href="../../db/d6e/a22221.html#aa64c5c751d3628c508ef779716d2e794">lookupById</a>(baseDN, equalCondition.<a class="code" href="../../d1/dbd/a22133.html#a7e5e04693238f0a527e9ee0b18bc8923">getValue</a>().toString(), identityQuery.<a class="code" href="../../db/db0/a22145.html#adfd844f03f056c2d86577438804e8679">getReturningLdapAttributes</a>());</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160; </div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;                        <span class="keywordflow">if</span> (search != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160;                            results.add(<a class="code" href="../../d8/dd5/a22217.html#a2d5005e61748460caefabb1a05556ca4">populateAttributedType</a>(search, identityQuery));</div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;                        }</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160; </div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160;                        <span class="keywordflow">return</span> results;</div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;                    }</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;                }</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;            }</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160; </div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160; </div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;            <a class="code" href="../../d1/d6f/a22113.html">Condition</a> condition = <a class="code" href="../../d8/dd5/a22217.html#aec245bf148bb2e34b7e3db3f3fc59836">createIdentityTypeSearchFilter</a>(identityQuery);</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160; </div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;            List&lt;SearchResult&gt; search;</div>
+<div class="line"><a name="l00273"></a><span class="lineno">  273</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().isPagination() &amp;&amp; identityQuery.<a class="code" href="../../db/db0/a22145.html#a2ff2e0784ff233c62edf38d641fc7501">getLimit</a>() &gt; 0) {</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;                search = this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a752d519be4ecaded19f43999668495f5">searchPaginated</a>(baseDN, condition, identityQuery);</div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160;                search = this.operationManager.<a class="code" href="../../db/d6e/a22221.html#a82014309dc6faa124c6673b67146166f">search</a>(baseDN, condition, identityQuery.<a class="code" href="../../db/db0/a22145.html#adfd844f03f056c2d86577438804e8679">getReturningLdapAttributes</a>(), identityQuery.<a class="code" href="../../db/db0/a22145.html#abf4f4dca5ee482e9a51e6260b6b101b8">getSearchScope</a>());</div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;            }</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160; </div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;            <span class="keywordflow">for</span> (SearchResult result : search) {</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;                <span class="comment">// don&#39;t add the branch in subtree search</span></div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;                <span class="keywordflow">if</span> (identityQuery.<a class="code" href="../../db/db0/a22145.html#abf4f4dca5ee482e9a51e6260b6b101b8">getSearchScope</a>() != SearchControls.SUBTREE_SCOPE || !baseDN.equals(<span class="keyword">new</span> LdapName(result.getNameInNamespace()))) {</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;                    results.add(<a class="code" href="../../d8/dd5/a22217.html#a2d5005e61748460caefabb1a05556ca4">populateAttributedType</a>(result, identityQuery));</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160;                }</div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;            }</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;        } <span class="keywordflow">catch</span> (NameNotFoundException e) {</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;            <span class="keywordflow">if</span> (identityQuery.<a class="code" href="../../db/db0/a22145.html#abf4f4dca5ee482e9a51e6260b6b101b8">getSearchScope</a>() == SearchControls.OBJECT_SCOPE) {</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160;                <span class="comment">// if searching in base (dn search) return empty as entry does not exist</span></div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;                <span class="keywordflow">return</span> Collections.emptyList();</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160;            }</div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Querying of LDAP failed &quot;</span> + identityQuery, e);</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Querying of LDAP failed &quot;</span> + identityQuery, e);</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;        }</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160; </div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160;        <span class="keywordflow">return</span> results;</div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;    }</div>
+<div class="line"><a name="l00297"></a><span class="lineno">  297</span>&#160; </div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;    @Override</div>
+<div class="line"><a name="l00299"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#ac63e561354b5f6732a244b5362040f48">  299</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../d8/dd5/a22217.html#ac63e561354b5f6732a244b5362040f48">countQueryResults</a>(<a class="code" href="../../db/db0/a22145.html">LDAPQuery</a> identityQuery) {</div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        <span class="keywordtype">int</span> limit = identityQuery.<a class="code" href="../../db/db0/a22145.html#a2ff2e0784ff233c62edf38d641fc7501">getLimit</a>();</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160; </div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;        identityQuery.<a class="code" href="../../db/db0/a22145.html#a7ed775857e1e6bb50691d45a81c2a588">setLimit</a>(0);</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160; </div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;        <span class="keywordtype">int</span> resultCount = identityQuery.<a class="code" href="../../db/db0/a22145.html#adb6831686b87bc207b5c8edf6a04b5a0">getResultList</a>().size();</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160; </div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;        identityQuery.<a class="code" href="../../db/db0/a22145.html#a7ed775857e1e6bb50691d45a81c2a588">setLimit</a>(limit);</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160; </div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;        <span class="keywordflow">return</span> resultCount;</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;    }</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160; </div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;    @Override</div>
+<div class="line"><a name="l00312"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a9115b0d55e023436c8bd41f9e08b5d80">  312</a></span>&#160;    <span class="keyword">public</span> Set&lt;LDAPCapabilityRepresentation&gt; <a class="code" href="../../d8/dd5/a22217.html#a9115b0d55e023436c8bd41f9e08b5d80">queryServerCapabilities</a>() {</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;        Set&lt;LDAPCapabilityRepresentation&gt; result = <span class="keyword">new</span> LinkedHashSet&lt;&gt;();</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;            List&lt;String&gt; attrs = <span class="keyword">new</span> ArrayList&lt;&gt;();</div>
+<div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;            attrs.add(<span class="stringliteral">&quot;supportedControl&quot;</span>);</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;            attrs.add(<span class="stringliteral">&quot;supportedExtension&quot;</span>);</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;            attrs.add(<span class="stringliteral">&quot;supportedFeatures&quot;</span>);</div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;            List&lt;SearchResult&gt; searchResults = <a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a></div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;                .<a class="code" href="../../db/d6e/a22221.html#a82014309dc6faa124c6673b67146166f">search</a>(<span class="keyword">new</span> LdapName(Collections.emptyList()),</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;                        <span class="keyword">new</span> <a class="code" href="../../d2/d04/a22153.html">LDAPQueryConditionsBuilder</a>().present(<a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a3dfc6624e2f55aced2d241bc6a7e6421">OBJECT_CLASS</a>),</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;                        Collections.unmodifiableCollection(attrs), SearchControls.OBJECT_SCOPE);</div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;            <span class="keywordflow">if</span> (searchResults.size() != 1) {</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;                <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Could not query root DSE: unexpected result size&quot;</span>);</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;            }</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;            SearchResult rootDse = searchResults.get(0);</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            Attributes attributes = rootDse.getAttributes();</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;            <span class="keywordflow">for</span> (String attr: attrs) {</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;                Attribute attribute = attributes.get(attr);</div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">null</span> != attribute) {</div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;                    <a class="code" href="../../d3/dba/a21073.html">CapabilityType</a> capabilityType = <a class="code" href="../../d3/dba/a21073.html">CapabilityType</a>.<a class="code" href="../../d3/dba/a21073.html#ab3f43a1973d6ca3a07eaa8daafac0679">fromRootDseAttributeName</a>(attr);</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;                    NamingEnumeration&lt;?&gt; values = attribute.getAll();</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;                    <span class="keywordflow">while</span> (values.hasMoreElements()) {</div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;                        Object o = values.nextElement();</div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;                        <a class="code" href="../../db/d4c/a21069.html">LDAPCapabilityRepresentation</a> capability = <span class="keyword">new</span> <a class="code" href="../../db/d4c/a21069.html">LDAPCapabilityRepresentation</a>(o, capabilityType);</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;                        <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.info(<span class="stringliteral">&quot;rootDSE query: &quot;</span> + capability);</div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;                        result.add(capability);</div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160;                    }</div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;                }</div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;            }</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;            <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;        } <span class="keywordflow">catch</span> (NamingException e) {</div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Failed to query root DSE: &quot;</span> + e.getMessage(), e);</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;        }</div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;    }</div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160; </div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;    <span class="comment">// *************** CREDENTIALS AND USER SPECIFIC STUFF</span></div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160; </div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;    @Override</div>
+<div class="line"><a name="l00350"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a8c28fa9a026fc80d4e94d12b60fcd46d">  350</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#a8c28fa9a026fc80d4e94d12b60fcd46d">validatePassword</a>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> user, String password) <span class="keywordflow">throws</span> AuthenticationException {</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.tracef(<span class="stringliteral">&quot;Using DN [%s] for authentication of user&quot;</span>, user.getDn());</div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160;        }</div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160; </div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;        <a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a>.<a class="code" href="../../db/d6e/a22221.html#a16335a33ee2583854eba6999796b1726">authenticate</a>(user.getDn().getLdapName(), password);</div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;    }</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160; </div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;    @Override</div>
+<div class="line"><a name="l00359"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a80d4591d199130590a914484dfee6bc2">  359</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#a80d4591d199130590a914484dfee6bc2">updatePassword</a>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> user, String password, <a class="code" href="../../da/dcf/a22353.html">LDAPOperationDecorator</a> passwordUpdateDecorator) {</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.isDebugEnabled()) {</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.debugf(<span class="stringliteral">&quot;Using DN [%s] for updating LDAP password of user&quot;</span>, user.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>());</div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;        }</div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160; </div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().isActiveDirectory()) {</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#ac4cfebe6d6c0ca9501da0bb1d5854ff0">updateADPassword</a>(user.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>(), password, passwordUpdateDecorator);</div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160;            <span class="keywordflow">return</span>;</div>
+<div class="line"><a name="l00367"></a><span class="lineno">  367</span>&#160;        }</div>
+<div class="line"><a name="l00368"></a><span class="lineno">  368</span>&#160; </div>
+<div class="line"><a name="l00369"></a><span class="lineno">  369</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00370"></a><span class="lineno">  370</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">config</a>.<a class="code" href="../../d3/d9f/a22241.html#a25fbc7fccef5aecd1b20203af5b7f8c7">useExtendedPasswordModifyOp</a>()) {</div>
+<div class="line"><a name="l00371"></a><span class="lineno">  371</span>&#160;                <a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a>.<a class="code" href="../../db/d6e/a22221.html#a12a2025c6f1bab4c591f22c37c6e2202">passwordModifyExtended</a>(user.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>(), password, passwordUpdateDecorator);</div>
+<div class="line"><a name="l00372"></a><span class="lineno">  372</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00373"></a><span class="lineno">  373</span>&#160;                ModificationItem[] mods = <span class="keyword">new</span> ModificationItem[1];</div>
+<div class="line"><a name="l00374"></a><span class="lineno">  374</span>&#160;                BasicAttribute mod0 = <span class="keyword">new</span> BasicAttribute(<a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a8668dc9f22090968d5118013d0ef2a35">USER_PASSWORD_ATTRIBUTE</a>, password);</div>
+<div class="line"><a name="l00375"></a><span class="lineno">  375</span>&#160;                mods[0] = <span class="keyword">new</span> ModificationItem(DirContext.REPLACE_ATTRIBUTE, mod0);</div>
+<div class="line"><a name="l00376"></a><span class="lineno">  376</span>&#160;                <a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a>.<a class="code" href="../../db/d6e/a22221.html#aa65ea100be149e9717a8c4abb3692c13">modifyAttributes</a>(user.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">getLdapName</a>(), mods, passwordUpdateDecorator);</div>
+<div class="line"><a name="l00377"></a><span class="lineno">  377</span>&#160;            }</div>
+<div class="line"><a name="l00378"></a><span class="lineno">  378</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d4/d23/a32049.html">ModelException</a> me) {</div>
+<div class="line"><a name="l00379"></a><span class="lineno">  379</span>&#160;            <span class="keywordflow">throw</span> me;</div>
+<div class="line"><a name="l00380"></a><span class="lineno">  380</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00381"></a><span class="lineno">  381</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Error updating password.&quot;</span>, e);</div>
+<div class="line"><a name="l00382"></a><span class="lineno">  382</span>&#160;        }</div>
+<div class="line"><a name="l00383"></a><span class="lineno">  383</span>&#160;    }</div>
+<div class="line"><a name="l00384"></a><span class="lineno">  384</span>&#160; </div>
+<div class="line"><a name="l00385"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#ac4cfebe6d6c0ca9501da0bb1d5854ff0">  385</a></span>&#160;    <span class="keyword">private</span> <span class="keywordtype">void</span> <a class="code" href="../../d8/dd5/a22217.html#ac4cfebe6d6c0ca9501da0bb1d5854ff0">updateADPassword</a>(LdapName userDN, String password, <a class="code" href="../../da/dcf/a22353.html">LDAPOperationDecorator</a> passwordUpdateDecorator) {</div>
+<div class="line"><a name="l00386"></a><span class="lineno">  386</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00387"></a><span class="lineno">  387</span>&#160;            <span class="comment">// Replace the &quot;unicdodePwd&quot; attribute with a new value</span></div>
+<div class="line"><a name="l00388"></a><span class="lineno">  388</span>&#160;            <span class="comment">// Password must be both Unicode and a quoted string</span></div>
+<div class="line"><a name="l00389"></a><span class="lineno">  389</span>&#160;            String newQuotedPassword = <span class="stringliteral">&quot;\&quot;&quot;</span> + password + <span class="stringliteral">&quot;\&quot;&quot;</span>;</div>
+<div class="line"><a name="l00390"></a><span class="lineno">  390</span>&#160;            <span class="keywordtype">byte</span>[] newUnicodePassword = newQuotedPassword.getBytes(<span class="stringliteral">&quot;UTF-16LE&quot;</span>);</div>
+<div class="line"><a name="l00391"></a><span class="lineno">  391</span>&#160; </div>
+<div class="line"><a name="l00392"></a><span class="lineno">  392</span>&#160;            BasicAttribute unicodePwd = <span class="keyword">new</span> BasicAttribute(<span class="stringliteral">&quot;unicodePwd&quot;</span>, newUnicodePassword);</div>
+<div class="line"><a name="l00393"></a><span class="lineno">  393</span>&#160; </div>
+<div class="line"><a name="l00394"></a><span class="lineno">  394</span>&#160;            List&lt;ModificationItem&gt; modItems = <span class="keyword">new</span> ArrayList&lt;ModificationItem&gt;();</div>
+<div class="line"><a name="l00395"></a><span class="lineno">  395</span>&#160;            modItems.add(<span class="keyword">new</span> ModificationItem(DirContext.REPLACE_ATTRIBUTE, unicodePwd));</div>
+<div class="line"><a name="l00396"></a><span class="lineno">  396</span>&#160; </div>
+<div class="line"><a name="l00397"></a><span class="lineno">  397</span>&#160;            <a class="code" href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">operationManager</a>.<a class="code" href="../../db/d6e/a22221.html#aa65ea100be149e9717a8c4abb3692c13">modifyAttributes</a>(userDN, modItems.toArray(<span class="keyword">new</span> ModificationItem[] {}), passwordUpdateDecorator);</div>
+<div class="line"><a name="l00398"></a><span class="lineno">  398</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d4/d23/a32049.html">ModelException</a> me) {</div>
+<div class="line"><a name="l00399"></a><span class="lineno">  399</span>&#160;            <span class="keywordflow">throw</span> me;</div>
+<div class="line"><a name="l00400"></a><span class="lineno">  400</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00401"></a><span class="lineno">  401</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Error updating password&quot;</span>, e);</div>
+<div class="line"><a name="l00402"></a><span class="lineno">  402</span>&#160;        }</div>
+<div class="line"><a name="l00403"></a><span class="lineno">  403</span>&#160;    }</div>
+<div class="line"><a name="l00404"></a><span class="lineno">  404</span>&#160; </div>
+<div class="line"><a name="l00405"></a><span class="lineno">  405</span>&#160;    <span class="comment">// ************ END CREDENTIALS AND USER SPECIFIC STUFF</span></div>
+<div class="line"><a name="l00406"></a><span class="lineno">  406</span>&#160; </div>
+<div class="line"><a name="l00407"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#aec245bf148bb2e34b7e3db3f3fc59836">  407</a></span>&#160;    <span class="keyword">protected</span> <a class="code" href="../../d1/d6f/a22113.html">Condition</a> <a class="code" href="../../d8/dd5/a22217.html#aec245bf148bb2e34b7e3db3f3fc59836">createIdentityTypeSearchFilter</a>(<span class="keyword">final</span> <a class="code" href="../../db/db0/a22145.html">LDAPQuery</a> identityQuery) {</div>
+<div class="line"><a name="l00408"></a><span class="lineno">  408</span>&#160;        <a class="code" href="../../d2/d04/a22153.html">LDAPQueryConditionsBuilder</a> conditionsBuilder = <span class="keyword">new</span> <a class="code" href="../../d2/d04/a22153.html">LDAPQueryConditionsBuilder</a>();</div>
+<div class="line"><a name="l00409"></a><span class="lineno">  409</span>&#160;        Set&lt;Condition&gt; conditions = <span class="keyword">new</span> LinkedHashSet&lt;&gt;(identityQuery.<a class="code" href="../../db/db0/a22145.html#ae830db71845216dc6ab79148d4cde5ab">getConditions</a>());</div>
+<div class="line"><a name="l00410"></a><span class="lineno">  410</span>&#160;        <a class="code" href="../../d8/dd5/a22217.html#a2e5fb0c1dd7a81b6eb86d1165b73dd35">addObjectClassesConditions</a>(conditionsBuilder, identityQuery.<a class="code" href="../../db/db0/a22145.html#ab707ab03911b514ef457abdec6bcc39f">getObjectClasses</a>(), conditions);</div>
+<div class="line"><a name="l00411"></a><span class="lineno">  411</span>&#160;        <span class="keywordflow">return</span> conditionsBuilder.<a class="code" href="../../d2/d04/a22153.html#a18ff63cdb168c6b8e1b02202f92ab21b">andCondition</a>(conditions.toArray(<a class="code" href="../../d1/d6f/a22113.html">Condition</a>[]::<span class="keyword">new</span>));</div>
+<div class="line"><a name="l00412"></a><span class="lineno">  412</span>&#160;    }</div>
+<div class="line"><a name="l00413"></a><span class="lineno">  413</span>&#160; </div>
+<div class="line"><a name="l00414"></a><span class="lineno">  414</span>&#160; </div>
+<div class="line"><a name="l00415"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a2e5fb0c1dd7a81b6eb86d1165b73dd35">  415</a></span>&#160;    <span class="keyword">private</span> Set&lt;Condition&gt; <a class="code" href="../../d8/dd5/a22217.html#a2e5fb0c1dd7a81b6eb86d1165b73dd35">addObjectClassesConditions</a>(<a class="code" href="../../d2/d04/a22153.html">LDAPQueryConditionsBuilder</a> conditionsBuilder,</div>
+<div class="line"><a name="l00416"></a><span class="lineno">  416</span>&#160;            Collection&lt;String&gt; objectClasses, Set&lt;Condition&gt; conditions) {</div>
+<div class="line"><a name="l00417"></a><span class="lineno">  417</span>&#160;        <span class="keywordflow">if</span> (!objectClasses.isEmpty()) {</div>
+<div class="line"><a name="l00418"></a><span class="lineno">  418</span>&#160;            <span class="keywordflow">for</span> (String objectClass : objectClasses) {</div>
+<div class="line"><a name="l00419"></a><span class="lineno">  419</span>&#160;                conditions.add(conditionsBuilder.<a class="code" href="../../d2/d04/a22153.html#a0a1ade148441d491cf63a1c123261fd8">equal</a>(<a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a3dfc6624e2f55aced2d241bc6a7e6421">OBJECT_CLASS</a>, objectClass));</div>
+<div class="line"><a name="l00420"></a><span class="lineno">  420</span>&#160;            }</div>
+<div class="line"><a name="l00421"></a><span class="lineno">  421</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00422"></a><span class="lineno">  422</span>&#160;            conditions.add(conditionsBuilder.<a class="code" href="../../d2/d04/a22153.html#af6a6ef0de82db50acfe4757ab5065135">present</a>(<a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a3dfc6624e2f55aced2d241bc6a7e6421">OBJECT_CLASS</a>));</div>
+<div class="line"><a name="l00423"></a><span class="lineno">  423</span>&#160;        }</div>
+<div class="line"><a name="l00424"></a><span class="lineno">  424</span>&#160; </div>
+<div class="line"><a name="l00425"></a><span class="lineno">  425</span>&#160;        <span class="keywordflow">return</span> conditions;</div>
+<div class="line"><a name="l00426"></a><span class="lineno">  426</span>&#160;    }</div>
+<div class="line"><a name="l00427"></a><span class="lineno">  427</span>&#160; </div>
+<div class="line"><a name="l00428"></a><span class="lineno">  428</span>&#160; </div>
+<div class="line"><a name="l00429"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a2d5005e61748460caefabb1a05556ca4">  429</a></span>&#160;    <span class="keyword">private</span> <a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> <a class="code" href="../../d8/dd5/a22217.html#a2d5005e61748460caefabb1a05556ca4">populateAttributedType</a>(SearchResult searchResult, <a class="code" href="../../db/db0/a22145.html">LDAPQuery</a> ldapQuery) {</div>
+<div class="line"><a name="l00430"></a><span class="lineno">  430</span>&#160;        Set&lt;String&gt; readOnlyAttrNames = ldapQuery.<a class="code" href="../../db/db0/a22145.html#a6561875f745b64f27dcba483bd104a4a">getReturningReadOnlyLdapAttributes</a>();</div>
+<div class="line"><a name="l00431"></a><span class="lineno">  431</span>&#160;        Set&lt;String&gt; lowerCasedAttrNames = <span class="keyword">new</span> TreeSet&lt;&gt;();</div>
+<div class="line"><a name="l00432"></a><span class="lineno">  432</span>&#160;        <span class="keywordflow">for</span> (String attrName : ldapQuery.<a class="code" href="../../db/db0/a22145.html#adfd844f03f056c2d86577438804e8679">getReturningLdapAttributes</a>()) {</div>
+<div class="line"><a name="l00433"></a><span class="lineno">  433</span>&#160;            lowerCasedAttrNames.add(attrName.toLowerCase());</div>
+<div class="line"><a name="l00434"></a><span class="lineno">  434</span>&#160;        }</div>
+<div class="line"><a name="l00435"></a><span class="lineno">  435</span>&#160; </div>
+<div class="line"><a name="l00436"></a><span class="lineno">  436</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00437"></a><span class="lineno">  437</span>&#160;            String entryDN = searchResult.getNameInNamespace();</div>
+<div class="line"><a name="l00438"></a><span class="lineno">  438</span>&#160;            Attributes attributes = searchResult.getAttributes();</div>
+<div class="line"><a name="l00439"></a><span class="lineno">  439</span>&#160; </div>
+<div class="line"><a name="l00440"></a><span class="lineno">  440</span>&#160;            <a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> ldapObject = <span class="keyword">new</span> <a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a>();</div>
+<div class="line"><a name="l00441"></a><span class="lineno">  441</span>&#160;            <a class="code" href="../../d1/d2a/a22101.html">LDAPDn</a> dn = <a class="code" href="../../d1/d2a/a22101.html">LDAPDn</a>.<a class="code" href="../../d1/d2a/a22101.html#a6b2b07c01cfb729bc2e9d57d7bc6c232">fromString</a>(entryDN);</div>
+<div class="line"><a name="l00442"></a><span class="lineno">  442</span>&#160;            ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a409f7ddbaf0720c9335aca95da80237a">setDn</a>(dn);</div>
+<div class="line"><a name="l00443"></a><span class="lineno">  443</span>&#160;            ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a49f8cfe5683604dfd35077bdfba61d25">setRdnAttributeNames</a>(dn.<a class="code" href="../../d1/d2a/a22101.html#a1a8e44137170f80f78c0745a5a4f270f">getFirstRdn</a>().<a class="code" href="../../d2/d22/a22105.html#a104e57a79cb3ba8c02427f532cbaadc1">getAllKeys</a>());</div>
+<div class="line"><a name="l00444"></a><span class="lineno">  444</span>&#160; </div>
+<div class="line"><a name="l00445"></a><span class="lineno">  445</span>&#160;            NamingEnumeration&lt;? extends Attribute&gt; ldapAttributes = attributes.getAll();</div>
+<div class="line"><a name="l00446"></a><span class="lineno">  446</span>&#160; </div>
+<div class="line"><a name="l00447"></a><span class="lineno">  447</span>&#160;            <span class="keywordflow">while</span> (ldapAttributes.hasMore()) {</div>
+<div class="line"><a name="l00448"></a><span class="lineno">  448</span>&#160;                Attribute ldapAttribute = ldapAttributes.next();</div>
+<div class="line"><a name="l00449"></a><span class="lineno">  449</span>&#160; </div>
+<div class="line"><a name="l00450"></a><span class="lineno">  450</span>&#160;                <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00451"></a><span class="lineno">  451</span>&#160;                    ldapAttribute.get();</div>
+<div class="line"><a name="l00452"></a><span class="lineno">  452</span>&#160;                } <span class="keywordflow">catch</span> (NoSuchElementException nsee) {</div>
+<div class="line"><a name="l00453"></a><span class="lineno">  453</span>&#160;                    <span class="keywordflow">continue</span>;</div>
+<div class="line"><a name="l00454"></a><span class="lineno">  454</span>&#160;                }</div>
+<div class="line"><a name="l00455"></a><span class="lineno">  455</span>&#160; </div>
+<div class="line"><a name="l00456"></a><span class="lineno">  456</span>&#160;                String ldapAttributeName = ldapAttribute.getID();</div>
+<div class="line"><a name="l00457"></a><span class="lineno">  457</span>&#160; </div>
+<div class="line"><a name="l00458"></a><span class="lineno">  458</span>&#160;                <span class="comment">// check for ranged attribute</span></div>
+<div class="line"><a name="l00459"></a><span class="lineno">  459</span>&#160;                Matcher m = <a class="code" href="../../d8/dd5/a22217.html#a657e3712f5545123d120f3b9df02afe6">rangePattern</a>.matcher(ldapAttributeName);</div>
+<div class="line"><a name="l00460"></a><span class="lineno">  460</span>&#160;                <span class="keywordflow">if</span> (m.matches()) {</div>
+<div class="line"><a name="l00461"></a><span class="lineno">  461</span>&#160;                    ldapAttributeName = m.group(1);</div>
+<div class="line"><a name="l00462"></a><span class="lineno">  462</span>&#160;                    <span class="comment">// range=X-* means all the attributes returned</span></div>
+<div class="line"><a name="l00463"></a><span class="lineno">  463</span>&#160;                    <span class="keywordflow">if</span> (!m.group(3).equals(<span class="stringliteral">&quot;*&quot;</span>)) {</div>
+<div class="line"><a name="l00464"></a><span class="lineno">  464</span>&#160;                        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00465"></a><span class="lineno">  465</span>&#160;                            <span class="keywordtype">int</span> max = Integer.parseInt(m.group(3));</div>
+<div class="line"><a name="l00466"></a><span class="lineno">  466</span>&#160;                            ldapObject.<a class="code" href="../../d2/d3f/a22109.html#ae536bcb52c7d672e22fc39a53aad1aba">addRangedAttribute</a>(ldapAttributeName, max);</div>
+<div class="line"><a name="l00467"></a><span class="lineno">  467</span>&#160;                        } <span class="keywordflow">catch</span> (NumberFormatException e) {</div>
+<div class="line"><a name="l00468"></a><span class="lineno">  468</span>&#160;                            <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.warnf(<span class="stringliteral">&quot;Invalid ranged expresion for attribute: %s&quot;</span>, m.group(0));</div>
+<div class="line"><a name="l00469"></a><span class="lineno">  469</span>&#160;                        }</div>
+<div class="line"><a name="l00470"></a><span class="lineno">  470</span>&#160;                    }</div>
+<div class="line"><a name="l00471"></a><span class="lineno">  471</span>&#160;                }</div>
+<div class="line"><a name="l00472"></a><span class="lineno">  472</span>&#160; </div>
+<div class="line"><a name="l00473"></a><span class="lineno">  473</span>&#160;                <span class="keywordflow">if</span> (ldapAttributeName.equalsIgnoreCase(<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().getUuidLDAPAttributeName())) {</div>
+<div class="line"><a name="l00474"></a><span class="lineno">  474</span>&#160;                    Object uuidValue = ldapAttribute.get();</div>
+<div class="line"><a name="l00475"></a><span class="lineno">  475</span>&#160;                    ldapObject.<a class="code" href="../../d2/d3f/a22109.html#aad0e82b6c6ee2de0912e95e820e3353b">setUuid</a>(this.operationManager.<a class="code" href="../../db/d6e/a22221.html#ac5945d2c825f4af1904b538b94cc8439">decodeEntryUUID</a>(uuidValue));</div>
+<div class="line"><a name="l00476"></a><span class="lineno">  476</span>&#160;                }</div>
+<div class="line"><a name="l00477"></a><span class="lineno">  477</span>&#160; </div>
+<div class="line"><a name="l00478"></a><span class="lineno">  478</span>&#160;                <span class="comment">// Note: UUID is normally not populated here. It&#39;s populated just in case that it&#39;s used for name of other attribute as well</span></div>
+<div class="line"><a name="l00479"></a><span class="lineno">  479</span>&#160;                <span class="keywordflow">if</span> (!ldapAttributeName.equalsIgnoreCase(<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().getUuidLDAPAttributeName()) || (lowerCasedAttrNames.contains(ldapAttributeName.toLowerCase()))) {</div>
+<div class="line"><a name="l00480"></a><span class="lineno">  480</span>&#160;                    Set&lt;String&gt; attrValues = <span class="keyword">new</span> LinkedHashSet&lt;&gt;();</div>
+<div class="line"><a name="l00481"></a><span class="lineno">  481</span>&#160;                    NamingEnumeration&lt;?&gt; enumm = ldapAttribute.getAll();</div>
+<div class="line"><a name="l00482"></a><span class="lineno">  482</span>&#160;                    <span class="keywordflow">while</span> (enumm.hasMoreElements()) {</div>
+<div class="line"><a name="l00483"></a><span class="lineno">  483</span>&#160;                        Object val = enumm.next();</div>
+<div class="line"><a name="l00484"></a><span class="lineno">  484</span>&#160; </div>
+<div class="line"><a name="l00485"></a><span class="lineno">  485</span>&#160;                        <span class="keywordflow">if</span> (val instanceof <span class="keywordtype">byte</span>[]) { <span class="comment">// byte[]</span></div>
+<div class="line"><a name="l00486"></a><span class="lineno">  486</span>&#160;                            <span class="keywordflow">if</span> (ldapAttributeName.equalsIgnoreCase(<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().getUuidLDAPAttributeName())) {</div>
+<div class="line"><a name="l00487"></a><span class="lineno">  487</span>&#160;                                <span class="comment">// UUID was fetched as a binary attribute, we decode it here - this is the path that&#39;s used for objectGUID in Active Directory</span></div>
+<div class="line"><a name="l00488"></a><span class="lineno">  488</span>&#160;                                String attrVal = this.operationManager.<a class="code" href="../../db/d6e/a22221.html#ac5945d2c825f4af1904b538b94cc8439">decodeEntryUUID</a>(val);</div>
+<div class="line"><a name="l00489"></a><span class="lineno">  489</span>&#160;                                attrValues.add(attrVal);</div>
+<div class="line"><a name="l00490"></a><span class="lineno">  490</span>&#160;                            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00491"></a><span class="lineno">  491</span>&#160;                                String attrVal = Base64.getEncoder().encodeToString((<span class="keywordtype">byte</span>[]) val);</div>
+<div class="line"><a name="l00492"></a><span class="lineno">  492</span>&#160;                                attrValues.add(attrVal);</div>
+<div class="line"><a name="l00493"></a><span class="lineno">  493</span>&#160;                            }</div>
+<div class="line"><a name="l00494"></a><span class="lineno">  494</span>&#160;                        } <span class="keywordflow">else</span> { <span class="comment">// String</span></div>
+<div class="line"><a name="l00495"></a><span class="lineno">  495</span>&#160;                            String attrVal = val.toString().trim();</div>
+<div class="line"><a name="l00496"></a><span class="lineno">  496</span>&#160;                            attrValues.add(attrVal);</div>
+<div class="line"><a name="l00497"></a><span class="lineno">  497</span>&#160;                        }</div>
+<div class="line"><a name="l00498"></a><span class="lineno">  498</span>&#160;                    }</div>
+<div class="line"><a name="l00499"></a><span class="lineno">  499</span>&#160; </div>
+<div class="line"><a name="l00500"></a><span class="lineno">  500</span>&#160;                    <span class="keywordflow">if</span> (ldapAttributeName.equalsIgnoreCase(<a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a3dfc6624e2f55aced2d241bc6a7e6421">OBJECT_CLASS</a>)) {</div>
+<div class="line"><a name="l00501"></a><span class="lineno">  501</span>&#160;                        ldapObject.<a class="code" href="../../d2/d3f/a22109.html#ab3f0b3efa03682a7009a05609400c1d3">setObjectClasses</a>(attrValues);</div>
+<div class="line"><a name="l00502"></a><span class="lineno">  502</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00503"></a><span class="lineno">  503</span>&#160;                        ldapObject.<a class="code" href="../../d2/d3f/a22109.html#ac9b89a7de85ffc780ff36918cd67d725">setAttribute</a>(ldapAttributeName, attrValues);</div>
+<div class="line"><a name="l00504"></a><span class="lineno">  504</span>&#160; </div>
+<div class="line"><a name="l00505"></a><span class="lineno">  505</span>&#160;                        <span class="comment">// readOnlyAttrNames are lower-cased</span></div>
+<div class="line"><a name="l00506"></a><span class="lineno">  506</span>&#160;                        <span class="keywordflow">if</span> (readOnlyAttrNames.contains(ldapAttributeName.toLowerCase())) {</div>
+<div class="line"><a name="l00507"></a><span class="lineno">  507</span>&#160;                            ldapObject.<a class="code" href="../../d2/d3f/a22109.html#ab601ce65132d6e628d5ded941c19de18">addReadOnlyAttributeName</a>(ldapAttributeName);</div>
+<div class="line"><a name="l00508"></a><span class="lineno">  508</span>&#160;                        }</div>
+<div class="line"><a name="l00509"></a><span class="lineno">  509</span>&#160;                    }</div>
+<div class="line"><a name="l00510"></a><span class="lineno">  510</span>&#160;                }</div>
+<div class="line"><a name="l00511"></a><span class="lineno">  511</span>&#160;            }</div>
+<div class="line"><a name="l00512"></a><span class="lineno">  512</span>&#160; </div>
+<div class="line"><a name="l00513"></a><span class="lineno">  513</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.isTraceEnabled()) {</div>
+<div class="line"><a name="l00514"></a><span class="lineno">  514</span>&#160;                <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.tracef(<span class="stringliteral">&quot;Found ldap object and populated with the attributes. LDAP Object: %s&quot;</span>, ldapObject.<a class="code" href="../../d2/d3f/a22109.html#aaef1445b4bf0a484a5e576c09479bb45">toString</a>());</div>
+<div class="line"><a name="l00515"></a><span class="lineno">  515</span>&#160;            }</div>
+<div class="line"><a name="l00516"></a><span class="lineno">  516</span>&#160;            <span class="keywordflow">return</span> ldapObject;</div>
+<div class="line"><a name="l00517"></a><span class="lineno">  517</span>&#160; </div>
+<div class="line"><a name="l00518"></a><span class="lineno">  518</span>&#160;        } <span class="keywordflow">catch</span> (Exception e) {</div>
+<div class="line"><a name="l00519"></a><span class="lineno">  519</span>&#160;            <span class="keywordflow">throw</span> <span class="keyword">new</span> <a class="code" href="../../d4/d23/a32049.html">ModelException</a>(<span class="stringliteral">&quot;Could not populate attribute type &quot;</span> + searchResult.getNameInNamespace() + <span class="stringliteral">&quot;.&quot;</span>, e);</div>
+<div class="line"><a name="l00520"></a><span class="lineno">  520</span>&#160;        }</div>
+<div class="line"><a name="l00521"></a><span class="lineno">  521</span>&#160;    }</div>
+<div class="line"><a name="l00522"></a><span class="lineno">  522</span>&#160; </div>
+<div class="line"><a name="l00523"></a><span class="lineno">  523</span>&#160; </div>
+<div class="line"><a name="l00524"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a5f6b6260767aabf2e77998850c89ffd7">  524</a></span>&#160;    <span class="keyword">protected</span> BasicAttributes <a class="code" href="../../d8/dd5/a22217.html#a5f6b6260767aabf2e77998850c89ffd7">extractAttributesForSaving</a>(<a class="code" href="../../d2/d3f/a22109.html">LDAPObject</a> ldapObject, <span class="keywordtype">boolean</span> isCreate) {</div>
+<div class="line"><a name="l00525"></a><span class="lineno">  525</span>&#160;        BasicAttributes entryAttributes = <span class="keyword">new</span> BasicAttributes();</div>
+<div class="line"><a name="l00526"></a><span class="lineno">  526</span>&#160; </div>
+<div class="line"><a name="l00527"></a><span class="lineno">  527</span>&#160;        Set&lt;String&gt; rdnAttrNamesLowerCased = ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a1ff8ee4ccd12ff4679e47f17a96b3ecb">getRdnAttributeNames</a>().stream()</div>
+<div class="line"><a name="l00528"></a><span class="lineno">  528</span>&#160;                .map(String::toLowerCase)</div>
+<div class="line"><a name="l00529"></a><span class="lineno">  529</span>&#160;                .collect(Collectors.toSet());</div>
+<div class="line"><a name="l00530"></a><span class="lineno">  530</span>&#160; </div>
+<div class="line"><a name="l00531"></a><span class="lineno">  531</span>&#160;        <span class="keywordflow">for</span> (Map.Entry&lt;String, Set&lt;String&gt;&gt; attrEntry : ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a4d98539de0001c576d95fc63061abfc4">getAttributes</a>().entrySet()) {</div>
+<div class="line"><a name="l00532"></a><span class="lineno">  532</span>&#160;            String attrName = attrEntry.getKey();</div>
+<div class="line"><a name="l00533"></a><span class="lineno">  533</span>&#160;            Set&lt;String&gt; attrValue = attrEntry.getValue();</div>
+<div class="line"><a name="l00534"></a><span class="lineno">  534</span>&#160; </div>
+<div class="line"><a name="l00535"></a><span class="lineno">  535</span>&#160;            <span class="keywordflow">if</span> (attrValue == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00536"></a><span class="lineno">  536</span>&#160;                <span class="comment">// Shouldn&#39;t happen</span></div>
+<div class="line"><a name="l00537"></a><span class="lineno">  537</span>&#160;                <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.warnf(<span class="stringliteral">&quot;Attribute &#39;%s&#39; is null on LDAP object &#39;%s&#39; . Using empty value to be saved to LDAP&quot;</span>, attrName, ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">getDn</a>().<a class="code" href="../../d1/d2a/a22101.html#a3cf9e388c6096bf5ee650033775f9078">toString</a>());</div>
+<div class="line"><a name="l00538"></a><span class="lineno">  538</span>&#160;                attrValue = Collections.emptySet();</div>
+<div class="line"><a name="l00539"></a><span class="lineno">  539</span>&#160;            }</div>
+<div class="line"><a name="l00540"></a><span class="lineno">  540</span>&#160; </div>
+<div class="line"><a name="l00541"></a><span class="lineno">  541</span>&#160;            String attrNameLowercased = attrName.toLowerCase();</div>
+<div class="line"><a name="l00542"></a><span class="lineno">  542</span>&#160;            <span class="keywordflow">if</span> (</div>
+<div class="line"><a name="l00543"></a><span class="lineno">  543</span>&#160;                <span class="comment">// Ignore empty attributes on create (changetype: add)</span></div>
+<div class="line"><a name="l00544"></a><span class="lineno">  544</span>&#160;                !(isCreate &amp;&amp; attrValue.isEmpty()) &amp;&amp;</div>
+<div class="line"><a name="l00545"></a><span class="lineno">  545</span>&#160; </div>
+<div class="line"><a name="l00546"></a><span class="lineno">  546</span>&#160;                <span class="comment">// Skip read-only attributes for saving if not create. ldapObject.getReadOnlyAttributeNames() are lower-cased</span></div>
+<div class="line"><a name="l00547"></a><span class="lineno">  547</span>&#160;                (isCreate || !ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a9a216fbe07daa14f8c6440da903bbfab">getReadOnlyAttributeNames</a>().contains(attrNameLowercased)) &amp;&amp;</div>
+<div class="line"><a name="l00548"></a><span class="lineno">  548</span>&#160; </div>
+<div class="line"><a name="l00549"></a><span class="lineno">  549</span>&#160;                <span class="comment">// Only extract RDN for create since it can&#39;t be changed on update</span></div>
+<div class="line"><a name="l00550"></a><span class="lineno">  550</span>&#160;                (isCreate || !rdnAttrNamesLowerCased.contains(attrNameLowercased))</div>
+<div class="line"><a name="l00551"></a><span class="lineno">  551</span>&#160;            ) {</div>
+<div class="line"><a name="l00552"></a><span class="lineno">  552</span>&#160;                <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().getBinaryAttributeNames().contains(attrName)) {</div>
+<div class="line"><a name="l00553"></a><span class="lineno">  553</span>&#160;                    <span class="comment">// Binary attribute</span></div>
+<div class="line"><a name="l00554"></a><span class="lineno">  554</span>&#160;                    entryAttributes.put(<a class="code" href="../../d8/dd5/a22217.html#ad5207ea3918ddd7e6c6d2136e7c24be9">createBinaryBasicAttribute</a>(attrName, attrValue));</div>
+<div class="line"><a name="l00555"></a><span class="lineno">  555</span>&#160;                } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00556"></a><span class="lineno">  556</span>&#160;                    <span class="comment">// Text attribute</span></div>
+<div class="line"><a name="l00557"></a><span class="lineno">  557</span>&#160;                    entryAttributes.put(<a class="code" href="../../d8/dd5/a22217.html#ab2a8ca72af9acf734705c4286782074b">createBasicAttribute</a>(attrName, attrValue));</div>
+<div class="line"><a name="l00558"></a><span class="lineno">  558</span>&#160;                }</div>
+<div class="line"><a name="l00559"></a><span class="lineno">  559</span>&#160;            }</div>
+<div class="line"><a name="l00560"></a><span class="lineno">  560</span>&#160;        }</div>
+<div class="line"><a name="l00561"></a><span class="lineno">  561</span>&#160; </div>
+<div class="line"><a name="l00562"></a><span class="lineno">  562</span>&#160;        <span class="comment">// Don&#39;t extract object classes for update</span></div>
+<div class="line"><a name="l00563"></a><span class="lineno">  563</span>&#160;        <span class="keywordflow">if</span> (isCreate) {</div>
+<div class="line"><a name="l00564"></a><span class="lineno">  564</span>&#160;            BasicAttribute objectClassAttribute = <span class="keyword">new</span> BasicAttribute(<a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a3dfc6624e2f55aced2d241bc6a7e6421">OBJECT_CLASS</a>);</div>
+<div class="line"><a name="l00565"></a><span class="lineno">  565</span>&#160; </div>
+<div class="line"><a name="l00566"></a><span class="lineno">  566</span>&#160;            <span class="keywordflow">for</span> (String objectClassValue : ldapObject.<a class="code" href="../../d2/d3f/a22109.html#a11177fa02da5218f6505bdf6bb1f87b6">getObjectClasses</a>()) {</div>
+<div class="line"><a name="l00567"></a><span class="lineno">  567</span>&#160;                objectClassAttribute.add(objectClassValue);</div>
+<div class="line"><a name="l00568"></a><span class="lineno">  568</span>&#160;            }</div>
+<div class="line"><a name="l00569"></a><span class="lineno">  569</span>&#160; </div>
+<div class="line"><a name="l00570"></a><span class="lineno">  570</span>&#160;            entryAttributes.put(objectClassAttribute);</div>
+<div class="line"><a name="l00571"></a><span class="lineno">  571</span>&#160;        }</div>
+<div class="line"><a name="l00572"></a><span class="lineno">  572</span>&#160; </div>
+<div class="line"><a name="l00573"></a><span class="lineno">  573</span>&#160;        <span class="keywordflow">return</span> entryAttributes;</div>
+<div class="line"><a name="l00574"></a><span class="lineno">  574</span>&#160;    }</div>
+<div class="line"><a name="l00575"></a><span class="lineno">  575</span>&#160; </div>
+<div class="line"><a name="l00576"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#ab2a8ca72af9acf734705c4286782074b">  576</a></span>&#160;    <span class="keyword">private</span> BasicAttribute <a class="code" href="../../d8/dd5/a22217.html#ab2a8ca72af9acf734705c4286782074b">createBasicAttribute</a>(String attrName, Set&lt;String&gt; attrValue) {</div>
+<div class="line"><a name="l00577"></a><span class="lineno">  577</span>&#160;        BasicAttribute attr = <span class="keyword">new</span> BasicAttribute(attrName);</div>
+<div class="line"><a name="l00578"></a><span class="lineno">  578</span>&#160; </div>
+<div class="line"><a name="l00579"></a><span class="lineno">  579</span>&#160;        <span class="keywordflow">for</span> (String value : attrValue) {</div>
+<div class="line"><a name="l00580"></a><span class="lineno">  580</span>&#160;            <span class="keywordflow">if</span> (value == <span class="keyword">null</span> || value.trim().length() == 0) {</div>
+<div class="line"><a name="l00581"></a><span class="lineno">  581</span>&#160;                value = <a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a80b7c0cd3015b4464330f26447ce1013">EMPTY_ATTRIBUTE_VALUE</a>;</div>
+<div class="line"><a name="l00582"></a><span class="lineno">  582</span>&#160;            }</div>
+<div class="line"><a name="l00583"></a><span class="lineno">  583</span>&#160; </div>
+<div class="line"><a name="l00584"></a><span class="lineno">  584</span>&#160;            attr.add(value);</div>
+<div class="line"><a name="l00585"></a><span class="lineno">  585</span>&#160;        }</div>
+<div class="line"><a name="l00586"></a><span class="lineno">  586</span>&#160; </div>
+<div class="line"><a name="l00587"></a><span class="lineno">  587</span>&#160;        <span class="keywordflow">return</span> attr;</div>
+<div class="line"><a name="l00588"></a><span class="lineno">  588</span>&#160;    }</div>
+<div class="line"><a name="l00589"></a><span class="lineno">  589</span>&#160; </div>
+<div class="line"><a name="l00590"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#ad5207ea3918ddd7e6c6d2136e7c24be9">  590</a></span>&#160;    <span class="keyword">private</span> BasicAttribute <a class="code" href="../../d8/dd5/a22217.html#ad5207ea3918ddd7e6c6d2136e7c24be9">createBinaryBasicAttribute</a>(String attrName, Set&lt;String&gt; attrValue) {</div>
+<div class="line"><a name="l00591"></a><span class="lineno">  591</span>&#160;        BasicAttribute attr = <span class="keyword">new</span> BasicAttribute(attrName);</div>
+<div class="line"><a name="l00592"></a><span class="lineno">  592</span>&#160; </div>
+<div class="line"><a name="l00593"></a><span class="lineno">  593</span>&#160;        <span class="keywordflow">for</span> (String value : attrValue) {</div>
+<div class="line"><a name="l00594"></a><span class="lineno">  594</span>&#160;            <span class="keywordflow">if</span> (value == <span class="keyword">null</span> || value.trim().length() == 0) {</div>
+<div class="line"><a name="l00595"></a><span class="lineno">  595</span>&#160;                value = <a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a80b7c0cd3015b4464330f26447ce1013">EMPTY_ATTRIBUTE_VALUE</a>;</div>
+<div class="line"><a name="l00596"></a><span class="lineno">  596</span>&#160;            }</div>
+<div class="line"><a name="l00597"></a><span class="lineno">  597</span>&#160; </div>
+<div class="line"><a name="l00598"></a><span class="lineno">  598</span>&#160;            <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00599"></a><span class="lineno">  599</span>&#160;                <span class="keywordtype">byte</span>[] bytes = Base64.getMimeDecoder().decode(value);</div>
+<div class="line"><a name="l00600"></a><span class="lineno">  600</span>&#160;                attr.add(bytes);</div>
+<div class="line"><a name="l00601"></a><span class="lineno">  601</span>&#160;            } <span class="keywordflow">catch</span> (IllegalArgumentException iae) {</div>
+<div class="line"><a name="l00602"></a><span class="lineno">  602</span>&#160;                <a class="code" href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">logger</a>.warnf(<span class="stringliteral">&quot;Wasn&#39;t able to Base64 decode the attribute value. Ignoring attribute update. Attribute: %s, Attribute value: %s&quot;</span>, attrName, attrValue);</div>
+<div class="line"><a name="l00603"></a><span class="lineno">  603</span>&#160;            }</div>
+<div class="line"><a name="l00604"></a><span class="lineno">  604</span>&#160;        }</div>
+<div class="line"><a name="l00605"></a><span class="lineno">  605</span>&#160; </div>
+<div class="line"><a name="l00606"></a><span class="lineno">  606</span>&#160;        <span class="keywordflow">return</span> attr;</div>
+<div class="line"><a name="l00607"></a><span class="lineno">  607</span>&#160;    }</div>
+<div class="line"><a name="l00608"></a><span class="lineno">  608</span>&#160; </div>
+<div class="line"><a name="l00609"></a><span class="lineno"><a class="line" href="../../d8/dd5/a22217.html#a83ef4ef290f9440a5eac93aa48389554">  609</a></span>&#160;    <span class="keyword">public</span> String <a class="code" href="../../d8/dd5/a22217.html#a83ef4ef290f9440a5eac93aa48389554">getPasswordModificationTimeAttributeName</a>() {</div>
+<div class="line"><a name="l00610"></a><span class="lineno">  610</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().isActiveDirectory()) {</div>
+<div class="line"><a name="l00611"></a><span class="lineno">  611</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a22be400dff8d2641bb520a1dbcf6258e">PWD_LAST_SET</a>;</div>
+<div class="line"><a name="l00612"></a><span class="lineno">  612</span>&#160;        }</div>
+<div class="line"><a name="l00613"></a><span class="lineno">  613</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">getConfig</a>().isRHDS()) {</div>
+<div class="line"><a name="l00614"></a><span class="lineno">  614</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#a32bc8b704a20fac0088c5bcfaa1e551b">PWD_UPDATE_TIME</a>;</div>
+<div class="line"><a name="l00615"></a><span class="lineno">  615</span>&#160;        }</div>
+<div class="line"><a name="l00616"></a><span class="lineno">  616</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../d3/df2/a34049.html">LDAPConstants</a>.<a class="code" href="../../d3/df2/a34049.html#ad40e9feb5be8c493975a954405e2b575">PWD_CHANGED_TIME</a>;</div>
+<div class="line"><a name="l00617"></a><span class="lineno">  617</span>&#160;    }</div>
+<div class="line"><a name="l00618"></a><span class="lineno">  618</span>&#160; </div>
+<div class="line"><a name="l00619"></a><span class="lineno">  619</span>&#160;}</div>
+<div class="ttc" id="aa21069_html"><div class="ttname"><a href="../../db/d4c/a21069.html">org.keycloak.representations.idm.LDAPCapabilityRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d0b/a01253_source.html#l00032">LDAPCapabilityRepresentation.java:32</a></div></div>
+<div class="ttc" id="aa21073_html"><div class="ttname"><a href="../../d3/dba/a21073.html">org.keycloak.representations.idm.LDAPCapabilityRepresentation.CapabilityType</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d0b/a01253_source.html#l00034">LDAPCapabilityRepresentation.java:34</a></div></div>
+<div class="ttc" id="aa21073_html_ab3f43a1973d6ca3a07eaa8daafac0679"><div class="ttname"><a href="../../d3/dba/a21073.html#ab3f43a1973d6ca3a07eaa8daafac0679">org.keycloak.representations.idm.LDAPCapabilityRepresentation.CapabilityType.fromRootDseAttributeName</a></div><div class="ttdeci">static CapabilityType fromRootDseAttributeName(String attributeName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d0b/a01253_source.html#l00040">LDAPCapabilityRepresentation.java:40</a></div></div>
+<div class="ttc" id="aa22101_html"><div class="ttname"><a href="../../d1/d2a/a22101.html">org.keycloak.storage.ldap.idm.model.LDAPDn</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00033">LDAPDn.java:33</a></div></div>
+<div class="ttc" id="aa22101_html_a1a8e44137170f80f78c0745a5a4f270f"><div class="ttname"><a href="../../d1/d2a/a22101.html#a1a8e44137170f80f78c0745a5a4f270f">org.keycloak.storage.ldap.idm.model.LDAPDn.getFirstRdn</a></div><div class="ttdeci">RDN getFirstRdn()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00091">LDAPDn.java:91</a></div></div>
+<div class="ttc" id="aa22101_html_a3cf9e388c6096bf5ee650033775f9078"><div class="ttname"><a href="../../d1/d2a/a22101.html#a3cf9e388c6096bf5ee650033775f9078">org.keycloak.storage.ldap.idm.model.LDAPDn.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00084">LDAPDn.java:84</a></div></div>
+<div class="ttc" id="aa22101_html_a58db3a0343c0b837bc2e83562ff620da"><div class="ttname"><a href="../../d1/d2a/a22101.html#a58db3a0343c0b837bc2e83562ff620da">org.keycloak.storage.ldap.idm.model.LDAPDn.fromLdapName</a></div><div class="ttdeci">static LDAPDn fromLdapName(LdapName ldapName)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00045">LDAPDn.java:45</a></div></div>
+<div class="ttc" id="aa22101_html_a6b2b07c01cfb729bc2e9d57d7bc6c232"><div class="ttname"><a href="../../d1/d2a/a22101.html#a6b2b07c01cfb729bc2e9d57d7bc6c232">org.keycloak.storage.ldap.idm.model.LDAPDn.fromString</a></div><div class="ttdeci">static LDAPDn fromString(String dnString)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00049">LDAPDn.java:49</a></div></div>
+<div class="ttc" id="aa22101_html_ac61c39ba93bf29c2ef80566e9e70d992"><div class="ttname"><a href="../../d1/d2a/a22101.html#ac61c39ba93bf29c2ef80566e9e70d992">org.keycloak.storage.ldap.idm.model.LDAPDn.addFirst</a></div><div class="ttdeci">void addFirst(String rdnName, String rdnValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00120">LDAPDn.java:120</a></div></div>
+<div class="ttc" id="aa22101_html_ae2b1612ecdd9e684f9e55bde801ae704"><div class="ttname"><a href="../../d1/d2a/a22101.html#ae2b1612ecdd9e684f9e55bde801ae704">org.keycloak.storage.ldap.idm.model.LDAPDn.getLdapName</a></div><div class="ttdeci">LdapName getLdapName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00065">LDAPDn.java:65</a></div></div>
+<div class="ttc" id="aa22101_html_af413caa676aa892c88dc2176c4b04050"><div class="ttname"><a href="../../d1/d2a/a22101.html#af413caa676aa892c88dc2176c4b04050">org.keycloak.storage.ldap.idm.model.LDAPDn.getParentDn</a></div><div class="ttdeci">LDAPDn getParentDn()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00104">LDAPDn.java:104</a></div></div>
+<div class="ttc" id="aa22105_html"><div class="ttname"><a href="../../d2/d22/a22105.html">org.keycloak.storage.ldap.idm.model.LDAPDn.RDN</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00136">LDAPDn.java:136</a></div></div>
+<div class="ttc" id="aa22105_html_a104e57a79cb3ba8c02427f532cbaadc1"><div class="ttname"><a href="../../d2/d22/a22105.html#a104e57a79cb3ba8c02427f532cbaadc1">org.keycloak.storage.ldap.idm.model.LDAPDn.RDN.getAllKeys</a></div><div class="ttdeci">List&lt; String &gt; getAllKeys()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d5b/a01841_source.html#l00147">LDAPDn.java:147</a></div></div>
+<div class="ttc" id="aa22109_html"><div class="ttname"><a href="../../d2/d3f/a22109.html">org.keycloak.storage.ldap.idm.model.LDAPObject</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00035">LDAPObject.java:35</a></div></div>
+<div class="ttc" id="aa22109_html_a11177fa02da5218f6505bdf6bb1f87b6"><div class="ttname"><a href="../../d2/d3f/a22109.html#a11177fa02da5218f6505bdf6bb1f87b6">org.keycloak.storage.ldap.idm.model.LDAPObject.getObjectClasses</a></div><div class="ttdeci">List&lt; String &gt; getObjectClasses()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00109">LDAPObject.java:109</a></div></div>
+<div class="ttc" id="aa22109_html_a1cd3cf23533e89911445de0515cad1b7"><div class="ttname"><a href="../../d2/d3f/a22109.html#a1cd3cf23533e89911445de0515cad1b7">org.keycloak.storage.ldap.idm.model.LDAPObject.getUuid</a></div><div class="ttdeci">String getUuid()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00093">LDAPObject.java:93</a></div></div>
+<div class="ttc" id="aa22109_html_a1ff8ee4ccd12ff4679e47f17a96b3ecb"><div class="ttname"><a href="../../d2/d3f/a22109.html#a1ff8ee4ccd12ff4679e47f17a96b3ecb">org.keycloak.storage.ldap.idm.model.LDAPObject.getRdnAttributeNames</a></div><div class="ttdeci">List&lt; String &gt; getRdnAttributeNames()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00130">LDAPObject.java:130</a></div></div>
+<div class="ttc" id="aa22109_html_a409f7ddbaf0720c9335aca95da80237a"><div class="ttname"><a href="../../d2/d3f/a22109.html#a409f7ddbaf0720c9335aca95da80237a">org.keycloak.storage.ldap.idm.model.LDAPObject.setDn</a></div><div class="ttdeci">void setDn(LDAPDn dn)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00105">LDAPObject.java:105</a></div></div>
+<div class="ttc" id="aa22109_html_a49f8cfe5683604dfd35077bdfba61d25"><div class="ttname"><a href="../../d2/d3f/a22109.html#a49f8cfe5683604dfd35077bdfba61d25">org.keycloak.storage.ldap.idm.model.LDAPObject.setRdnAttributeNames</a></div><div class="ttdeci">void setRdnAttributeNames(List&lt; String &gt; rdnAttributeNames)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00143">LDAPObject.java:143</a></div></div>
+<div class="ttc" id="aa22109_html_a4d98539de0001c576d95fc63061abfc4"><div class="ttname"><a href="../../d2/d3f/a22109.html#a4d98539de0001c576d95fc63061abfc4">org.keycloak.storage.ldap.idm.model.LDAPObject.getAttributes</a></div><div class="ttdeci">Map&lt; String, Set&lt; String &gt; &gt; getAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00235">LDAPObject.java:235</a></div></div>
+<div class="ttc" id="aa22109_html_a96b949224f7e070b01be524628bf32b9"><div class="ttname"><a href="../../d2/d3f/a22109.html#a96b949224f7e070b01be524628bf32b9">org.keycloak.storage.ldap.idm.model.LDAPObject.getDn</a></div><div class="ttdeci">LDAPDn getDn()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00101">LDAPObject.java:101</a></div></div>
+<div class="ttc" id="aa22109_html_a9a216fbe07daa14f8c6440da903bbfab"><div class="ttname"><a href="../../d2/d3f/a22109.html#a9a216fbe07daa14f8c6440da903bbfab">org.keycloak.storage.ldap.idm.model.LDAPObject.getReadOnlyAttributeNames</a></div><div class="ttdeci">List&lt; String &gt; getReadOnlyAttributeNames()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00118">LDAPObject.java:118</a></div></div>
+<div class="ttc" id="aa22109_html_aad0e82b6c6ee2de0912e95e820e3353b"><div class="ttname"><a href="../../d2/d3f/a22109.html#aad0e82b6c6ee2de0912e95e820e3353b">org.keycloak.storage.ldap.idm.model.LDAPObject.setUuid</a></div><div class="ttdeci">void setUuid(String uuid)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00097">LDAPObject.java:97</a></div></div>
+<div class="ttc" id="aa22109_html_aaef1445b4bf0a484a5e576c09479bb45"><div class="ttname"><a href="../../d2/d3f/a22109.html#aaef1445b4bf0a484a5e576c09479bb45">org.keycloak.storage.ldap.idm.model.LDAPObject.toString</a></div><div class="ttdeci">String toString()</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00262">LDAPObject.java:262</a></div></div>
+<div class="ttc" id="aa22109_html_ab3f0b3efa03682a7009a05609400c1d3"><div class="ttname"><a href="../../d2/d3f/a22109.html#ab3f0b3efa03682a7009a05609400c1d3">org.keycloak.storage.ldap.idm.model.LDAPObject.setObjectClasses</a></div><div class="ttdeci">void setObjectClasses(Collection&lt; String &gt; objectClasses)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00113">LDAPObject.java:113</a></div></div>
+<div class="ttc" id="aa22109_html_ab601ce65132d6e628d5ded941c19de18"><div class="ttname"><a href="../../d2/d3f/a22109.html#ab601ce65132d6e628d5ded941c19de18">org.keycloak.storage.ldap.idm.model.LDAPObject.addReadOnlyAttributeName</a></div><div class="ttdeci">void addReadOnlyAttributeName(String readOnlyAttribute)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00122">LDAPObject.java:122</a></div></div>
+<div class="ttc" id="aa22109_html_ac9b89a7de85ffc780ff36918cd67d725"><div class="ttname"><a href="../../d2/d3f/a22109.html#ac9b89a7de85ffc780ff36918cd67d725">org.keycloak.storage.ldap.idm.model.LDAPObject.setAttribute</a></div><div class="ttdeci">void setAttribute(String attributeName, Set&lt; String &gt; attributeValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00160">LDAPObject.java:160</a></div></div>
+<div class="ttc" id="aa22109_html_ade6e4f741d77fd8006edcbc4c1efcf82"><div class="ttname"><a href="../../d2/d3f/a22109.html#ade6e4f741d77fd8006edcbc4c1efcf82">org.keycloak.storage.ldap.idm.model.LDAPObject.getAttributeAsString</a></div><div class="ttdeci">String getAttributeAsString(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00183">LDAPObject.java:183</a></div></div>
+<div class="ttc" id="aa22109_html_ae536bcb52c7d672e22fc39a53aad1aba"><div class="ttname"><a href="../../d2/d3f/a22109.html#ae536bcb52c7d672e22fc39a53aad1aba">org.keycloak.storage.ldap.idm.model.LDAPObject.addRangedAttribute</a></div><div class="ttdeci">void addRangedAttribute(String name, int max)</div><div class="ttdef"><b>Definition:</b> <a href="../../d2/dbd/a01844_source.html#l00216">LDAPObject.java:216</a></div></div>
+<div class="ttc" id="aa22113_html"><div class="ttname"><a href="../../d1/d6f/a22113.html">org.keycloak.storage.ldap.idm.query.Condition</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d19/a01847_source.html#l00026">Condition.java:26</a></div></div>
+<div class="ttc" id="aa22133_html"><div class="ttname"><a href="../../d1/dbd/a22133.html">org.keycloak.storage.ldap.idm.query.internal.EqualCondition</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d4a/a01862_source.html#l00025">EqualCondition.java:25</a></div></div>
+<div class="ttc" id="aa22133_html_a7e5e04693238f0a527e9ee0b18bc8923"><div class="ttname"><a href="../../d1/dbd/a22133.html#a7e5e04693238f0a527e9ee0b18bc8923">org.keycloak.storage.ldap.idm.query.internal.EqualCondition.getValue</a></div><div class="ttdeci">Object getValue()</div><div class="ttdef"><b>Definition:</b> <a href="../../d0/d4a/a01862_source.html#l00034">EqualCondition.java:34</a></div></div>
+<div class="ttc" id="aa22145_html"><div class="ttname"><a href="../../db/db0/a22145.html">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00062">LDAPQuery.java:62</a></div></div>
+<div class="ttc" id="aa22145_html_a2ff2e0784ff233c62edf38d641fc7501"><div class="ttname"><a href="../../db/db0/a22145.html#a2ff2e0784ff233c62edf38d641fc7501">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getLimit</a></div><div class="ttdeci">int getLimit()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00163">LDAPQuery.java:163</a></div></div>
+<div class="ttc" id="aa22145_html_a6561875f745b64f27dcba483bd104a4a"><div class="ttname"><a href="../../db/db0/a22145.html#a6561875f745b64f27dcba483bd104a4a">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getReturningReadOnlyLdapAttributes</a></div><div class="ttdeci">Set&lt; String &gt; getReturningReadOnlyLdapAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00151">LDAPQuery.java:151</a></div></div>
+<div class="ttc" id="aa22145_html_a74f1c5c60525709d32eb8f906fc270d0"><div class="ttname"><a href="../../db/db0/a22145.html#a74f1c5c60525709d32eb8f906fc270d0">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getSearchDn</a></div><div class="ttdeci">LdapName getSearchDn()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00139">LDAPQuery.java:139</a></div></div>
+<div class="ttc" id="aa22145_html_a7ed775857e1e6bb50691d45a81c2a588"><div class="ttname"><a href="../../db/db0/a22145.html#a7ed775857e1e6bb50691d45a81c2a588">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.setLimit</a></div><div class="ttdeci">LDAPQuery setLimit(int limit)</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00215">LDAPQuery.java:215</a></div></div>
+<div class="ttc" id="aa22145_html_aa8663e351fe8c0b8339e8083431e33d6"><div class="ttname"><a href="../../db/db0/a22145.html#aa8663e351fe8c0b8339e8083431e33d6">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getSorting</a></div><div class="ttdeci">Set&lt; Sort &gt; getSorting()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00135">LDAPQuery.java:135</a></div></div>
+<div class="ttc" id="aa22145_html_ab707ab03911b514ef457abdec6bcc39f"><div class="ttname"><a href="../../db/db0/a22145.html#ab707ab03911b514ef457abdec6bcc39f">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getObjectClasses</a></div><div class="ttdeci">Set&lt; String &gt; getObjectClasses()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00143">LDAPQuery.java:143</a></div></div>
+<div class="ttc" id="aa22145_html_abf4f4dca5ee482e9a51e6260b6b101b8"><div class="ttname"><a href="../../db/db0/a22145.html#abf4f4dca5ee482e9a51e6260b6b101b8">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getSearchScope</a></div><div class="ttdeci">int getSearchScope()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00159">LDAPQuery.java:159</a></div></div>
+<div class="ttc" id="aa22145_html_adb6831686b87bc207b5c8edf6a04b5a0"><div class="ttname"><a href="../../db/db0/a22145.html#adb6831686b87bc207b5c8edf6a04b5a0">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getResultList</a></div><div class="ttdeci">List&lt; LDAPObject &gt; getResultList()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00172">LDAPQuery.java:172</a></div></div>
+<div class="ttc" id="aa22145_html_adfd844f03f056c2d86577438804e8679"><div class="ttname"><a href="../../db/db0/a22145.html#adfd844f03f056c2d86577438804e8679">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getReturningLdapAttributes</a></div><div class="ttdeci">Set&lt; String &gt; getReturningLdapAttributes()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00147">LDAPQuery.java:147</a></div></div>
+<div class="ttc" id="aa22145_html_ae830db71845216dc6ab79148d4cde5ab"><div class="ttname"><a href="../../db/db0/a22145.html#ae830db71845216dc6ab79148d4cde5ab">org.keycloak.storage.ldap.idm.query.internal.LDAPQuery.getConditions</a></div><div class="ttdeci">Set&lt; Condition &gt; getConditions()</div><div class="ttdef"><b>Definition:</b> <a href="../../da/d8b/a01871_source.html#l00227">LDAPQuery.java:227</a></div></div>
+<div class="ttc" id="aa22153_html"><div class="ttname"><a href="../../d2/d04/a22153.html">org.keycloak.storage.ldap.idm.query.internal.LDAPQueryConditionsBuilder</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfb/a01874_source.html#l00029">LDAPQueryConditionsBuilder.java:29</a></div></div>
+<div class="ttc" id="aa22153_html_a0a1ade148441d491cf63a1c123261fd8"><div class="ttname"><a href="../../d2/d04/a22153.html#a0a1ade148441d491cf63a1c123261fd8">org.keycloak.storage.ldap.idm.query.internal.LDAPQueryConditionsBuilder.equal</a></div><div class="ttdeci">Condition equal(String parameter, Object value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfb/a01874_source.html#l00031">LDAPQueryConditionsBuilder.java:31</a></div></div>
+<div class="ttc" id="aa22153_html_a18ff63cdb168c6b8e1b02202f92ab21b"><div class="ttname"><a href="../../d2/d04/a22153.html#a18ff63cdb168c6b8e1b02202f92ab21b">org.keycloak.storage.ldap.idm.query.internal.LDAPQueryConditionsBuilder.andCondition</a></div><div class="ttdeci">Condition andCondition(Condition... conditions)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfb/a01874_source.html#l00064">LDAPQueryConditionsBuilder.java:64</a></div></div>
+<div class="ttc" id="aa22153_html_af6a6ef0de82db50acfe4757ab5065135"><div class="ttname"><a href="../../d2/d04/a22153.html#af6a6ef0de82db50acfe4757ab5065135">org.keycloak.storage.ldap.idm.query.internal.LDAPQueryConditionsBuilder.present</a></div><div class="ttdeci">Condition present(String paramName)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfb/a01874_source.html#l00080">LDAPQueryConditionsBuilder.java:80</a></div></div>
+<div class="ttc" id="aa22161_html_aea00145159755024c849c792c3fc10e6"><div class="ttname"><a href="../../d1/d3e/a22161.html#aea00145159755024c849c792c3fc10e6">org.keycloak.storage.ldap.idm.query.internal.NamedParameterCondition.getParameterName</a></div><div class="ttdeci">String getParameterName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/d7d/a01880_source.html#l00039">NamedParameterCondition.java:39</a></div></div>
+<div class="ttc" id="aa22185_html"><div class="ttname"><a href="../../d2/d4b/a22185.html">org.keycloak.storage.ldap.idm.store.IdentityStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d8e/a01898_source.html#l00040">IdentityStore.java:40</a></div></div>
+<div class="ttc" id="aa22217_html"><div class="ttname"><a href="../../d8/dd5/a22217.html">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00075">LDAPIdentityStore.java:75</a></div></div>
+<div class="ttc" id="aa22217_html_a2d5005e61748460caefabb1a05556ca4"><div class="ttname"><a href="../../d8/dd5/a22217.html#a2d5005e61748460caefabb1a05556ca4">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.populateAttributedType</a></div><div class="ttdeci">LDAPObject populateAttributedType(SearchResult searchResult, LDAPQuery ldapQuery)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00429">LDAPIdentityStore.java:429</a></div></div>
+<div class="ttc" id="aa22217_html_a2e5fb0c1dd7a81b6eb86d1165b73dd35"><div class="ttname"><a href="../../d8/dd5/a22217.html#a2e5fb0c1dd7a81b6eb86d1165b73dd35">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.addObjectClassesConditions</a></div><div class="ttdeci">Set&lt; Condition &gt; addObjectClassesConditions(LDAPQueryConditionsBuilder conditionsBuilder, Collection&lt; String &gt; objectClasses, Set&lt; Condition &gt; conditions)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00415">LDAPIdentityStore.java:415</a></div></div>
+<div class="ttc" id="aa22217_html_a381bc0aba668b657a5ac25037e21e613"><div class="ttname"><a href="../../d8/dd5/a22217.html#a381bc0aba668b657a5ac25037e21e613">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.LDAPIdentityStore</a></div><div class="ttdeci">LDAPIdentityStore(KeycloakSession session, LDAPConfig config)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00083">LDAPIdentityStore.java:83</a></div></div>
+<div class="ttc" id="aa22217_html_a3e3bfd5fb0e635379de644121ba123ef"><div class="ttname"><a href="../../d8/dd5/a22217.html#a3e3bfd5fb0e635379de644121ba123ef">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.operationManager</a></div><div class="ttdeci">final LDAPOperationManager operationManager</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00081">LDAPIdentityStore.java:81</a></div></div>
+<div class="ttc" id="aa22217_html_a5f6b6260767aabf2e77998850c89ffd7"><div class="ttname"><a href="../../d8/dd5/a22217.html#a5f6b6260767aabf2e77998850c89ffd7">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.extractAttributesForSaving</a></div><div class="ttdeci">BasicAttributes extractAttributesForSaving(LDAPObject ldapObject, boolean isCreate)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00524">LDAPIdentityStore.java:524</a></div></div>
+<div class="ttc" id="aa22217_html_a657e3712f5545123d120f3b9df02afe6"><div class="ttname"><a href="../../d8/dd5/a22217.html#a657e3712f5545123d120f3b9df02afe6">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.rangePattern</a></div><div class="ttdeci">static final Pattern rangePattern</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00078">LDAPIdentityStore.java:78</a></div></div>
+<div class="ttc" id="aa22217_html_a66ce84e65b2fd08bac46918c642da5ba"><div class="ttname"><a href="../../d8/dd5/a22217.html#a66ce84e65b2fd08bac46918c642da5ba">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.checkRename</a></div><div class="ttdeci">void checkRename(LDAPObject ldapObject)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00160">LDAPIdentityStore.java:160</a></div></div>
+<div class="ttc" id="aa22217_html_a7cc39175d8937d56802cf438d3ac0b67"><div class="ttname"><a href="../../d8/dd5/a22217.html#a7cc39175d8937d56802cf438d3ac0b67">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.addMemberToGroup</a></div><div class="ttdeci">void addMemberToGroup(LdapName groupDn, String memberAttrName, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00109">LDAPIdentityStore.java:109</a></div></div>
+<div class="ttc" id="aa22217_html_a80d4591d199130590a914484dfee6bc2"><div class="ttname"><a href="../../d8/dd5/a22217.html#a80d4591d199130590a914484dfee6bc2">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.updatePassword</a></div><div class="ttdeci">void updatePassword(LDAPObject user, String password, LDAPOperationDecorator passwordUpdateDecorator)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00359">LDAPIdentityStore.java:359</a></div></div>
+<div class="ttc" id="aa22217_html_a83ef4ef290f9440a5eac93aa48389554"><div class="ttname"><a href="../../d8/dd5/a22217.html#a83ef4ef290f9440a5eac93aa48389554">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.getPasswordModificationTimeAttributeName</a></div><div class="ttdeci">String getPasswordModificationTimeAttributeName()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00609">LDAPIdentityStore.java:609</a></div></div>
+<div class="ttc" id="aa22217_html_a8c28fa9a026fc80d4e94d12b60fcd46d"><div class="ttname"><a href="../../d8/dd5/a22217.html#a8c28fa9a026fc80d4e94d12b60fcd46d">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.validatePassword</a></div><div class="ttdeci">void validatePassword(LDAPObject user, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00350">LDAPIdentityStore.java:350</a></div></div>
+<div class="ttc" id="aa22217_html_a9115b0d55e023436c8bd41f9e08b5d80"><div class="ttname"><a href="../../d8/dd5/a22217.html#a9115b0d55e023436c8bd41f9e08b5d80">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.queryServerCapabilities</a></div><div class="ttdeci">Set&lt; LDAPCapabilityRepresentation &gt; queryServerCapabilities()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00312">LDAPIdentityStore.java:312</a></div></div>
+<div class="ttc" id="aa22217_html_a9a3df57ea1336a179cc09a3b51ab00ea"><div class="ttname"><a href="../../d8/dd5/a22217.html#a9a3df57ea1336a179cc09a3b51ab00ea">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.getConfig</a></div><div class="ttdeci">LDAPConfig getConfig()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00089">LDAPIdentityStore.java:89</a></div></div>
+<div class="ttc" id="aa22217_html_a9e941b4e1eec711d2420cd9a01ef7fa3"><div class="ttname"><a href="../../d8/dd5/a22217.html#a9e941b4e1eec711d2420cd9a01ef7fa3">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.update</a></div><div class="ttdeci">void update(LDAPObject ldapObject)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00147">LDAPIdentityStore.java:147</a></div></div>
+<div class="ttc" id="aa22217_html_aa011458547a8d791601f90669d1efbff"><div class="ttname"><a href="../../d8/dd5/a22217.html#aa011458547a8d791601f90669d1efbff">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.removeMemberFromGroup</a></div><div class="ttdeci">void removeMemberFromGroup(LdapName groupDn, String memberAttrName, String value)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00124">LDAPIdentityStore.java:124</a></div></div>
+<div class="ttc" id="aa22217_html_aa0e2c69a07d87805d6b42c7489e41f3a"><div class="ttname"><a href="../../d8/dd5/a22217.html#aa0e2c69a07d87805d6b42c7489e41f3a">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.config</a></div><div class="ttdeci">final LDAPConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00080">LDAPIdentityStore.java:80</a></div></div>
+<div class="ttc" id="aa22217_html_ab1e7c2bd0e972f930cc564ef35c13ec2"><div class="ttname"><a href="../../d8/dd5/a22217.html#ab1e7c2bd0e972f930cc564ef35c13ec2">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.logger</a></div><div class="ttdeci">static final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00077">LDAPIdentityStore.java:77</a></div></div>
+<div class="ttc" id="aa22217_html_ab2a8ca72af9acf734705c4286782074b"><div class="ttname"><a href="../../d8/dd5/a22217.html#ab2a8ca72af9acf734705c4286782074b">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.createBasicAttribute</a></div><div class="ttdeci">BasicAttribute createBasicAttribute(String attrName, Set&lt; String &gt; attrValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00576">LDAPIdentityStore.java:576</a></div></div>
+<div class="ttc" id="aa22217_html_ac4cfebe6d6c0ca9501da0bb1d5854ff0"><div class="ttname"><a href="../../d8/dd5/a22217.html#ac4cfebe6d6c0ca9501da0bb1d5854ff0">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.updateADPassword</a></div><div class="ttdeci">void updateADPassword(LdapName userDN, String password, LDAPOperationDecorator passwordUpdateDecorator)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00385">LDAPIdentityStore.java:385</a></div></div>
+<div class="ttc" id="aa22217_html_ac63e561354b5f6732a244b5362040f48"><div class="ttname"><a href="../../d8/dd5/a22217.html#ac63e561354b5f6732a244b5362040f48">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.countQueryResults</a></div><div class="ttdeci">int countQueryResults(LDAPQuery identityQuery)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00299">LDAPIdentityStore.java:299</a></div></div>
+<div class="ttc" id="aa22217_html_acf1b4b5cb2c8fe95fbd1a537fa4181c7"><div class="ttname"><a href="../../d8/dd5/a22217.html#acf1b4b5cb2c8fe95fbd1a537fa4181c7">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.fetchQueryResults</a></div><div class="ttdeci">List&lt; LDAPObject &gt; fetchQueryResults(LDAPQuery identityQuery)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00240">LDAPIdentityStore.java:240</a></div></div>
+<div class="ttc" id="aa22217_html_ad5207ea3918ddd7e6c6d2136e7c24be9"><div class="ttname"><a href="../../d8/dd5/a22217.html#ad5207ea3918ddd7e6c6d2136e7c24be9">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.createBinaryBasicAttribute</a></div><div class="ttdeci">BasicAttribute createBinaryBasicAttribute(String attrName, Set&lt; String &gt; attrValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00590">LDAPIdentityStore.java:590</a></div></div>
+<div class="ttc" id="aa22217_html_aec245bf148bb2e34b7e3db3f3fc59836"><div class="ttname"><a href="../../d8/dd5/a22217.html#aec245bf148bb2e34b7e3db3f3fc59836">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.createIdentityTypeSearchFilter</a></div><div class="ttdeci">Condition createIdentityTypeSearchFilter(final LDAPQuery identityQuery)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00407">LDAPIdentityStore.java:407</a></div></div>
+<div class="ttc" id="aa22217_html_af9b476604994f78a597ca5f3ecada0a7"><div class="ttname"><a href="../../d8/dd5/a22217.html#af9b476604994f78a597ca5f3ecada0a7">org.keycloak.storage.ldap.idm.store.ldap.LDAPIdentityStore.add</a></div><div class="ttdeci">void add(LDAPObject ldapObject)</div><div class="ttdef"><b>Definition:</b> <a href="../../de/d90/a01919_source.html#l00094">LDAPIdentityStore.java:94</a></div></div>
+<div class="ttc" id="aa22221_html"><div class="ttname"><a href="../../db/d6e/a22221.html">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00074">LDAPOperationManager.java:74</a></div></div>
+<div class="ttc" id="aa22221_html_a0113674bf8a4a9e1fee86cc7ee466392"><div class="ttname"><a href="../../db/d6e/a22221.html#a0113674bf8a4a9e1fee86cc7ee466392">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.createSubContext</a></div><div class="ttdeci">String createSubContext(final LdapName name, final Attributes attributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00646">LDAPOperationManager.java:646</a></div></div>
+<div class="ttc" id="aa22221_html_a05b717216cc5076a6be638e62b8772b8"><div class="ttname"><a href="../../db/d6e/a22221.html#a05b717216cc5076a6be638e62b8772b8">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.modifyAttributesNaming</a></div><div class="ttdeci">void modifyAttributesNaming(final LdapName dn, final ModificationItem[] mods, LDAPOperationDecorator decorator)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00595">LDAPOperationManager.java:595</a></div></div>
+<div class="ttc" id="aa22221_html_a12a2025c6f1bab4c591f22c37c6e2202"><div class="ttname"><a href="../../db/d6e/a22221.html#a12a2025c6f1bab4c591f22c37c6e2202">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.passwordModifyExtended</a></div><div class="ttdeci">void passwordModifyExtended(LdapName dn, String password, LDAPOperationDecorator decorator)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00743">LDAPOperationManager.java:743</a></div></div>
+<div class="ttc" id="aa22221_html_a16335a33ee2583854eba6999796b1726"><div class="ttname"><a href="../../db/d6e/a22221.html#a16335a33ee2583854eba6999796b1726">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.authenticate</a></div><div class="ttdeci">void authenticate(LdapName dn, String password)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00486">LDAPOperationManager.java:486</a></div></div>
+<div class="ttc" id="aa22221_html_a752d519be4ecaded19f43999668495f5"><div class="ttname"><a href="../../db/d6e/a22221.html#a752d519be4ecaded19f43999668495f5">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.searchPaginated</a></div><div class="ttdeci">List&lt; SearchResult &gt; searchPaginated(final LdapName baseDN, final Condition condition, final LDAPQuery identityQuery)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00294">LDAPOperationManager.java:294</a></div></div>
+<div class="ttc" id="aa22221_html_a805517160a6e8279f59e801212edfe39"><div class="ttname"><a href="../../db/d6e/a22221.html#a805517160a6e8279f59e801212edfe39">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.renameEntry</a></div><div class="ttdeci">LdapName renameEntry(LdapName oldDn, LdapName newDn, boolean fallback)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00195">LDAPOperationManager.java:195</a></div></div>
+<div class="ttc" id="aa22221_html_a82014309dc6faa124c6673b67146166f"><div class="ttname"><a href="../../db/d6e/a22221.html#a82014309dc6faa124c6673b67146166f">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.search</a></div><div class="ttdeci">List&lt; SearchResult &gt; search(final LdapName baseDN, final Condition condition, Collection&lt; String &gt; returningAttributes, int searchScope)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00254">LDAPOperationManager.java:254</a></div></div>
+<div class="ttc" id="aa22221_html_a87af9bcb48fd9a61ffbe15d72552671c"><div class="ttname"><a href="../../db/d6e/a22221.html#a87af9bcb48fd9a61ffbe15d72552671c">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.removeEntry</a></div><div class="ttdeci">void removeEntry(final LdapName entryDn)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00158">LDAPOperationManager.java:158</a></div></div>
+<div class="ttc" id="aa22221_html_aa64c5c751d3628c508ef779716d2e794"><div class="ttname"><a href="../../db/d6e/a22221.html#aa64c5c751d3628c508ef779716d2e794">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.lookupById</a></div><div class="ttdeci">SearchResult lookupById(final LdapName baseDN, final String id, final Collection&lt; String &gt; returningAttributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00401">LDAPOperationManager.java:401</a></div></div>
+<div class="ttc" id="aa22221_html_aa65ea100be149e9717a8c4abb3692c13"><div class="ttname"><a href="../../db/d6e/a22221.html#aa65ea100be149e9717a8c4abb3692c13">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.modifyAttributes</a></div><div class="ttdeci">void modifyAttributes(LdapName dn, NamingEnumeration&lt; Attribute &gt; attributes)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00111">LDAPOperationManager.java:111</a></div></div>
+<div class="ttc" id="aa22221_html_ac5945d2c825f4af1904b538b94cc8439"><div class="ttname"><a href="../../db/d6e/a22221.html#ac5945d2c825f4af1904b538b94cc8439">org.keycloak.storage.ldap.idm.store.ldap.LDAPOperationManager.decodeEntryUUID</a></div><div class="ttdeci">String decodeEntryUUID(final Object entryUUID)</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d19/a01922_source.html#l00723">LDAPOperationManager.java:723</a></div></div>
+<div class="ttc" id="aa22241_html"><div class="ttname"><a href="../../d3/d9f/a22241.html">org.keycloak.storage.ldap.LDAPConfig</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/da9/a01934_source.html#l00036">LDAPConfig.java:36</a></div></div>
+<div class="ttc" id="aa22241_html_a25fbc7fccef5aecd1b20203af5b7f8c7"><div class="ttname"><a href="../../d3/d9f/a22241.html#a25fbc7fccef5aecd1b20203af5b7f8c7">org.keycloak.storage.ldap.LDAPConfig.useExtendedPasswordModifyOp</a></div><div class="ttdeci">boolean useExtendedPasswordModifyOp()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/da9/a01934_source.html#l00065">LDAPConfig.java:65</a></div></div>
+<div class="ttc" id="aa22241_html_a3ae5d7410a6ca19660d0f97a6e0c802a"><div class="ttname"><a href="../../d3/d9f/a22241.html#a3ae5d7410a6ca19660d0f97a6e0c802a">org.keycloak.storage.ldap.LDAPConfig.getUuidLDAPAttributeName</a></div><div class="ttdeci">String getUuidLDAPAttributeName()</div><div class="ttdef"><b>Definition:</b> <a href="../../de/da9/a01934_source.html#l00171">LDAPConfig.java:171</a></div></div>
+<div class="ttc" id="aa22353_html"><div class="ttname"><a href="../../da/dcf/a22353.html">org.keycloak.storage.ldap.mappers.LDAPOperationDecorator</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d8/d98/a02009_source.html#l00028">LDAPOperationDecorator.java:28</a></div></div>
+<div class="ttc" id="aa31989_html"><div class="ttname"><a href="../../dd/dde/a31989.html">org.keycloak.models.KeycloakSession</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d5c/a08144_source.html#l00036">KeycloakSession.java:36</a></div></div>
+<div class="ttc" id="aa32049_html"><div class="ttname"><a href="../../d4/d23/a32049.html">org.keycloak.models.ModelException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/d9a/a08177_source.html#l00025">ModelException.java:25</a></div></div>
+<div class="ttc" id="aa34049_html"><div class="ttname"><a href="../../d3/df2/a34049.html">org.keycloak.models.LDAPConstants</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00027">LDAPConstants.java:27</a></div></div>
+<div class="ttc" id="aa34049_html_a22be400dff8d2641bb520a1dbcf6258e"><div class="ttname"><a href="../../d3/df2/a34049.html#a22be400dff8d2641bb520a1dbcf6258e">org.keycloak.models.LDAPConstants.PWD_LAST_SET</a></div><div class="ttdeci">static final String PWD_LAST_SET</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00122">LDAPConstants.java:122</a></div></div>
+<div class="ttc" id="aa34049_html_a32bc8b704a20fac0088c5bcfaa1e551b"><div class="ttname"><a href="../../d3/df2/a34049.html#a32bc8b704a20fac0088c5bcfaa1e551b">org.keycloak.models.LDAPConstants.PWD_UPDATE_TIME</a></div><div class="ttdeci">static final String PWD_UPDATE_TIME</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00124">LDAPConstants.java:124</a></div></div>
+<div class="ttc" id="aa34049_html_a3dfc6624e2f55aced2d241bc6a7e6421"><div class="ttname"><a href="../../d3/df2/a34049.html#a3dfc6624e2f55aced2d241bc6a7e6421">org.keycloak.models.LDAPConstants.OBJECT_CLASS</a></div><div class="ttdeci">static final String OBJECT_CLASS</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00113">LDAPConstants.java:113</a></div></div>
+<div class="ttc" id="aa34049_html_a7df6280864218b2c4d0eb74a8e22543f"><div class="ttname"><a href="../../d3/df2/a34049.html#a7df6280864218b2c4d0eb74a8e22543f">org.keycloak.models.LDAPConstants.EMPTY_MEMBER_ATTRIBUTE_VALUE</a></div><div class="ttdeci">static final String EMPTY_MEMBER_ATTRIBUTE_VALUE</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00132">LDAPConstants.java:132</a></div></div>
+<div class="ttc" id="aa34049_html_a80b7c0cd3015b4464330f26447ce1013"><div class="ttname"><a href="../../d3/df2/a34049.html#a80b7c0cd3015b4464330f26447ce1013">org.keycloak.models.LDAPConstants.EMPTY_ATTRIBUTE_VALUE</a></div><div class="ttdeci">static final String EMPTY_ATTRIBUTE_VALUE</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00131">LDAPConstants.java:131</a></div></div>
+<div class="ttc" id="aa34049_html_a8668dc9f22090968d5118013d0ef2a35"><div class="ttname"><a href="../../d3/df2/a34049.html#a8668dc9f22090968d5118013d0ef2a35">org.keycloak.models.LDAPConstants.USER_PASSWORD_ATTRIBUTE</a></div><div class="ttdeci">static final String USER_PASSWORD_ATTRIBUTE</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00115">LDAPConstants.java:115</a></div></div>
+<div class="ttc" id="aa34049_html_ad40e9feb5be8c493975a954405e2b575"><div class="ttname"><a href="../../d3/df2/a34049.html#ad40e9feb5be8c493975a954405e2b575">org.keycloak.models.LDAPConstants.PWD_CHANGED_TIME</a></div><div class="ttdeci">static final String PWD_CHANGED_TIME</div><div class="ttdef"><b>Definition:</b> <a href="../../d4/db0/a09482_source.html#l00123">LDAPConstants.java:123</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_9d5c4cd0dbca722f94ea62ed42232c84.html">ldap</a></li><li class="navelem"><a class="el" href="../../dir_bab546482d90305457774899ccd100b1.html">src</a></li><li class="navelem"><a class="el" href="../../dir_b1b0472876cc171cceacff2781df517d.html">main</a></li><li class="navelem"><a class="el" href="../../dir_781f306454679d522e8ca7ad4e3f2eb2.html">java</a></li><li class="navelem"><a class="el" href="../../dir_d9beef57134564f5641165f7465d6e12.html">org</a></li><li class="navelem"><a class="el" href="../../dir_d89f724e6f0fc5eec9ab90af88ced6ab.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_bbe3c7a71ff2bec5348cd3b6ada9ffc5.html">storage</a></li><li class="navelem"><a class="el" href="../../dir_c207fdabbb684194dff123c3aed4aea8.html">ldap</a></li><li class="navelem"><a class="el" href="../../dir_35596f52138b6ef6337e4a153ca0461c.html">idm</a></li><li class="navelem"><a class="el" href="../../dir_c7592f6efcb71b64cbf36ddd41f7222b.html">store</a></li><li class="navelem"><a class="el" href="../../dir_0298fd083da662478ee1fb0fbb4c6bb0.html">ldap</a></li><li class="navelem"><a class="el" href="../../de/d90/a01919.html">LDAPIdentityStore.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

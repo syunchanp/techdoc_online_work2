@@ -1,0 +1,25 @@
+var a38117 =
+[
+    [ "CredentialOfferState", "dc/d3a/a38117.html#a64209f93eb8ed19e89bfaee1eb85a091", null ],
+    [ "CredentialOfferState", "dc/d3a/a38117.html#a113d4a1d5960e1c32e89dbf9e2c46460", null ],
+    [ "getAuthorizationDetails", "dc/d3a/a38117.html#a44da47dd09b652d32b62519ae39eaed0", null ],
+    [ "getAuthorizationDetails", "dc/d3a/a38117.html#ae9424c02753fc406ecd37767eb146126", null ],
+    [ "getCredentialsOffer", "dc/d3a/a38117.html#a3d9f8eb382b81810d6b4c7e29fa29502", null ],
+    [ "getCredentialsOfferId", "dc/d3a/a38117.html#aedc4dcbeaebd0277aa7f5a1cb53abf3f", null ],
+    [ "getExpiresAt", "dc/d3a/a38117.html#ad9a23e7bb6eaca9a15c094ffcb4c91ff", null ],
+    [ "getNonce", "dc/d3a/a38117.html#a5ae43724290eacbf51d0f45e5b803e1a", null ],
+    [ "getPreAuthorizedCode", "dc/d3a/a38117.html#ac0c1cc32458a17d6d6828fa474991736", null ],
+    [ "getTargetClientId", "dc/d3a/a38117.html#aeefc51351421bc81de0a2a07c5e6ce20", null ],
+    [ "getTargetUserId", "dc/d3a/a38117.html#aab0e60b59c8bafc606a5e2eb9d71e116", null ],
+    [ "getTxCode", "dc/d3a/a38117.html#ab334e8358befd51357f65c1350bda8ec", null ],
+    [ "isExpired", "dc/d3a/a38117.html#a7cdec016af7debfb3e5bbedd0f0ea5f7", null ],
+    [ "setAuthorizationDetails", "dc/d3a/a38117.html#ada1829c2830ba4df3b5475d405206a5f", null ],
+    [ "authDetails", "dc/d3a/a38117.html#a00083b7af628f45039f1787ba6dadb46", null ],
+    [ "credentialsOffer", "dc/d3a/a38117.html#aea6c47c1d982045cdab2fc796350261b", null ],
+    [ "credentialsOfferId", "dc/d3a/a38117.html#a319c6bfd50ec89845694aab1918d77c8", null ],
+    [ "expiresAt", "dc/d3a/a38117.html#aace8089770aa44904b41fd5f5c15b0d0", null ],
+    [ "nonce", "dc/d3a/a38117.html#af2b69493697cb7729c48882894d073bd", null ],
+    [ "targetClientId", "dc/d3a/a38117.html#aba0d6e42a355e47450d4301a447cb9b5", null ],
+    [ "targetUserId", "dc/d3a/a38117.html#a2cfd02e83069eae3efd146dccb40dfdf", null ],
+    [ "txCode", "dc/d3a/a38117.html#ac927e0e36660a0454c273f92f2a54711", null ]
+];

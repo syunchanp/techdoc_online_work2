@@ -1,0 +1,28 @@
+var a41453 =
+[
+    [ "RoleByIdResource", "db/d80/a41453.html#afe3f3239179035f64ceb0e0f909f5ecf", null ],
+    [ "addComposites", "db/d80/a41453.html#a59f3799719063927e32e38176fd642e8", null ],
+    [ "addComposites", "db/d80/a41453.html#af2f5a52239c6eb3789e23b3d6c21849f", null ],
+    [ "deleteComposites", "db/d80/a41453.html#a486290a1b4d432de6aee15fc32f2dd4f", null ],
+    [ "deleteComposites", "db/d80/a41453.html#aaf39f1b9b7e076f8070e17aba5857d11", null ],
+    [ "deleteRole", "db/d80/a41453.html#acbc6569b24d59927361008249f2e850f", null ],
+    [ "deleteRole", "db/d80/a41453.html#a3e411255151d5deb6c8c5600dc071d7a", null ],
+    [ "getClientRoleComposites", "db/d80/a41453.html#a6b7452defe02cbf0dcb0598bca905f6d", null ],
+    [ "getClientRoleComposites", "db/d80/a41453.html#a02167e8c981098a2b4d5d87314d6b839", null ],
+    [ "getManagementPermissions", "db/d80/a41453.html#a86442b35c8c2046c063afd84df9a593d", null ],
+    [ "getRealmRoleComposites", "db/d80/a41453.html#a95e29eacfab2daca04647634a173bf8b", null ],
+    [ "getRealmRoleComposites", "db/d80/a41453.html#a1b3f2e973155bf39404fcbb4100ffec0", null ],
+    [ "getRole", "db/d80/a41453.html#ad7061661808b496f62ee2906a6d509ab", null ],
+    [ "getRole", "db/d80/a41453.html#acea383b6ffd5cc46d072aad9e5738f47", null ],
+    [ "getRoleComposites", "db/d80/a41453.html#a60cdade86ff7ec5b2b899a9f8f62143f", null ],
+    [ "getRoleModel", "db/d80/a41453.html#ae8b554abdbdb50386d000255fa611e59", null ],
+    [ "setManagementPermissionsEnabled", "db/d80/a41453.html#a374032a1d84e453f641982015140d628", null ],
+    [ "toMgmtRef", "db/d80/a41453.html#a5dbb406a147dd17751fda96617bb7bb8", null ],
+    [ "updateRole", "db/d80/a41453.html#ae2f76b960081e002f29bbbbf2344c4ee", null ],
+    [ "updateRole", "db/d80/a41453.html#a9a941c8b0d5e1193ddeab7c2987c72b4", null ],
+    [ "adminEvent", "db/d80/a41453.html#a979614e578e7a5e721d4fbaef2982c65", null ],
+    [ "auth", "db/d80/a41453.html#a869055242f57afd757c7aeb35454900e", null ],
+    [ "logger", "db/d80/a41453.html#ad89640920afac0d8ea4452242f5daecd", null ],
+    [ "realm", "db/d80/a41453.html#af8f4625cebd332d3742212dec381fdd9", null ],
+    [ "session", "db/d80/a41453.html#a948a4c63b22850e5b198b3c23f2c3a59", null ]
+];

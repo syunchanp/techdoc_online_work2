@@ -1,0 +1,575 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: model/jpa/src/main/java/org/keycloak/authorization/jpa/store/JPAPolicyStore.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('dc/d16/a04283_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">JPAPolicyStore.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../dc/d16/a04283.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"> * Copyright 2022 Red Hat, Inc. and/or its affiliates</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment"> * and other contributors as indicated by the @author tags.</span></div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"> * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);</span></div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment"> * you may not use this file except in compliance with the License.</span></div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160;<span class="comment"> * You may obtain a copy of the License at</span></div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="comment"> * http://www.apache.org/licenses/LICENSE-2.0</span></div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="comment"> *</span></div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="comment"> * Unless required by applicable law or agreed to in writing, software</span></div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="comment"> * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,</span></div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="comment"> * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span></div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="comment"> * See the License for the specific language governing permissions and</span></div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160;<span class="comment"> * limitations under the License.</span></div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="comment"> */</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;<span class="keyword">package </span>org.keycloak.authorization.jpa.store;</div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160; </div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="keyword">import</span> java.util.ArrayList;</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="keyword">import</span> java.util.Collections;</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keyword">import</span> java.util.LinkedList;</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="keyword">import</span> java.util.List;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="keyword">import</span> java.util.Map;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="keyword">import</span> java.util.Objects;</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="keyword">import</span> java.util.function.Consumer;</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keyword">import</span> java.util.stream.Collectors;</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="keyword">import</span> java.util.stream.Stream;</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160; </div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="keyword">import</span> jakarta.persistence.EntityManager;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="keyword">import</span> jakarta.persistence.FlushModeType;</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="keyword">import</span> jakarta.persistence.LockModeType;</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keyword">import</span> jakarta.persistence.NoResultException;</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="keyword">import</span> jakarta.persistence.TypedQuery;</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="keyword">import</span> jakarta.persistence.criteria.CriteriaBuilder;</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="keyword">import</span> jakarta.persistence.criteria.CriteriaQuery;</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="keyword">import</span> jakarta.persistence.criteria.Join;</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="keyword">import</span> jakarta.persistence.criteria.MapJoin;</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="keyword">import</span> jakarta.persistence.criteria.Predicate;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="keyword">import</span> jakarta.persistence.criteria.Root;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.AuthorizationProvider;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.fgap.AdminPermissionsSchema;</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.jpa.entities.PolicyEntity;</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Policy;</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Resource;</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.ResourceServer;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.model.Scope;</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.PolicyStore;</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="keyword">import</span> org.keycloak.authorization.store.StoreFactory;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="keyword">import</span> org.keycloak.models.utils.KeycloakModelUtils;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="keyword">import</span> org.keycloak.representations.idm.authorization.AbstractPolicyRepresentation;</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160; </div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="keyword">import</span> org.hibernate.Session;</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160; </div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.models.jpa.PaginationUtils.paginateQuery;</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="keyword">import</span> <span class="keyword">static</span> org.keycloak.utils.StreamsUtil.closing;</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160; </div>
+<div class="line"><a name="l00061"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html">   61</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/d34/a25785.html">JPAPolicyStore</a> <span class="keyword">implements</span> <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> {</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">   63</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> EntityManager <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>;</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">   64</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>;</div>
+<div class="line"><a name="l00065"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#ab48e72749fbb8a845cd67609e567bbc6">   65</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d34/a25785.html#ab48e72749fbb8a845cd67609e567bbc6">JPAPolicyStore</a>(EntityManager <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>, <a class="code" href="../../d0/dfc/a32889.html">AuthorizationProvider</a> <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>) {</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;        this.entityManager = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;        this.provider = <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>;</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    }</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160; </div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    @Override</div>
+<div class="line"><a name="l00071"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a62cb186d38d8ac6e588f4c1790b244a2">   71</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d83/a32977.html">Policy</a> <a class="code" href="../../dc/d34/a25785.html#a62cb186d38d8ac6e588f4c1790b244a2">create</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, <a class="code" href="../../d7/dbb/a20765.html">AbstractPolicyRepresentation</a> representation) {</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a> entity = <span class="keyword">new</span> <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>();</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160; </div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <span class="keywordflow">if</span> (representation.<a class="code" href="../../d7/dbb/a20765.html#aa583ec544956cfa4ce19e797f1929340">getId</a>() == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;            entity.<a class="code" href="../../d1/d6c/a25757.html#a60780bf9ea1bf629cb3eb3008f3d303c">setId</a>(<a class="code" href="../../da/da8/a34189.html">KeycloakModelUtils</a>.<a class="code" href="../../da/da8/a34189.html#a23567d4304f75cc051082dcf2d55d836">generateId</a>());</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;            entity.<a class="code" href="../../d1/d6c/a25757.html#a60780bf9ea1bf629cb3eb3008f3d303c">setId</a>(representation.<a class="code" href="../../d7/dbb/a20765.html#aa583ec544956cfa4ce19e797f1929340">getId</a>());</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;        }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;        entity.<a class="code" href="../../d1/d6c/a25757.html#a1b18909bf2dfbda5a7ea3519e528e73b">setType</a>(representation.<a class="code" href="../../d7/dbb/a20765.html#a8d44c609de1f6bbff7845db4fbbfe64e">getType</a>());</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;        entity.<a class="code" href="../../d1/d6c/a25757.html#ad57edd353aa76e04747403c056649484">setName</a>(representation.<a class="code" href="../../d7/dbb/a20765.html#af3691c4363a8c34695b6951e5ef84167">getName</a>());</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;        entity.<a class="code" href="../../d1/d6c/a25757.html#a946caa86b3aa00066fa1c952bd97ffe4">setResourceServer</a>(<a class="code" href="../../d1/d08/a25817.html">ResourceServerAdapter</a>.<a class="code" href="../../d1/d08/a25817.html#ab3927cf4419c53aa6937575f2fac5fe9">toEntity</a>(<a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>, resourceServer));</div>
+<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160; </div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        this.entityManager.persist(entity);</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;        this.entityManager.flush();</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;        <a class="code" href="../../d3/d83/a32977.html">Policy</a> model = <span class="keyword">new</span> <a class="code" href="../../d6/db5/a25809.html">PolicyAdapter</a>(entity, <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>, <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>());</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;        <span class="keywordflow">return</span> model;</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;    }</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160; </div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    @Override</div>
+<div class="line"><a name="l00091"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a63fdff8a835a2022103870cf2462d125">   91</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <span class="keyword">delete</span>(String id) {</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;        <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a> policy = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>.find(<a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class, <span class="keywordtype">id</span>, LockModeType.PESSIMISTIC_WRITE);</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;        <span class="keywordflow">if</span> (policy != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;            this.entityManager.remove(policy);</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;        }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;    }</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160; </div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160; </div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;    @Override</div>
+<div class="line"><a name="l00100"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a4b1f9186ab23ac4f55036a047b0dc83d">  100</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d83/a32977.html">Policy</a> <a class="code" href="../../dc/d34/a25785.html#a4b1f9186ab23ac4f55036a047b0dc83d">findById</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String <span class="keywordtype">id</span>) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;        <span class="keywordflow">if</span> (<span class="keywordtype">id</span> == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;        }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;        <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a> policyEntity = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>.find(<a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160; </div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keywordflow">if</span> (policyEntity == <span class="keyword">null</span> || (resourceServer != <span class="keyword">null</span> &amp;&amp; !policyEntity.<a class="code" href="../../d1/d6c/a25757.html#aebe72491a24f2b4d90fd6316e7e3a4f5">getResourceServer</a>().<a class="code" href="../../db/dec/a25769.html#af128ac1a0441e21f3afef526809fe301">getId</a>().equals(resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>()))) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160; </div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160;        <span class="keywordflow">return</span> <span class="keyword">new</span> <a class="code" href="../../d6/db5/a25809.html">PolicyAdapter</a>(policyEntity, <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>, <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>());</div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    }</div>
+<div class="line"><a name="l00113"></a><span class="lineno">  113</span>&#160; </div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;    @Override</div>
+<div class="line"><a name="l00115"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a65b5ec7a985dac511559caf158b244f9">  115</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../d3/d83/a32977.html">Policy</a> <a class="code" href="../../dc/d34/a25785.html#a65b5ec7a985dac511559caf158b244f9">findByName</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String name) {</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        TypedQuery&lt;PolicyEntity&gt; query = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByName&quot;</span>, <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160; </div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00120"></a><span class="lineno">  120</span>&#160;        query.setParameter(<span class="stringliteral">&quot;name&quot;</span>, name);</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160; </div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160;            <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a> policy = query.getSingleResult();</div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>().<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, policy.<a class="code" href="../../d1/d6c/a25757.html#ad4f1589822fe1fe2edbe9a1c0659c7c8">getId</a>());</div>
+<div class="line"><a name="l00125"></a><span class="lineno">  125</span>&#160;        } <span class="keywordflow">catch</span> (NoResultException ex) {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">null</span>;</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;        }</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;    }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160; </div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160;    @Override</div>
+<div class="line"><a name="l00131"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a3efb596dada26032aa493bb57a45b555">  131</a></span>&#160;    <span class="keyword">public</span> List&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#a3efb596dada26032aa493bb57a45b555">findByResourceServer</a>(<span class="keyword">final</span> <a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer) {</div>
+<div class="line"><a name="l00132"></a><span class="lineno">  132</span>&#160;        TypedQuery&lt;String&gt; query = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByServerId&quot;</span>, String.class);</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160; </div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160; </div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;        List&lt;String&gt; result = query.getResultList();</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;        List&lt;Policy&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00138"></a><span class="lineno">  138</span>&#160;        <span class="keywordflow">for</span> (String <span class="keywordtype">id</span> : result) {</div>
+<div class="line"><a name="l00139"></a><span class="lineno">  139</span>&#160;            <a class="code" href="../../d3/d83/a32977.html">Policy</a> policy = <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>().<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00140"></a><span class="lineno">  140</span>&#160;            <span class="keywordflow">if</span> (Objects.nonNull(policy)) {</div>
+<div class="line"><a name="l00141"></a><span class="lineno">  141</span>&#160;                list.add(policy);</div>
+<div class="line"><a name="l00142"></a><span class="lineno">  142</span>&#160;            }</div>
+<div class="line"><a name="l00143"></a><span class="lineno">  143</span>&#160;        }</div>
+<div class="line"><a name="l00144"></a><span class="lineno">  144</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00145"></a><span class="lineno">  145</span>&#160;    }</div>
+<div class="line"><a name="l00146"></a><span class="lineno">  146</span>&#160; </div>
+<div class="line"><a name="l00147"></a><span class="lineno">  147</span>&#160;    @Override</div>
+<div class="line"><a name="l00148"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a927dc26464f5b22069deffc843f9778c">  148</a></span>&#160;    <span class="keyword">public</span> List&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#a927dc26464f5b22069deffc843f9778c">find</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, Map&lt;<a class="code" href="../../d3/d83/a32977.html">Policy</a>.<a class="code" href="../../d3/d83/a32981.html">FilterOption</a>, String[]&gt; attributes, Integer firstResult, Integer maxResults) {</div>
+<div class="line"><a name="l00149"></a><span class="lineno">  149</span>&#160;        CriteriaBuilder builder = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>.getCriteriaBuilder();</div>
+<div class="line"><a name="l00150"></a><span class="lineno">  150</span>&#160;        CriteriaQuery&lt;String&gt; querybuilder = builder.createQuery(String.class);</div>
+<div class="line"><a name="l00151"></a><span class="lineno">  151</span>&#160;        Root&lt;PolicyEntity&gt; root = querybuilder.from(<a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00152"></a><span class="lineno">  152</span>&#160;        List&lt;Predicate&gt; predicates = <span class="keyword">new</span> ArrayList();</div>
+<div class="line"><a name="l00153"></a><span class="lineno">  153</span>&#160;        querybuilder.select(root.get(<span class="stringliteral">&quot;id&quot;</span>));</div>
+<div class="line"><a name="l00154"></a><span class="lineno">  154</span>&#160; </div>
+<div class="line"><a name="l00155"></a><span class="lineno">  155</span>&#160;        <span class="keywordflow">if</span> (resourceServer != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00156"></a><span class="lineno">  156</span>&#160;            predicates.add(builder.equal(root.get(<span class="stringliteral">&quot;resourceServer&quot;</span>).get(<span class="stringliteral">&quot;id&quot;</span>), resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>()));</div>
+<div class="line"><a name="l00157"></a><span class="lineno">  157</span>&#160;        }</div>
+<div class="line"><a name="l00158"></a><span class="lineno">  158</span>&#160; </div>
+<div class="line"><a name="l00159"></a><span class="lineno">  159</span>&#160;        attributes.forEach((filterOption, value) -&gt; {</div>
+<div class="line"><a name="l00160"></a><span class="lineno">  160</span>&#160;            <span class="keywordflow">switch</span> (filterOption) {</div>
+<div class="line"><a name="l00161"></a><span class="lineno">  161</span>&#160;                <span class="keywordflow">case</span> ID:</div>
+<div class="line"><a name="l00162"></a><span class="lineno">  162</span>&#160;                <span class="keywordflow">case</span> OWNER:</div>
+<div class="line"><a name="l00163"></a><span class="lineno">  163</span>&#160;                    predicates.add(root.get(filterOption.getName()).in(value));</div>
+<div class="line"><a name="l00164"></a><span class="lineno">  164</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00165"></a><span class="lineno">  165</span>&#160;                <span class="keywordflow">case</span> SCOPE_ID:</div>
+<div class="line"><a name="l00166"></a><span class="lineno">  166</span>&#160;                <span class="keywordflow">case</span> RESOURCE_ID:</div>
+<div class="line"><a name="l00167"></a><span class="lineno">  167</span>&#160;                    String[] predicateValues = filterOption.getName().split(<span class="stringliteral">&quot;\\.&quot;</span>);</div>
+<div class="line"><a name="l00168"></a><span class="lineno">  168</span>&#160;                    predicates.add(root.join(predicateValues[0]).get(predicateValues[1]).in(value));</div>
+<div class="line"><a name="l00169"></a><span class="lineno">  169</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00170"></a><span class="lineno">  170</span>&#160;                <span class="keywordflow">case</span> PERMISSION: {</div>
+<div class="line"><a name="l00171"></a><span class="lineno">  171</span>&#160;                    if (Boolean.parseBoolean(value[0])) {</div>
+<div class="line"><a name="l00172"></a><span class="lineno">  172</span>&#160;                        predicates.add(root.get(<span class="stringliteral">&quot;type&quot;</span>).in(<span class="stringliteral">&quot;resource&quot;</span>, <span class="stringliteral">&quot;scope&quot;</span>, <span class="stringliteral">&quot;uma&quot;</span>));</div>
+<div class="line"><a name="l00173"></a><span class="lineno">  173</span>&#160;                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00174"></a><span class="lineno">  174</span>&#160;                        predicates.add(builder.not(root.get(<span class="stringliteral">&quot;type&quot;</span>).in(<span class="stringliteral">&quot;resource&quot;</span>, <span class="stringliteral">&quot;scope&quot;</span>, <span class="stringliteral">&quot;uma&quot;</span>)));</div>
+<div class="line"><a name="l00175"></a><span class="lineno">  175</span>&#160;                    }</div>
+<div class="line"><a name="l00176"></a><span class="lineno">  176</span>&#160;                }</div>
+<div class="line"><a name="l00177"></a><span class="lineno">  177</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00178"></a><span class="lineno">  178</span>&#160;                <span class="keywordflow">case</span> ANY_OWNER:</div>
+<div class="line"><a name="l00179"></a><span class="lineno">  179</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00180"></a><span class="lineno">  180</span>&#160;                <span class="keywordflow">case</span> CONFIG:</div>
+<div class="line"><a name="l00181"></a><span class="lineno">  181</span>&#160;                    <span class="keywordflow">if</span> (value.length != 2) {</div>
+<div class="line"><a name="l00182"></a><span class="lineno">  182</span>&#160;                        throw new IllegalArgumentException(<span class="stringliteral">&quot;Config filter option requires value with two items: [config_name, expected_config_value]&quot;</span>);</div>
+<div class="line"><a name="l00183"></a><span class="lineno">  183</span>&#160;                    }</div>
+<div class="line"><a name="l00184"></a><span class="lineno">  184</span>&#160; </div>
+<div class="line"><a name="l00185"></a><span class="lineno">  185</span>&#160;                    predicates.add(root.joinMap(<span class="stringliteral">&quot;config&quot;</span>).key().in(value[0]));</div>
+<div class="line"><a name="l00186"></a><span class="lineno">  186</span>&#160;                    String escapedConfigValue = value[1].replace(<span class="stringliteral">&quot;\\&quot;</span>, <span class="stringliteral">&quot;\\\\&quot;</span>).replace(<span class="stringliteral">&quot;%&quot;</span>, <span class="stringliteral">&quot;\\%&quot;</span>).replace(<span class="stringliteral">&quot;_&quot;</span>, <span class="stringliteral">&quot;\\_&quot;</span>).replace(<span class="stringliteral">&quot;*&quot;</span>, <span class="stringliteral">&quot;%&quot;</span>);</div>
+<div class="line"><a name="l00187"></a><span class="lineno">  187</span>&#160;                    predicates.add(builder.like(root.joinMap(<span class="stringliteral">&quot;config&quot;</span>).value().as(String.class), <span class="stringliteral">&quot;%&quot;</span> + escapedConfigValue + <span class="stringliteral">&quot;%&quot;</span>, <span class="charliteral">&#39;\\&#39;</span>));</div>
+<div class="line"><a name="l00188"></a><span class="lineno">  188</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00189"></a><span class="lineno">  189</span>&#160;                <span class="keywordflow">case</span> TYPE:</div>
+<div class="line"><a name="l00190"></a><span class="lineno">  190</span>&#160;                <span class="keywordflow">case</span> NAME:</div>
+<div class="line"><a name="l00191"></a><span class="lineno">  191</span>&#160;                    String escapedValue = value[0].toLowerCase().replace(<span class="stringliteral">&quot;\\&quot;</span>, <span class="stringliteral">&quot;\\\\&quot;</span>).replace(<span class="stringliteral">&quot;%&quot;</span>, <span class="stringliteral">&quot;\\%&quot;</span>).replace(<span class="stringliteral">&quot;_&quot;</span>, <span class="stringliteral">&quot;\\_&quot;</span>).replace(<span class="stringliteral">&quot;*&quot;</span>, <span class="stringliteral">&quot;%&quot;</span>);</div>
+<div class="line"><a name="l00192"></a><span class="lineno">  192</span>&#160;                    predicates.add(builder.like(builder.lower(root.get(filterOption.getName())), <span class="stringliteral">&quot;%&quot;</span> + escapedValue + <span class="stringliteral">&quot;%&quot;</span>, <span class="charliteral">&#39;\\&#39;</span>));</div>
+<div class="line"><a name="l00193"></a><span class="lineno">  193</span>&#160;                    <span class="keywordflow">break</span>;</div>
+<div class="line"><a name="l00194"></a><span class="lineno">  194</span>&#160;                <span class="keywordflow">default</span>:</div>
+<div class="line"><a name="l00195"></a><span class="lineno">  195</span>&#160;                    <span class="keywordflow">throw</span> <span class="keyword">new</span> IllegalArgumentException(<span class="stringliteral">&quot;Unsupported filter [&quot;</span> + filterOption + <span class="stringliteral">&quot;]&quot;</span>);</div>
+<div class="line"><a name="l00196"></a><span class="lineno">  196</span>&#160;            }</div>
+<div class="line"><a name="l00197"></a><span class="lineno">  197</span>&#160;        });</div>
+<div class="line"><a name="l00198"></a><span class="lineno">  198</span>&#160; </div>
+<div class="line"><a name="l00199"></a><span class="lineno">  199</span>&#160;        <span class="keywordflow">if</span> (!attributes.containsKey(<a class="code" href="../../d3/d83/a32977.html">Policy</a>.<a class="code" href="../../d3/d83/a32981.html">FilterOption</a>.<a class="code" href="../../d3/d83/a32981.html#a4ea8a768b93411c8913b3957b920eaa4">OWNER</a>) &amp;&amp; !attributes.containsKey(<a class="code" href="../../d3/d83/a32977.html">Policy</a>.<a class="code" href="../../d3/d83/a32981.html">FilterOption</a>.<a class="code" href="../../d3/d83/a32981.html#ac491e745e1e4c461eeb7124b46f8df56">ANY_OWNER</a>)) {</div>
+<div class="line"><a name="l00200"></a><span class="lineno">  200</span>&#160;            predicates.add(builder.isNull(root.get(<span class="stringliteral">&quot;owner&quot;</span>)));</div>
+<div class="line"><a name="l00201"></a><span class="lineno">  201</span>&#160;        }</div>
+<div class="line"><a name="l00202"></a><span class="lineno">  202</span>&#160; </div>
+<div class="line"><a name="l00203"></a><span class="lineno">  203</span>&#160;        querybuilder.where(predicates.toArray(<span class="keyword">new</span> Predicate[predicates.size()])).orderBy(builder.asc(root.get(<span class="stringliteral">&quot;name&quot;</span>)));</div>
+<div class="line"><a name="l00204"></a><span class="lineno">  204</span>&#160; </div>
+<div class="line"><a name="l00205"></a><span class="lineno">  205</span>&#160;        TypedQuery query = <a class="code" href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">entityManager</a>.createQuery(querybuilder);</div>
+<div class="line"><a name="l00206"></a><span class="lineno">  206</span>&#160; </div>
+<div class="line"><a name="l00207"></a><span class="lineno">  207</span>&#160;        List&lt;String&gt; result = paginateQuery(query, firstResult, maxResults).getResultList();</div>
+<div class="line"><a name="l00208"></a><span class="lineno">  208</span>&#160;        List&lt;Policy&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00209"></a><span class="lineno">  209</span>&#160;        <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> policyStore = <a class="code" href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">provider</a>.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>();</div>
+<div class="line"><a name="l00210"></a><span class="lineno">  210</span>&#160;        <span class="keywordflow">for</span> (String <span class="keywordtype">id</span> : result) {</div>
+<div class="line"><a name="l00211"></a><span class="lineno">  211</span>&#160;            <a class="code" href="../../d3/d83/a32977.html">Policy</a> policy = policyStore.<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00212"></a><span class="lineno">  212</span>&#160;            <span class="keywordflow">if</span> (Objects.nonNull(policy)) {</div>
+<div class="line"><a name="l00213"></a><span class="lineno">  213</span>&#160;                list.add(policy);</div>
+<div class="line"><a name="l00214"></a><span class="lineno">  214</span>&#160;            }</div>
+<div class="line"><a name="l00215"></a><span class="lineno">  215</span>&#160;        }</div>
+<div class="line"><a name="l00216"></a><span class="lineno">  216</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00217"></a><span class="lineno">  217</span>&#160;    }</div>
+<div class="line"><a name="l00218"></a><span class="lineno">  218</span>&#160; </div>
+<div class="line"><a name="l00219"></a><span class="lineno">  219</span>&#160;    @Override</div>
+<div class="line"><a name="l00220"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#afa5419229cfc5d3c513d184c3d8dbb5f">  220</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d34/a25785.html#afa5419229cfc5d3c513d184c3d8dbb5f">findByResource</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, <a class="code" href="../../df/d24/a32985.html">Resource</a> resource, Consumer&lt;Policy&gt; consumer) {</div>
+<div class="line"><a name="l00221"></a><span class="lineno">  221</span>&#160;        TypedQuery&lt;PolicyEntity&gt; query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByResource&quot;</span>, <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00222"></a><span class="lineno">  222</span>&#160; </div>
+<div class="line"><a name="l00223"></a><span class="lineno">  223</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00224"></a><span class="lineno">  224</span>&#160;        query.setParameter(<span class="stringliteral">&quot;resourceId&quot;</span>, resource.<a class="code" href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">getId</a>());</div>
+<div class="line"><a name="l00225"></a><span class="lineno">  225</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00226"></a><span class="lineno">  226</span>&#160; </div>
+<div class="line"><a name="l00227"></a><span class="lineno">  227</span>&#160;        <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> storeFactory = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>();</div>
+<div class="line"><a name="l00228"></a><span class="lineno">  228</span>&#160; </div>
+<div class="line"><a name="l00229"></a><span class="lineno">  229</span>&#160;        closing(query.getResultStream()</div>
+<div class="line"><a name="l00230"></a><span class="lineno">  230</span>&#160;                .map(entity -&gt; storeFactory.<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, entity.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>()))</div>
+<div class="line"><a name="l00231"></a><span class="lineno">  231</span>&#160;                .filter(Objects::nonNull))</div>
+<div class="line"><a name="l00232"></a><span class="lineno">  232</span>&#160;                .forEach(consumer::accept);</div>
+<div class="line"><a name="l00233"></a><span class="lineno">  233</span>&#160;    }</div>
+<div class="line"><a name="l00234"></a><span class="lineno">  234</span>&#160; </div>
+<div class="line"><a name="l00235"></a><span class="lineno">  235</span>&#160;    @Override</div>
+<div class="line"><a name="l00236"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a0c2c9068fb1ba56c9fcf32eb8a126974">  236</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d34/a25785.html#a0c2c9068fb1ba56c9fcf32eb8a126974">findByResourceType</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String resourceType, Consumer&lt;Policy&gt; consumer) {</div>
+<div class="line"><a name="l00237"></a><span class="lineno">  237</span>&#160;        TypedQuery&lt;PolicyEntity&gt; query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByResourceType&quot;</span>, <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00238"></a><span class="lineno">  238</span>&#160; </div>
+<div class="line"><a name="l00239"></a><span class="lineno">  239</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00240"></a><span class="lineno">  240</span>&#160;        query.setParameter(<span class="stringliteral">&quot;type&quot;</span>, resourceType);</div>
+<div class="line"><a name="l00241"></a><span class="lineno">  241</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00242"></a><span class="lineno">  242</span>&#160; </div>
+<div class="line"><a name="l00243"></a><span class="lineno">  243</span>&#160;        closing(query.getResultStream()</div>
+<div class="line"><a name="l00244"></a><span class="lineno">  244</span>&#160;                .map(id -&gt; <span class="keyword">new</span> <a class="code" href="../../d6/db5/a25809.html">PolicyAdapter</a>(<span class="keywordtype">id</span>, entityManager, provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>()))</div>
+<div class="line"><a name="l00245"></a><span class="lineno">  245</span>&#160;                .filter(Objects::nonNull))</div>
+<div class="line"><a name="l00246"></a><span class="lineno">  246</span>&#160;                .forEach(consumer::accept);</div>
+<div class="line"><a name="l00247"></a><span class="lineno">  247</span>&#160;    }</div>
+<div class="line"><a name="l00248"></a><span class="lineno">  248</span>&#160; </div>
+<div class="line"><a name="l00249"></a><span class="lineno">  249</span>&#160;    @Override</div>
+<div class="line"><a name="l00250"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a9fe338443fd862e04bb44f92ba6214fd">  250</a></span>&#160;    <span class="keyword">public</span> List&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#a9fe338443fd862e04bb44f92ba6214fd">findByScopes</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, List&lt;Scope&gt; scopes) {</div>
+<div class="line"><a name="l00251"></a><span class="lineno">  251</span>&#160;        <span class="keywordflow">if</span> (scopes==<span class="keyword">null</span> || scopes.isEmpty()) {</div>
+<div class="line"><a name="l00252"></a><span class="lineno">  252</span>&#160;            <span class="keywordflow">return</span> Collections.emptyList();</div>
+<div class="line"><a name="l00253"></a><span class="lineno">  253</span>&#160;        }</div>
+<div class="line"><a name="l00254"></a><span class="lineno">  254</span>&#160; </div>
+<div class="line"><a name="l00255"></a><span class="lineno">  255</span>&#160;        <span class="comment">// Use separate subquery to handle DB2 and MSSSQL</span></div>
+<div class="line"><a name="l00256"></a><span class="lineno">  256</span>&#160;        TypedQuery&lt;PolicyEntity&gt; query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByScope&quot;</span>, <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00257"></a><span class="lineno">  257</span>&#160; </div>
+<div class="line"><a name="l00258"></a><span class="lineno">  258</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00259"></a><span class="lineno">  259</span>&#160;        query.setParameter(<span class="stringliteral">&quot;scopeIds&quot;</span>, scopes.stream().map(<a class="code" href="../../d2/d08/a33001.html#ae003931ae258c0bacafb619f834fb890">Scope::getId</a>).collect(Collectors.toSet()));</div>
+<div class="line"><a name="l00260"></a><span class="lineno">  260</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00261"></a><span class="lineno">  261</span>&#160; </div>
+<div class="line"><a name="l00262"></a><span class="lineno">  262</span>&#160;        List&lt;Policy&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00263"></a><span class="lineno">  263</span>&#160;        <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> storeFactory = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>();</div>
+<div class="line"><a name="l00264"></a><span class="lineno">  264</span>&#160; </div>
+<div class="line"><a name="l00265"></a><span class="lineno">  265</span>&#160;        <span class="keywordflow">for</span> (<a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a> entity : query.getResultList()) {</div>
+<div class="line"><a name="l00266"></a><span class="lineno">  266</span>&#160;            list.add(storeFactory.<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, entity.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>()));</div>
+<div class="line"><a name="l00267"></a><span class="lineno">  267</span>&#160;        }</div>
+<div class="line"><a name="l00268"></a><span class="lineno">  268</span>&#160; </div>
+<div class="line"><a name="l00269"></a><span class="lineno">  269</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00270"></a><span class="lineno">  270</span>&#160;    }</div>
+<div class="line"><a name="l00271"></a><span class="lineno">  271</span>&#160; </div>
+<div class="line"><a name="l00272"></a><span class="lineno">  272</span>&#160;    @Override</div>
+<div class="line"><a name="l00273"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a097f3d76a6aa270e6c368993950dc408">  273</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d34/a25785.html#a097f3d76a6aa270e6c368993950dc408">findByScopes</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, <a class="code" href="../../df/d24/a32985.html">Resource</a> resource, List&lt;Scope&gt; scopes, Consumer&lt;Policy&gt; consumer) {</div>
+<div class="line"><a name="l00274"></a><span class="lineno">  274</span>&#160;        <span class="comment">// Use separate subquery to handle DB2 and MSSSQL</span></div>
+<div class="line"><a name="l00275"></a><span class="lineno">  275</span>&#160;        TypedQuery&lt;PolicyEntity&gt; query;</div>
+<div class="line"><a name="l00276"></a><span class="lineno">  276</span>&#160; </div>
+<div class="line"><a name="l00277"></a><span class="lineno">  277</span>&#160;        <span class="keywordflow">if</span> (resource == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00278"></a><span class="lineno">  278</span>&#160;            query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByNullResourceScope&quot;</span>, <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00279"></a><span class="lineno">  279</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00280"></a><span class="lineno">  280</span>&#160;            query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByResourceScope&quot;</span>, <a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00281"></a><span class="lineno">  281</span>&#160;            query.setParameter(<span class="stringliteral">&quot;resourceId&quot;</span>, resource.<a class="code" href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">getId</a>());</div>
+<div class="line"><a name="l00282"></a><span class="lineno">  282</span>&#160;        }</div>
+<div class="line"><a name="l00283"></a><span class="lineno">  283</span>&#160; </div>
+<div class="line"><a name="l00284"></a><span class="lineno">  284</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00285"></a><span class="lineno">  285</span>&#160;        query.setParameter(<span class="stringliteral">&quot;scopeIds&quot;</span>, scopes.stream().map(<a class="code" href="../../d2/d08/a33001.html#ae003931ae258c0bacafb619f834fb890">Scope::getId</a>).collect(Collectors.toSet()));</div>
+<div class="line"><a name="l00286"></a><span class="lineno">  286</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00287"></a><span class="lineno">  287</span>&#160; </div>
+<div class="line"><a name="l00288"></a><span class="lineno">  288</span>&#160;        <a class="code" href="../../d8/d71/a33121.html">StoreFactory</a> storeFactory = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>();</div>
+<div class="line"><a name="l00289"></a><span class="lineno">  289</span>&#160; </div>
+<div class="line"><a name="l00290"></a><span class="lineno">  290</span>&#160;        closing(query.getResultStream()</div>
+<div class="line"><a name="l00291"></a><span class="lineno">  291</span>&#160;                .map(id -&gt; <span class="keyword">new</span> <a class="code" href="../../d6/db5/a25809.html">PolicyAdapter</a>(<span class="keywordtype">id</span>, entityManager, storeFactory))</div>
+<div class="line"><a name="l00292"></a><span class="lineno">  292</span>&#160;                .filter(Objects::nonNull))</div>
+<div class="line"><a name="l00293"></a><span class="lineno">  293</span>&#160;                .forEach(consumer::accept);</div>
+<div class="line"><a name="l00294"></a><span class="lineno">  294</span>&#160;    }</div>
+<div class="line"><a name="l00295"></a><span class="lineno">  295</span>&#160; </div>
+<div class="line"><a name="l00296"></a><span class="lineno">  296</span>&#160;    @Override</div>
+<div class="line"><a name="l00297"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#afbdc3de3f17841ac3b2d0a459406e555">  297</a></span>&#160;    <span class="keyword">public</span> List&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#afbdc3de3f17841ac3b2d0a459406e555">findByType</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String type) {</div>
+<div class="line"><a name="l00298"></a><span class="lineno">  298</span>&#160;        TypedQuery&lt;String&gt; query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByType&quot;</span>, String.class);</div>
+<div class="line"><a name="l00299"></a><span class="lineno">  299</span>&#160; </div>
+<div class="line"><a name="l00300"></a><span class="lineno">  300</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00301"></a><span class="lineno">  301</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00302"></a><span class="lineno">  302</span>&#160;        query.setParameter(<span class="stringliteral">&quot;type&quot;</span>, type);</div>
+<div class="line"><a name="l00303"></a><span class="lineno">  303</span>&#160; </div>
+<div class="line"><a name="l00304"></a><span class="lineno">  304</span>&#160;        List&lt;String&gt; result = query.getResultList();</div>
+<div class="line"><a name="l00305"></a><span class="lineno">  305</span>&#160;        List&lt;Policy&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00306"></a><span class="lineno">  306</span>&#160;        <span class="keywordflow">for</span> (String <span class="keywordtype">id</span> : result) {</div>
+<div class="line"><a name="l00307"></a><span class="lineno">  307</span>&#160;            <a class="code" href="../../d3/d83/a32977.html">Policy</a> policy = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>().<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00308"></a><span class="lineno">  308</span>&#160;            <span class="keywordflow">if</span> (Objects.nonNull(policy)) {</div>
+<div class="line"><a name="l00309"></a><span class="lineno">  309</span>&#160;                list.add(policy);</div>
+<div class="line"><a name="l00310"></a><span class="lineno">  310</span>&#160;            }</div>
+<div class="line"><a name="l00311"></a><span class="lineno">  311</span>&#160;        }</div>
+<div class="line"><a name="l00312"></a><span class="lineno">  312</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00313"></a><span class="lineno">  313</span>&#160;    }</div>
+<div class="line"><a name="l00314"></a><span class="lineno">  314</span>&#160; </div>
+<div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;    @Override</div>
+<div class="line"><a name="l00316"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a59d7431c99091521e21c12fd816c1002">  316</a></span>&#160;    <span class="keyword">public</span> List&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#a59d7431c99091521e21c12fd816c1002">findDependentPolicies</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String policyId) {</div>
+<div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;        TypedQuery&lt;String&gt; query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findPolicyIdByDependentPolices&quot;</span>, String.class);</div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160; </div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;        query.setFlushMode(FlushModeType.COMMIT);</div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;        query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;        query.setParameter(<span class="stringliteral">&quot;policyId&quot;</span>, policyId);</div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160; </div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;        List&lt;String&gt; result = query.getResultList();</div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;        List&lt;Policy&gt; list = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;        <span class="keywordflow">for</span> (String <span class="keywordtype">id</span> : result) {</div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;            <a class="code" href="../../d3/d83/a32977.html">Policy</a> policy = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>().<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>);</div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;            <span class="keywordflow">if</span> (Objects.nonNull(policy)) {</div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;                list.add(policy);</div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;            }</div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;        }</div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;        <span class="keywordflow">return</span> list;</div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;    }</div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160; </div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;    @Override</div>
+<div class="line"><a name="l00335"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a9fe45513bb980982b73aa10694b551a3">  335</a></span>&#160;    <span class="keyword">public</span> Stream&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#a9fe45513bb980982b73aa10694b551a3">findDependentPolicies</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String resourceType, String groupResourceType, String associatedPolicyType, String configKey, String configValue) {</div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;        <span class="keywordflow">return</span> findDependentPolicies(resourceServer, resourceType, groupResourceType, associatedPolicyType, configKey, List.of(configValue));</div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;    }</div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160; </div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;    @Override</div>
+<div class="line"><a name="l00340"></a><span class="lineno"><a class="line" href="../../dc/d34/a25785.html#a02de27fb4ec3255f6284080912fa2c6e">  340</a></span>&#160;    <span class="keyword">public</span> Stream&lt;Policy&gt; <a class="code" href="../../dc/d34/a25785.html#a02de27fb4ec3255f6284080912fa2c6e">findDependentPolicies</a>(<a class="code" href="../../d1/d51/a32993.html">ResourceServer</a> resourceServer, String resourceType, String groupResourceType, String associatedPolicyType, String configKey, List&lt;String&gt; configValues) {</div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;        String dbProductName = entityManager.unwrap(Session.class).doReturningWork(connection -&gt; connection.getMetaData().getDatabaseProductName());</div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160; </div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;        <span class="keywordflow">if</span> (dbProductName.equals(<span class="stringliteral">&quot;Oracle&quot;</span>)) {</div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;            TypedQuery&lt;String&gt; query;</div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160; </div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;            <span class="keywordflow">if</span> (configKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;                query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findDependentPolicyByResourceType&quot;</span>, String.class);</div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;                query = entityManager.createNamedQuery(<span class="stringliteral">&quot;findDependentPolicyByResourceTypeAndConfig&quot;</span>, String.class);</div>
+<div class="line"><a name="l00350"></a><span class="lineno">  350</span>&#160;            }</div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160; </div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;            query.setParameter(<span class="stringliteral">&quot;serverId&quot;</span>, resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>());</div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160;            query.setParameter(<span class="stringliteral">&quot;resourceType&quot;</span>, resourceType);</div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;            query.setParameter(<span class="stringliteral">&quot;associatedPolicyType&quot;</span>, associatedPolicyType);</div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160; </div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;            <span class="keywordflow">if</span> (<a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#a3a2d2e22c270f80e67ab6a7aa04a7f5d">GROUPS</a>.<a class="code" href="../../d6/dfe/a20905.html#a8a31e3615adf9e734ea183db61148b68">getType</a>().equals(groupResourceType)) {</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;                query.setParameter(<span class="stringliteral">&quot;scopeName&quot;</span>, <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af56686eafbe40795bb5e56dbcaf3f33b">VIEW_MEMBERS</a>);</div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;                query.setParameter(<span class="stringliteral">&quot;scopeName&quot;</span>, <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#ae5ea40698529381af1e5814a9f1e831b">VIEW</a>);</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;            }</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160; </div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;            <span class="keywordflow">if</span> (configKey == <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160;                <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> policyStore = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>();</div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;                <span class="keywordflow">return</span> query.getResultStream().map((<span class="keywordtype">id</span>) -&gt; policyStore.<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>)).filter(Objects::nonNull);</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160;            } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160;                Stream&lt;Policy&gt; result = Stream.empty();</div>
+<div class="line"><a name="l00367"></a><span class="lineno">  367</span>&#160; </div>
+<div class="line"><a name="l00368"></a><span class="lineno">  368</span>&#160;                <span class="keywordflow">for</span> (String value : configValues) {</div>
+<div class="line"><a name="l00369"></a><span class="lineno">  369</span>&#160;                    query.setParameter(<span class="stringliteral">&quot;configKey&quot;</span>, configKey);</div>
+<div class="line"><a name="l00370"></a><span class="lineno">  370</span>&#160;                    query.setParameter(<span class="stringliteral">&quot;configValue&quot;</span>, <span class="stringliteral">&quot;%&quot;</span> + value + <span class="stringliteral">&quot;%&quot;</span>);</div>
+<div class="line"><a name="l00371"></a><span class="lineno">  371</span>&#160; </div>
+<div class="line"><a name="l00372"></a><span class="lineno">  372</span>&#160;                    <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> policyStore = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>();</div>
+<div class="line"><a name="l00373"></a><span class="lineno">  373</span>&#160; </div>
+<div class="line"><a name="l00374"></a><span class="lineno">  374</span>&#160;                    result = Stream.concat(result, query.getResultStream().map((<span class="keywordtype">id</span>) -&gt; policyStore.<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>)).filter(Objects::nonNull));</div>
+<div class="line"><a name="l00375"></a><span class="lineno">  375</span>&#160;                }</div>
+<div class="line"><a name="l00376"></a><span class="lineno">  376</span>&#160; </div>
+<div class="line"><a name="l00377"></a><span class="lineno">  377</span>&#160;                <span class="keywordflow">return</span> result;</div>
+<div class="line"><a name="l00378"></a><span class="lineno">  378</span>&#160;            }</div>
+<div class="line"><a name="l00379"></a><span class="lineno">  379</span>&#160;        }</div>
+<div class="line"><a name="l00380"></a><span class="lineno">  380</span>&#160; </div>
+<div class="line"><a name="l00381"></a><span class="lineno">  381</span>&#160;        CriteriaBuilder cb = entityManager.getCriteriaBuilder();</div>
+<div class="line"><a name="l00382"></a><span class="lineno">  382</span>&#160;        CriteriaQuery&lt;String&gt; query = cb.createQuery(String.class);</div>
+<div class="line"><a name="l00383"></a><span class="lineno">  383</span>&#160;        Root&lt;PolicyEntity&gt; from = query.from(<a class="code" href="../../d1/d6c/a25757.html">PolicyEntity</a>.class);</div>
+<div class="line"><a name="l00384"></a><span class="lineno">  384</span>&#160; </div>
+<div class="line"><a name="l00385"></a><span class="lineno">  385</span>&#160;        query.select(from.get(<span class="stringliteral">&quot;id&quot;</span>));</div>
+<div class="line"><a name="l00386"></a><span class="lineno">  386</span>&#160; </div>
+<div class="line"><a name="l00387"></a><span class="lineno">  387</span>&#160;        Join&lt;Object, Object&gt; scope = from.join(<span class="stringliteral">&quot;scopes&quot;</span>);</div>
+<div class="line"><a name="l00388"></a><span class="lineno">  388</span>&#160;        MapJoin&lt;Object, Object, Object&gt; <a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a> = from.joinMap(<span class="stringliteral">&quot;config&quot;</span>);</div>
+<div class="line"><a name="l00389"></a><span class="lineno">  389</span>&#160;        Join&lt;Object, Object&gt; associatedPolicy = from.join(<span class="stringliteral">&quot;associatedPolicies&quot;</span>);</div>
+<div class="line"><a name="l00390"></a><span class="lineno">  390</span>&#160; </div>
+<div class="line"><a name="l00391"></a><span class="lineno">  391</span>&#160;        List&lt;Predicate&gt; predicates = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00392"></a><span class="lineno">  392</span>&#160; </div>
+<div class="line"><a name="l00393"></a><span class="lineno">  393</span>&#160;        predicates.add(cb.equal(from.get(<span class="stringliteral">&quot;resourceServer&quot;</span>).get(<span class="stringliteral">&quot;id&quot;</span>), resourceServer.<a class="code" href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">getId</a>()));</div>
+<div class="line"><a name="l00394"></a><span class="lineno">  394</span>&#160; </div>
+<div class="line"><a name="l00395"></a><span class="lineno">  395</span>&#160;        <span class="keywordflow">if</span> (<a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#a3a2d2e22c270f80e67ab6a7aa04a7f5d">GROUPS</a>.<a class="code" href="../../d6/dfe/a20905.html#a8a31e3615adf9e734ea183db61148b68">getType</a>().equals(groupResourceType)) {</div>
+<div class="line"><a name="l00396"></a><span class="lineno">  396</span>&#160;            predicates.add(cb.equal(scope.get(<span class="stringliteral">&quot;name&quot;</span>), <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#af56686eafbe40795bb5e56dbcaf3f33b">VIEW_MEMBERS</a>));</div>
+<div class="line"><a name="l00397"></a><span class="lineno">  397</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00398"></a><span class="lineno">  398</span>&#160;            predicates.add(cb.equal(scope.get(<span class="stringliteral">&quot;name&quot;</span>), <a class="code" href="../../da/da3/a32909.html">AdminPermissionsSchema</a>.<a class="code" href="../../da/da3/a32909.html#ae5ea40698529381af1e5814a9f1e831b">VIEW</a>));</div>
+<div class="line"><a name="l00399"></a><span class="lineno">  399</span>&#160;        }</div>
+<div class="line"><a name="l00400"></a><span class="lineno">  400</span>&#160; </div>
+<div class="line"><a name="l00401"></a><span class="lineno">  401</span>&#160;        predicates.add(cb.equal(associatedPolicy.get(<span class="stringliteral">&quot;type&quot;</span>), associatedPolicyType));</div>
+<div class="line"><a name="l00402"></a><span class="lineno">  402</span>&#160;        predicates.add(cb.equal(<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.key(), <span class="stringliteral">&quot;defaultResourceType&quot;</span>));</div>
+<div class="line"><a name="l00403"></a><span class="lineno">  403</span>&#160;        predicates.add(cb.equal(<a class="code" href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a>.value(), resourceType));</div>
+<div class="line"><a name="l00404"></a><span class="lineno">  404</span>&#160; </div>
+<div class="line"><a name="l00405"></a><span class="lineno">  405</span>&#160;        <span class="keywordflow">if</span> (configKey != <span class="keyword">null</span>) {</div>
+<div class="line"><a name="l00406"></a><span class="lineno">  406</span>&#160;            MapJoin&lt;Object, Object, Object&gt; associatedPolicyConfig = associatedPolicy.joinMap(<span class="stringliteral">&quot;config&quot;</span>);</div>
+<div class="line"><a name="l00407"></a><span class="lineno">  407</span>&#160;            List&lt;Predicate&gt; configValuePredicates = <span class="keyword">new</span> LinkedList&lt;&gt;();</div>
+<div class="line"><a name="l00408"></a><span class="lineno">  408</span>&#160; </div>
+<div class="line"><a name="l00409"></a><span class="lineno">  409</span>&#160;            predicates.add(cb.equal(associatedPolicyConfig.key(), configKey));</div>
+<div class="line"><a name="l00410"></a><span class="lineno">  410</span>&#160; </div>
+<div class="line"><a name="l00411"></a><span class="lineno">  411</span>&#160;            <span class="keywordflow">for</span> (String value : configValues) {</div>
+<div class="line"><a name="l00412"></a><span class="lineno">  412</span>&#160;                String escapedValue = value.replace(<span class="stringliteral">&quot;\\&quot;</span>, <span class="stringliteral">&quot;\\\\&quot;</span>).replace(<span class="stringliteral">&quot;%&quot;</span>, <span class="stringliteral">&quot;\\%&quot;</span>).replace(<span class="stringliteral">&quot;_&quot;</span>, <span class="stringliteral">&quot;\\_&quot;</span>).replace(<span class="stringliteral">&quot;*&quot;</span>, <span class="stringliteral">&quot;%&quot;</span>);</div>
+<div class="line"><a name="l00413"></a><span class="lineno">  413</span>&#160;                configValuePredicates.add(cb.like(associatedPolicyConfig.value().as(String.class), <span class="stringliteral">&quot;%&quot;</span> + escapedValue + <span class="stringliteral">&quot;%&quot;</span>, <span class="charliteral">&#39;\\&#39;</span>));</div>
+<div class="line"><a name="l00414"></a><span class="lineno">  414</span>&#160;            }</div>
+<div class="line"><a name="l00415"></a><span class="lineno">  415</span>&#160; </div>
+<div class="line"><a name="l00416"></a><span class="lineno">  416</span>&#160;            predicates.add(cb.or(configValuePredicates.toArray(<span class="keyword">new</span> Predicate[0])));</div>
+<div class="line"><a name="l00417"></a><span class="lineno">  417</span>&#160;        }</div>
+<div class="line"><a name="l00418"></a><span class="lineno">  418</span>&#160; </div>
+<div class="line"><a name="l00419"></a><span class="lineno">  419</span>&#160;        query.where(predicates.toArray(<span class="keyword">new</span> Predicate[0]));</div>
+<div class="line"><a name="l00420"></a><span class="lineno">  420</span>&#160; </div>
+<div class="line"><a name="l00421"></a><span class="lineno">  421</span>&#160;        <a class="code" href="../../d5/d69/a33105.html">PolicyStore</a> policyStore = provider.<a class="code" href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">getStoreFactory</a>().<a class="code" href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">getPolicyStore</a>();</div>
+<div class="line"><a name="l00422"></a><span class="lineno">  422</span>&#160; </div>
+<div class="line"><a name="l00423"></a><span class="lineno">  423</span>&#160;        <span class="keywordflow">return</span> entityManager.createQuery(query).getResultStream().map((<span class="keywordtype">id</span>) -&gt; policyStore.<a class="code" href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">findById</a>(resourceServer, <span class="keywordtype">id</span>)).filter(Objects::nonNull);</div>
+<div class="line"><a name="l00424"></a><span class="lineno">  424</span>&#160;    }</div>
+<div class="line"><a name="l00425"></a><span class="lineno">  425</span>&#160;}</div>
+<div class="ttc" id="aa02147_html_abc1450c513a5f1ebfbd5588a9f325ace"><div class="ttname"><a href="../../d3/d28/a02147.html#abc1450c513a5f1ebfbd5588a9f325ace">config</a></div><div class="ttdeci">final ReceivingServiceConfig config</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d28/a02147_source.html#l00040">ReceivingServiceConfigBuilder.java:40</a></div></div>
+<div class="ttc" id="aa20765_html"><div class="ttname"><a href="../../d7/dbb/a20765.html">org.keycloak.representations.idm.authorization.AbstractPolicyRepresentation</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db3/a01064_source.html#l00029">AbstractPolicyRepresentation.java:29</a></div></div>
+<div class="ttc" id="aa20765_html_a8d44c609de1f6bbff7845db4fbbfe64e"><div class="ttname"><a href="../../d7/dbb/a20765.html#a8d44c609de1f6bbff7845db4fbbfe64e">org.keycloak.representations.idm.authorization.AbstractPolicyRepresentation.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db3/a01064_source.html#l00057">AbstractPolicyRepresentation.java:57</a></div></div>
+<div class="ttc" id="aa20765_html_aa583ec544956cfa4ce19e797f1929340"><div class="ttname"><a href="../../d7/dbb/a20765.html#aa583ec544956cfa4ce19e797f1929340">org.keycloak.representations.idm.authorization.AbstractPolicyRepresentation.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db3/a01064_source.html#l00049">AbstractPolicyRepresentation.java:49</a></div></div>
+<div class="ttc" id="aa20765_html_af3691c4363a8c34695b6951e5ef84167"><div class="ttname"><a href="../../d7/dbb/a20765.html#af3691c4363a8c34695b6951e5ef84167">org.keycloak.representations.idm.authorization.AbstractPolicyRepresentation.getName</a></div><div class="ttdeci">String getName()</div><div class="ttdef"><b>Definition:</b> <a href="../../d9/db3/a01064_source.html#l00081">AbstractPolicyRepresentation.java:81</a></div></div>
+<div class="ttc" id="aa20905_html_a8a31e3615adf9e734ea183db61148b68"><div class="ttname"><a href="../../d6/dfe/a20905.html#a8a31e3615adf9e734ea183db61148b68">org.keycloak.representations.idm.authorization.ResourceType.getType</a></div><div class="ttdeci">String getType()</div><div class="ttdef"><b>Definition:</b> <a href="../../d7/dfb/a68726_source.html#l00049">ResourceType.java:49</a></div></div>
+<div class="ttc" id="aa25757_html"><div class="ttname"><a href="../../d1/d6c/a25757.html">org.keycloak.authorization.jpa.entities.PolicyEntity</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00076">PolicyEntity.java:76</a></div></div>
+<div class="ttc" id="aa25757_html_a1b18909bf2dfbda5a7ea3519e528e73b"><div class="ttname"><a href="../../d1/d6c/a25757.html#a1b18909bf2dfbda5a7ea3519e528e73b">org.keycloak.authorization.jpa.entities.PolicyEntity.setType</a></div><div class="ttdeci">void setType(String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00139">PolicyEntity.java:139</a></div></div>
+<div class="ttc" id="aa25757_html_a60780bf9ea1bf629cb3eb3008f3d303c"><div class="ttname"><a href="../../d1/d6c/a25757.html#a60780bf9ea1bf629cb3eb3008f3d303c">org.keycloak.authorization.jpa.entities.PolicyEntity.setId</a></div><div class="ttdeci">void setId(String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00131">PolicyEntity.java:131</a></div></div>
+<div class="ttc" id="aa25757_html_a946caa86b3aa00066fa1c952bd97ffe4"><div class="ttname"><a href="../../d1/d6c/a25757.html#a946caa86b3aa00066fa1c952bd97ffe4">org.keycloak.authorization.jpa.entities.PolicyEntity.setResourceServer</a></div><div class="ttdeci">void setResourceServer(ResourceServerEntity resourceServer)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00190">PolicyEntity.java:190</a></div></div>
+<div class="ttc" id="aa25757_html_ad4f1589822fe1fe2edbe9a1c0659c7c8"><div class="ttname"><a href="../../d1/d6c/a25757.html#ad4f1589822fe1fe2edbe9a1c0659c7c8">org.keycloak.authorization.jpa.entities.PolicyEntity.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00127">PolicyEntity.java:127</a></div></div>
+<div class="ttc" id="aa25757_html_ad57edd353aa76e04747403c056649484"><div class="ttname"><a href="../../d1/d6c/a25757.html#ad57edd353aa76e04747403c056649484">org.keycloak.authorization.jpa.entities.PolicyEntity.setName</a></div><div class="ttdeci">void setName(String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00174">PolicyEntity.java:174</a></div></div>
+<div class="ttc" id="aa25757_html_aebe72491a24f2b4d90fd6316e7e3a4f5"><div class="ttname"><a href="../../d1/d6c/a25757.html#aebe72491a24f2b4d90fd6316e7e3a4f5">org.keycloak.authorization.jpa.entities.PolicyEntity.getResourceServer</a></div><div class="ttdeci">ResourceServerEntity getResourceServer()</div><div class="ttdef"><b>Definition:</b> <a href="../../d1/d7a/a04262_source.html#l00186">PolicyEntity.java:186</a></div></div>
+<div class="ttc" id="aa25769_html_af128ac1a0441e21f3afef526809fe301"><div class="ttname"><a href="../../db/dec/a25769.html#af128ac1a0441e21f3afef526809fe301">org.keycloak.authorization.jpa.entities.ResourceServerEntity.getId</a></div><div class="ttdeci">String getId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d6/d4e/a04271_source.html#l00049">ResourceServerEntity.java:49</a></div></div>
+<div class="ttc" id="aa25785_html"><div class="ttname"><a href="../../dc/d34/a25785.html">org.keycloak.authorization.jpa.store.JPAPolicyStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00061">JPAPolicyStore.java:61</a></div></div>
+<div class="ttc" id="aa25785_html_a02de27fb4ec3255f6284080912fa2c6e"><div class="ttname"><a href="../../dc/d34/a25785.html#a02de27fb4ec3255f6284080912fa2c6e">org.keycloak.authorization.jpa.store.JPAPolicyStore.findDependentPolicies</a></div><div class="ttdeci">Stream&lt; Policy &gt; findDependentPolicies(ResourceServer resourceServer, String resourceType, String groupResourceType, String associatedPolicyType, String configKey, List&lt; String &gt; configValues)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00340">JPAPolicyStore.java:340</a></div></div>
+<div class="ttc" id="aa25785_html_a097f3d76a6aa270e6c368993950dc408"><div class="ttname"><a href="../../dc/d34/a25785.html#a097f3d76a6aa270e6c368993950dc408">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByScopes</a></div><div class="ttdeci">void findByScopes(ResourceServer resourceServer, Resource resource, List&lt; Scope &gt; scopes, Consumer&lt; Policy &gt; consumer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00273">JPAPolicyStore.java:273</a></div></div>
+<div class="ttc" id="aa25785_html_a0c2c9068fb1ba56c9fcf32eb8a126974"><div class="ttname"><a href="../../dc/d34/a25785.html#a0c2c9068fb1ba56c9fcf32eb8a126974">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByResourceType</a></div><div class="ttdeci">void findByResourceType(ResourceServer resourceServer, String resourceType, Consumer&lt; Policy &gt; consumer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00236">JPAPolicyStore.java:236</a></div></div>
+<div class="ttc" id="aa25785_html_a3654b6fe303aa2c3ac40bd131ba173d4"><div class="ttname"><a href="../../dc/d34/a25785.html#a3654b6fe303aa2c3ac40bd131ba173d4">org.keycloak.authorization.jpa.store.JPAPolicyStore.provider</a></div><div class="ttdeci">final AuthorizationProvider provider</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00064">JPAPolicyStore.java:64</a></div></div>
+<div class="ttc" id="aa25785_html_a3efb596dada26032aa493bb57a45b555"><div class="ttname"><a href="../../dc/d34/a25785.html#a3efb596dada26032aa493bb57a45b555">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByResourceServer</a></div><div class="ttdeci">List&lt; Policy &gt; findByResourceServer(final ResourceServer resourceServer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00131">JPAPolicyStore.java:131</a></div></div>
+<div class="ttc" id="aa25785_html_a4b1f9186ab23ac4f55036a047b0dc83d"><div class="ttname"><a href="../../dc/d34/a25785.html#a4b1f9186ab23ac4f55036a047b0dc83d">org.keycloak.authorization.jpa.store.JPAPolicyStore.findById</a></div><div class="ttdeci">Policy findById(ResourceServer resourceServer, String id)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00100">JPAPolicyStore.java:100</a></div></div>
+<div class="ttc" id="aa25785_html_a59d7431c99091521e21c12fd816c1002"><div class="ttname"><a href="../../dc/d34/a25785.html#a59d7431c99091521e21c12fd816c1002">org.keycloak.authorization.jpa.store.JPAPolicyStore.findDependentPolicies</a></div><div class="ttdeci">List&lt; Policy &gt; findDependentPolicies(ResourceServer resourceServer, String policyId)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00316">JPAPolicyStore.java:316</a></div></div>
+<div class="ttc" id="aa25785_html_a62cb186d38d8ac6e588f4c1790b244a2"><div class="ttname"><a href="../../dc/d34/a25785.html#a62cb186d38d8ac6e588f4c1790b244a2">org.keycloak.authorization.jpa.store.JPAPolicyStore.create</a></div><div class="ttdeci">Policy create(ResourceServer resourceServer, AbstractPolicyRepresentation representation)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00071">JPAPolicyStore.java:71</a></div></div>
+<div class="ttc" id="aa25785_html_a65b5ec7a985dac511559caf158b244f9"><div class="ttname"><a href="../../dc/d34/a25785.html#a65b5ec7a985dac511559caf158b244f9">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByName</a></div><div class="ttdeci">Policy findByName(ResourceServer resourceServer, String name)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00115">JPAPolicyStore.java:115</a></div></div>
+<div class="ttc" id="aa25785_html_a927dc26464f5b22069deffc843f9778c"><div class="ttname"><a href="../../dc/d34/a25785.html#a927dc26464f5b22069deffc843f9778c">org.keycloak.authorization.jpa.store.JPAPolicyStore.find</a></div><div class="ttdeci">List&lt; Policy &gt; find(ResourceServer resourceServer, Map&lt; Policy.FilterOption, String[]&gt; attributes, Integer firstResult, Integer maxResults)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00148">JPAPolicyStore.java:148</a></div></div>
+<div class="ttc" id="aa25785_html_a9fe338443fd862e04bb44f92ba6214fd"><div class="ttname"><a href="../../dc/d34/a25785.html#a9fe338443fd862e04bb44f92ba6214fd">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByScopes</a></div><div class="ttdeci">List&lt; Policy &gt; findByScopes(ResourceServer resourceServer, List&lt; Scope &gt; scopes)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00250">JPAPolicyStore.java:250</a></div></div>
+<div class="ttc" id="aa25785_html_a9fe45513bb980982b73aa10694b551a3"><div class="ttname"><a href="../../dc/d34/a25785.html#a9fe45513bb980982b73aa10694b551a3">org.keycloak.authorization.jpa.store.JPAPolicyStore.findDependentPolicies</a></div><div class="ttdeci">Stream&lt; Policy &gt; findDependentPolicies(ResourceServer resourceServer, String resourceType, String groupResourceType, String associatedPolicyType, String configKey, String configValue)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00335">JPAPolicyStore.java:335</a></div></div>
+<div class="ttc" id="aa25785_html_ab48e72749fbb8a845cd67609e567bbc6"><div class="ttname"><a href="../../dc/d34/a25785.html#ab48e72749fbb8a845cd67609e567bbc6">org.keycloak.authorization.jpa.store.JPAPolicyStore.JPAPolicyStore</a></div><div class="ttdeci">JPAPolicyStore(EntityManager entityManager, AuthorizationProvider provider)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00065">JPAPolicyStore.java:65</a></div></div>
+<div class="ttc" id="aa25785_html_abb4f518ec09292ef538023a61e73415c"><div class="ttname"><a href="../../dc/d34/a25785.html#abb4f518ec09292ef538023a61e73415c">org.keycloak.authorization.jpa.store.JPAPolicyStore.entityManager</a></div><div class="ttdeci">final EntityManager entityManager</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00063">JPAPolicyStore.java:63</a></div></div>
+<div class="ttc" id="aa25785_html_afa5419229cfc5d3c513d184c3d8dbb5f"><div class="ttname"><a href="../../dc/d34/a25785.html#afa5419229cfc5d3c513d184c3d8dbb5f">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByResource</a></div><div class="ttdeci">void findByResource(ResourceServer resourceServer, Resource resource, Consumer&lt; Policy &gt; consumer)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00220">JPAPolicyStore.java:220</a></div></div>
+<div class="ttc" id="aa25785_html_afbdc3de3f17841ac3b2d0a459406e555"><div class="ttname"><a href="../../dc/d34/a25785.html#afbdc3de3f17841ac3b2d0a459406e555">org.keycloak.authorization.jpa.store.JPAPolicyStore.findByType</a></div><div class="ttdeci">List&lt; Policy &gt; findByType(ResourceServer resourceServer, String type)</div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d16/a04283_source.html#l00297">JPAPolicyStore.java:297</a></div></div>
+<div class="ttc" id="aa25809_html"><div class="ttname"><a href="../../d6/db5/a25809.html">org.keycloak.authorization.jpa.store.PolicyAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d7/d55/a69203_source.html#l00044">PolicyAdapter.java:44</a></div></div>
+<div class="ttc" id="aa25817_html"><div class="ttname"><a href="../../d1/d08/a25817.html">org.keycloak.authorization.jpa.store.ResourceServerAdapter</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d16/a69215_source.html#l00033">ResourceServerAdapter.java:33</a></div></div>
+<div class="ttc" id="aa25817_html_ab3927cf4419c53aa6937575f2fac5fe9"><div class="ttname"><a href="../../d1/d08/a25817.html#ab3927cf4419c53aa6937575f2fac5fe9">org.keycloak.authorization.jpa.store.ResourceServerAdapter.toEntity</a></div><div class="ttdeci">static ResourceServerEntity toEntity(EntityManager em, ResourceServer resource)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d16/a69215_source.html#l00109">ResourceServerAdapter.java:109</a></div></div>
+<div class="ttc" id="aa32889_html"><div class="ttname"><a href="../../d0/dfc/a32889.html">org.keycloak.authorization.AuthorizationProvider</a></div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00078">AuthorizationProvider.java:78</a></div></div>
+<div class="ttc" id="aa32889_html_aa88be8d9f8eca8f4d120e4c4af11c638"><div class="ttname"><a href="../../d0/dfc/a32889.html#aa88be8d9f8eca8f4d120e4c4af11c638">org.keycloak.authorization.AuthorizationProvider.getStoreFactory</a></div><div class="ttdeci">StoreFactory getStoreFactory()</div><div class="ttdef"><b>Definition:</b> <a href="../../db/d0d/a08678_source.html#l00109">AuthorizationProvider.java:109</a></div></div>
+<div class="ttc" id="aa32909_html"><div class="ttname"><a href="../../da/da3/a32909.html">org.keycloak.authorization.fgap.AdminPermissionsSchema</a></div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00075">AdminPermissionsSchema.java:75</a></div></div>
+<div class="ttc" id="aa32909_html_a3a2d2e22c270f80e67ab6a7aa04a7f5d"><div class="ttname"><a href="../../da/da3/a32909.html#a3a2d2e22c270f80e67ab6a7aa04a7f5d">org.keycloak.authorization.fgap.AdminPermissionsSchema.GROUPS</a></div><div class="ttdeci">static final ResourceType GROUPS</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00113">AdminPermissionsSchema.java:113</a></div></div>
+<div class="ttc" id="aa32909_html_ae5ea40698529381af1e5814a9f1e831b"><div class="ttname"><a href="../../da/da3/a32909.html#ae5ea40698529381af1e5814a9f1e831b">org.keycloak.authorization.fgap.AdminPermissionsSchema.VIEW</a></div><div class="ttdeci">static final String VIEW</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00086">AdminPermissionsSchema.java:86</a></div></div>
+<div class="ttc" id="aa32909_html_af56686eafbe40795bb5e56dbcaf3f33b"><div class="ttname"><a href="../../da/da3/a32909.html#af56686eafbe40795bb5e56dbcaf3f33b">org.keycloak.authorization.fgap.AdminPermissionsSchema.VIEW_MEMBERS</a></div><div class="ttdeci">static final String VIEW_MEMBERS</div><div class="ttdef"><b>Definition:</b> <a href="../../df/d36/a08690_source.html#l00098">AdminPermissionsSchema.java:98</a></div></div>
+<div class="ttc" id="aa32977_html"><div class="ttname"><a href="../../d3/d83/a32977.html">org.keycloak.authorization.model.Policy</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6f/a08735_source.html#l00034">Policy.java:34</a></div></div>
+<div class="ttc" id="aa32981_html"><div class="ttname"><a href="../../d3/d83/a32981.html">org.keycloak.authorization.model.Policy.FilterOption</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6f/a08735_source.html#l00036">Policy.java:36</a></div></div>
+<div class="ttc" id="aa32981_html_a4ea8a768b93411c8913b3957b920eaa4"><div class="ttname"><a href="../../d3/d83/a32981.html#a4ea8a768b93411c8913b3957b920eaa4">org.keycloak.authorization.model.Policy.FilterOption.OWNER</a></div><div class="ttdeci">OWNER</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6f/a08735_source.html#l00039">Policy.java:39</a></div></div>
+<div class="ttc" id="aa32981_html_ac491e745e1e4c461eeb7124b46f8df56"><div class="ttname"><a href="../../d3/d83/a32981.html#ac491e745e1e4c461eeb7124b46f8df56">org.keycloak.authorization.model.Policy.FilterOption.ANY_OWNER</a></div><div class="ttdeci">ANY_OWNER</div><div class="ttdef"><b>Definition:</b> <a href="../../dd/d6f/a08735_source.html#l00040">Policy.java:40</a></div></div>
+<div class="ttc" id="aa32985_html"><div class="ttname"><a href="../../df/d24/a32985.html">org.keycloak.authorization.model.Resource</a></div><div class="ttdef"><b>Definition:</b> <a href="../../da/d97/a08738_source.html#l00030">Resource.java:30</a></div></div>
+<div class="ttc" id="aa32985_html_ac76afaa5e31384eb24e84a3dc3d0091f"><div class="ttname"><a href="../../df/d24/a32985.html#ac76afaa5e31384eb24e84a3dc3d0091f">org.keycloak.authorization.model.Resource.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa32993_html"><div class="ttname"><a href="../../d1/d51/a32993.html">org.keycloak.authorization.model.ResourceServer</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d90/a08741_source.html#l00030">ResourceServer.java:30</a></div></div>
+<div class="ttc" id="aa32993_html_ac70f6dde86f20e2260ed2df0c4e2c611"><div class="ttname"><a href="../../d1/d51/a32993.html#ac70f6dde86f20e2260ed2df0c4e2c611">org.keycloak.authorization.model.ResourceServer.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa33001_html_ae003931ae258c0bacafb619f834fb890"><div class="ttname"><a href="../../d2/d08/a33001.html#ae003931ae258c0bacafb619f834fb890">org.keycloak.authorization.model.Scope.getId</a></div><div class="ttdeci">String getId()</div></div>
+<div class="ttc" id="aa33105_html"><div class="ttname"><a href="../../d5/d69/a33105.html">org.keycloak.authorization.store.PolicyStore</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d2/d1d/a08816_source.html#l00037">PolicyStore.java:37</a></div></div>
+<div class="ttc" id="aa33105_html_af9ce2c38a2bab829b47b2a7ddd539d58"><div class="ttname"><a href="../../d5/d69/a33105.html#af9ce2c38a2bab829b47b2a7ddd539d58">org.keycloak.authorization.store.PolicyStore.findById</a></div><div class="ttdeci">Policy findById(ResourceServer resourceServer, String id)</div></div>
+<div class="ttc" id="aa33121_html"><div class="ttname"><a href="../../d8/d71/a33121.html">org.keycloak.authorization.store.StoreFactory</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d6e/a08828_source.html#l00031">StoreFactory.java:31</a></div></div>
+<div class="ttc" id="aa33121_html_a996b200bce7c01e86f462fc82624b81a"><div class="ttname"><a href="../../d8/d71/a33121.html#a996b200bce7c01e86f462fc82624b81a">org.keycloak.authorization.store.StoreFactory.getPolicyStore</a></div><div class="ttdeci">PolicyStore getPolicyStore()</div></div>
+<div class="ttc" id="aa34189_html"><div class="ttname"><a href="../../da/da8/a34189.html">org.keycloak.models.utils.KeycloakModelUtils</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00111">KeycloakModelUtils.java:111</a></div></div>
+<div class="ttc" id="aa34189_html_a23567d4304f75cc051082dcf2d55d836"><div class="ttname"><a href="../../da/da8/a34189.html#a23567d4304f75cc051082dcf2d55d836">org.keycloak.models.utils.KeycloakModelUtils.generateId</a></div><div class="ttdeci">static String generateId()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/dea/a09584_source.html#l00134">KeycloakModelUtils.java:134</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_3f14f6767c31cb4a1d22c13c18cc6fc3.html">model</a></li><li class="navelem"><a class="el" href="../../dir_753facc0da4c87c995b7b3561fe59b4a.html">jpa</a></li><li class="navelem"><a class="el" href="../../dir_29fb3728cbacf02062d935875f6880f3.html">src</a></li><li class="navelem"><a class="el" href="../../dir_a0f3ca03f3984c22a8fac22eadc8e659.html">main</a></li><li class="navelem"><a class="el" href="../../dir_f7faa8bd5c7e4910d249ee8831aa0d55.html">java</a></li><li class="navelem"><a class="el" href="../../dir_0a09bb8e767f4f36ee2ae866c9db4089.html">org</a></li><li class="navelem"><a class="el" href="../../dir_0b2d31bb9af0d8d979e0a4d27705a42c.html">keycloak</a></li><li class="navelem"><a class="el" href="../../dir_e1634d0f55f641a39b0b99698362526a.html">authorization</a></li><li class="navelem"><a class="el" href="../../dir_69fd238fc51ea87586159f4039b4f8c0.html">jpa</a></li><li class="navelem"><a class="el" href="../../dir_0335c2352ed5119a75a8c4673c4aef4b.html">store</a></li><li class="navelem"><a class="el" href="../../dc/d16/a04283.html">JPAPolicyStore.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>

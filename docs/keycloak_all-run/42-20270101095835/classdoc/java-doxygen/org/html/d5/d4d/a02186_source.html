@@ -1,0 +1,257 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="Doxygen 1.9.1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>org: federation/sssd/src/main/java/org/freedesktop/dbus/connections/PeerSet.java ソースファイル</title>
+<link href="../../tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../jquery.js"></script>
+<script type="text/javascript" src="../../dynsections.js"></script>
+<link href="../../navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../resize.js"></script>
+<script type="text/javascript" src="../../navtreedata.js"></script>
+<script type="text/javascript" src="../../navtree.js"></script>
+<link href="../../search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="../../search/searchdata.js"></script>
+<script type="text/javascript" src="../../search/search.js"></script>
+<link href="../../doxygen.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr style="height: 56px;">
+  <td id="projectalign" style="padding-left: 0.5em;">
+   <div id="projectname">org
+   </div>
+  </td>
+ </tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- 構築: Doxygen 1.9.1 -->
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+var searchBox = new SearchBox("searchBox", "../../search",false,'検索','.html');
+/* @license-end */
+</script>
+<script type="text/javascript" src="../../menudata.js"></script>
+<script type="text/javascript" src="../../menu.js"></script>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(function() {
+  initMenu('../../',true,false,'search.php','検索');
+  $(document).ready(function() { init_search(); });
+});
+/* @license-end */</script>
+<div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:cf05388f2679ee054f2beb29a391d25f4e673ac3&amp;dn=gpl-2.0.txt GPL-v2 */
+$(document).ready(function(){initNavTree('d5/d4d/a02186_source.html','../../'); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<iframe src="javascript:void(0)" frameborder="0" 
+        name="MSearchResults" id="MSearchResults">
+</iframe>
+</div>
+
+<div class="header">
+  <div class="headertitle">
+<div class="title">PeerSet.java</div>  </div>
+</div><!--header-->
+<div class="contents">
+<a href="../../d5/d4d/a02186.html">[詳解]</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="keyword">package </span>org.freedesktop.dbus.connections;</div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160; </div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="keyword">import</span> java.util.Collection;</div>
+<div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="keyword">import</span> java.util.Iterator;</div>
+<div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="keyword">import</span> java.util.Set;</div>
+<div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="keyword">import</span> java.util.TreeSet;</div>
+<div class="line"><a name="l00007"></a><span class="lineno">    7</span>&#160; </div>
+<div class="line"><a name="l00008"></a><span class="lineno">    8</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.DBusMatchRule;</div>
+<div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.connections.impl.DBusConnection;</div>
+<div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.exceptions.DBusException;</div>
+<div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.interfaces.DBus;</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="keyword">import</span> org.freedesktop.dbus.interfaces.DBusSigHandler;</div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">import</span> org.slf4j.Logger;</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="keyword">import</span> org.slf4j.LoggerFactory;</div>
+<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
+<div class="line"><a name="l00020"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html">   20</a></span>&#160;<span class="keyword">public</span> <span class="keyword">class </span><a class="code" href="../../dc/d2e/a22649.html">PeerSet</a> <span class="keyword">implements</span> Set&lt;String&gt;, <a class="code" href="../../d4/d37/a22921.html">DBusSigHandler</a>&lt;DBus.NameOwnerChanged&gt; {</div>
+<div class="line"><a name="l00021"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">   21</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Logger      <a class="code" href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">logger</a> = LoggerFactory.getLogger(getClass());</div>
+<div class="line"><a name="l00022"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">   22</a></span>&#160;    <span class="keyword">private</span> <span class="keyword">final</span> Set&lt;String&gt; <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>;</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160; </div>
+<div class="line"><a name="l00024"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a2f7a1cb4802e98c6a6c6b94ea7d07188">   24</a></span>&#160;    <span class="keyword">public</span> <a class="code" href="../../dc/d2e/a22649.html#a2f7a1cb4802e98c6a6c6b94ea7d07188">PeerSet</a>(<a class="code" href="../../d7/dc8/a22629.html">DBusConnection</a> _connection) {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a> = <span class="keyword">new</span> TreeSet&lt;&gt;();</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;        <span class="keywordflow">try</span> {</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;            _connection.<a class="code" href="../../d7/dc8/a22629.html#a8a0d7a6c4d43b9fc358d963b0fc86fd1">addSigHandler</a>(<span class="keyword">new</span> <a class="code" href="../../da/dcc/a22741.html">DBusMatchRule</a>(<a class="code" href="../../d5/d85/a22897.html">DBus</a>.<a class="code" href="../../dd/dbb/a22901.html">NameOwnerChanged</a>.class, <span class="keyword">null</span>, <span class="keyword">null</span>), <span class="keyword">this</span>);</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        } <span class="keywordflow">catch</span> (<a class="code" href="../../d9/d1b/a22813.html">DBusException</a> _ex) {</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;            <a class="code" href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">logger</a>.debug(<span class="stringliteral">&quot;&quot;</span>, _ex);</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        }</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;    }</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160; </div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;    @Override</div>
+<div class="line"><a name="l00034"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a60925d279e7c4a9bcb92c9749140011b">   34</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d2e/a22649.html#a60925d279e7c4a9bcb92c9749140011b">handle</a>(<a class="code" href="../../d5/d85/a22897.html">DBus</a>.<a class="code" href="../../dd/dbb/a22901.html">NameOwnerChanged</a> _noc) {</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;        <a class="code" href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">logger</a>.debug(<span class="stringliteral">&quot;Received NameOwnerChanged({}, {}, {})&quot;</span>, _noc.name, _noc.oldOwner, _noc.newOwner);</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;        <span class="keywordflow">if</span> (<span class="stringliteral">&quot;&quot;</span>.<a class="code" href="../../dc/d2e/a22649.html#a5a78ff04bcbcfeef37090c5f5337cfb7">equals</a>(_noc.newOwner) &amp;&amp; <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.contains(_noc.name)) {</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;            <span class="keyword">remove</span>(_noc.name);</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;        }</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    }</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    @Override</div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a97f3156900e0896d3dbbb163a7b3b474">   42</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#a97f3156900e0896d3dbbb163a7b3b474">add</a>(String _address) {</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;        <a class="code" href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">logger</a>.debug(<span class="stringliteral">&quot;Adding {}&quot;</span>, _address);</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.add(_address);</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;        }</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    }</div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160; </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    @Override</div>
+<div class="line"><a name="l00050"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#ae367abb4a6f21dd51a25a704a5261017">   50</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#ae367abb4a6f21dd51a25a704a5261017">addAll</a>(Collection&lt;? extends String&gt; _addresses) {</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;        <span class="keyword">synchronized</span> (this.<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;            <span class="keywordflow">return</span> this.addresses.addAll(_addresses);</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;        }</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    }</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    @Override</div>
+<div class="line"><a name="l00057"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a7a60abb56461c9a6dbf1de0eddf81a10">   57</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">void</span> <a class="code" href="../../dc/d2e/a22649.html#a7a60abb56461c9a6dbf1de0eddf81a10">clear</a>() {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;            <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.clear();</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;        }</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;    }</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160; </div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    @Override</div>
+<div class="line"><a name="l00064"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a1751b4a685d5a538230ac284e3eefc5c">   64</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#a1751b4a685d5a538230ac284e3eefc5c">contains</a>(Object _o) {</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.contains(_o);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    }</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160; </div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    @Override</div>
+<div class="line"><a name="l00069"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a398f93577e2551a6025f5104225105f6">   69</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#a398f93577e2551a6025f5104225105f6">containsAll</a>(Collection&lt;?&gt; _os) {</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.containsAll(_os);</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    }</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160; </div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    @Override</div>
+<div class="line"><a name="l00074"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a5a78ff04bcbcfeef37090c5f5337cfb7">   74</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#a5a78ff04bcbcfeef37090c5f5337cfb7">equals</a>(Object _o) {</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">if</span> (_o instanceof <a class="code" href="../../dc/d2e/a22649.html">PeerSet</a>) {</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;            <span class="keywordflow">return</span> ((<a class="code" href="../../dc/d2e/a22649.html">PeerSet</a>) _o).addresses.equals(<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>);</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        } <span class="keywordflow">else</span> {</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;            <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;        }</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    }</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    @Override</div>
+<div class="line"><a name="l00083"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a408e9d5426f5234537010738caf8b59c">   83</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../dc/d2e/a22649.html#a408e9d5426f5234537010738caf8b59c">hashCode</a>() {</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.hashCode();</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;    }</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160; </div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    @Override</div>
+<div class="line"><a name="l00088"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a63a4a57426889d45943e3ff164bbaf67">   88</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#a63a4a57426889d45943e3ff164bbaf67">isEmpty</a>() {</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.isEmpty();</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    }</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160; </div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    @Override</div>
+<div class="line"><a name="l00093"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a835956b131ef98a17646b040e08fd078">   93</a></span>&#160;    <span class="keyword">public</span> Iterator&lt;String&gt; <a class="code" href="../../dc/d2e/a22649.html#a835956b131ef98a17646b040e08fd078">iterator</a>() {</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.iterator();</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;    }</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160; </div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;    @Override</div>
+<div class="line"><a name="l00098"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a6106715a466f661a3f27c7903ece342a">   98</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <span class="keyword">remove</span>(Object _o) {</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;        <a class="code" href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">logger</a>.debug(<span class="stringliteral">&quot;Removing {}&quot;</span>, _o);</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00101"></a><span class="lineno">  101</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.remove(_o);</div>
+<div class="line"><a name="l00102"></a><span class="lineno">  102</span>&#160;        }</div>
+<div class="line"><a name="l00103"></a><span class="lineno">  103</span>&#160;    }</div>
+<div class="line"><a name="l00104"></a><span class="lineno">  104</span>&#160; </div>
+<div class="line"><a name="l00105"></a><span class="lineno">  105</span>&#160;    @Override</div>
+<div class="line"><a name="l00106"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#acb76f965881de402560141a726051ead">  106</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#acb76f965881de402560141a726051ead">removeAll</a>(Collection&lt;?&gt; _os) {</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.removeAll(_os);</div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;        }</div>
+<div class="line"><a name="l00110"></a><span class="lineno">  110</span>&#160;    }</div>
+<div class="line"><a name="l00111"></a><span class="lineno">  111</span>&#160; </div>
+<div class="line"><a name="l00112"></a><span class="lineno">  112</span>&#160;    @Override</div>
+<div class="line"><a name="l00113"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a447cff8b8c6ac9d7492769e1bb601608">  113</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">boolean</span> <a class="code" href="../../dc/d2e/a22649.html#a447cff8b8c6ac9d7492769e1bb601608">retainAll</a>(Collection&lt;?&gt; _os) {</div>
+<div class="line"><a name="l00114"></a><span class="lineno">  114</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00115"></a><span class="lineno">  115</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.retainAll(_os);</div>
+<div class="line"><a name="l00116"></a><span class="lineno">  116</span>&#160;        }</div>
+<div class="line"><a name="l00117"></a><span class="lineno">  117</span>&#160;    }</div>
+<div class="line"><a name="l00118"></a><span class="lineno">  118</span>&#160; </div>
+<div class="line"><a name="l00119"></a><span class="lineno">  119</span>&#160;    @Override</div>
+<div class="line"><a name="l00120"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a687f36d970ba05ce40c53e94326f9e06">  120</a></span>&#160;    <span class="keyword">public</span> <span class="keywordtype">int</span> <a class="code" href="../../dc/d2e/a22649.html#a687f36d970ba05ce40c53e94326f9e06">size</a>() {</div>
+<div class="line"><a name="l00121"></a><span class="lineno">  121</span>&#160;        <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.size();</div>
+<div class="line"><a name="l00122"></a><span class="lineno">  122</span>&#160;    }</div>
+<div class="line"><a name="l00123"></a><span class="lineno">  123</span>&#160; </div>
+<div class="line"><a name="l00124"></a><span class="lineno">  124</span>&#160;    @Override</div>
+<div class="line"><a name="l00125"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a1e4fa29e292ed85d7bfb12aaa304008a">  125</a></span>&#160;    <span class="keyword">public</span> Object[] <a class="code" href="../../dc/d2e/a22649.html#a1e4fa29e292ed85d7bfb12aaa304008a">toArray</a>() {</div>
+<div class="line"><a name="l00126"></a><span class="lineno">  126</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00127"></a><span class="lineno">  127</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.toArray();</div>
+<div class="line"><a name="l00128"></a><span class="lineno">  128</span>&#160;        }</div>
+<div class="line"><a name="l00129"></a><span class="lineno">  129</span>&#160;    }</div>
+<div class="line"><a name="l00130"></a><span class="lineno">  130</span>&#160; </div>
+<div class="line"><a name="l00131"></a><span class="lineno">  131</span>&#160;    @Override</div>
+<div class="line"><a name="l00132"></a><span class="lineno"><a class="line" href="../../dc/d2e/a22649.html#a6fbf5f8c87569274b0b764f7ad3f8768">  132</a></span>&#160;    public &lt;T&gt; T[] <a class="code" href="../../dc/d2e/a22649.html#a6fbf5f8c87569274b0b764f7ad3f8768">toArray</a>(T[] _a) {</div>
+<div class="line"><a name="l00133"></a><span class="lineno">  133</span>&#160;        <span class="keyword">synchronized</span> (<a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>) {</div>
+<div class="line"><a name="l00134"></a><span class="lineno">  134</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">addresses</a>.toArray(_a);</div>
+<div class="line"><a name="l00135"></a><span class="lineno">  135</span>&#160;        }</div>
+<div class="line"><a name="l00136"></a><span class="lineno">  136</span>&#160;    }</div>
+<div class="line"><a name="l00137"></a><span class="lineno">  137</span>&#160;}</div>
+<div class="ttc" id="aa22629_html"><div class="ttname"><a href="../../d7/dc8/a22629.html">org.freedesktop.dbus.connections.impl.DBusConnection</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d90/a02177_source.html#l00059">DBusConnection.java:59</a></div></div>
+<div class="ttc" id="aa22629_html_a8a0d7a6c4d43b9fc358d963b0fc86fd1"><div class="ttname"><a href="../../d7/dc8/a22629.html#a8a0d7a6c4d43b9fc358d963b0fc86fd1">org.freedesktop.dbus.connections.impl.DBusConnection.addSigHandler</a></div><div class="ttdeci">public&lt; T extends DBusSignal &gt; AutoCloseable addSigHandler(Class&lt; T &gt; _type, String _source, DBusSigHandler&lt; T &gt; _handler)</div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d90/a02177_source.html#l00737">DBusConnection.java:737</a></div></div>
+<div class="ttc" id="aa22649_html"><div class="ttname"><a href="../../dc/d2e/a22649.html">org.freedesktop.dbus.connections.PeerSet</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00020">PeerSet.java:20</a></div></div>
+<div class="ttc" id="aa22649_html_a1751b4a685d5a538230ac284e3eefc5c"><div class="ttname"><a href="../../dc/d2e/a22649.html#a1751b4a685d5a538230ac284e3eefc5c">org.freedesktop.dbus.connections.PeerSet.contains</a></div><div class="ttdeci">boolean contains(Object _o)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00064">PeerSet.java:64</a></div></div>
+<div class="ttc" id="aa22649_html_a1e4fa29e292ed85d7bfb12aaa304008a"><div class="ttname"><a href="../../dc/d2e/a22649.html#a1e4fa29e292ed85d7bfb12aaa304008a">org.freedesktop.dbus.connections.PeerSet.toArray</a></div><div class="ttdeci">Object[] toArray()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00125">PeerSet.java:125</a></div></div>
+<div class="ttc" id="aa22649_html_a2f7a1cb4802e98c6a6c6b94ea7d07188"><div class="ttname"><a href="../../dc/d2e/a22649.html#a2f7a1cb4802e98c6a6c6b94ea7d07188">org.freedesktop.dbus.connections.PeerSet.PeerSet</a></div><div class="ttdeci">PeerSet(DBusConnection _connection)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00024">PeerSet.java:24</a></div></div>
+<div class="ttc" id="aa22649_html_a398f93577e2551a6025f5104225105f6"><div class="ttname"><a href="../../dc/d2e/a22649.html#a398f93577e2551a6025f5104225105f6">org.freedesktop.dbus.connections.PeerSet.containsAll</a></div><div class="ttdeci">boolean containsAll(Collection&lt;?&gt; _os)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00069">PeerSet.java:69</a></div></div>
+<div class="ttc" id="aa22649_html_a408e9d5426f5234537010738caf8b59c"><div class="ttname"><a href="../../dc/d2e/a22649.html#a408e9d5426f5234537010738caf8b59c">org.freedesktop.dbus.connections.PeerSet.hashCode</a></div><div class="ttdeci">int hashCode()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00083">PeerSet.java:83</a></div></div>
+<div class="ttc" id="aa22649_html_a447cff8b8c6ac9d7492769e1bb601608"><div class="ttname"><a href="../../dc/d2e/a22649.html#a447cff8b8c6ac9d7492769e1bb601608">org.freedesktop.dbus.connections.PeerSet.retainAll</a></div><div class="ttdeci">boolean retainAll(Collection&lt;?&gt; _os)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00113">PeerSet.java:113</a></div></div>
+<div class="ttc" id="aa22649_html_a5a78ff04bcbcfeef37090c5f5337cfb7"><div class="ttname"><a href="../../dc/d2e/a22649.html#a5a78ff04bcbcfeef37090c5f5337cfb7">org.freedesktop.dbus.connections.PeerSet.equals</a></div><div class="ttdeci">boolean equals(Object _o)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00074">PeerSet.java:74</a></div></div>
+<div class="ttc" id="aa22649_html_a60925d279e7c4a9bcb92c9749140011b"><div class="ttname"><a href="../../dc/d2e/a22649.html#a60925d279e7c4a9bcb92c9749140011b">org.freedesktop.dbus.connections.PeerSet.handle</a></div><div class="ttdeci">void handle(DBus.NameOwnerChanged _noc)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00034">PeerSet.java:34</a></div></div>
+<div class="ttc" id="aa22649_html_a63a4a57426889d45943e3ff164bbaf67"><div class="ttname"><a href="../../dc/d2e/a22649.html#a63a4a57426889d45943e3ff164bbaf67">org.freedesktop.dbus.connections.PeerSet.isEmpty</a></div><div class="ttdeci">boolean isEmpty()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00088">PeerSet.java:88</a></div></div>
+<div class="ttc" id="aa22649_html_a687f36d970ba05ce40c53e94326f9e06"><div class="ttname"><a href="../../dc/d2e/a22649.html#a687f36d970ba05ce40c53e94326f9e06">org.freedesktop.dbus.connections.PeerSet.size</a></div><div class="ttdeci">int size()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00120">PeerSet.java:120</a></div></div>
+<div class="ttc" id="aa22649_html_a6fbf5f8c87569274b0b764f7ad3f8768"><div class="ttname"><a href="../../dc/d2e/a22649.html#a6fbf5f8c87569274b0b764f7ad3f8768">org.freedesktop.dbus.connections.PeerSet.toArray</a></div><div class="ttdeci">public&lt; T &gt; T[] toArray(T[] _a)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00132">PeerSet.java:132</a></div></div>
+<div class="ttc" id="aa22649_html_a7a60abb56461c9a6dbf1de0eddf81a10"><div class="ttname"><a href="../../dc/d2e/a22649.html#a7a60abb56461c9a6dbf1de0eddf81a10">org.freedesktop.dbus.connections.PeerSet.clear</a></div><div class="ttdeci">void clear()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00057">PeerSet.java:57</a></div></div>
+<div class="ttc" id="aa22649_html_a835956b131ef98a17646b040e08fd078"><div class="ttname"><a href="../../dc/d2e/a22649.html#a835956b131ef98a17646b040e08fd078">org.freedesktop.dbus.connections.PeerSet.iterator</a></div><div class="ttdeci">Iterator&lt; String &gt; iterator()</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00093">PeerSet.java:93</a></div></div>
+<div class="ttc" id="aa22649_html_a97f3156900e0896d3dbbb163a7b3b474"><div class="ttname"><a href="../../dc/d2e/a22649.html#a97f3156900e0896d3dbbb163a7b3b474">org.freedesktop.dbus.connections.PeerSet.add</a></div><div class="ttdeci">boolean add(String _address)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00042">PeerSet.java:42</a></div></div>
+<div class="ttc" id="aa22649_html_acb76f965881de402560141a726051ead"><div class="ttname"><a href="../../dc/d2e/a22649.html#acb76f965881de402560141a726051ead">org.freedesktop.dbus.connections.PeerSet.removeAll</a></div><div class="ttdeci">boolean removeAll(Collection&lt;?&gt; _os)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00106">PeerSet.java:106</a></div></div>
+<div class="ttc" id="aa22649_html_adb7e68f657ff64582eea1ea9e8a16fd8"><div class="ttname"><a href="../../dc/d2e/a22649.html#adb7e68f657ff64582eea1ea9e8a16fd8">org.freedesktop.dbus.connections.PeerSet.addresses</a></div><div class="ttdeci">final Set&lt; String &gt; addresses</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00022">PeerSet.java:22</a></div></div>
+<div class="ttc" id="aa22649_html_ae367abb4a6f21dd51a25a704a5261017"><div class="ttname"><a href="../../dc/d2e/a22649.html#ae367abb4a6f21dd51a25a704a5261017">org.freedesktop.dbus.connections.PeerSet.addAll</a></div><div class="ttdeci">boolean addAll(Collection&lt;? extends String &gt; _addresses)</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00050">PeerSet.java:50</a></div></div>
+<div class="ttc" id="aa22649_html_af2c5c585f00674c311635f7c8da09c3b"><div class="ttname"><a href="../../dc/d2e/a22649.html#af2c5c585f00674c311635f7c8da09c3b">org.freedesktop.dbus.connections.PeerSet.logger</a></div><div class="ttdeci">final Logger logger</div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d4d/a02186_source.html#l00021">PeerSet.java:21</a></div></div>
+<div class="ttc" id="aa22741_html"><div class="ttname"><a href="../../da/dcc/a22741.html">org.freedesktop.dbus.DBusMatchRule</a></div><div class="ttdef"><b>Definition:</b> <a href="../../de/dfd/a02228_source.html#l00025">DBusMatchRule.java:25</a></div></div>
+<div class="ttc" id="aa22813_html"><div class="ttname"><a href="../../d9/d1b/a22813.html">org.freedesktop.dbus.exceptions.DBusException</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d5/d49/a02282_source.html#l00006">DBusException.java:6</a></div></div>
+<div class="ttc" id="aa22897_html"><div class="ttname"><a href="../../d5/d85/a22897.html">org.freedesktop.dbus.interfaces.DBus</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0a/a02345_source.html#l00014">DBus.java:14</a></div></div>
+<div class="ttc" id="aa22901_html"><div class="ttname"><a href="../../dd/dbb/a22901.html">org.freedesktop.dbus.interfaces.DBus.NameOwnerChanged</a></div><div class="ttdef"><b>Definition:</b> <a href="../../dc/d0a/a02345_source.html#l00209">DBus.java:209</a></div></div>
+<div class="ttc" id="aa22921_html"><div class="ttname"><a href="../../d4/d37/a22921.html">org.freedesktop.dbus.interfaces.DBusSigHandler</a></div><div class="ttdef"><b>Definition:</b> <a href="../../d3/d12/a02354_source.html#l00009">DBusSigHandler.java:9</a></div></div>
+</div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="../../dir_72406cc5bc472c339c9fc1fabe91fe27.html">federation</a></li><li class="navelem"><a class="el" href="../../dir_48bac6adef24e0593ca9b4abefbb8537.html">sssd</a></li><li class="navelem"><a class="el" href="../../dir_eff962838734152f5ad5ce0db8ca66c4.html">src</a></li><li class="navelem"><a class="el" href="../../dir_f4893792a7e5e16f82608876ad569916.html">main</a></li><li class="navelem"><a class="el" href="../../dir_28c3593747e9791c5959417909d59929.html">java</a></li><li class="navelem"><a class="el" href="../../dir_c98d006a03b633a2bf3fd942c301e9b6.html">org</a></li><li class="navelem"><a class="el" href="../../dir_4c31f1c76642e7799e3fe472f59620a4.html">freedesktop</a></li><li class="navelem"><a class="el" href="../../dir_ebc46aafca4e2fca1a328881ba6c888f.html">dbus</a></li><li class="navelem"><a class="el" href="../../dir_d73463ffef41176ae68da4d880027611.html">connections</a></li><li class="navelem"><a class="el" href="../../d5/d4d/a02186.html">PeerSet.java</a></li>
+    <li class="footer">構築: <a href="https://www.doxygen.org/index.html"><img class="footer" src="../../doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1 </li>
+  </ul>
+</div>
+</body>
+</html>
